@@ -43,10 +43,29 @@ export async function signIn(unsafeData: z.infer<typeof signInSchema>) {
 }
 
 export async function signUp(unsafeData: z.infer<typeof signUpSchema>) {
-  const { success, data } = signUpSchema.safeParse(unsafeData)
+  const parsed = signUpSchema.safeParse(unsafeData)
+  
+  if (!parsed.success) {
+    console.error("Validation error details:", parsed.error.format());
+    // Return more specific error message
+    const errorMessage = Object.entries(parsed.error.format())
+      .filter(([key]) => key !== '_errors')
+      .map(([key, value]) => {
+        // Type guard to handle potential string array or object with _errors
+        if (Array.isArray(value)) {
+          return `${key}: ${value.join(', ')}`;
+        } else if (value && '_errors' in value) {
+          return `${key}: ${value._errors.join(', ')}`;
+        }
+        return `${key}: Unknown error`;
+      })
+      .join('; ');
+    
+    return errorMessage || "Unable to create account due to validation error";
+  }
 
-  if (!success) return "Unable to create account"
-
+  const data = parsed.data;
+  
   const existingUser = await db.query.UserTable.findFirst({
     where: eq(UserTable.email, data.email),
   })
@@ -67,10 +86,11 @@ export async function signUp(unsafeData: z.infer<typeof signUpSchema>) {
       })
       .returning({ id: UserTable.id, role: UserTable.role })
 
-    if (user == null) return "Unable to create account"
+    if (user == null) return "Unable to create account: No user returned"
     await createUserSession(user, await cookies())
-  } catch {
-    return "Unable to create account"
+  } catch (error) {
+    console.error("Sign up error:", error);
+    return `Unable to create account: ${error instanceof Error ? error.message : 'Unknown error'}`;
   }
 
   redirect("/")
