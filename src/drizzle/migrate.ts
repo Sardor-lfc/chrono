@@ -27,7 +27,8 @@ async function runMigrations() {
     const sql = `
     -- Create enums
     DO $$ BEGIN
-      CREATE TYPE user_roles AS ENUM ('admin', 'user');
+ 
+       CREATE TYPE user_roles AS ENUM ( 'user');
     EXCEPTION
       WHEN duplicate_object THEN null;
     END $$;
