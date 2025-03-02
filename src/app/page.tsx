@@ -31,8 +31,10 @@ export default async function HomePage() {
             <CardDescription>Role: {fullUser.role}</CardDescription>
           </CardHeader>
           <CardFooter className="flex gap-4">
-            <Button asChild variant="outline">
-              {/*<Link href="/private">Private Page</Link>*/}
+              <Button asChild variant="outline">
+                 
+                {/*<Link href="/private">Private Page</Link>*/}
+                 <Link href="/home">Home</Link>
             </Button>
             {/*{fullUser.role === "admin" && (
               <Button asChild variant="outline">
