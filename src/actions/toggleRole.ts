@@ -12,7 +12,8 @@ export async function toggleRole() {
 
   const [updatedUser] = await db
     .update(UserTable)
-    .set({ role: user.role === "admin" ? "user" : "admin" })
+    //.set({ role: user.role === "admin" ? "user" : "admin" })
+    .set({ role: "user" })
     .where(eq(UserTable.id, user.id))
     .returning({ id: UserTable.id, role: UserTable.role })
 

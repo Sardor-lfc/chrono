@@ -8,7 +8,8 @@ import {
   uuid,
 } from "drizzle-orm/pg-core"
 
-export const userRoles = ["admin", "user"] as const
+//export const userRoles = ["admin", "user"] as const
+export const userRoles = [  "user"] as const
 export type UserRole = (typeof userRoles)[number]
 export const userRoleEnum = pgEnum("user_roles", userRoles)
 
