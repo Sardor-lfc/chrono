@@ -1,3 +1,9 @@
+import React from 'react';
+import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
+import { Pie } from 'react-chartjs-2';
+
+ChartJS.register(ArcElement, Tooltip, Legend);
+
 // <block:setup:1>
 const data = {
   labels: [
@@ -27,12 +33,6 @@ const config = {
 };
 // </block:config>
 
-import React from 'react';
-import { Pie } from 'react-chartjs-2';
-import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
-
-ChartJS.register(ArcElement, Tooltip, Legend);
-
 export default function PieChart() {
 	return (
 		<div className="w-[400px] h-[400px] p-6 bg-white rounded-lg shadow-lg flex flex-col justify-between">
@@ -43,7 +43,7 @@ export default function PieChart() {
 			</div>
 
 			<div className="w-[300px] h-[300px] mx-auto">
-				<Pie data={data} options={{ responsive: true, maintainAspectRatio: true }} />
+				<Pie data={config.data} options={{ responsive: true, maintainAspectRatio: true }} />
 			</div>
 
 			<div>
