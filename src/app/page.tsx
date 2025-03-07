@@ -173,17 +173,15 @@ export default async function HomePage() {
                 
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <div className="w-full">
-                      <LogOutButton 
-                        className={cn(
-                          "w-full flex items-center gap-3 rounded-lg px-3 py-2 text-gray-500 transition-colors hover:text-gray-900 hover:bg-gray-100",
-                          "overflow-hidden whitespace-nowrap"
-                        )}
-                      >
-                        <PowerOff className="h-5 w-5 flex-shrink-0" />
-                        <span>Logout</span>
-                      </LogOutButton>
-                    </div>
+                    <LogOutButton 
+                      className={cn(
+                        "w-full flex items-center gap-3 rounded-lg px-3 py-2 text-gray-500 transition-colors hover:text-gray-900 hover:bg-gray-100",
+                        "overflow-hidden whitespace-nowrap"
+                      )}
+                    >
+                      <PowerOff className="h-5 w-5 flex-shrink-0" />
+                      <span>Logout</span>
+                    </LogOutButton>
                   </TooltipTrigger>
                   <TooltipContent side="right">
                     Logout
