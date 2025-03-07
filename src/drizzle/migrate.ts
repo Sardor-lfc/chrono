@@ -23,47 +23,9 @@ async function runMigrations() {
     console.log("Connected to database, running migrations...");
     const db = drizzle(pool);
     
-    // Create tables directly from schema
-    const sql = `
-    -- Create enums
-    DO $$ BEGIN
- 
-       CREATE TYPE user_roles AS ENUM ( 'user');
-    EXCEPTION
-      WHEN duplicate_object THEN null;
-    END $$;
-    
-    DO $$ BEGIN
-      CREATE TYPE oauth_provides AS ENUM ('discord', 'github');
-    EXCEPTION
-      WHEN duplicate_object THEN null;
-    END $$;
-    
-    -- Create users table
-    CREATE TABLE IF NOT EXISTS users (
-      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-      name TEXT NOT NULL,
-      email TEXT NOT NULL UNIQUE,
-      password TEXT,
-      salt TEXT,
-      role user_roles NOT NULL DEFAULT 'user',
-      "createdAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
-      "updatedAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
-    );
-    
-    -- Create oauth accounts table
-    CREATE TABLE IF NOT EXISTS user_oauth_accounts (
-      "userId" UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      provider oauth_provides NOT NULL,
-      "providerAccountId" TEXT NOT NULL,
-      "createdAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
-      "updatedAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
-      PRIMARY KEY ("providerAccountId", provider)
-    );
-    `;
-    
-    await pool.query(sql);
-    console.log("Tables created successfully");
+    // Run migrations using Drizzle's migrate function
+    await migrate(db, { migrationsFolder: "drizzle/migrations" });
+    console.log("Migrations completed successfully");
   } catch (error) {
     console.error("Migration failed:", error);
     throw error;
