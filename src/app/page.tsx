@@ -34,7 +34,7 @@ export default async function HomePage() {
               <Button asChild variant="outline">
                  
                 {/*<Link href="/private">Private Page</Link>*/}
-                 <Link href="/home">Home</Link>
+                 <Link href="/Home">Home</Link>
             </Button>
             {/*{fullUser.role === "admin" && (
               <Button asChild variant="outline">
