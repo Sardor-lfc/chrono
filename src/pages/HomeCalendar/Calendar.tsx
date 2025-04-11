@@ -57,6 +57,26 @@ interface TaskEntryFormData {
   description: string;
 }
 
+interface SessionFormData {
+  startTime: string;
+  endTime: string;
+  type: string;
+}
+
+interface PlannedSessionFormData {
+  startTime: string;
+  endTime: string;
+  type: string;
+  title: string;
+  project: string;
+  client: string;
+  task: string;
+}
+
+interface PlanScheduleFormData {
+  description: string;
+}
+
 interface DayColumnProps {
   title: string;
   showMoreIcon?: boolean;
@@ -64,6 +84,11 @@ interface DayColumnProps {
   onAddProjectEntry?: () => void;
   onAddClientEntry?: () => void;
   onAddTaskEntry?: () => void;
+  onAddSession?: () => void;
+  onAddPlannedSession?: () => void;
+  onAddPlanSchedule?: () => void;
+  onRefreshSchedule?: () => void;
+  onClearSchedule?: () => void;
 }
 
 const ACTIVITY_CATEGORIES = [
@@ -96,13 +121,26 @@ const TASKS = [
   "Task 4"
 ];
 
+const SESSION_TYPES = [
+  "Meeting",
+  "Workshop",
+  "Training",
+  "Break",
+  "Other"
+];
+
 const DayColumn = ({ 
   title, 
   showMoreIcon = false, 
   onAddActivity,
   onAddProjectEntry,
   onAddClientEntry,
-  onAddTaskEntry
+  onAddTaskEntry,
+  onAddSession,
+  onAddPlannedSession,
+  onAddPlanSchedule,
+  onRefreshSchedule,
+  onClearSchedule
 }: DayColumnProps) => {
   const [showPopup, setShowPopup] = useState(false);
 
@@ -120,7 +158,11 @@ const DayColumn = ({
         ];
       case 'Sessions':
         return [
-          { label: 'Add Session', icon: Plus, onClick: () => console.log('Add Session') }
+          { label: 'Add Session', icon: Plus, onClick: onAddSession },
+          { label: 'Add Planned Session', icon: Plus, onClick: onAddPlannedSession },
+          { label: 'Add Plan Schedule', icon: Plus, onClick: onAddPlanSchedule },
+          { label: 'Refresh Schedule', icon: ChevronRight, onClick: onRefreshSchedule },
+          { label: 'Clear Schedule', icon: X, onClick: onClearSchedule }
         ];
       default:
         return [];
@@ -533,6 +575,268 @@ const TaskEntryForm = ({ onClose, onSubmit }: {
   );
 };
 
+const SessionForm = ({ onClose, onSubmit }: { 
+  onClose: () => void;
+  onSubmit: (data: SessionFormData) => void;
+}) => {
+  const [formData, setFormData] = useState<SessionFormData>({
+    startTime: '',
+    endTime: '',
+    type: SESSION_TYPES[0]
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSubmit(formData);
+    onClose();
+  };
+
+  return (
+    <>
+      <div className={styles.modalOverlay} onClick={onClose} />
+      <div className={styles.modal}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+          <h2 style={{ fontSize: '18px', fontWeight: '600', color: '#111827' }}>Add Session</h2>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
+            <X size={20} />
+          </button>
+        </div>
+        <form onSubmit={handleSubmit} className={styles.form}>
+          <div className={styles.formGroup}>
+            <label className={styles.label}>Start Time</label>
+            <input
+              type="time"
+              className={styles.input}
+              value={formData.startTime}
+              onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
+              required
+            />
+          </div>
+          <div className={styles.formGroup}>
+            <label className={styles.label}>End Time</label>
+            <input
+              type="time"
+              className={styles.input}
+              value={formData.endTime}
+              onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
+              required
+            />
+          </div>
+          <div className={styles.formGroup}>
+            <label className={styles.label}>Type</label>
+            <select
+              className={styles.select}
+              value={formData.type}
+              onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+              required
+            >
+              {SESSION_TYPES.map(type => (
+                <option key={type} value={type}>{type}</option>
+              ))}
+            </select>
+          </div>
+          <div className={styles.buttonGroup}>
+            <Button 
+              variant="outline" 
+              type="button"
+              onClick={onClose}
+            >
+              Cancel
+            </Button>
+            <Button type="submit">
+              Add Session
+            </Button>
+          </div>
+        </form>
+      </div>
+    </>
+  );
+};
+
+const PlannedSessionForm = ({ onClose, onSubmit }: { 
+  onClose: () => void;
+  onSubmit: (data: PlannedSessionFormData) => void;
+}) => {
+  const [formData, setFormData] = useState<PlannedSessionFormData>({
+    startTime: '',
+    endTime: '',
+    type: SESSION_TYPES[0],
+    title: '',
+    project: PROJECTS[0],
+    client: CLIENTS[0],
+    task: TASKS[0]
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSubmit(formData);
+    onClose();
+  };
+
+  return (
+    <>
+      <div className={styles.modalOverlay} onClick={onClose} />
+      <div className={styles.modal}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+          <h2 style={{ fontSize: '18px', fontWeight: '600', color: '#111827' }}>Add Planned Session</h2>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
+            <X size={20} />
+          </button>
+        </div>
+        <form onSubmit={handleSubmit} className={styles.form}>
+          <div className={styles.formGroup}>
+            <label className={styles.label}>Start Time</label>
+            <input
+              type="time"
+              className={styles.input}
+              value={formData.startTime}
+              onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
+              required
+            />
+          </div>
+          <div className={styles.formGroup}>
+            <label className={styles.label}>End Time</label>
+            <input
+              type="time"
+              className={styles.input}
+              value={formData.endTime}
+              onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
+              required
+            />
+          </div>
+          <div className={styles.formGroup}>
+            <label className={styles.label}>Type</label>
+            <select
+              className={styles.select}
+              value={formData.type}
+              onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+              required
+            >
+              {SESSION_TYPES.map(type => (
+                <option key={type} value={type}>{type}</option>
+              ))}
+            </select>
+          </div>
+          <div className={styles.formGroup}>
+            <label className={styles.label}>Title</label>
+            <input
+              type="text"
+              className={styles.input}
+              value={formData.title}
+              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+              required
+            />
+          </div>
+          <div className={styles.formGroup}>
+            <label className={styles.label}>Project</label>
+            <select
+              className={styles.select}
+              value={formData.project}
+              onChange={(e) => setFormData({ ...formData, project: e.target.value })}
+              required
+            >
+              {PROJECTS.map(project => (
+                <option key={project} value={project}>{project}</option>
+              ))}
+            </select>
+          </div>
+          <div className={styles.formGroup}>
+            <label className={styles.label}>Client</label>
+            <select
+              className={styles.select}
+              value={formData.client}
+              onChange={(e) => setFormData({ ...formData, client: e.target.value })}
+              required
+            >
+              {CLIENTS.map(client => (
+                <option key={client} value={client}>{client}</option>
+              ))}
+            </select>
+          </div>
+          <div className={styles.formGroup}>
+            <label className={styles.label}>Task</label>
+            <select
+              className={styles.select}
+              value={formData.task}
+              onChange={(e) => setFormData({ ...formData, task: e.target.value })}
+              required
+            >
+              {TASKS.map(task => (
+                <option key={task} value={task}>{task}</option>
+              ))}
+            </select>
+          </div>
+          <div className={styles.buttonGroup}>
+            <Button 
+              variant="outline" 
+              type="button"
+              onClick={onClose}
+            >
+              Cancel
+            </Button>
+            <Button type="submit">
+              Add Planned Session
+            </Button>
+          </div>
+        </form>
+      </div>
+    </>
+  );
+};
+
+const PlanScheduleForm = ({ onClose, onSubmit }: { 
+  onClose: () => void;
+  onSubmit: (data: PlanScheduleFormData) => void;
+}) => {
+  const [formData, setFormData] = useState<PlanScheduleFormData>({
+    description: ''
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSubmit(formData);
+    onClose();
+  };
+
+  return (
+    <>
+      <div className={styles.modalOverlay} onClick={onClose} />
+      <div className={styles.modal}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+          <h2 style={{ fontSize: '18px', fontWeight: '600', color: '#111827' }}>Add Plan Schedule</h2>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
+            <X size={20} />
+          </button>
+        </div>
+        <form onSubmit={handleSubmit} className={styles.form}>
+          <div className={styles.formGroup}>
+            <label className={styles.label}>Description</label>
+            <textarea
+              className={styles.input}
+              value={formData.description}
+              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+              rows={4}
+              required
+            />
+          </div>
+          <div className={styles.buttonGroup}>
+            <Button 
+              variant="outline" 
+              type="button"
+              onClick={onClose}
+            >
+              Cancel
+            </Button>
+            <Button type="submit">
+              Add Plan Schedule
+            </Button>
+          </div>
+        </form>
+      </div>
+    </>
+  );
+};
+
 const MyCalendar = () => {
   const views = [
     { id: 'day', label: 'Day' },
@@ -564,6 +868,9 @@ const MyCalendar = () => {
   const [showProjectEntryForm, setShowProjectEntryForm] = useState(false);
   const [showClientEntryForm, setShowClientEntryForm] = useState(false);
   const [showTaskEntryForm, setShowTaskEntryForm] = useState(false);
+  const [showSessionForm, setShowSessionForm] = useState(false);
+  const [showPlannedSessionForm, setShowPlannedSessionForm] = useState(false);
+  const [showPlanScheduleForm, setShowPlanScheduleForm] = useState(false);
 
   const addTimeDataAttributes = useCallback(() => {
     const timeSlots = document.querySelectorAll('.rbc-timeslot-group');
@@ -684,6 +991,26 @@ const MyCalendar = () => {
 
   const handleAddTaskEntry = (data: TaskEntryFormData) => {
     console.log('New task entry:', data);
+  };
+
+  const handleAddSession = (data: SessionFormData) => {
+    console.log('New session:', data);
+  };
+
+  const handleAddPlannedSession = (data: PlannedSessionFormData) => {
+    console.log('New planned session:', data);
+  };
+
+  const handleAddPlanSchedule = (data: PlanScheduleFormData) => {
+    console.log('New plan schedule:', data);
+  };
+
+  const handleRefreshSchedule = () => {
+    console.log('Refreshing schedule');
+  };
+
+  const handleClearSchedule = () => {
+    console.log('Clearing schedule');
   };
 
   return (
@@ -810,6 +1137,11 @@ const MyCalendar = () => {
                       <DayColumn 
                         title="Sessions" 
                         showMoreIcon={true}
+                        onAddSession={() => setShowSessionForm(true)}
+                        onAddPlannedSession={() => setShowPlannedSessionForm(true)}
+                        onAddPlanSchedule={() => setShowPlanScheduleForm(true)}
+                        onRefreshSchedule={handleRefreshSchedule}
+                        onClearSchedule={handleClearSchedule}
                       />
                     </div>
                   ) : (
@@ -852,6 +1184,24 @@ const MyCalendar = () => {
         <TaskEntryForm
           onClose={() => setShowTaskEntryForm(false)}
           onSubmit={handleAddTaskEntry}
+        />
+      )}
+      {showSessionForm && (
+        <SessionForm
+          onClose={() => setShowSessionForm(false)}
+          onSubmit={handleAddSession}
+        />
+      )}
+      {showPlannedSessionForm && (
+        <PlannedSessionForm
+          onClose={() => setShowPlannedSessionForm(false)}
+          onSubmit={handleAddPlannedSession}
+        />
+      )}
+      {showPlanScheduleForm && (
+        <PlanScheduleForm
+          onClose={() => setShowPlanScheduleForm(false)}
+          onSubmit={handleAddPlanSchedule}
         />
       )}
     </div>
