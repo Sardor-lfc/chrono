@@ -2,10 +2,15 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Calendar as BigCalendar, Views } from "react-big-calendar";
-import { format, addMinutes, startOfDay, set } from "date-fns";
+import { format, addMinutes, startOfDay, set, addHours } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, Calendar as CalendarIcon } from "lucide-react";
+import { 
+  ChevronLeft, 
+  ChevronRight, 
+  Calendar as CalendarIcon,
+  MoreVertical 
+} from "lucide-react";
 import { localizer } from "@/lib/localizer";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import styles from "./Calendar.module.css";
@@ -21,6 +26,52 @@ interface TimeIndicator {
   time: string;
   visible: boolean;
 }
+
+interface DayColumnProps {
+  title: string;
+  showMoreIcon?: boolean;
+}
+
+const DayColumn = ({ title, showMoreIcon = false }: DayColumnProps) => (
+  <div className={styles.column}>
+    <div className={styles.columnHeader}>
+      {title}
+      {showMoreIcon && (
+        <MoreVertical 
+          className={styles.columnHeaderIcon} 
+          size={18}
+          onClick={() => console.log(`${title} options clicked`)}
+        />
+      )}
+    </div>
+    <div className={styles.columnContent}>
+      {/* Content will be added here */}
+    </div>
+  </div>
+);
+
+const TimeColumn = () => {
+  const hours = Array.from({ length: 24 }, (_, i) => i);
+  
+  return (
+    <div className={styles.timeColumn}>
+      <div style={{ height: '49px' }} /> {/* Header spacing */}
+      {hours.map(hour => (
+        <div 
+          key={hour} 
+          style={{ 
+            height: '80px',
+            display: 'flex',
+            alignItems: 'start',
+            paddingTop: '8px'
+          }}
+        >
+          {format(addHours(startOfDay(new Date()), hour), 'HH:mm')}
+        </div>
+      ))}
+    </div>
+  );
+};
 
 const MyCalendar = () => {
   const views = [
@@ -221,33 +272,44 @@ const MyCalendar = () => {
               <div className="p-6 bg-white rounded-b-xl">
                 <div className="h-[700px]" ref={calendarRef}>
                   {selectedView === 'day' ? (
-                    <div className={styles.calendar}>
-                      <BigCalendar
-                        localizer={localizer}
-                        events={events}
-                        startAccessor="start"
-                        endAccessor="end"
-                        view={Views.DAY}
-                        views={[Views.DAY]}
-                        date={date}
-                        onNavigate={(newDate: Date) => setDate(newDate)}
-                        step={15}
-                        timeslots={4}
-                      />
-                      {timeIndicator.visible && (
-                        <>
-                          <div 
-                            className={styles.timeIndicator}
-                            style={{ top: timeIndicator.top }}
-                          >
-                            {timeIndicator.time}
+                    <div className={styles.dayViewContainer}>
+                      <div className={styles.calendarSection}>
+                        <div className={styles.columnHeader}>Calendar</div>
+                        <div className={styles.columnContent}>
+                          <div className={styles.calendar}>
+                            <BigCalendar
+                              localizer={localizer}
+                              events={events}
+                              startAccessor="start"
+                              endAccessor="end"
+                              view={Views.DAY}
+                              views={[Views.DAY]}
+                              date={date}
+                              onNavigate={(newDate: Date) => setDate(newDate)}
+                              step={15}
+                              timeslots={4}
+                              toolbar={false}
+                            />
+                            {timeIndicator.visible && (
+                              <>
+                                <div 
+                                  className={styles.timeIndicator}
+                                  style={{ top: timeIndicator.top }}
+                                >
+                                  {timeIndicator.time}
+                                </div>
+                                <div 
+                                  className={styles.timeIndicatorLine}
+                                  style={{ top: timeIndicator.top }}
+                                />
+                              </>
+                            )}
                           </div>
-                          <div 
-                            className={styles.timeIndicatorLine}
-                            style={{ top: timeIndicator.top }}
-                          />
-                        </>
-                      )}
+                        </div>
+                      </div>
+                      <DayColumn title="Activity" showMoreIcon={true} />
+                      <DayColumn title="Entries" showMoreIcon={true} />
+                      <DayColumn title="Sessions" showMoreIcon={true} />
                     </div>
                   ) : (
                     <div className="flex items-center justify-center h-full">
