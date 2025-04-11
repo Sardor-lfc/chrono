@@ -5,43 +5,86 @@
   position: relative;
 }
 
-/* Style overrides for react-big-calendar */
-.calendar :global(.rbc-calendar) {
+.dayViewContainer {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(250px, 1fr));
+  height: 100%;
+  border: 1px solid #e5e7eb;
   border-radius: 0.5rem;
   overflow: hidden;
+  overflow-x: auto;
+}
+
+.calendarSection {
+  height: 100%;
+  position: relative;
+  border-right: 1px solid #e5e7eb;
+  min-width: 250px;
+}
+
+.timeColumn {
+  width: 70px;
+  border-right: 1px solid #e5e7eb;
+  background-color: #f9fafb;
+  padding: 8px;
+  font-size: 12px;
+  color: #6b7280;
+  position: sticky;
+  left: 0;
+  z-index: 2;
+}
+
+.columnsContainer {
+  display: contents;
+}
+
+.column {
+  border-right: 1px solid #e5e7eb;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-width: 250px;
+}
+
+.column:last-child {
+  border-right: none;
+}
+
+.columnHeader {
+  padding: 12px 16px;
+  background-color: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+  font-weight: 600;
+  color: #111827;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.columnHeaderIcon {
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.columnHeaderIcon:hover {
+  opacity: 1;
+}
+
+.columnContent {
+  flex: 1;
+  overflow-y: auto;
+  position: relative;
+}
+
+/* Style overrides for react-big-calendar */
+.calendar :global(.rbc-calendar) {
+  height: 100% !important;
 }
 
 .calendar :global(.rbc-toolbar) {
-  margin-bottom: 1.5rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.calendar :global(.rbc-toolbar button) {
-  background-color: white;
-  color: #374151;
-  border: 1px solid #e5e7eb;
-  border-radius: 0.375rem;
-  padding: 0.5rem 1rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  transition: all 0.2s;
-}
-
-.calendar :global(.rbc-toolbar button:hover) {
-  background-color: #f9fafb;
-  color: #111827;
-}
-
-.calendar :global(.rbc-toolbar button.rbc-active) {
-  background-color: #111827;
-  color: white;
-  border-color: #111827;
-}
-
-.calendar :global(.rbc-toolbar button.rbc-active:hover) {
-  background-color: #1f2937;
+  display: none; /* Hide the toolbar since we have our own navigation */
 }
 
 .calendar :global(.rbc-event) {
@@ -202,4 +245,18 @@
   background-color: #2563eb;
   opacity: 0.5;
   pointer-events: none;
+}
+
+/* Calendar overrides */
+.calendar :global(.rbc-time-column) {
+  border-left: none !important;
+}
+
+.calendar :global(.rbc-timeslot-group) {
+  min-height: 80px !important;
+}
+
+.calendar :global(.rbc-time-content),
+.calendar :global(.rbc-time-header-content) {
+  border-left: none !important;
 }
