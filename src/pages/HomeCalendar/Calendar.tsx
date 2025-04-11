@@ -1,15 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { Calendar, Views } from "react-big-calendar";
-import { momentLocalizer } from "react-big-calendar";
-import moment from "moment";
+import { Calendar as BigCalendar, Views } from "react-big-calendar";
+import { format } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { localizer } from "@/lib/localizer";
 import "react-big-calendar/lib/css/react-big-calendar.css";
+import styles from "./Calendar.module.css";
 
-const localizer = momentLocalizer(moment);
+interface CalendarEvent {
+  title: string;
+  start: Date;
+  end: Date;
+}
 
 const MyCalendar = () => {
   const views = [
@@ -30,18 +35,17 @@ const MyCalendar = () => {
     }
   ];
 
-  const handleNavigate = (action) => {
-    let newDate = new Date(date);
+  const handleNavigate = (action: 'PREV' | 'NEXT' | 'TODAY') => {
+    const newDate = new Date(date);
     switch (action) {
       case 'PREV':
-        newDate = moment(date).subtract(1, 'day').toDate();
+        newDate.setDate(newDate.getDate() - 1);
         break;
       case 'NEXT':
-        newDate = moment(date).add(1, 'day').toDate();
+        newDate.setDate(newDate.getDate() + 1);
         break;
       case 'TODAY':
-        newDate = new Date();
-        break;
+        return setDate(new Date());
     }
     setDate(newDate);
   };
@@ -80,8 +84,8 @@ const MyCalendar = () => {
                 </Button>
               </div>
               <div className="flex flex-col ml-4">
-                <span className="text-lg font-semibold">{moment(date).format("MMMM YYYY")}</span>
-                <span className="text-sm text-gray-500">Week {moment(date).week()}</span>
+                <span className="text-lg font-semibold">{format(date, "MMMM yyyy")}</span>
+                <span className="text-sm text-gray-500">Week {format(date, "w")}</span>
               </div>
             </div>
 
@@ -108,17 +112,18 @@ const MyCalendar = () => {
           {/* Content Area */}
           <div className="h-[600px] p-4 bg-white">
             {selectedView === 'day' ? (
-              <Calendar
-                localizer={localizer}
-                events={events}
-                startAccessor="start"
-                endAccessor="end"
-                view={Views.DAY}
-                views={[Views.DAY]}
-                date={date}
-                onNavigate={(date) => setDate(date)}
-                className="h-full"
-              />
+              <div className={styles.calendar}>
+                <BigCalendar
+                  localizer={localizer}
+                  events={events}
+                  startAccessor="start"
+                  endAccessor="end"
+                  view={Views.DAY}
+                  views={[Views.DAY]}
+                  date={date}
+                  onNavigate={(newDate: Date) => setDate(newDate)}
+                />
+              </div>
             ) : (
               <div className="flex items-center justify-center h-full text-2xl font-semibold text-gray-600">
                 {views.find(v => v.id === selectedView)?.label} View

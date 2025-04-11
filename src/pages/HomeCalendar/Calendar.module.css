@@ -1,0 +1,55 @@
+.calendar {
+  @apply font-sans w-full h-full;
+}
+
+.calendar :global(.rbc-calendar) {
+  font-family: inherit;
+}
+
+.calendar :global(.rbc-toolbar) {
+  margin-bottom: 1rem;
+}
+
+.calendar :global(.rbc-toolbar button) {
+  background-color: white;
+  color: #374151;
+}
+
+.calendar :global(.rbc-toolbar button:hover) {
+  background-color: #f3f4f6;
+}
+
+.calendar :global(.rbc-toolbar button.rbc-active) {
+  background-color: #f3f4f6;
+  color: black;
+}
+
+.calendar :global(.rbc-event) {
+  background-color: #3b82f6;
+  border: none;
+  border-radius: 0.25rem;
+}
+
+.calendar :global(.rbc-today) {
+  background-color: #eff6ff;
+}
+
+.calendar :global(.rbc-header) {
+  padding: 0.5rem 0;
+  font-weight: 600;
+  color: #374151;
+}
+
+.calendar :global(.rbc-time-content),
+.calendar :global(.rbc-time-header-content) {
+  border-color: #e5e7eb;
+}
+
+.calendar :global(.rbc-time-slot) {
+  color: #6b7280;
+}
+
+.calendar :global(.rbc-event-content) {
+  color: white;
+  font-weight: 500;
+}
