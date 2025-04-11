@@ -6,6 +6,7 @@
 }
 
 .dayViewContainer {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(4, minmax(250px, 1fr));
   height: 100%;
@@ -208,7 +209,7 @@
 }
 
 .timeIndicator {
-  position: absolute;
+  position: fixed;
   left: 0;
   width: 70px;
   height: 24px;
@@ -221,7 +222,7 @@
   border-radius: 4px;
   pointer-events: none;
   z-index: 1000;
-  transform: translateY(-50%);
+  transform: translate(16px, -50%);
   font-weight: 500;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
@@ -238,13 +239,15 @@
 }
 
 .timeIndicatorLine {
-  position: absolute;
-  left: 70px;
+  position: fixed;
+  left: 0;
   right: 0;
   height: 2px;
   background-color: #2563eb;
   opacity: 0.5;
   pointer-events: none;
+  z-index: 999;
+  transform: translateY(-50%);
 }
 
 /* Calendar overrides */
