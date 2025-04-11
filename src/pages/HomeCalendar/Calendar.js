@@ -25,7 +25,7 @@ const MyCalendar = () => {
   const events = [
     {
       title: 'Event Title',
-      start: new Date(2024, 2, 20, 10, 0), // Year, Month (0-based), Day, Hour, Minute
+      start: new Date(2024, 2, 20, 10, 0),
       end: new Date(2024, 2, 20, 11, 0),
     }
   ];
@@ -46,45 +46,58 @@ const MyCalendar = () => {
     setDate(newDate);
   };
 
-  const getCurrentViewLabel = () => {
-    const currentView = views.find(v => v.id === selectedView);
-    return currentView ? currentView.label : 'Day';
-  };
-
   return (
     <Card className="w-full max-w-[1200px] mx-auto shadow-lg">
       <CardContent className="p-0">
         <div className="flex flex-col">
-          {/* Header with Navigation and Tabs */}
-          <div className="flex items-center border-b border-gray-200 px-6 py-4">
-            {/* Left side - Navigation and Date */}
-            <div className="flex items-center space-x-8">
-              <div className="flex items-center gap-2">
-                <Button variant="outline" size="icon" onClick={() => handleNavigate('PREV')}>
+          {/* Header */}
+          <div className="flex items-center justify-between border-b border-gray-200 p-4 bg-white">
+            {/* Left side - Navigation */}
+            <div className="flex items-center space-x-4">
+              <Button 
+                variant="outline" 
+                className="bg-white hover:bg-gray-100"
+                onClick={() => handleNavigate('TODAY')}
+              >
+                Today
+              </Button>
+              <div className="flex items-center space-x-2">
+                <Button 
+                  variant="outline" 
+                  size="icon" 
+                  className="bg-white hover:bg-gray-100"
+                  onClick={() => handleNavigate('PREV')}
+                >
                   <ChevronLeft className="h-4 w-4" />
                 </Button>
-                <Button variant="outline" size="icon" onClick={() => handleNavigate('NEXT')}>
+                <Button 
+                  variant="outline" 
+                  size="icon"
+                  className="bg-white hover:bg-gray-100"
+                  onClick={() => handleNavigate('NEXT')}
+                >
                   <ChevronRight className="h-4 w-4" />
                 </Button>
               </div>
-              <Button variant="outline" onClick={() => handleNavigate('TODAY')}>Today</Button>
-              <div className="flex flex-col">
+              <div className="flex flex-col ml-4">
                 <span className="text-lg font-semibold">{moment(date).format("MMMM YYYY")}</span>
-                <span className="text-sm text-muted-foreground">Week {moment(date).week()}</span>
+                <span className="text-sm text-gray-500">Week {moment(date).week()}</span>
               </div>
             </div>
 
             {/* Right side - View Tabs */}
-            <div className="flex ml-auto">
+            <div className="flex bg-gray-100 rounded-lg p-1">
               {views.map((v) => (
                 <button
                   key={v.id}
                   onClick={() => setSelectedView(v.id)}
-                  className={`px-6 py-2 text-center font-medium text-sm transition-colors
+                  className={`
+                    px-4 py-2 text-sm font-medium rounded-md transition-colors
                     ${selectedView === v.id 
-                      ? 'border-b-2 border-primary text-primary bg-primary/5' 
-                      : 'text-muted-foreground hover:text-primary hover:bg-gray-50'
-                    }`}
+                      ? 'bg-white text-black shadow-sm' 
+                      : 'text-gray-600 hover:text-black'
+                    }
+                  `}
                 >
                   {v.label}
                 </button>
@@ -93,7 +106,7 @@ const MyCalendar = () => {
           </div>
 
           {/* Content Area */}
-          <div className="h-[600px] p-4">
+          <div className="h-[600px] p-4 bg-white">
             {selectedView === 'day' ? (
               <Calendar
                 localizer={localizer}
@@ -104,10 +117,11 @@ const MyCalendar = () => {
                 views={[Views.DAY]}
                 date={date}
                 onNavigate={(date) => setDate(date)}
+                className="h-full"
               />
             ) : (
-              <div className="flex items-center justify-center h-full text-3xl font-semibold text-primary">
-                {getCurrentViewLabel()} View
+              <div className="flex items-center justify-center h-full text-2xl font-semibold text-gray-600">
+                {views.find(v => v.id === selectedView)?.label} View
               </div>
             )}
           </div>
