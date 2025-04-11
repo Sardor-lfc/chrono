@@ -1,188 +1,92 @@
 "use client";
 
 import { useState } from "react";
-import { Calendar, Views, momentLocalizer } from "react-big-calendar";
+import { Views } from "react-big-calendar";
 import moment from "moment";
-import "react-big-calendar/lib/css/react-big-calendar.css";
-
-const localizer = momentLocalizer(moment);
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const MyCalendar = () => {
-  const [view, setView] = useState(Views.MONTH);
+  const views = [
+    { id: Views.DAY, label: 'Day' },
+    { id: Views.WEEK, label: 'Week' },
+    { id: Views.MONTH, label: 'Month' },
+    { id: Views.YEAR, label: 'Year' }
+  ];
+
+  const [view, setView] = useState(views[0].id);
   const [date, setDate] = useState(new Date());
-  const [events, setEvents] = useState([
-    { title: "Meeting", start: new Date(), end: new Date(), allDay: false },
-    { title: "Workout", start: new Date(), end: new Date(), allDay: false },
-  ]);
-  const [showModal, setShowModal] = useState(false);
-  const [newEvent, setNewEvent] = useState({
-    title: "",
-    start: new Date(),
-    end: new Date(),
-    allDay: false,
-  });
 
-  // Navigation handlers
-  const goNext = () => setDate(moment(date).add(1, view.toLowerCase()).toDate());
-  const goPrev = () => setDate(moment(date).subtract(1, view.toLowerCase()).toDate());
-
-  const handleAddEvent = (e) => {
-    e.preventDefault();
-    console.log("Adding new event:", newEvent);
-    
-    // Ensure proper date objects
-    const formattedEvent = {
-      ...newEvent,
-      start: new Date(newEvent.start),
-      end: new Date(newEvent.end)
-    };
-    
-    setEvents(prevEvents => {
-      const updatedEvents = [...prevEvents, formattedEvent];
-      console.log("Updated events:", updatedEvents);
-      return updatedEvents;
-    });
-    
-    setShowModal(false);
-    setNewEvent({
-      title: "",
-      start: new Date(),
-      end: new Date(),
-      allDay: false,
-    });
+  const handleNavigate = (action) => {
+    let newDate = new Date(date);
+    switch (action) {
+      case 'PREV':
+        newDate = moment(date).subtract(1, 'day').toDate();
+        break;
+      case 'NEXT':
+        newDate = moment(date).add(1, 'day').toDate();
+        break;
+      case 'TODAY':
+        newDate = new Date();
+        break;
+    }
+    setDate(newDate);
   };
 
-  const handleDateChange = (field, value) => {
-    console.log(`Updating ${field} to:`, value);
-    setNewEvent(prev => ({
-      ...prev,
-      [field]: new Date(value)
-    }));
+  const getCurrentViewLabel = () => {
+    const currentView = views.find(v => v.id === view);
+    return currentView ? currentView.label : 'Day';
   };
 
   return (
-    <div className="p-4">
-      {/* Header */}
-      <div className="flex justify-between items-center mb-4">
-        <button onClick={goPrev} className="px-4 py-2 bg-gray-200 rounded">⬅ Prev</button>
-        <h2 className="text-xl font-bold">{moment(date).format("MMMM YYYY")}</h2>
-        <button onClick={goNext} className="px-4 py-2 bg-gray-200 rounded">Next ➡</button>
-      </div>
+    <Card className="w-full max-w-[1200px] mx-auto shadow-lg">
+      <CardContent className="p-0">
+        <div className="flex flex-col">
+          {/* Header with Navigation and Tabs */}
+          <div className="flex items-center border-b border-gray-200 px-6 py-4">
+            {/* Left side - Navigation and Date */}
+            <div className="flex items-center space-x-8">
+              <div className="flex items-center gap-2">
+                <Button variant="outline" size="icon" onClick={() => handleNavigate('PREV')}>
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+                <Button variant="outline" size="icon" onClick={() => handleNavigate('NEXT')}>
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+              <Button variant="outline" onClick={() => handleNavigate('TODAY')}>Today</Button>
+              <div className="flex flex-col">
+                <span className="text-lg font-semibold">{moment(date).format("MMMM YYYY")}</span>
+                <span className="text-sm text-muted-foreground">Week {moment(date).week()}</span>
+              </div>
+            </div>
 
-      {/* View Filters and Add Event Button */}
-      <div className="flex justify-between mb-4">
-        <div className="flex space-x-2">
-          {["day", "week", "month", "year"].map((v) => (
-            <button
-              key={v}
-              onClick={() => setView(v === "year" ? Views.MONTH : Views[v.toUpperCase()])}
-              className={`px-4 py-2 rounded ${view === Views[v.toUpperCase()] ? "bg-blue-500 text-white" : "bg-gray-200"}`}
-            >
-              {v.charAt(0).toUpperCase() + v.slice(1)}
-            </button>
-          ))}
-        </div>
-        <button
-          onClick={() => {
-            console.log("Opening modal");
-            setShowModal(true);
-          }}
-          className="px-4 py-2 bg-green-500 text-white rounded"
-        >
-          Add Event
-        </button>
-      </div>
-
-      {/* Calendar */}
-      <Calendar
-        localizer={localizer}
-        events={events}
-        startAccessor="start"
-        endAccessor="end"
-        date={date}
-        view={view}
-        onView={(v) => setView(v)}
-        onNavigate={(newDate) => setDate(newDate)}
-        style={{ height: 500 }}
-        onSelectSlot={(slotInfo) => {
-          console.log("Selected slot:", slotInfo);
-          setNewEvent(prev => ({
-            ...prev,
-            start: slotInfo.start,
-            end: slotInfo.end
-          }));
-          setShowModal(true);
-        }}
-        selectable={true}
-      />
-
-      {/* Add Event Modal */}
-      {showModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-          <div className="bg-white p-6 rounded-lg w-96">
-            <h3 className="text-xl font-bold mb-4">Add New Event</h3>
-            <form onSubmit={handleAddEvent}>
-              <div className="mb-4">
-                <label className="block text-sm font-medium mb-1">Event Title</label>
-                <input
-                  type="text"
-                  value={newEvent.title}
-                  onChange={(e) => setNewEvent({ ...newEvent, title: e.target.value })}
-                  className="w-full px-3 py-2 border rounded"
-                  required
-                />
-              </div>
-              <div className="mb-4">
-                <label className="block text-sm font-medium mb-1">Start Date & Time</label>
-                <input
-                  type="datetime-local"
-                  value={moment(newEvent.start).format("YYYY-MM-DDTHH:mm")}
-                  onChange={(e) => handleDateChange("start", e.target.value)}
-                  className="w-full px-3 py-2 border rounded"
-                  required
-                />
-              </div>
-              <div className="mb-4">
-                <label className="block text-sm font-medium mb-1">End Date & Time</label>
-                <input
-                  type="datetime-local"
-                  value={moment(newEvent.end).format("YYYY-MM-DDTHH:mm")}
-                  onChange={(e) => handleDateChange("end", e.target.value)}
-                  className="w-full px-3 py-2 border rounded"
-                  required
-                />
-              </div>
-              <div className="mb-4">
-                <label className="flex items-center">
-                  <input
-                    type="checkbox"
-                    checked={newEvent.allDay}
-                    onChange={(e) => setNewEvent({ ...newEvent, allDay: e.target.checked })}
-                    className="mr-2"
-                  />
-                  <span className="text-sm font-medium">All Day Event</span>
-                </label>
-              </div>
-              <div className="flex justify-end space-x-2">
+            {/* Right side - View Tabs */}
+            <div className="flex ml-auto">
+              {views.map((v) => (
                 <button
-                  type="button"
-                  onClick={() => setShowModal(false)}
-                  className="px-4 py-2 bg-gray-200 rounded"
+                  key={v.id}
+                  onClick={() => setView(v.id)}
+                  className={`px-6 py-2 text-center font-medium text-sm transition-colors
+                    ${view === v.id 
+                      ? 'border-b-2 border-primary text-primary bg-primary/5' 
+                      : 'text-muted-foreground hover:text-primary hover:bg-gray-50'
+                    }`}
                 >
-                  Cancel
+                  {v.label}
                 </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-blue-500 text-white rounded"
-                >
-                  Add Event
-                </button>
-              </div>
-            </form>
+              ))}
+            </div>
+          </div>
+
+          {/* View Display */}
+          <div className="flex items-center justify-center h-[600px] text-3xl font-semibold text-muted-foreground">
+            {getCurrentViewLabel()} View
           </div>
         </div>
-      )}
-    </div>
+      </CardContent>
+    </Card>
   );
 };
 
