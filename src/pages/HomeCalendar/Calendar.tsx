@@ -23,6 +23,7 @@ interface CalendarEvent {
 
 interface TimeIndicator {
   top: number;
+  left: number;
   time: string;
   visible: boolean;
 }
@@ -94,10 +95,12 @@ const MyCalendar = () => {
 
   const [timeIndicator, setTimeIndicator] = useState<TimeIndicator>({
     top: 0,
+    left: 0,
     time: '',
     visible: false
   });
   const calendarRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const addTimeDataAttributes = useCallback(() => {
     const timeSlots = document.querySelectorAll('.rbc-timeslot-group');
@@ -114,7 +117,7 @@ const MyCalendar = () => {
   }, [date]);
 
   const handleMouseMove = useCallback((e: Event) => {
-    if (!calendarRef.current) return;
+    if (!calendarRef.current || !containerRef.current) return;
     const mouseEvent = e as MouseEvent;
 
     const calendar = calendarRef.current;
@@ -122,8 +125,12 @@ const MyCalendar = () => {
     if (!timeContent) return;
 
     const rect = timeContent.getBoundingClientRect();
+    const containerRect = containerRef.current.getBoundingClientRect();
+    
+    // Calculate relative position within the calendar
     const relativeY = mouseEvent.clientY - rect.top;
-    const totalMinutes = (relativeY / rect.height) * (24 * 60);
+    const totalHeight = rect.height;
+    const totalMinutes = (relativeY / totalHeight) * (24 * 60);
     
     const hours = Math.floor(totalMinutes / 60);
     const minutes = Math.floor(totalMinutes % 60);
@@ -133,9 +140,11 @@ const MyCalendar = () => {
       'HH:mm'
     );
 
+    // Check if mouse is within the calendar content area
     if (relativeY >= 0 && relativeY <= rect.height) {
       setTimeIndicator({
-        top: relativeY,
+        top: mouseEvent.clientY,
+        left: containerRect.left,
         time,
         visible: true
       });
@@ -270,13 +279,13 @@ const MyCalendar = () => {
 
               {/* Calendar Content */}
               <div className="p-6 bg-white rounded-b-xl">
-                <div className="h-[700px]" ref={calendarRef}>
+                <div className="h-[700px]" ref={containerRef}>
                   {selectedView === 'day' ? (
                     <div className={styles.dayViewContainer}>
                       <div className={styles.calendarSection}>
                         <div className={styles.columnHeader}>Calendar</div>
                         <div className={styles.columnContent}>
-                          <div className={styles.calendar}>
+                          <div className={styles.calendar} ref={calendarRef}>
                             <BigCalendar
                               localizer={localizer}
                               events={events}
