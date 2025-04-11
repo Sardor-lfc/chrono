@@ -1,22 +1,34 @@
 "use client";
 
 import { useState } from "react";
-import { Views } from "react-big-calendar";
+import { Calendar, Views } from "react-big-calendar";
+import { momentLocalizer } from "react-big-calendar";
 import moment from "moment";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import "react-big-calendar/lib/css/react-big-calendar.css";
+
+const localizer = momentLocalizer(moment);
 
 const MyCalendar = () => {
   const views = [
-    { id: Views.DAY, label: 'Day' },
-    { id: Views.WEEK, label: 'Week' },
-    { id: Views.MONTH, label: 'Month' },
-    { id: Views.YEAR, label: 'Year' }
+    { id: 'day', label: 'Day' },
+    { id: 'week', label: 'Week' },
+    { id: 'month', label: 'Month' },
+    { id: 'year', label: 'Year' }
   ];
 
-  const [view, setView] = useState(views[0].id);
+  const [selectedView, setSelectedView] = useState('day');
   const [date, setDate] = useState(new Date());
+  
+  const events = [
+    {
+      title: 'Event Title',
+      start: new Date(2024, 2, 20, 10, 0), // Year, Month (0-based), Day, Hour, Minute
+      end: new Date(2024, 2, 20, 11, 0),
+    }
+  ];
 
   const handleNavigate = (action) => {
     let newDate = new Date(date);
@@ -35,7 +47,7 @@ const MyCalendar = () => {
   };
 
   const getCurrentViewLabel = () => {
-    const currentView = views.find(v => v.id === view);
+    const currentView = views.find(v => v.id === selectedView);
     return currentView ? currentView.label : 'Day';
   };
 
@@ -67,9 +79,9 @@ const MyCalendar = () => {
               {views.map((v) => (
                 <button
                   key={v.id}
-                  onClick={() => setView(v.id)}
+                  onClick={() => setSelectedView(v.id)}
                   className={`px-6 py-2 text-center font-medium text-sm transition-colors
-                    ${view === v.id 
+                    ${selectedView === v.id 
                       ? 'border-b-2 border-primary text-primary bg-primary/5' 
                       : 'text-muted-foreground hover:text-primary hover:bg-gray-50'
                     }`}
@@ -80,9 +92,24 @@ const MyCalendar = () => {
             </div>
           </div>
 
-          {/* View Display */}
-          <div className="flex items-center justify-center h-[600px] text-3xl font-semibold text-muted-foreground">
-            {getCurrentViewLabel()} View
+          {/* Content Area */}
+          <div className="h-[600px] p-4">
+            {selectedView === 'day' ? (
+              <Calendar
+                localizer={localizer}
+                events={events}
+                startAccessor="start"
+                endAccessor="end"
+                view={Views.DAY}
+                views={[Views.DAY]}
+                date={date}
+                onNavigate={(date) => setDate(date)}
+              />
+            ) : (
+              <div className="flex items-center justify-center h-full text-3xl font-semibold text-primary">
+                {getCurrentViewLabel()} View
+              </div>
+            )}
           </div>
         </div>
       </CardContent>
