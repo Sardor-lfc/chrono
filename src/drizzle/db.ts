@@ -5,7 +5,7 @@ import * as schema from "./schema";
 
 // Create PostgreSQL client using connection string directly
 const pool = new Pool({
-  connectionString: env.DATABASE_URL,
+  connectionString: `postgresql://${env.DB_USER}:${env.DB_PASSWORD}@${env.DB_HOST}/${env.DB_NAME}`,
   ssl: {
     // This allows connecting to databases with self-signed certificates
     // Only use this in development or if you trust the connection
