@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { Calendar as BigCalendar, Views } from "react-big-calendar";
+import { Calendar as BigCalendar, View, Views } from "react-big-calendar";
 import { format, addMinutes, startOfDay, set, addHours, parse } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -839,13 +839,13 @@ const PlanScheduleForm = ({ onClose, onSubmit }: {
 
 const MyCalendar = () => {
   const views = [
-    { id: 'day', label: 'Day' },
-    { id: 'week', label: 'Week' },
-    { id: 'month', label: 'Month' },
-    { id: 'year', label: 'Year' }
+    { id: Views.DAY, label: 'Day' },
+    { id: Views.WEEK, label: 'Week' },
+    { id: Views.MONTH, label: 'Month' },
+    { id: Views.AGENDA, label: 'Agenda' }
   ];
 
-  const [selectedView, setSelectedView] = useState('day');
+  const [selectedView, setSelectedView] = useState<View>(Views.DAY);
   const [date, setDate] = useState(new Date());
   
   const events = [
@@ -1013,6 +1013,41 @@ const MyCalendar = () => {
     console.log('Clearing schedule');
   };
 
+  const renderCalendarContent = () => {
+    return (
+      <div className={styles.calendar} ref={calendarRef}>
+        <BigCalendar
+          localizer={localizer}
+          events={events}
+          startAccessor="start"
+          endAccessor="end"
+          view={selectedView}
+          views={[Views.DAY, Views.WEEK, Views.MONTH, Views.AGENDA]}
+          date={date}
+          onNavigate={(newDate: Date) => setDate(newDate)}
+          onView={setSelectedView}
+          step={15}
+          timeslots={4}
+          toolbar={false}
+        />
+        {selectedView === Views.DAY && timeIndicator.visible && (
+          <>
+            <div 
+              className={styles.timeIndicator}
+              style={{ top: timeIndicator.top }}
+            >
+              {timeIndicator.time}
+            </div>
+            <div 
+              className={styles.timeIndicatorLine}
+              style={{ top: timeIndicator.top }}
+            />
+          </>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-[1400px] mx-auto">
@@ -1086,40 +1121,12 @@ const MyCalendar = () => {
               {/* Calendar Content */}
               <div className="p-6 bg-white rounded-b-xl">
                 <div className="h-[700px]" ref={containerRef}>
-                  {selectedView === 'day' ? (
+                  {selectedView === Views.DAY ? (
                     <div className={styles.dayViewContainer}>
                       <div className={styles.calendarSection}>
                         <div className={styles.columnHeader}>Calendar</div>
                         <div className={styles.columnContent}>
-                          <div className={styles.calendar} ref={calendarRef}>
-                            <BigCalendar
-                              localizer={localizer}
-                              events={events}
-                              startAccessor="start"
-                              endAccessor="end"
-                              view={Views.DAY}
-                              views={[Views.DAY]}
-                              date={date}
-                              onNavigate={(newDate: Date) => setDate(newDate)}
-                              step={15}
-                              timeslots={4}
-                              toolbar={false}
-                            />
-                            {timeIndicator.visible && (
-                              <>
-                                <div 
-                                  className={styles.timeIndicator}
-                                  style={{ top: timeIndicator.top }}
-                                >
-                                  {timeIndicator.time}
-                                </div>
-                                <div 
-                                  className={styles.timeIndicatorLine}
-                                  style={{ top: timeIndicator.top }}
-                                />
-                              </>
-                            )}
-                          </div>
+                          {renderCalendarContent()}
                         </div>
                       </div>
                       <DayColumn 
@@ -1145,15 +1152,8 @@ const MyCalendar = () => {
                       />
                     </div>
                   ) : (
-                    <div className="flex items-center justify-center h-full">
-                      <div className="text-center">
-                        <h3 className="text-2xl font-semibold text-gray-900">
-                          {views.find(v => v.id === selectedView)?.label} View
-                        </h3>
-                        <p className="mt-2 text-gray-500">
-                          This view is coming soon
-                        </p>
-                      </div>
+                    <div className={styles.calendar} ref={calendarRef}>
+                      {renderCalendarContent()}
                     </div>
                   )}
                 </div>
