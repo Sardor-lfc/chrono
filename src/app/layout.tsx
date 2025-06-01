@@ -111,7 +111,7 @@ export default async function RootLayout({
                   </nav>
                 </SheetContent>
               </Sheet>
-              <Link href="/" className="flex items-center gap-2">
+              <Link href="/Home" className="flex items-center gap-2">
                 <span className="text-xl font-bold">Dashboard</span>
               </Link>
             </div>
