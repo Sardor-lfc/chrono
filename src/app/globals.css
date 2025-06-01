@@ -2,6 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Rest of your global styles */
+
 @layer base {
   :root {
     --background: 0 0% 100%;
@@ -112,4 +114,108 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* Calendar Styles */
+.rbc-calendar {
+  height: 100% !important;
+}
+
+.rbc-toolbar {
+  display: none;
+}
+
+.rbc-event {
+  @apply bg-blue-600 border-none rounded-md px-2 py-1 my-px shadow-sm transition-all duration-200;
+}
+
+.rbc-event:hover {
+  @apply transform scale-[1.02] shadow-md;
+}
+
+.rbc-event.rbc-selected {
+  @apply bg-blue-700;
+}
+
+.rbc-today {
+  @apply bg-blue-50;
+}
+
+.rbc-header {
+  @apply py-3 font-semibold text-gray-900 border-b border-gray-200;
+}
+
+.rbc-header:first-child {
+  @apply rounded-tl-lg;
+}
+
+.rbc-header:last-child {
+  @apply rounded-tr-lg;
+}
+
+.rbc-time-header {
+  @apply rounded-t-lg border-gray-200;
+}
+
+.rbc-time-content,
+.rbc-time-header-content,
+.rbc-timeslot-group {
+  @apply border-gray-200;
+}
+
+.rbc-time-slot {
+  @apply relative cursor-pointer;
+}
+
+.rbc-time-slot:hover {
+  @apply bg-blue-50/50;
+}
+
+.rbc-time-slot:hover::after {
+  content: attr(data-time);
+  @apply fixed bg-black/80 text-white px-2 py-1 rounded text-xs z-50 pointer-events-none translate-x-2.5 -translate-y-1/2 shadow-sm;
+}
+
+.rbc-event-content {
+  @apply text-white font-medium text-sm;
+}
+
+.rbc-event-label {
+  @apply text-xs font-medium mb-1;
+}
+
+.rbc-time-view {
+  @apply border border-gray-200 rounded-lg shadow-sm;
+}
+
+.rbc-time-gutter .rbc-timeslot-group {
+  @apply border-r border-gray-200;
+}
+
+.rbc-allday-cell {
+  display: none;
+}
+
+.rbc-current-time-indicator {
+  @apply bg-blue-500;
+  height: 2px;
+}
+
+.rbc-time-column {
+  border-left: none !important;
+}
+
+.rbc-timeslot-group {
+  min-height: 80px !important;
+}
+
+.rbc-time-content,
+.rbc-time-header-content {
+  border-left: none !important;
+}
+
+.rbc-month-view,
+.rbc-agenda-view,
+.rbc-week-view {
+  @apply h-full border border-gray-200 rounded-lg bg-white;
 }
