@@ -6,108 +6,134 @@ import { Pie } from 'react-chartjs-2';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
-// <block:setup:1>
+// Enhanced data with modern color palette
 const data = {
   labels: [
-    'Focus',
+    'Deep Focus',
     'Meetings',
-	'Breaks',
-	'Other'
+    'Breaks',
+    'Other'
   ],
   datasets: [{
     label: 'Time Distribution',
     data: [300, 50, 100, 100],
     backgroundColor: [
-      'hsl(346, 84%, 61%)', // primary/red
-      'hsl(217, 91%, 60%)', // blue
-      'hsl(47, 96%, 67%)',  // yellow
-      'hsl(215, 16%, 47%)'  // gray
+      'rgb(59, 130, 246)', // Blue-500
+      'rgb(16, 185, 129)', // Emerald-500
+      'rgb(245, 158, 11)', // Amber-500
+      'rgb(139, 92, 246)'  // Violet-500
     ],
     borderColor: [
-      'hsl(0, 0%, 100%)',
-      'hsl(0, 0%, 100%)',
-      'hsl(0, 0%, 100%)',
-      'hsl(0, 0%, 100%)'
+      'rgb(255, 255, 255)',
+      'rgb(255, 255, 255)',
+      'rgb(255, 255, 255)',
+      'rgb(255, 255, 255)'
     ],
-    borderWidth: 1,
-    hoverOffset: 4
+    borderWidth: 3,
+    hoverOffset: 8,
+    cutout: '40%'
   }]
 };
-// </block:setup>
-
-// <block:config:0>
-const config = {
-  type: 'pie',
-  data: data,
-};
-// </block:config>
 
 export default function PieChart() {
-	// Calculate total for percentages
-	const total = data.datasets[0].data.reduce((sum, value) => sum + value, 0);
-	
-	return (
-		<div className="h-full flex flex-col p-5 space-y-4">
-			<div className="space-y-1.5">
-				<h3 className="text-2xl font-semibold tracking-tight">Focus Summary</h3>
-				<p className="text-sm text-muted-foreground">Today's productivity breakdown</p>
-			</div>
+  // Calculate total for percentages
+  const total = data.datasets[0].data.reduce((sum, value) => sum + value, 0);
+  
+  return (
+    <div className="h-full flex flex-col space-y-6">
+      {/* Stats Overview */}
+      <div className="grid grid-cols-2 gap-4">
+        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-4 border border-blue-200">
+          <div className="text-2xl font-bold text-blue-700">9.2h</div>
+          <div className="text-blue-600 text-sm font-medium">Total Time</div>
+        </div>
+        <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-xl p-4 border border-emerald-200">
+          <div className="text-2xl font-bold text-emerald-700">85%</div>
+          <div className="text-emerald-600 text-sm font-medium">Efficiency</div>
+        </div>
+      </div>
 
-			<div className="flex-grow flex items-center justify-center my-2">
-				<div className="w-full max-w-[250px]">
-					<Pie 
-						data={data} 
-						options={{ 
-							responsive: true, 
-							maintainAspectRatio: true,
-							plugins: {
-								legend: {
-									position: 'bottom',
-									labels: {
-										boxWidth: 12,
-										padding: 12,
-										font: {
-											size: 11
-										}
-									}
-								},
-								tooltip: {
-									callbacks: {
-										label: (context) => {
-											const value = context.raw as number;
-											const percentage = ((value / total) * 100).toFixed(0);
-											return `${context.label}: ${percentage}%`;
-										}
-									}
-								}
-							}
-						}} 
-					/>
-				</div>
-			</div>
+      {/* Chart Section */}
+      <div className="flex-1 flex flex-col items-center justify-center space-y-6">
+        <div className="relative w-full max-w-[280px] aspect-square">
+          <Pie 
+            data={data} 
+            options={{ 
+              responsive: true, 
+              maintainAspectRatio: true,
+              plugins: {
+                legend: {
+                  display: false
+                },
+                tooltip: {
+                  backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                  titleColor: '#1f2937',
+                  bodyColor: '#1f2937',
+                  borderColor: '#e5e7eb',
+                  borderWidth: 1,
+                  cornerRadius: 12,
+                  displayColors: true,
+                  callbacks: {
+                    label: (context) => {
+                      const value = context.raw as number;
+                      const hours = (value / 60).toFixed(1);
+                      const percentage = ((value / total) * 100).toFixed(0);
+                      return `${context.label}: ${hours}h (${percentage}%)`;
+                    }
+                  }
+                }
+              },
+              elements: {
+                arc: {
+                  borderRadius: 8
+                }
+              }
+            }} 
+          />
+          {/* Center Label */}
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="text-center">
+              <div className="text-3xl font-bold text-gray-900">5.0h</div>
+              <div className="text-gray-500 text-sm font-medium">Focus Time</div>
+            </div>
+          </div>
+        </div>
 
-			<div className="space-y-3 mt-auto">
-				<h4 className="text-sm font-medium border-b pb-1">Time Distribution</h4>
-				<div className="grid grid-cols-2 gap-2">
-					{data.labels.map((label, index) => (
-						<div 
-							key={label} 
-							className="flex items-center justify-between p-2 rounded-md bg-muted/50"
-						>
-							<div className="flex items-center gap-2">
-								<div 
-									className="w-3 h-3 rounded-full" 
-									style={{ backgroundColor: data.datasets[0].backgroundColor[index] }}
-								></div>
-								<span className="text-sm font-medium">{label}</span>
-							</div>
-							<span className="text-sm text-muted-foreground">
-								{Math.round((data.datasets[0].data[index] / total) * 100)}%
-							</span>
-						</div>
-					))}
-				</div>
-			</div>
-		</div>
-	);
+        {/* Legend */}
+        <div className="w-full space-y-3">
+          {data.labels.map((label, index) => {
+            const value = data.datasets[0].data[index];
+            const hours = (value / 60).toFixed(1);
+            const percentage = Math.round((value / total) * 100);
+            
+            return (
+              <div 
+                key={label} 
+                className="flex items-center justify-between p-3 rounded-xl bg-gray-50/80 hover:bg-gray-100/80 transition-colors duration-200"
+              >
+                <div className="flex items-center gap-3">
+                  <div 
+                    className="w-4 h-4 rounded-full shadow-sm" 
+                    style={{ backgroundColor: data.datasets[0].backgroundColor[index] }}
+                  ></div>
+                  <span className="font-medium text-gray-900">{label}</span>
+                </div>
+                <div className="text-right">
+                  <div className="font-semibold text-gray-900">{hours}h</div>
+                  <div className="text-xs text-gray-500">{percentage}%</div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Bottom Action */}
+      <div className="pt-4 border-t border-gray-100">
+        <button className="w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-medium py-3 px-4 rounded-xl transition-all duration-200 shadow-md hover:shadow-lg">
+          View Detailed Report
+        </button>
+      </div>
+    </div>
+  );
 }

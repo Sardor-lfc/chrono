@@ -11,7 +11,9 @@ import {
   Calendar as CalendarIcon,
   MoreVertical,
   Plus,
-  X 
+  X,
+  Clock,
+  Filter
 } from "lucide-react";
 import { localizer } from "@/lib/localizer";
 import "react-big-calendar/lib/css/react-big-calendar.css";
@@ -170,38 +172,51 @@ const DayColumn = ({
   };
 
   return (
-    <div className="border-r border-gray-200 h-full flex flex-col min-w-[250px] last:border-r-0">
-      <div className="px-4 py-3 bg-gray-50 border-b border-gray-200 font-semibold text-gray-900 text-sm flex items-center justify-between">
-        {title}
-        {showMoreIcon && (
-          <div className="relative">
-            <MoreVertical 
-              className="cursor-pointer opacity-60 hover:opacity-100 transition-opacity" 
-              size={18}
-              onClick={() => setShowPopup(!showPopup)}
-            />
-            {showPopup && (
-              <div className="absolute top-full right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg z-50 min-w-[160px]">
-                {getMenuItems().map((item, index) => (
-                  <div 
-                    key={item.label}
-                    className="px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2 cursor-pointer first:rounded-t-lg last:rounded-b-lg"
-                    onClick={() => {
-                      setShowPopup(false);
-                      item.onClick?.();
-                    }}
-                  >
-                    <item.icon size={16} />
-                    {item.label}
-                  </div>
-                ))}
-              </div>
-            )}
+    <div className="border-r border-gray-100 h-full flex flex-col min-w-[280px] last:border-r-0 bg-white/50">
+      <div className="px-6 py-4 bg-gradient-to-r from-gray-50 to-white border-b border-gray-100">
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="font-semibold text-gray-900 text-lg">{title}</h3>
+            <p className="text-gray-500 text-sm mt-0.5">Manage your {title.toLowerCase()}</p>
           </div>
-        )}
+          {showMoreIcon && (
+            <div className="relative">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-8 w-8 p-0 hover:bg-gray-100"
+                onClick={() => setShowPopup(!showPopup)}
+              >
+                <MoreVertical className="h-4 w-4 text-gray-500" />
+              </Button>
+              {showPopup && (
+                <div className="absolute top-full right-0 mt-2 bg-white border border-gray-200 rounded-xl shadow-lg z-50 min-w-[200px] overflow-hidden">
+                  {getMenuItems().map((item, index) => (
+                    <button 
+                      key={item.label}
+                      className="w-full px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition-colors first:rounded-t-xl last:rounded-b-xl border-b border-gray-50 last:border-b-0"
+                      onClick={() => {
+                        setShowPopup(false);
+                        item.onClick?.();
+                      }}
+                    >
+                      <item.icon size={16} className="text-gray-400" />
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </div>
-      <div className="flex-1 overflow-y-auto relative">
-        {/* Content will be added here */}
+      <div className="flex-1 overflow-y-auto p-4">
+        <div className="space-y-3">
+          <div className="text-center py-8 text-gray-400">
+            <Clock className="h-8 w-8 mx-auto mb-2 opacity-50" />
+            <p className="text-sm">No {title.toLowerCase()} scheduled</p>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -243,39 +258,42 @@ const ActivityForm = ({ onClose, onSubmit }: {
 
   return (
     <>
-      <div className="fixed inset-0 bg-black bg-opacity-50 z-40" onClick={onClose} />
-      <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white p-6 rounded-xl shadow-2xl z-50 w-[400px]">
-        <div className="flex justify-between items-center mb-5">
-          <h2 className="text-lg font-semibold text-gray-900">Add Activity</h2>
-          <button onClick={onClose} className="bg-transparent border-none cursor-pointer">
-            <X size={20} />
-          </button>
+      <div className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40" onClick={onClose} />
+      <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white/95 backdrop-blur-sm p-8 rounded-2xl shadow-2xl z-50 w-[420px] border border-white/20">
+        <div className="flex justify-between items-center mb-6">
+          <div>
+            <h2 className="text-xl font-semibold text-gray-900">Add Activity</h2>
+            <p className="text-gray-500 text-sm mt-1">Schedule a new activity</p>
+          </div>
+          <Button variant="ghost" size="sm" onClick={onClose} className="h-8 w-8 p-0">
+            <X size={18} />
+          </Button>
         </div>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="space-y-2">
             <label className="text-sm font-medium text-gray-700">Start Time</label>
             <input
               type="time"
-              className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+              className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80"
               value={formData.startTime}
               onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
               required
             />
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="space-y-2">
             <label className="text-sm font-medium text-gray-700">End Time</label>
             <input
               type="time"
-              className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+              className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80"
               value={formData.endTime}
               onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
               required
             />
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="space-y-2">
             <label className="text-sm font-medium text-gray-700">Category</label>
             <select
-              className="px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+              className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm bg-white/80 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               value={formData.category}
               onChange={(e) => setFormData({ ...formData, category: e.target.value })}
               required
@@ -285,15 +303,16 @@ const ActivityForm = ({ onClose, onSubmit }: {
               ))}
             </select>
           </div>
-          <div className="flex justify-end gap-2 mt-2">
+          <div className="flex justify-end gap-3 pt-4">
             <Button 
               variant="outline" 
               type="button"
               onClick={onClose}
+              className="rounded-xl"
             >
               Cancel
             </Button>
-            <Button type="submit">
+            <Button type="submit" className="bg-blue-600 hover:bg-blue-700 rounded-xl">
               Add Activity
             </Button>
           </div>
@@ -845,9 +864,14 @@ const MyCalendar = () => {
   
   const events = [
     {
-      title: 'Event Title',
+      title: 'Team Meeting',
       start: new Date(2024, 2, 20, 10, 0),
       end: new Date(2024, 2, 20, 11, 0),
+    },
+    {
+      title: 'Project Review',
+      start: new Date(2024, 2, 20, 14, 0),
+      end: new Date(2024, 2, 20, 15, 30),
     }
   ];
 
@@ -860,12 +884,6 @@ const MyCalendar = () => {
   const calendarRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [showActivityForm, setShowActivityForm] = useState(false);
-  const [showProjectEntryForm, setShowProjectEntryForm] = useState(false);
-  const [showClientEntryForm, setShowClientEntryForm] = useState(false);
-  const [showTaskEntryForm, setShowTaskEntryForm] = useState(false);
-  const [showSessionForm, setShowSessionForm] = useState(false);
-  const [showPlannedSessionForm, setShowPlannedSessionForm] = useState(false);
-  const [showPlanScheduleForm, setShowPlanScheduleForm] = useState(false);
 
   const addTimeDataAttributes = useCallback(() => {
     const timeSlots = document.querySelectorAll('.rbc-timeslot-group');
@@ -880,82 +898,6 @@ const MyCalendar = () => {
       });
     });
   }, [date]);
-
-  const handleMouseMove = useCallback((e: Event) => {
-    if (!calendarRef.current || !containerRef.current) return;
-    const mouseEvent = e as MouseEvent;
-
-    const calendar = calendarRef.current;
-    const timeContent = calendar.querySelector('.rbc-time-content');
-    if (!timeContent) return;
-
-    const rect = timeContent.getBoundingClientRect();
-    const containerRect = containerRef.current.getBoundingClientRect();
-    
-    // Calculate relative position within the calendar
-    const relativeY = mouseEvent.clientY - rect.top;
-    const totalHeight = rect.height;
-    const totalMinutes = (relativeY / totalHeight) * (24 * 60);
-    
-    const hours = Math.floor(totalMinutes / 60);
-    const minutes = Math.floor(totalMinutes % 60);
-    
-    const time = format(
-      set(new Date(), { hours, minutes, seconds: 0, milliseconds: 0 }),
-      'HH:mm'
-    );
-
-    // Check if mouse is within the calendar content area
-    if (relativeY >= 0 && relativeY <= rect.height) {
-      setTimeIndicator({
-        top: mouseEvent.clientY,
-        left: containerRect.left,
-        time,
-        visible: true
-      });
-    } else {
-      setTimeIndicator(prev => ({ ...prev, visible: false }));
-    }
-  }, []);
-
-  const handleMouseLeave = useCallback(() => {
-    setTimeIndicator(prev => ({ ...prev, visible: false }));
-  }, []);
-
-  useEffect(() => {
-    // Initial application
-    const timer = setTimeout(addTimeDataAttributes, 100);
-
-    // Add event listener for calendar updates
-    const calendar = document.querySelector('.rbc-calendar');
-    if (calendar) {
-      const observer = new MutationObserver(addTimeDataAttributes);
-      observer.observe(calendar, { 
-        childList: true, 
-        subtree: true 
-      });
-
-      return () => {
-        clearTimeout(timer);
-        observer.disconnect();
-      };
-    }
-
-    return () => clearTimeout(timer);
-  }, [date, selectedView, addTimeDataAttributes]);
-
-  useEffect(() => {
-    const calendar = calendarRef.current?.querySelector('.rbc-time-content');
-    if (calendar) {
-      calendar.addEventListener('mousemove', handleMouseMove);
-      calendar.addEventListener('mouseleave', handleMouseLeave);
-
-      return () => {
-        calendar.removeEventListener('mousemove', handleMouseMove);
-        calendar.removeEventListener('mouseleave', handleMouseLeave);
-      };
-    }
-  }, [handleMouseMove, handleMouseLeave]);
 
   const handleNavigate = (action: 'PREV' | 'NEXT' | 'TODAY') => {
     const newDate = new Date(date);
@@ -976,41 +918,9 @@ const MyCalendar = () => {
     console.log('New activity:', data);
   };
 
-  const handleAddProjectEntry = (data: EntryFormData) => {
-    console.log('New project entry:', data);
-  };
-
-  const handleAddClientEntry = (data: ClientEntryFormData) => {
-    console.log('New client entry:', data);
-  };
-
-  const handleAddTaskEntry = (data: TaskEntryFormData) => {
-    console.log('New task entry:', data);
-  };
-
-  const handleAddSession = (data: SessionFormData) => {
-    console.log('New session:', data);
-  };
-
-  const handleAddPlannedSession = (data: PlannedSessionFormData) => {
-    console.log('New planned session:', data);
-  };
-
-  const handleAddPlanSchedule = (data: PlanScheduleFormData) => {
-    console.log('New plan schedule:', data);
-  };
-
-  const handleRefreshSchedule = () => {
-    console.log('Refreshing schedule');
-  };
-
-  const handleClearSchedule = () => {
-    console.log('Clearing schedule');
-  };
-
   const renderCalendarContent = () => {
     return (
-      <div className="w-full h-full font-inherit relative" ref={calendarRef}>
+      <div className="w-full h-full relative rounded-xl overflow-hidden" ref={calendarRef}>
         <BigCalendar
           localizer={localizer}
           events={events}
@@ -1024,17 +934,18 @@ const MyCalendar = () => {
           step={15}
           timeslots={4}
           toolbar={false}
+          className="modern-calendar"
         />
         {selectedView === Views.DAY && timeIndicator.visible && (
           <>
             <div 
-              className="absolute right-full transform -translate-y-1/2 bg-white text-gray-700 px-2 py-1 rounded text-xs font-medium pointer-events-none whitespace-nowrap shadow-sm z-50"
+              className="absolute right-full transform -translate-y-1/2 bg-gray-900 text-white px-3 py-1.5 rounded-lg text-xs font-medium pointer-events-none whitespace-nowrap shadow-lg z-50"
               style={{ top: timeIndicator.top }}
             >
               {timeIndicator.time}
             </div>
             <div 
-              className="absolute left-0 right-0 h-0.5 bg-blue-500 transform -translate-y-1/2 pointer-events-none z-40"
+              className="absolute left-0 right-0 h-0.5 bg-blue-500 transform -translate-y-1/2 pointer-events-none z-40 shadow-sm"
               style={{ top: timeIndicator.top }}
             />
           </>
@@ -1043,160 +954,128 @@ const MyCalendar = () => {
     );
   };
 
+  useEffect(() => {
+    const timer = setTimeout(addTimeDataAttributes, 100);
+    const calendar = document.querySelector('.rbc-calendar');
+    if (calendar) {
+      const observer = new MutationObserver(addTimeDataAttributes);
+      observer.observe(calendar, { 
+        childList: true, 
+        subtree: true 
+      });
+      return () => {
+        clearTimeout(timer);
+        observer.disconnect();
+      };
+    }
+    return () => clearTimeout(timer);
+  }, [date, selectedView, addTimeDataAttributes]);
+
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-[1400px] mx-auto">
-        {/* Page Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Calendar</h1>
-          <p className="mt-2 text-sm text-gray-600">
-            Manage your schedule and events in one place
-          </p>
-        </div>
-
-        <Card className="backdrop-blur-sm bg-white/90 shadow-xl rounded-xl border-0">
-          <CardContent className="p-0">
+    <div className="h-full flex flex-col">
+      {/* Modern Header */}
+      <div className="bg-white/80 backdrop-blur-sm border-b border-gray-100 p-6">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          {/* Navigation Controls */}
+          <div className="flex items-center gap-4">
+            <Button 
+              variant="outline" 
+              size="sm"
+              className="bg-white/80 hover:bg-white border-gray-200 text-gray-700 hover:text-gray-900 rounded-xl"
+              onClick={() => handleNavigate('TODAY')}
+            >
+              <CalendarIcon className="h-4 w-4 mr-2" />
+              Today
+            </Button>
+            <div className="flex items-center gap-2">
+              <Button 
+                variant="outline" 
+                size="sm"
+                className="h-9 w-9 p-0 bg-white/80 hover:bg-white border-gray-200 rounded-xl"
+                onClick={() => handleNavigate('PREV')}
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <Button 
+                variant="outline" 
+                size="sm"
+                className="h-9 w-9 p-0 bg-white/80 hover:bg-white border-gray-200 rounded-xl"
+                onClick={() => handleNavigate('NEXT')}
+              >
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
             <div className="flex flex-col">
-              {/* Calendar Header */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-gray-100 p-6">
-                {/* Left side - Navigation */}
-                <div className="flex items-center space-x-6 mb-4 sm:mb-0">
-                  <Button 
-                    variant="outline" 
-                    className="bg-white hover:bg-gray-50 border-gray-200 text-gray-700 hover:text-gray-900 transition-colors"
-                    onClick={() => handleNavigate('TODAY')}
-                  >
-                    <CalendarIcon className="h-4 w-4 mr-2" />
-                    Today
-                  </Button>
-                  <div className="flex items-center space-x-3">
-                    <Button 
-                      variant="outline" 
-                      size="icon" 
-                      className="bg-white hover:bg-gray-50 border-gray-200"
-                      onClick={() => handleNavigate('PREV')}
-                    >
-                      <ChevronLeft className="h-4 w-4 text-gray-600" />
-                    </Button>
-                    <Button 
-                      variant="outline" 
-                      size="icon"
-                      className="bg-white hover:bg-gray-50 border-gray-200"
-                      onClick={() => handleNavigate('NEXT')}
-                    >
-                      <ChevronRight className="h-4 w-4 text-gray-600" />
-                    </Button>
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-xl font-semibold text-gray-900">{format(date, "MMMM yyyy")}</span>
-                    <span className="text-sm text-gray-500">Week {format(date, "w")}</span>
-                  </div>
-                </div>
+              <span className="text-xl font-semibold text-gray-900">
+                {format(date, "MMMM yyyy")}
+              </span>
+              <span className="text-sm text-gray-500">
+                {format(date, "EEEE, MMMM do")}
+              </span>
+            </div>
+          </div>
 
-                {/* Right side - View Tabs */}
-                <div className="inline-flex p-1 bg-gray-100/80 rounded-lg">
-                  {views.map((v) => (
-                    <button
-                      key={v.id}
-                      onClick={() => setSelectedView(v.id)}
-                      className={`
-                        px-4 py-2 text-sm font-medium rounded-md transition-all duration-200
-                        ${selectedView === v.id 
-                          ? 'bg-white text-gray-900 shadow-sm ring-1 ring-gray-900/5' 
-                          : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-                        }
-                      `}
-                    >
-                      {v.label}
-                    </button>
-                  ))}
+          {/* View Tabs */}
+          <div className="flex items-center gap-2">
+            <div className="bg-gray-100/80 rounded-xl p-1 flex">
+              {views.map((v) => (
+                <button
+                  key={v.id}
+                  onClick={() => setSelectedView(v.id)}
+                  className={`
+                    px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200
+                    ${selectedView === v.id 
+                      ? 'bg-white text-gray-900 shadow-sm' 
+                      : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
+                    }
+                  `}
+                >
+                  {v.label}
+                </button>
+              ))}
+            </div>
+            <Button 
+              variant="outline" 
+              size="sm"
+              className="ml-2 bg-white/80 hover:bg-white border-gray-200 rounded-xl"
+            >
+              <Filter className="h-4 w-4 mr-2" />
+              Filter
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Calendar Content */}
+      <div className="flex-1 p-6" ref={containerRef}>
+        <div className="h-full bg-white/60 backdrop-blur-sm rounded-2xl shadow-sm border border-white/40 overflow-hidden">
+          {selectedView === Views.DAY ? (
+            <div className="h-full flex">
+              <div className="flex-1 min-w-0">
+                <div className="h-full p-4">
+                  {renderCalendarContent()}
                 </div>
               </div>
-
-              {/* Calendar Content */}
-              <div className="p-6 bg-white rounded-b-xl">
-                <div className="h-[700px]" ref={containerRef}>
-                  {selectedView === Views.DAY ? (
-                    <div className="relative grid grid-cols-[repeat(4,minmax(250px,1fr))] h-full border border-gray-200 rounded-lg overflow-hidden overflow-x-auto">
-                      <div className="h-full relative border-r border-gray-200 min-w-[250px]">
-                        <div className="px-4 py-3 bg-gray-50 border-b border-gray-200 font-semibold text-gray-900 text-sm">Calendar</div>
-                        <div className="flex-1 overflow-y-auto relative">
-                          {renderCalendarContent()}
-                        </div>
-                      </div>
-                      <DayColumn 
-                        title="Activity" 
-                        showMoreIcon={true} 
-                        onAddActivity={() => setShowActivityForm(true)}
-                      />
-                      <DayColumn 
-                        title="Entries" 
-                        showMoreIcon={true}
-                        onAddProjectEntry={() => setShowProjectEntryForm(true)}
-                        onAddClientEntry={() => setShowClientEntryForm(true)}
-                        onAddTaskEntry={() => setShowTaskEntryForm(true)}
-                      />
-                      <DayColumn 
-                        title="Sessions" 
-                        showMoreIcon={true}
-                        onAddSession={() => setShowSessionForm(true)}
-                        onAddPlannedSession={() => setShowPlannedSessionForm(true)}
-                        onAddPlanSchedule={() => setShowPlanScheduleForm(true)}
-                        onRefreshSchedule={handleRefreshSchedule}
-                        onClearSchedule={handleClearSchedule}
-                      />
-                    </div>
-                  ) : (
-                    <div className="w-full h-full font-inherit relative" ref={calendarRef}>
-                      {renderCalendarContent()}
-                    </div>
-                  )}
-                </div>
+              <div className="w-[280px] border-l border-gray-100">
+                <DayColumn 
+                  title="Activity" 
+                  showMoreIcon={true} 
+                  onAddActivity={() => setShowActivityForm(true)}
+                />
               </div>
             </div>
-          </CardContent>
-        </Card>
+          ) : (
+            <div className="h-full p-4">
+              {renderCalendarContent()}
+            </div>
+          )}
+        </div>
       </div>
+
       {showActivityForm && (
         <ActivityForm
           onClose={() => setShowActivityForm(false)}
           onSubmit={handleAddActivity}
-        />
-      )}
-      {showProjectEntryForm && (
-        <ProjectEntryForm
-          onClose={() => setShowProjectEntryForm(false)}
-          onSubmit={handleAddProjectEntry}
-        />
-      )}
-      {showClientEntryForm && (
-        <ClientEntryForm
-          onClose={() => setShowClientEntryForm(false)}
-          onSubmit={handleAddClientEntry}
-        />
-      )}
-      {showTaskEntryForm && (
-        <TaskEntryForm
-          onClose={() => setShowTaskEntryForm(false)}
-          onSubmit={handleAddTaskEntry}
-        />
-      )}
-      {showSessionForm && (
-        <SessionForm
-          onClose={() => setShowSessionForm(false)}
-          onSubmit={handleAddSession}
-        />
-      )}
-      {showPlannedSessionForm && (
-        <PlannedSessionForm
-          onClose={() => setShowPlannedSessionForm(false)}
-          onSubmit={handleAddPlannedSession}
-        />
-      )}
-      {showPlanScheduleForm && (
-        <PlanScheduleForm
-          onClose={() => setShowPlanScheduleForm(false)}
-          onSubmit={handleAddPlanSchedule}
         />
       )}
     </div>

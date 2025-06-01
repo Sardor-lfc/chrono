@@ -59,106 +59,197 @@
   }
 }
 
-/* Calendar Styles */
-.rbc-calendar {
+/* Modern Calendar Styles */
+.modern-calendar {
   height: 100% !important;
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
 }
 
-.rbc-toolbar {
+.modern-calendar .rbc-toolbar {
   display: none;
 }
 
-.rbc-event {
-  @apply bg-blue-600 border-none rounded-md px-2 py-1 my-px shadow-sm transition-all duration-200;
+.modern-calendar .rbc-event {
+  @apply bg-gradient-to-r from-blue-500 to-blue-600 border-0 rounded-lg shadow-sm transition-all duration-200;
+  color: white;
+  font-weight: 500;
+  font-size: 0.875rem;
+  padding: 4px 8px;
+  margin: 1px 0;
 }
 
-.rbc-event:hover {
-  @apply transform scale-[1.02] shadow-md;
+.modern-calendar .rbc-event:hover {
+  @apply shadow-md transform scale-[1.02];
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
 }
 
-.rbc-event.rbc-selected {
-  @apply bg-blue-700;
+.modern-calendar .rbc-event.rbc-selected {
+  @apply bg-gradient-to-r from-blue-600 to-blue-700 shadow-lg;
 }
 
-.rbc-today {
-  @apply bg-blue-50;
+.modern-calendar .rbc-today {
+  @apply bg-blue-50/30;
 }
 
-.rbc-header {
-  @apply py-3 font-semibold text-gray-900 border-b border-gray-200;
+.modern-calendar .rbc-header {
+  @apply py-4 font-semibold text-gray-900 border-b border-gray-100 bg-white/60;
+  font-size: 0.875rem;
 }
 
-.rbc-header:first-child {
-  @apply rounded-tl-lg;
+.modern-calendar .rbc-header:first-child {
+  @apply rounded-tl-2xl;
 }
 
-.rbc-header:last-child {
-  @apply rounded-tr-lg;
+.modern-calendar .rbc-header:last-child {
+  @apply rounded-tr-2xl;
 }
 
-.rbc-time-header {
-  @apply rounded-t-lg border-gray-200;
+.modern-calendar .rbc-time-header {
+  @apply border-gray-100 bg-white/40;
 }
 
-.rbc-time-content,
-.rbc-time-header-content,
-.rbc-timeslot-group {
-  @apply border-gray-200;
+.modern-calendar .rbc-time-content,
+.modern-calendar .rbc-time-header-content,
+.modern-calendar .rbc-timeslot-group {
+  @apply border-gray-100;
 }
 
-.rbc-time-slot {
-  @apply relative cursor-pointer;
+.modern-calendar .rbc-time-slot {
+  @apply relative cursor-pointer transition-colors duration-200;
+  min-height: 20px;
 }
 
-.rbc-time-slot:hover {
-  @apply bg-blue-50/50;
+.modern-calendar .rbc-time-slot:hover {
+  @apply bg-blue-50/40;
 }
 
-.rbc-time-slot:hover::after {
-  content: attr(data-time);
-  @apply fixed bg-black/80 text-white px-2 py-1 rounded text-xs z-50 pointer-events-none translate-x-2.5 -translate-y-1/2 shadow-sm;
-}
-
-.rbc-event-content {
+.modern-calendar .rbc-event-content {
   @apply text-white font-medium text-sm;
 }
 
-.rbc-event-label {
-  @apply text-xs font-medium mb-1;
+.modern-calendar .rbc-event-label {
+  @apply text-xs font-medium mb-1 opacity-90;
 }
 
-.rbc-time-view {
-  @apply border border-gray-200 rounded-lg shadow-sm;
+.modern-calendar .rbc-time-view {
+  @apply border-0 rounded-2xl shadow-sm bg-white/80;
+  backdrop-filter: blur(10px);
 }
 
-.rbc-time-gutter .rbc-timeslot-group {
-  @apply border-r border-gray-200;
+.modern-calendar .rbc-time-gutter .rbc-timeslot-group {
+  @apply border-r border-gray-100;
 }
 
-.rbc-allday-cell {
+.modern-calendar .rbc-time-gutter .rbc-time-slot {
+  @apply text-xs text-gray-500 font-medium;
+  color: #6b7280;
+  padding: 4px 8px;
+}
+
+.modern-calendar .rbc-allday-cell {
   display: none;
 }
 
-.rbc-current-time-indicator {
-  @apply bg-blue-500;
+.modern-calendar .rbc-current-time-indicator {
+  @apply bg-red-400 shadow-sm;
   height: 2px;
+  border-radius: 1px;
 }
 
-.rbc-time-column {
+.modern-calendar .rbc-time-column {
   border-left: none !important;
 }
 
-.rbc-timeslot-group {
-  min-height: 80px !important;
+.modern-calendar .rbc-timeslot-group {
+  min-height: 60px !important;
 }
 
-.rbc-time-content,
-.rbc-time-header-content {
+.modern-calendar .rbc-time-content,
+.modern-calendar .rbc-time-header-content {
   border-left: none !important;
 }
 
-.rbc-month-view,
-.rbc-agenda-view,
-.rbc-week-view {
-  @apply h-full border border-gray-200 rounded-lg bg-white;
+.modern-calendar .rbc-month-view,
+.modern-calendar .rbc-agenda-view,
+.modern-calendar .rbc-week-view {
+  @apply h-full border-0 rounded-2xl bg-white/80;
+  backdrop-filter: blur(10px);
+}
+
+.modern-calendar .rbc-month-view .rbc-date-cell {
+  @apply text-sm font-medium text-gray-700 p-2;
+}
+
+.modern-calendar .rbc-month-view .rbc-date-cell.rbc-today {
+  @apply bg-blue-50 text-blue-700 rounded-lg;
+}
+
+.modern-calendar .rbc-week-view .rbc-header {
+  @apply text-center py-3 text-sm font-semibold text-gray-800;
+}
+
+.modern-calendar .rbc-agenda-view {
+  @apply p-4;
+}
+
+.modern-calendar .rbc-agenda-table {
+  @apply w-full;
+}
+
+.modern-calendar .rbc-agenda-table tbody tr {
+  @apply border-b border-gray-100 hover:bg-gray-50/50 transition-colors;
+}
+
+.modern-calendar .rbc-agenda-table tbody td {
+  @apply p-3 text-sm;
+}
+
+/* Enhanced scroll styles */
+.modern-calendar .rbc-time-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.modern-calendar .rbc-time-content::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 3px;
+}
+
+.modern-calendar .rbc-time-content::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
+}
+
+.modern-calendar .rbc-time-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+/* Animation for events */
+@keyframes eventFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.modern-calendar .rbc-event {
+  animation: eventFadeIn 0.3s ease-out;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .modern-calendar .rbc-time-gutter {
+    min-width: 50px;
+  }
+  
+  .modern-calendar .rbc-time-gutter .rbc-time-slot {
+    font-size: 0.75rem;
+    padding: 2px 4px;
+  }
 }
