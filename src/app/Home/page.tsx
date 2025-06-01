@@ -1,8 +1,15 @@
 import React from 'react'
-import PieChart from './pieChart/pieChart'	
-import Calendar from './HomeCalendar/Calendar'
+import dynamic from 'next/dynamic'
 
-function Home() {
+// Dynamically import client components with no SSR
+const PieChart = dynamic(() => import('../../pages/pieChart/pieChart'), {
+  ssr: false
+})
+const Calendar = dynamic(() => import('../../pages/HomeCalendar/Calendar'), {
+  ssr: false
+})
+
+export default function HomePage() {
   return (
     <div className="grid grid-cols-12 gap-4">
       <div className="col-span-8"> {/* 70% width */}
@@ -17,6 +24,4 @@ function Home() {
       </div>
     </div>
   )
-}
-
-export default Home
+} 
