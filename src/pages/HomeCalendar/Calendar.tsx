@@ -13,7 +13,14 @@ import {
   Plus,
   X,
   Clock,
-  Filter
+  Filter,
+  Activity,
+  Users,
+  FolderKanban,
+  CheckSquare,
+  Video,
+  Play,
+  Pause
 } from "lucide-react";
 import { localizer } from "@/lib/localizer";
 import "react-big-calendar/lib/css/react-big-calendar.css";
@@ -81,6 +88,7 @@ interface PlanScheduleFormData {
 
 interface DayColumnProps {
   title: string;
+  icon: React.ElementType;
   showMoreIcon?: boolean;
   onAddActivity?: () => void;
   onAddProjectEntry?: () => void;
@@ -133,6 +141,7 @@ const SESSION_TYPES = [
 
 const DayColumn = ({ 
   title, 
+  icon: IconComponent,
   showMoreIcon = false, 
   onAddActivity,
   onAddProjectEntry,
@@ -152,11 +161,20 @@ const DayColumn = ({
         return [
           { label: 'Add Activity', icon: Plus, onClick: onAddActivity }
         ];
-      case 'Entries':
+      case 'Clients':
         return [
-          { label: 'Add Project Entry', icon: Plus, onClick: onAddProjectEntry },
-          { label: 'Add Client Entry', icon: Plus, onClick: onAddClientEntry },
-          { label: 'Add Task Entry', icon: Plus, onClick: onAddTaskEntry }
+          { label: 'Add Client Meeting', icon: Plus, onClick: onAddClientEntry },
+          { label: 'New Client Call', icon: Video, onClick: onAddClientEntry }
+        ];
+      case 'Projects':
+        return [
+          { label: 'Add Project Task', icon: Plus, onClick: onAddProjectEntry },
+          { label: 'Project Review', icon: CheckSquare, onClick: onAddProjectEntry }
+        ];
+      case 'Tasks':
+        return [
+          { label: 'Add Task', icon: Plus, onClick: onAddTaskEntry },
+          { label: 'Quick Task', icon: Clock, onClick: onAddTaskEntry }
         ];
       case 'Sessions':
         return [
@@ -171,20 +189,59 @@ const DayColumn = ({
     }
   };
 
+  const getColumnColor = () => {
+    switch(title) {
+      case 'Activity':
+        return 'from-blue-50 to-blue-100 border-blue-200';
+      case 'Clients':
+        return 'from-emerald-50 to-emerald-100 border-emerald-200';
+      case 'Projects':
+        return 'from-purple-50 to-purple-100 border-purple-200';
+      case 'Tasks':
+        return 'from-amber-50 to-amber-100 border-amber-200';
+      case 'Sessions':
+        return 'from-rose-50 to-rose-100 border-rose-200';
+      default:
+        return 'from-gray-50 to-gray-100 border-gray-200';
+    }
+  };
+
+  const getIconColor = () => {
+    switch(title) {
+      case 'Activity':
+        return 'text-blue-600';
+      case 'Clients':
+        return 'text-emerald-600';
+      case 'Projects':
+        return 'text-purple-600';
+      case 'Tasks':
+        return 'text-amber-600';
+      case 'Sessions':
+        return 'text-rose-600';
+      default:
+        return 'text-gray-600';
+    }
+  };
+
   return (
-    <div className="border-r border-gray-100 h-full flex flex-col min-w-[280px] last:border-r-0 bg-white/50">
-      <div className="px-6 py-4 bg-gradient-to-r from-gray-50 to-white border-b border-gray-100">
+    <div className="border-r border-gray-100 h-full flex flex-col min-w-[240px] last:border-r-0 bg-white/50">
+      <div className={`px-4 py-4 bg-gradient-to-r ${getColumnColor()} border-b border-gray-100`}>
         <div className="flex items-center justify-between">
-          <div>
-            <h3 className="font-semibold text-gray-900 text-lg">{title}</h3>
-            <p className="text-gray-500 text-sm mt-0.5">Manage your {title.toLowerCase()}</p>
+          <div className="flex items-center gap-3">
+            <div className={`p-2 rounded-lg bg-white/60 ${getIconColor()}`}>
+              <IconComponent className="h-5 w-5" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-gray-900 text-base">{title}</h3>
+              <p className="text-gray-600 text-xs mt-0.5">Manage your {title.toLowerCase()}</p>
+            </div>
           </div>
           {showMoreIcon && (
             <div className="relative">
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-8 w-8 p-0 hover:bg-gray-100"
+                className="h-8 w-8 p-0 hover:bg-white/60"
                 onClick={() => setShowPopup(!showPopup)}
               >
                 <MoreVertical className="h-4 w-4 text-gray-500" />
@@ -210,11 +267,11 @@ const DayColumn = ({
           )}
         </div>
       </div>
-      <div className="flex-1 overflow-y-auto p-4">
-        <div className="space-y-3">
-          <div className="text-center py-8 text-gray-400">
-            <Clock className="h-8 w-8 mx-auto mb-2 opacity-50" />
-            <p className="text-sm">No {title.toLowerCase()} scheduled</p>
+      <div className="flex-1 overflow-y-auto p-3">
+        <div className="space-y-2">
+          <div className="text-center py-6 text-gray-400">
+            <IconComponent className={`h-6 w-6 mx-auto mb-2 opacity-50 ${getIconColor()}`} />
+            <p className="text-xs">No {title.toLowerCase()} scheduled</p>
           </div>
         </div>
       </div>
@@ -861,6 +918,7 @@ const MyCalendar = () => {
 
   const [selectedView, setSelectedView] = useState<View>(Views.DAY);
   const [date, setDate] = useState(new Date());
+  const [activeTab, setActiveTab] = useState('Activity');
   
   const events = [
     {
@@ -875,29 +933,8 @@ const MyCalendar = () => {
     }
   ];
 
-  const [timeIndicator, setTimeIndicator] = useState<TimeIndicator>({
-    top: 0,
-    left: 0,
-    time: '',
-    visible: false
-  });
   const calendarRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const [showActivityForm, setShowActivityForm] = useState(false);
-
-  const addTimeDataAttributes = useCallback(() => {
-    const timeSlots = document.querySelectorAll('.rbc-timeslot-group');
-    timeSlots.forEach((group, index) => {
-      const slots = group.querySelectorAll('.rbc-time-slot');
-      const startTime = addMinutes(startOfDay(date), index * 30);
-      
-      slots.forEach((slot, slotIndex) => {
-        const slotTime = addMinutes(startTime, slotIndex * 15);
-        const timeString = format(slotTime, 'HH:mm');
-        slot.setAttribute('data-time', timeString);
-      });
-    });
-  }, [date]);
 
   const handleNavigate = (action: 'PREV' | 'NEXT' | 'TODAY') => {
     const newDate = new Date(date);
@@ -914,13 +951,28 @@ const MyCalendar = () => {
     setDate(newDate);
   };
 
-  const handleAddActivity = (data: ActivityFormData) => {
-    console.log('New activity:', data);
+  const productivityTabs = [
+    { id: 'Activity', label: 'Activity', icon: Activity, color: 'blue' },
+    { id: 'Clients', label: 'Clients', icon: Users, color: 'emerald' },
+    { id: 'Projects', label: 'Projects', icon: FolderKanban, color: 'purple' },
+    { id: 'Tasks', label: 'Tasks', icon: CheckSquare, color: 'amber' },
+    { id: 'Sessions', label: 'Sessions', icon: Video, color: 'rose' },
+  ];
+
+  const getTabColor = (color: string, isActive: boolean) => {
+    const colors = {
+      blue: isActive ? 'bg-blue-500 text-white' : 'text-blue-600 hover:bg-blue-50',
+      emerald: isActive ? 'bg-emerald-500 text-white' : 'text-emerald-600 hover:bg-emerald-50',
+      purple: isActive ? 'bg-purple-500 text-white' : 'text-purple-600 hover:bg-purple-50',
+      amber: isActive ? 'bg-amber-500 text-white' : 'text-amber-600 hover:bg-amber-50',
+      rose: isActive ? 'bg-rose-500 text-white' : 'text-rose-600 hover:bg-rose-50',
+    };
+    return colors[color as keyof typeof colors] || colors.blue;
   };
 
   const renderCalendarContent = () => {
     return (
-      <div className="w-full h-full relative rounded-xl overflow-hidden" ref={calendarRef}>
+      <div className="w-full h-full relative" ref={calendarRef}>
         <BigCalendar
           localizer={localizer}
           events={events}
@@ -934,99 +986,56 @@ const MyCalendar = () => {
           step={15}
           timeslots={4}
           toolbar={false}
-          className="modern-calendar"
+          className="rize-calendar"
         />
-        {selectedView === Views.DAY && timeIndicator.visible && (
-          <>
-            <div 
-              className="absolute right-full transform -translate-y-1/2 bg-gray-900 text-white px-3 py-1.5 rounded-lg text-xs font-medium pointer-events-none whitespace-nowrap shadow-lg z-50"
-              style={{ top: timeIndicator.top }}
-            >
-              {timeIndicator.time}
-            </div>
-            <div 
-              className="absolute left-0 right-0 h-0.5 bg-blue-500 transform -translate-y-1/2 pointer-events-none z-40 shadow-sm"
-              style={{ top: timeIndicator.top }}
-            />
-          </>
-        )}
       </div>
     );
   };
 
-  useEffect(() => {
-    const timer = setTimeout(addTimeDataAttributes, 100);
-    const calendar = document.querySelector('.rbc-calendar');
-    if (calendar) {
-      const observer = new MutationObserver(addTimeDataAttributes);
-      observer.observe(calendar, { 
-        childList: true, 
-        subtree: true 
-      });
-      return () => {
-        clearTimeout(timer);
-        observer.disconnect();
-      };
-    }
-    return () => clearTimeout(timer);
-  }, [date, selectedView, addTimeDataAttributes]);
-
   return (
-    <div className="h-full flex flex-col">
-      {/* Modern Header */}
-      <div className="bg-white/80 backdrop-blur-sm border-b border-gray-100 p-6">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          {/* Navigation Controls */}
+    <div className="h-full flex flex-col bg-white">
+      {/* Top Header with Navigation */}
+      <div className="bg-white border-b border-gray-200 px-6 py-4">
+        <div className="flex items-center justify-between">
+          {/* Left side - Navigation */}
           <div className="flex items-center gap-4">
-            <Button 
-              variant="outline" 
-              size="sm"
-              className="bg-white/80 hover:bg-white border-gray-200 text-gray-700 hover:text-gray-900 rounded-xl"
-              onClick={() => handleNavigate('TODAY')}
-            >
-              <CalendarIcon className="h-4 w-4 mr-2" />
-              Today
-            </Button>
             <div className="flex items-center gap-2">
               <Button 
-                variant="outline" 
+                variant="ghost" 
                 size="sm"
-                className="h-9 w-9 p-0 bg-white/80 hover:bg-white border-gray-200 rounded-xl"
+                className="h-9 w-9 p-0 hover:bg-gray-100"
                 onClick={() => handleNavigate('PREV')}
               >
                 <ChevronLeft className="h-4 w-4" />
               </Button>
               <Button 
-                variant="outline" 
+                variant="ghost" 
                 size="sm"
-                className="h-9 w-9 p-0 bg-white/80 hover:bg-white border-gray-200 rounded-xl"
+                className="h-9 w-9 p-0 hover:bg-gray-100"
                 onClick={() => handleNavigate('NEXT')}
               >
                 <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
-            <div className="flex flex-col">
-              <span className="text-xl font-semibold text-gray-900">
-                {format(date, "MMMM yyyy")}
-              </span>
-              <span className="text-sm text-gray-500">
-                {format(date, "EEEE, MMMM do")}
-              </span>
+            <div>
+              <h1 className="text-lg font-semibold text-gray-900">
+                {format(date, "EEEE, MMMM d, yyyy")}
+              </h1>
             </div>
           </div>
 
-          {/* View Tabs */}
+          {/* Right side - View Controls */}
           <div className="flex items-center gap-2">
-            <div className="bg-gray-100/80 rounded-xl p-1 flex">
+            <div className="bg-gray-100 rounded-lg p-1 flex">
               {views.map((v) => (
                 <button
                   key={v.id}
                   onClick={() => setSelectedView(v.id)}
                   className={`
-                    px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200
+                    px-3 py-1.5 text-sm font-medium rounded-md transition-all duration-200
                     ${selectedView === v.id 
                       ? 'bg-white text-gray-900 shadow-sm' 
-                      : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
+                      : 'text-gray-600 hover:text-gray-900'
                     }
                   `}
                 >
@@ -1034,50 +1043,88 @@ const MyCalendar = () => {
                 </button>
               ))}
             </div>
-            <Button 
-              variant="outline" 
-              size="sm"
-              className="ml-2 bg-white/80 hover:bg-white border-gray-200 rounded-xl"
-            >
-              <Filter className="h-4 w-4 mr-2" />
-              Filter
-            </Button>
           </div>
         </div>
       </div>
 
-      {/* Calendar Content */}
-      <div className="flex-1 p-6" ref={containerRef}>
-        <div className="h-full bg-white/60 backdrop-blur-sm rounded-2xl shadow-sm border border-white/40 overflow-hidden">
-          {selectedView === Views.DAY ? (
-            <div className="h-full flex">
-              <div className="flex-1 min-w-0">
-                <div className="h-full p-4">
-                  {renderCalendarContent()}
-                </div>
-              </div>
-              <div className="w-[280px] border-l border-gray-100">
-                <DayColumn 
-                  title="Activity" 
-                  showMoreIcon={true} 
-                  onAddActivity={() => setShowActivityForm(true)}
-                />
-              </div>
-            </div>
-          ) : (
-            <div className="h-full p-4">
-              {renderCalendarContent()}
-            </div>
-          )}
+      {/* Productivity Tabs */}
+      <div className="bg-white border-b border-gray-200 px-6">
+        <div className="flex gap-1">
+          {productivityTabs.map((tab) => {
+            const IconComponent = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`
+                  flex items-center gap-2 px-4 py-3 text-sm font-medium rounded-t-lg border-b-2 transition-all duration-200
+                  ${isActive 
+                    ? `${getTabColor(tab.color, true)} border-current` 
+                    : `${getTabColor(tab.color, false)} border-transparent hover:border-gray-200`
+                  }
+                `}
+              >
+                <IconComponent className="h-4 w-4" />
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {showActivityForm && (
-        <ActivityForm
-          onClose={() => setShowActivityForm(false)}
-          onSubmit={handleAddActivity}
-        />
-      )}
+      {/* Main Content Area */}
+      <div className="flex-1 flex" ref={containerRef}>
+        {/* Calendar Section */}
+        <div className="flex-1 p-4">
+          <div className="h-full bg-gray-50 rounded-xl border border-gray-200 overflow-hidden">
+            <div className="bg-white border-b border-gray-200 px-4 py-2">
+              <h2 className="text-sm font-medium text-gray-900">Calendar</h2>
+            </div>
+            <div className="h-full p-4">
+              {renderCalendarContent()}
+            </div>
+          </div>
+        </div>
+
+        {/* Right Sidebar */}
+        <div className="w-80 p-4 border-l border-gray-200">
+          <div className="space-y-4">
+            {/* Daily Summary */}
+            <div className="bg-gray-50 rounded-xl p-4">
+              <h3 className="text-sm font-semibold text-gray-900 mb-3">Daily Summary - Today</h3>
+              <p className="text-sm text-gray-500">There's no tracked time for this day.</p>
+            </div>
+
+            {/* Tracking Status */}
+            <div className="bg-white border border-gray-200 rounded-xl p-4">
+              <div className="flex items-center justify-between mb-3">
+                <div>
+                  <div className="text-xs text-gray-500 uppercase tracking-wide font-medium">TRACKING STATUS</div>
+                  <div className="text-sm font-medium text-gray-900 mt-1">Paused</div>
+                </div>
+                <div className="w-2 h-2 bg-yellow-400 rounded-full"></div>
+              </div>
+              <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white">
+                <Play className="h-4 w-4 mr-2" />
+                Start Session
+              </Button>
+            </div>
+
+            {/* Quick Actions */}
+            <div className="space-y-2">
+              <Button variant="outline" className="w-full justify-start">
+                <Plus className="h-4 w-4 mr-2" />
+                Add {activeTab}
+              </Button>
+              <Button variant="outline" className="w-full justify-start">
+                <Clock className="h-4 w-4 mr-2" />
+                Quick Timer
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
