@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { localizer } from "@/lib/localizer";
 import "react-big-calendar/lib/css/react-big-calendar.css";
-import styles from "./Calendar.module.css";
+import "@/app/globals.css";
 
 interface CalendarEvent {
   title: string;
@@ -170,22 +170,22 @@ const DayColumn = ({
   };
 
   return (
-    <div className={styles.column}>
-      <div className={styles.columnHeader}>
+    <div className="border-r border-gray-200 h-full flex flex-col min-w-[250px] last:border-r-0">
+      <div className="px-4 py-3 bg-gray-50 border-b border-gray-200 font-semibold text-gray-900 text-sm flex items-center justify-between">
         {title}
         {showMoreIcon && (
-          <div style={{ position: 'relative' }}>
+          <div className="relative">
             <MoreVertical 
-              className={styles.columnHeaderIcon} 
+              className="cursor-pointer opacity-60 hover:opacity-100 transition-opacity" 
               size={18}
               onClick={() => setShowPopup(!showPopup)}
             />
             {showPopup && (
-              <div className={styles.popup}>
+              <div className="absolute top-full right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg z-50 min-w-[160px]">
                 {getMenuItems().map((item, index) => (
                   <div 
                     key={item.label}
-                    className={styles.popupItem}
+                    className="px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2 cursor-pointer first:rounded-t-lg last:rounded-b-lg"
                     onClick={() => {
                       setShowPopup(false);
                       item.onClick?.();
@@ -200,7 +200,7 @@ const DayColumn = ({
           </div>
         )}
       </div>
-      <div className={styles.columnContent}>
+      <div className="flex-1 overflow-y-auto relative">
         {/* Content will be added here */}
       </div>
     </div>
@@ -211,17 +211,12 @@ const TimeColumn = () => {
   const hours = Array.from({ length: 24 }, (_, i) => i);
   
   return (
-    <div className={styles.timeColumn}>
-      <div style={{ height: '49px' }} /> {/* Header spacing */}
+    <div className="w-[70px] border-r border-gray-200 bg-gray-50 p-2 text-xs text-gray-500 sticky left-0 z-10">
+      <div className="h-[49px]" /> {/* Header spacing */}
       {hours.map(hour => (
         <div 
           key={hour} 
-          style={{ 
-            height: '80px',
-            display: 'flex',
-            alignItems: 'start',
-            paddingTop: '8px'
-          }}
+          className="h-[80px] flex items-start pt-2"
         >
           {format(addHours(startOfDay(new Date()), hour), 'HH:mm')}
         </div>
@@ -248,39 +243,39 @@ const ActivityForm = ({ onClose, onSubmit }: {
 
   return (
     <>
-      <div className={styles.modalOverlay} onClick={onClose} />
-      <div className={styles.modal}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-          <h2 style={{ fontSize: '18px', fontWeight: '600', color: '#111827' }}>Add Activity</h2>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
+      <div className="fixed inset-0 bg-black bg-opacity-50 z-40" onClick={onClose} />
+      <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white p-6 rounded-xl shadow-2xl z-50 w-[400px]">
+        <div className="flex justify-between items-center mb-5">
+          <h2 className="text-lg font-semibold text-gray-900">Add Activity</h2>
+          <button onClick={onClose} className="bg-transparent border-none cursor-pointer">
             <X size={20} />
           </button>
         </div>
-        <form onSubmit={handleSubmit} className={styles.form}>
-          <div className={styles.formGroup}>
-            <label className={styles.label}>Start Time</label>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <label className="text-sm font-medium text-gray-700">Start Time</label>
             <input
               type="time"
-              className={styles.input}
+              className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
               value={formData.startTime}
               onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
               required
             />
           </div>
-          <div className={styles.formGroup}>
-            <label className={styles.label}>End Time</label>
+          <div className="flex flex-col gap-1">
+            <label className="text-sm font-medium text-gray-700">End Time</label>
             <input
               type="time"
-              className={styles.input}
+              className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
               value={formData.endTime}
               onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
               required
             />
           </div>
-          <div className={styles.formGroup}>
-            <label className={styles.label}>Category</label>
+          <div className="flex flex-col gap-1">
+            <label className="text-sm font-medium text-gray-700">Category</label>
             <select
-              className={styles.select}
+              className="px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
               value={formData.category}
               onChange={(e) => setFormData({ ...formData, category: e.target.value })}
               required
@@ -290,7 +285,7 @@ const ActivityForm = ({ onClose, onSubmit }: {
               ))}
             </select>
           </div>
-          <div className={styles.buttonGroup}>
+          <div className="flex justify-end gap-2 mt-2">
             <Button 
               variant="outline" 
               type="button"
@@ -327,39 +322,39 @@ const ProjectEntryForm = ({ onClose, onSubmit }: {
 
   return (
     <>
-      <div className={styles.modalOverlay} onClick={onClose} />
-      <div className={styles.modal}>
+      <div className="modalOverlay" onClick={onClose} />
+      <div className="modal">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
           <h2 style={{ fontSize: '18px', fontWeight: '600', color: '#111827' }}>Add Project Entry</h2>
           <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
             <X size={20} />
           </button>
         </div>
-        <form onSubmit={handleSubmit} className={styles.form}>
-          <div className={styles.formGroup}>
-            <label className={styles.label}>Start Time</label>
+        <form onSubmit={handleSubmit} className="form">
+          <div className="formGroup">
+            <label className="label">Start Time</label>
             <input
               type="time"
-              className={styles.input}
+              className="input"
               value={formData.startTime}
               onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
               required
             />
           </div>
-          <div className={styles.formGroup}>
-            <label className={styles.label}>End Time</label>
+          <div className="formGroup">
+            <label className="label">End Time</label>
             <input
               type="time"
-              className={styles.input}
+              className="input"
               value={formData.endTime}
               onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
               required
             />
           </div>
-          <div className={styles.formGroup}>
-            <label className={styles.label}>Project</label>
+          <div className="formGroup">
+            <label className="label">Project</label>
             <select
-              className={styles.select}
+              className="select"
               value={formData.project}
               onChange={(e) => setFormData({ ...formData, project: e.target.value })}
               required
@@ -369,17 +364,17 @@ const ProjectEntryForm = ({ onClose, onSubmit }: {
               ))}
             </select>
           </div>
-          <div className={styles.formGroup}>
-            <label className={styles.label}>Description</label>
+          <div className="formGroup">
+            <label className="label">Description</label>
             <textarea
-              className={styles.input}
+              className="input"
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               rows={4}
               required
             />
           </div>
-          <div className={styles.buttonGroup}>
+          <div className="buttonGroup">
             <Button 
               variant="outline" 
               type="button"
@@ -416,39 +411,39 @@ const ClientEntryForm = ({ onClose, onSubmit }: {
 
   return (
     <>
-      <div className={styles.modalOverlay} onClick={onClose} />
-      <div className={styles.modal}>
+      <div className="modalOverlay" onClick={onClose} />
+      <div className="modal">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
           <h2 style={{ fontSize: '18px', fontWeight: '600', color: '#111827' }}>Add Client Entry</h2>
           <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
             <X size={20} />
           </button>
         </div>
-        <form onSubmit={handleSubmit} className={styles.form}>
-          <div className={styles.formGroup}>
-            <label className={styles.label}>Start Time</label>
+        <form onSubmit={handleSubmit} className="form">
+          <div className="formGroup">
+            <label className="label">Start Time</label>
             <input
               type="time"
-              className={styles.input}
+              className="input"
               value={formData.startTime}
               onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
               required
             />
           </div>
-          <div className={styles.formGroup}>
-            <label className={styles.label}>End Time</label>
+          <div className="formGroup">
+            <label className="label">End Time</label>
             <input
               type="time"
-              className={styles.input}
+              className="input"
               value={formData.endTime}
               onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
               required
             />
           </div>
-          <div className={styles.formGroup}>
-            <label className={styles.label}>Client</label>
+          <div className="formGroup">
+            <label className="label">Client</label>
             <select
-              className={styles.select}
+              className="select"
               value={formData.client}
               onChange={(e) => setFormData({ ...formData, client: e.target.value })}
               required
@@ -458,17 +453,17 @@ const ClientEntryForm = ({ onClose, onSubmit }: {
               ))}
             </select>
           </div>
-          <div className={styles.formGroup}>
-            <label className={styles.label}>Description</label>
+          <div className="formGroup">
+            <label className="label">Description</label>
             <textarea
-              className={styles.input}
+              className="input"
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               rows={4}
               required
             />
           </div>
-          <div className={styles.buttonGroup}>
+          <div className="buttonGroup">
             <Button 
               variant="outline" 
               type="button"
@@ -505,39 +500,39 @@ const TaskEntryForm = ({ onClose, onSubmit }: {
 
   return (
     <>
-      <div className={styles.modalOverlay} onClick={onClose} />
-      <div className={styles.modal}>
+      <div className="modalOverlay" onClick={onClose} />
+      <div className="modal">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
           <h2 style={{ fontSize: '18px', fontWeight: '600', color: '#111827' }}>Add Task Entry</h2>
           <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
             <X size={20} />
           </button>
         </div>
-        <form onSubmit={handleSubmit} className={styles.form}>
-          <div className={styles.formGroup}>
-            <label className={styles.label}>Start Time</label>
+        <form onSubmit={handleSubmit} className="form">
+          <div className="formGroup">
+            <label className="label">Start Time</label>
             <input
               type="time"
-              className={styles.input}
+              className="input"
               value={formData.startTime}
               onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
               required
             />
           </div>
-          <div className={styles.formGroup}>
-            <label className={styles.label}>End Time</label>
+          <div className="formGroup">
+            <label className="label">End Time</label>
             <input
               type="time"
-              className={styles.input}
+              className="input"
               value={formData.endTime}
               onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
               required
             />
           </div>
-          <div className={styles.formGroup}>
-            <label className={styles.label}>Task</label>
+          <div className="formGroup">
+            <label className="label">Task</label>
             <select
-              className={styles.select}
+              className="select"
               value={formData.task}
               onChange={(e) => setFormData({ ...formData, task: e.target.value })}
               required
@@ -547,17 +542,17 @@ const TaskEntryForm = ({ onClose, onSubmit }: {
               ))}
             </select>
           </div>
-          <div className={styles.formGroup}>
-            <label className={styles.label}>Description</label>
+          <div className="formGroup">
+            <label className="label">Description</label>
             <textarea
-              className={styles.input}
+              className="input"
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               rows={4}
               required
             />
           </div>
-          <div className={styles.buttonGroup}>
+          <div className="buttonGroup">
             <Button 
               variant="outline" 
               type="button"
@@ -593,39 +588,39 @@ const SessionForm = ({ onClose, onSubmit }: {
 
   return (
     <>
-      <div className={styles.modalOverlay} onClick={onClose} />
-      <div className={styles.modal}>
+      <div className="modalOverlay" onClick={onClose} />
+      <div className="modal">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
           <h2 style={{ fontSize: '18px', fontWeight: '600', color: '#111827' }}>Add Session</h2>
           <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
             <X size={20} />
           </button>
         </div>
-        <form onSubmit={handleSubmit} className={styles.form}>
-          <div className={styles.formGroup}>
-            <label className={styles.label}>Start Time</label>
+        <form onSubmit={handleSubmit} className="form">
+          <div className="formGroup">
+            <label className="label">Start Time</label>
             <input
               type="time"
-              className={styles.input}
+              className="input"
               value={formData.startTime}
               onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
               required
             />
           </div>
-          <div className={styles.formGroup}>
-            <label className={styles.label}>End Time</label>
+          <div className="formGroup">
+            <label className="label">End Time</label>
             <input
               type="time"
-              className={styles.input}
+              className="input"
               value={formData.endTime}
               onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
               required
             />
           </div>
-          <div className={styles.formGroup}>
-            <label className={styles.label}>Type</label>
+          <div className="formGroup">
+            <label className="label">Type</label>
             <select
-              className={styles.select}
+              className="select"
               value={formData.type}
               onChange={(e) => setFormData({ ...formData, type: e.target.value })}
               required
@@ -635,7 +630,7 @@ const SessionForm = ({ onClose, onSubmit }: {
               ))}
             </select>
           </div>
-          <div className={styles.buttonGroup}>
+          <div className="buttonGroup">
             <Button 
               variant="outline" 
               type="button"
@@ -675,39 +670,39 @@ const PlannedSessionForm = ({ onClose, onSubmit }: {
 
   return (
     <>
-      <div className={styles.modalOverlay} onClick={onClose} />
-      <div className={styles.modal}>
+      <div className="modalOverlay" onClick={onClose} />
+      <div className="modal">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
           <h2 style={{ fontSize: '18px', fontWeight: '600', color: '#111827' }}>Add Planned Session</h2>
           <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
             <X size={20} />
           </button>
         </div>
-        <form onSubmit={handleSubmit} className={styles.form}>
-          <div className={styles.formGroup}>
-            <label className={styles.label}>Start Time</label>
+        <form onSubmit={handleSubmit} className="form">
+          <div className="formGroup">
+            <label className="label">Start Time</label>
             <input
               type="time"
-              className={styles.input}
+              className="input"
               value={formData.startTime}
               onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
               required
             />
           </div>
-          <div className={styles.formGroup}>
-            <label className={styles.label}>End Time</label>
+          <div className="formGroup">
+            <label className="label">End Time</label>
             <input
               type="time"
-              className={styles.input}
+              className="input"
               value={formData.endTime}
               onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
               required
             />
           </div>
-          <div className={styles.formGroup}>
-            <label className={styles.label}>Type</label>
+          <div className="formGroup">
+            <label className="label">Type</label>
             <select
-              className={styles.select}
+              className="select"
               value={formData.type}
               onChange={(e) => setFormData({ ...formData, type: e.target.value })}
               required
@@ -717,20 +712,20 @@ const PlannedSessionForm = ({ onClose, onSubmit }: {
               ))}
             </select>
           </div>
-          <div className={styles.formGroup}>
-            <label className={styles.label}>Title</label>
+          <div className="formGroup">
+            <label className="label">Title</label>
             <input
               type="text"
-              className={styles.input}
+              className="input"
               value={formData.title}
               onChange={(e) => setFormData({ ...formData, title: e.target.value })}
               required
             />
           </div>
-          <div className={styles.formGroup}>
-            <label className={styles.label}>Project</label>
+          <div className="formGroup">
+            <label className="label">Project</label>
             <select
-              className={styles.select}
+              className="select"
               value={formData.project}
               onChange={(e) => setFormData({ ...formData, project: e.target.value })}
               required
@@ -740,10 +735,10 @@ const PlannedSessionForm = ({ onClose, onSubmit }: {
               ))}
             </select>
           </div>
-          <div className={styles.formGroup}>
-            <label className={styles.label}>Client</label>
+          <div className="formGroup">
+            <label className="label">Client</label>
             <select
-              className={styles.select}
+              className="select"
               value={formData.client}
               onChange={(e) => setFormData({ ...formData, client: e.target.value })}
               required
@@ -753,10 +748,10 @@ const PlannedSessionForm = ({ onClose, onSubmit }: {
               ))}
             </select>
           </div>
-          <div className={styles.formGroup}>
-            <label className={styles.label}>Task</label>
+          <div className="formGroup">
+            <label className="label">Task</label>
             <select
-              className={styles.select}
+              className="select"
               value={formData.task}
               onChange={(e) => setFormData({ ...formData, task: e.target.value })}
               required
@@ -766,7 +761,7 @@ const PlannedSessionForm = ({ onClose, onSubmit }: {
               ))}
             </select>
           </div>
-          <div className={styles.buttonGroup}>
+          <div className="buttonGroup">
             <Button 
               variant="outline" 
               type="button"
@@ -800,26 +795,26 @@ const PlanScheduleForm = ({ onClose, onSubmit }: {
 
   return (
     <>
-      <div className={styles.modalOverlay} onClick={onClose} />
-      <div className={styles.modal}>
+      <div className="modalOverlay" onClick={onClose} />
+      <div className="modal">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
           <h2 style={{ fontSize: '18px', fontWeight: '600', color: '#111827' }}>Add Plan Schedule</h2>
           <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
             <X size={20} />
           </button>
         </div>
-        <form onSubmit={handleSubmit} className={styles.form}>
-          <div className={styles.formGroup}>
-            <label className={styles.label}>Description</label>
+        <form onSubmit={handleSubmit} className="form">
+          <div className="formGroup">
+            <label className="label">Description</label>
             <textarea
-              className={styles.input}
+              className="input"
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               rows={4}
               required
             />
           </div>
-          <div className={styles.buttonGroup}>
+          <div className="buttonGroup">
             <Button 
               variant="outline" 
               type="button"
@@ -1015,7 +1010,7 @@ const MyCalendar = () => {
 
   const renderCalendarContent = () => {
     return (
-      <div className={styles.calendar} ref={calendarRef}>
+      <div className="w-full h-full font-inherit relative" ref={calendarRef}>
         <BigCalendar
           localizer={localizer}
           events={events}
@@ -1033,13 +1028,13 @@ const MyCalendar = () => {
         {selectedView === Views.DAY && timeIndicator.visible && (
           <>
             <div 
-              className={styles.timeIndicator}
+              className="absolute right-full transform -translate-y-1/2 bg-white text-gray-700 px-2 py-1 rounded text-xs font-medium pointer-events-none whitespace-nowrap shadow-sm z-50"
               style={{ top: timeIndicator.top }}
             >
               {timeIndicator.time}
             </div>
             <div 
-              className={styles.timeIndicatorLine}
+              className="absolute left-0 right-0 h-0.5 bg-blue-500 transform -translate-y-1/2 pointer-events-none z-40"
               style={{ top: timeIndicator.top }}
             />
           </>
@@ -1122,10 +1117,10 @@ const MyCalendar = () => {
               <div className="p-6 bg-white rounded-b-xl">
                 <div className="h-[700px]" ref={containerRef}>
                   {selectedView === Views.DAY ? (
-                    <div className={styles.dayViewContainer}>
-                      <div className={styles.calendarSection}>
-                        <div className={styles.columnHeader}>Calendar</div>
-                        <div className={styles.columnContent}>
+                    <div className="relative grid grid-cols-[repeat(4,minmax(250px,1fr))] h-full border border-gray-200 rounded-lg overflow-hidden overflow-x-auto">
+                      <div className="h-full relative border-r border-gray-200 min-w-[250px]">
+                        <div className="px-4 py-3 bg-gray-50 border-b border-gray-200 font-semibold text-gray-900 text-sm">Calendar</div>
+                        <div className="flex-1 overflow-y-auto relative">
                           {renderCalendarContent()}
                         </div>
                       </div>
@@ -1152,7 +1147,7 @@ const MyCalendar = () => {
                       />
                     </div>
                   ) : (
-                    <div className={styles.calendar} ref={calendarRef}>
+                    <div className="w-full h-full font-inherit relative" ref={calendarRef}>
                       {renderCalendarContent()}
                     </div>
                   )}

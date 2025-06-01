@@ -1,12 +1,21 @@
 "use client"
 
-import { Button } from "@/components/ui/button"
-import { logOut } from "../actions"
+import { PowerOff } from "lucide-react";
+import { logOut } from "../actions";
+import { cn } from "@/lib/utils";
 
-export function LogOutButton() {
+interface LogOutButtonProps {
+  className?: string;
+}
+
+export function LogOutButton({ className }: LogOutButtonProps) {
   return (
-    <Button variant="destructive" onClick={async () => await logOut()}>
-      Log Out
-    </Button>
-  )
+    <button
+      onClick={async () => await logOut()}
+      className={className}
+    >
+      <PowerOff className="h-5 w-5 flex-shrink-0" />
+      <span>Logout</span>
+    </button>
+  );
 }
