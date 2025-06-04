@@ -102,11 +102,19 @@ interface DayColumnProps {
 }
 
 const ACTIVITY_CATEGORIES = [
+  "Coding",
+  "Browsing",
   "Work",
-  "Study",
+  "Study", 
   "Exercise",
   "Meeting",
   "Personal",
+  "Reading",
+  "Writing",
+  "Design",
+  "Testing",
+  "Research",
+  "Break",
   "Other"
 ];
 
@@ -315,42 +323,72 @@ const ActivityForm = ({ onClose, onSubmit }: {
 
   return (
     <>
-      <div className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40" onClick={onClose} />
-      <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white/95 backdrop-blur-sm p-8 rounded-2xl shadow-2xl z-50 w-[420px] border border-white/20">
-        <div className="flex justify-between items-center mb-6">
+      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40" onClick={onClose} />
+      <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white backdrop-blur-sm p-6 rounded-2xl shadow-2xl z-50 w-[480px] border border-gray-200">
+        <div className="flex justify-between items-start mb-6">
           <div>
             <h2 className="text-xl font-semibold text-gray-900">Add Activity</h2>
-            <p className="text-gray-500 text-sm mt-1">Schedule a new activity</p>
+            <p className="text-gray-500 text-sm mt-1">Schedule a new activity to your timeline</p>
           </div>
-          <Button variant="ghost" size="sm" onClick={onClose} className="h-8 w-8 p-0">
-            <X size={18} />
+          <Button variant="ghost" size="sm" onClick={onClose} className="h-8 w-8 p-0 hover:bg-gray-100">
+            <X size={18} className="text-gray-500" />
           </Button>
         </div>
+
+        {/* Warning Message */}
+        <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6">
+          <div className="flex items-start gap-3">
+            <div className="flex-shrink-0">
+              <div className="w-5 h-5 bg-amber-100 rounded-full flex items-center justify-center">
+                <div className="w-2 h-2 bg-amber-500 rounded-full"></div>
+              </div>
+            </div>
+            <div>
+              <p className="text-sm text-amber-800 font-medium">Override Notice</p>
+              <p className="text-sm text-amber-700 mt-1">
+                Manually adding time to your timeline will override any existing activity during this time period.
+              </p>
+            </div>
+          </div>
+        </div>
+
         <form onSubmit={handleSubmit} className="space-y-5">
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700">Start Time</label>
-            <input
-              type="time"
-              className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80"
-              value={formData.startTime}
-              onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
-              required
-            />
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                <Clock className="h-4 w-4 text-gray-500" />
+                Start Time
+              </label>
+              <input
+                type="time"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white transition-colors"
+                value={formData.startTime}
+                onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                <Clock className="h-4 w-4 text-gray-500" />
+                End Time
+              </label>
+              <input
+                type="time"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white transition-colors"
+                value={formData.endTime}
+                onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
+                required
+              />
+            </div>
           </div>
+
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700">End Time</label>
-            <input
-              type="time"
-              className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80"
-              value={formData.endTime}
-              onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
-              required
-            />
-          </div>
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700">Category</label>
+            <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
+              <Activity className="h-4 w-4 text-gray-500" />
+              Select Category
+            </label>
             <select
-              className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm bg-white/80 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
               value={formData.category}
               onChange={(e) => setFormData({ ...formData, category: e.target.value })}
               required
@@ -360,17 +398,21 @@ const ActivityForm = ({ onClose, onSubmit }: {
               ))}
             </select>
           </div>
-          <div className="flex justify-end gap-3 pt-4">
+
+          <div className="flex justify-end gap-3 pt-6 border-t border-gray-100">
             <Button 
               variant="outline" 
               type="button"
               onClick={onClose}
-              className="rounded-xl"
+              className="px-6 py-2 rounded-lg border-gray-300 hover:bg-gray-50 transition-colors"
             >
               Cancel
             </Button>
-            <Button type="submit" className="bg-blue-600 hover:bg-blue-700 rounded-xl">
-              Add Activity
+            <Button 
+              type="submit" 
+              className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors shadow-sm"
+            >
+              Save Activity
             </Button>
           </div>
         </form>
@@ -920,6 +962,15 @@ const MyCalendar = () => {
   const [date, setDate] = useState(new Date());
   const [activeTab, setActiveTab] = useState('Activity');
   
+  // Form state management
+  const [showActivityForm, setShowActivityForm] = useState(false);
+  const [showProjectForm, setShowProjectForm] = useState(false);
+  const [showClientForm, setShowClientForm] = useState(false);
+  const [showTaskForm, setShowTaskForm] = useState(false);
+  const [showSessionForm, setShowSessionForm] = useState(false);
+  const [showPlannedSessionForm, setShowPlannedSessionForm] = useState(false);
+  const [showPlanScheduleForm, setShowPlanScheduleForm] = useState(false);
+  
   const events = [
     {
       title: 'Team Meeting',
@@ -949,6 +1000,45 @@ const MyCalendar = () => {
         return setDate(new Date());
     }
     setDate(newDate);
+  };
+
+  // Form submission handlers
+  const handleActivitySubmit = (data: ActivityFormData) => {
+    console.log('Activity submitted:', data);
+    // Here you can add your logic to save the activity data
+    // For example, add to events array, send to API, etc.
+  };
+
+  const handleProjectSubmit = (data: EntryFormData) => {
+    console.log('Project entry submitted:', data);
+  };
+
+  const handleClientSubmit = (data: ClientEntryFormData) => {
+    console.log('Client entry submitted:', data);
+  };
+
+  const handleTaskSubmit = (data: TaskEntryFormData) => {
+    console.log('Task entry submitted:', data);
+  };
+
+  const handleSessionSubmit = (data: SessionFormData) => {
+    console.log('Session submitted:', data);
+  };
+
+  const handlePlannedSessionSubmit = (data: PlannedSessionFormData) => {
+    console.log('Planned session submitted:', data);
+  };
+
+  const handlePlanScheduleSubmit = (data: PlanScheduleFormData) => {
+    console.log('Plan schedule submitted:', data);
+  };
+
+  const handleRefreshSchedule = () => {
+    console.log('Refreshing schedule...');
+  };
+
+  const handleClearSchedule = () => {
+    console.log('Clearing schedule...');
   };
 
   const productivityTabs = [
@@ -990,6 +1080,36 @@ const MyCalendar = () => {
         />
       </div>
     );
+  };
+
+  const renderActiveTabContent = () => {
+    const commonProps = {
+      showMoreIcon: true,
+      onAddActivity: () => setShowActivityForm(true),
+      onAddProjectEntry: () => setShowProjectForm(true),
+      onAddClientEntry: () => setShowClientForm(true),
+      onAddTaskEntry: () => setShowTaskForm(true),
+      onAddSession: () => setShowSessionForm(true),
+      onAddPlannedSession: () => setShowPlannedSessionForm(true),
+      onAddPlanSchedule: () => setShowPlanScheduleForm(true),
+      onRefreshSchedule: handleRefreshSchedule,
+      onClearSchedule: handleClearSchedule,
+    };
+
+    switch (activeTab) {
+      case 'Activity':
+        return <DayColumn title="Activity" icon={Activity} {...commonProps} />;
+      case 'Clients':
+        return <DayColumn title="Clients" icon={Users} {...commonProps} />;
+      case 'Projects':
+        return <DayColumn title="Projects" icon={FolderKanban} {...commonProps} />;
+      case 'Tasks':
+        return <DayColumn title="Tasks" icon={CheckSquare} {...commonProps} />;
+      case 'Sessions':
+        return <DayColumn title="Sessions" icon={Video} {...commonProps} />;
+      default:
+        return <DayColumn title="Activity" icon={Activity} {...commonProps} />;
+    }
   };
 
   return (
@@ -1087,7 +1207,12 @@ const MyCalendar = () => {
           </div>
         </div>
 
-        {/* Right Sidebar */}
+        {/* Right Sidebar - Active Tab Content */}
+        <div className="w-80 border-l border-gray-200">
+          {renderActiveTabContent()}
+        </div>
+
+        {/* Right Sidebar - Additional Info */}
         <div className="w-80 p-4 border-l border-gray-200">
           <div className="space-y-4">
             {/* Daily Summary */}
@@ -1113,7 +1238,31 @@ const MyCalendar = () => {
 
             {/* Quick Actions */}
             <div className="space-y-2">
-              <Button variant="outline" className="w-full justify-start">
+              <Button 
+                variant="outline" 
+                className="w-full justify-start"
+                onClick={() => {
+                  switch(activeTab) {
+                    case 'Activity':
+                      setShowActivityForm(true);
+                      break;
+                    case 'Projects':
+                      setShowProjectForm(true);
+                      break;
+                    case 'Clients':
+                      setShowClientForm(true);
+                      break;
+                    case 'Tasks':
+                      setShowTaskForm(true);
+                      break;
+                    case 'Sessions':
+                      setShowSessionForm(true);
+                      break;
+                    default:
+                      setShowActivityForm(true);
+                  }
+                }}
+              >
                 <Plus className="h-4 w-4 mr-2" />
                 Add {activeTab}
               </Button>
@@ -1125,6 +1274,56 @@ const MyCalendar = () => {
           </div>
         </div>
       </div>
+
+      {/* Form Modals */}
+      {showActivityForm && (
+        <ActivityForm 
+          onClose={() => setShowActivityForm(false)} 
+          onSubmit={handleActivitySubmit}
+        />
+      )}
+      
+      {showProjectForm && (
+        <ProjectEntryForm 
+          onClose={() => setShowProjectForm(false)} 
+          onSubmit={handleProjectSubmit}
+        />
+      )}
+      
+      {showClientForm && (
+        <ClientEntryForm 
+          onClose={() => setShowClientForm(false)} 
+          onSubmit={handleClientSubmit}
+        />
+      )}
+      
+      {showTaskForm && (
+        <TaskEntryForm 
+          onClose={() => setShowTaskForm(false)} 
+          onSubmit={handleTaskSubmit}
+        />
+      )}
+      
+      {showSessionForm && (
+        <SessionForm 
+          onClose={() => setShowSessionForm(false)} 
+          onSubmit={handleSessionSubmit}
+        />
+      )}
+      
+      {showPlannedSessionForm && (
+        <PlannedSessionForm 
+          onClose={() => setShowPlannedSessionForm(false)} 
+          onSubmit={handlePlannedSessionSubmit}
+        />
+      )}
+      
+      {showPlanScheduleForm && (
+        <PlanScheduleForm 
+          onClose={() => setShowPlanScheduleForm(false)} 
+          onSubmit={handlePlanScheduleSubmit}
+        />
+      )}
     </div>
   );
 };

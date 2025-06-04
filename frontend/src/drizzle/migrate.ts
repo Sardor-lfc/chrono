@@ -6,10 +6,13 @@ import { env } from "@/data/env/server";
 // For running migrations
 async function runMigrations() {
   console.log("Starting database migration...");
-  console.log("Using connection string:", env.DATABASE_URL.replace(/:[^:@]+@/, ':***@')); // Log redacted connection string
+  console.log("Connecting to database:", env.DB_HOST);
   
   const pool = new Pool({
-    connectionString: env.DATABASE_URL,
+    host: env.DB_HOST,
+    user: env.DB_USER,
+    password: env.DB_PASSWORD,
+    database: env.DB_NAME,
     ssl: {
       rejectUnauthorized: false
     }
