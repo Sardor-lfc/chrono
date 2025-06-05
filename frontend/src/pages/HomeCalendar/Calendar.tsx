@@ -484,71 +484,101 @@ const ProjectEntryForm = ({ onClose, onSubmit }: {
 
   return (
     <>
-      <div className="modalOverlay" onClick={onClose} />
-      <div className="modal">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-          <h2 style={{ fontSize: '18px', fontWeight: '600', color: '#111827' }}>Add Project Entry</h2>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
-            <X size={20} />
-          </button>
-        </div>
-        <form onSubmit={handleSubmit} className="form">
-          <div className="formGroup">
-            <label className="label">Start Time</label>
-            <input
-              type="time"
-              className="input"
-              value={formData.startTime}
-              onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
-              required
-            />
-          </div>
-          <div className="formGroup">
-            <label className="label">End Time</label>
-            <input
-              type="time"
-              className="input"
-              value={formData.endTime}
-              onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
-              required
-            />
-          </div>
-          <div className="formGroup">
-            <label className="label">Project</label>
-            <select
-              className="select"
-              value={formData.project}
-              onChange={(e) => setFormData({ ...formData, project: e.target.value })}
-              required
-            >
-              {PROJECTS.map(project => (
-                <option key={project} value={project}>{project}</option>
-              ))}
-            </select>
-          </div>
-          <div className="formGroup">
-            <label className="label">Description</label>
-            <textarea
-              className="input"
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              rows={4}
-              required
-            />
-          </div>
-          <div className="buttonGroup">
-            <Button 
-              variant="outline" 
-              type="button"
+      {/* Modal Overlay */}
+      <div 
+        className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"
+        onClick={onClose}
+      >
+        {/* Modal Content */}
+        <div 
+          className="bg-white rounded-lg shadow-xl w-full max-w-md p-6 transform transition-all"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Modal Header */}
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-purple-100 rounded-lg">
+                <FolderKanban className="h-5 w-5 text-purple-600" />
+              </div>
+              <h2 className="text-lg font-semibold text-gray-900">Add Project Entry</h2>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-8 w-8 p-0 hover:bg-gray-100"
               onClick={onClose}
             >
-              Cancel
-            </Button>
-            <Button type="submit">
-              Add Entry
+              <X className="h-4 w-4" />
             </Button>
           </div>
-        </form>
+
+          {/* Modal Form */}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700">Start Time</label>
+              <input
+                type="time"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                value={formData.startTime}
+                onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
+                required
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700">End Time</label>
+              <input
+                type="time"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                value={formData.endTime}
+                onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
+                required
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700">Project</label>
+              <select
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                value={formData.project}
+                onChange={(e) => setFormData({ ...formData, project: e.target.value })}
+                required
+              >
+                {PROJECTS.map(project => (
+                  <option key={project} value={project}>{project}</option>
+                ))}
+              </select>
+            </div>
+            
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700">Description</label>
+              <textarea
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-none"
+                value={formData.description}
+                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                rows={4}
+                placeholder="Describe the project task or activity..."
+                required
+              />
+            </div>
+            
+            {/* Modal Actions */}
+            <div className="flex gap-3 pt-4">
+              <Button 
+                variant="outline" 
+                type="button"
+                onClick={onClose}
+                className="flex-1"
+              >
+                Cancel
+              </Button>
+              <Button type="submit" className="flex-1 bg-purple-600 hover:bg-purple-700">
+                <FolderKanban className="h-4 w-4 mr-2" />
+                Add Project Entry
+              </Button>
+            </div>
+          </form>
+        </div>
       </div>
     </>
   );
@@ -702,7 +732,6 @@ const TaskEntryForm = ({ onClose, onSubmit }: {
     task: TASKS[0],
     description: ''
   });
-  
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -712,71 +741,101 @@ const TaskEntryForm = ({ onClose, onSubmit }: {
 
   return (
     <>
-      <div className="modalOverlay" onClick={onClose} />
-      <div className="modal">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-          <h2 style={{ fontSize: '18px', fontWeight: '600', color: '#111827' }}>Add Task Entry</h2>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
-            <X size={20} />
-          </button>
-        </div>
-        <form onSubmit={handleSubmit} className="form">
-          <div className="formGroup">
-            <label className="label">Start Time</label>
-            <input
-              type="time"
-              className="input"
-              value={formData.startTime}
-              onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
-              required
-            />
-          </div>
-          <div className="formGroup">
-            <label className="label">End Time</label>
-            <input
-              type="time"
-              className="input"
-              value={formData.endTime}
-              onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
-              required
-            />
-          </div>
-          <div className="formGroup">
-            <label className="label">Task</label>
-            <select
-              className="select"
-              value={formData.task}
-              onChange={(e) => setFormData({ ...formData, task: e.target.value })}
-              required
-            >
-              {TASKS.map(task => (
-                <option key={task} value={task}>{task}</option>
-              ))}
-            </select>
-          </div>
-          <div className="formGroup">
-            <label className="label">Description</label>
-            <textarea
-              className="input"
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              rows={4}
-              required
-            />
-          </div>
-          <div className="buttonGroup">
-            <Button 
-              variant="outline" 
-              type="button"
+      {/* Modal Overlay */}
+      <div 
+        className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"
+        onClick={onClose}
+      >
+        {/* Modal Content */}
+        <div 
+          className="bg-white rounded-lg shadow-xl w-full max-w-md p-6 transform transition-all"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Modal Header */}
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-amber-100 rounded-lg">
+                <CheckSquare className="h-5 w-5 text-amber-600" />
+              </div>
+              <h2 className="text-lg font-semibold text-gray-900">Add Task Entry</h2>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-8 w-8 p-0 hover:bg-gray-100"
               onClick={onClose}
             >
-              Cancel
-            </Button>
-            <Button type="submit">
-              Add Entry
+              <X className="h-4 w-4" />
             </Button>
           </div>
-        </form>
+
+          {/* Modal Form */}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700">Start Time</label>
+              <input
+                type="time"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                value={formData.startTime}
+                onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
+                required
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700">End Time</label>
+              <input
+                type="time"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                value={formData.endTime}
+                onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
+                required
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700">Task</label>
+              <select
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                value={formData.task}
+                onChange={(e) => setFormData({ ...formData, task: e.target.value })}
+                required
+              >
+                {TASKS.map(task => (
+                  <option key={task} value={task}>{task}</option>
+                ))}
+              </select>
+            </div>
+            
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700">Description</label>
+              <textarea
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent resize-none"
+                value={formData.description}
+                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                rows={4}
+                placeholder="Describe the task details..."
+                required
+              />
+            </div>
+            
+            {/* Modal Actions */}
+            <div className="flex gap-3 pt-4">
+              <Button 
+                variant="outline" 
+                type="button"
+                onClick={onClose}
+                className="flex-1"
+              >
+                Cancel
+              </Button>
+              <Button type="submit" className="flex-1 bg-amber-600 hover:bg-amber-700">
+                <CheckSquare className="h-4 w-4 mr-2" />
+                Add Task Entry
+              </Button>
+            </div>
+          </form>
+        </div>
       </div>
     </>
   );
@@ -800,61 +859,89 @@ const SessionForm = ({ onClose, onSubmit }: {
 
   return (
     <>
-      <div className="modalOverlay" onClick={onClose} />
-      <div className="modal">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-          <h2 style={{ fontSize: '18px', fontWeight: '600', color: '#111827' }}>Add Session</h2>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
-            <X size={20} />
-          </button>
-        </div>
-        <form onSubmit={handleSubmit} className="form">
-          <div className="formGroup">
-            <label className="label">Start Time</label>
-            <input
-              type="time"
-              className="input"
-              value={formData.startTime}
-              onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
-              required
-            />
-          </div>
-          <div className="formGroup">
-            <label className="label">End Time</label>
-            <input
-              type="time"
-              className="input"
-              value={formData.endTime}
-              onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
-              required
-            />
-          </div>
-          <div className="formGroup">
-            <label className="label">Type</label>
-            <select
-              className="select"
-              value={formData.type}
-              onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-              required
-            >
-              {SESSION_TYPES.map(type => (
-                <option key={type} value={type}>{type}</option>
-              ))}
-            </select>
-          </div>
-          <div className="buttonGroup">
-            <Button 
-              variant="outline" 
-              type="button"
+      {/* Modal Overlay */}
+      <div 
+        className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"
+        onClick={onClose}
+      >
+        {/* Modal Content */}
+        <div 
+          className="bg-white rounded-lg shadow-xl w-full max-w-md p-6 transform transition-all"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Modal Header */}
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-rose-100 rounded-lg">
+                <Video className="h-5 w-5 text-rose-600" />
+              </div>
+              <h2 className="text-lg font-semibold text-gray-900">Add Session</h2>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-8 w-8 p-0 hover:bg-gray-100"
               onClick={onClose}
             >
-              Cancel
-            </Button>
-            <Button type="submit">
-              Add Session
+              <X className="h-4 w-4" />
             </Button>
           </div>
-        </form>
+
+          {/* Modal Form */}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700">Start Time</label>
+              <input
+                type="time"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                value={formData.startTime}
+                onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
+                required
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700">End Time</label>
+              <input
+                type="time"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                value={formData.endTime}
+                onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
+                required
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700">Session Type</label>
+              <select
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                value={formData.type}
+                onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+                required
+              >
+                {SESSION_TYPES.map(type => (
+                  <option key={type} value={type}>{type}</option>
+                ))}
+              </select>
+            </div>
+            
+            {/* Modal Actions */}
+            <div className="flex gap-3 pt-4">
+              <Button 
+                variant="outline" 
+                type="button"
+                onClick={onClose}
+                className="flex-1"
+              >
+                Cancel
+              </Button>
+              <Button type="submit" className="flex-1 bg-rose-600 hover:bg-rose-700">
+                <Video className="h-4 w-4 mr-2" />
+                Add Session
+              </Button>
+            </div>
+          </form>
+        </div>
       </div>
     </>
   );
@@ -882,110 +969,147 @@ const PlannedSessionForm = ({ onClose, onSubmit }: {
 
   return (
     <>
-      <div className="modalOverlay" onClick={onClose} />
-      <div className="modal">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-          <h2 style={{ fontSize: '18px', fontWeight: '600', color: '#111827' }}>Add Planned Session</h2>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
-            <X size={20} />
-          </button>
-        </div>
-        <form onSubmit={handleSubmit} className="form">
-          <div className="formGroup">
-            <label className="label">Start Time</label>
-            <input
-              type="time"
-              className="input"
-              value={formData.startTime}
-              onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
-              required
-            />
-          </div>
-          <div className="formGroup">
-            <label className="label">End Time</label>
-            <input
-              type="time"
-              className="input"
-              value={formData.endTime}
-              onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
-              required
-            />
-          </div>
-          <div className="formGroup">
-            <label className="label">Type</label>
-            <select
-              className="select"
-              value={formData.type}
-              onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-              required
-            >
-              {SESSION_TYPES.map(type => (
-                <option key={type} value={type}>{type}</option>
-              ))}
-            </select>
-          </div>
-          <div className="formGroup">
-            <label className="label">Title</label>
-            <input
-              type="text"
-              className="input"
-              value={formData.title}
-              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-              required
-            />
-          </div>
-          <div className="formGroup">
-            <label className="label">Project</label>
-            <select
-              className="select"
-              value={formData.project}
-              onChange={(e) => setFormData({ ...formData, project: e.target.value })}
-              required
-            >
-              {PROJECTS.map(project => (
-                <option key={project} value={project}>{project}</option>
-              ))}
-            </select>
-          </div>
-          <div className="formGroup">
-            <label className="label">Client</label>
-            <select
-              className="select"
-              value={formData.client}
-              onChange={(e) => setFormData({ ...formData, client: e.target.value })}
-              required
-            >
-              {CLIENTS.map(client => (
-                <option key={client} value={client}>{client}</option>
-              ))}
-            </select>
-          </div>
-          <div className="formGroup">
-            <label className="label">Task</label>
-            <select
-              className="select"
-              value={formData.task}
-              onChange={(e) => setFormData({ ...formData, task: e.target.value })}
-              required
-            >
-              {TASKS.map(task => (
-                <option key={task} value={task}>{task}</option>
-              ))}
-            </select>
-          </div>
-          <div className="buttonGroup">
-            <Button 
-              variant="outline" 
-              type="button"
+      {/* Modal Overlay */}
+      <div 
+        className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"
+        onClick={onClose}
+      >
+        {/* Modal Content */}
+        <div 
+          className="bg-white rounded-lg shadow-xl w-full max-w-lg p-6 transform transition-all max-h-[90vh] overflow-y-auto"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Modal Header */}
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-rose-100 rounded-lg">
+                <Video className="h-5 w-5 text-rose-600" />
+              </div>
+              <h2 className="text-lg font-semibold text-gray-900">Add Planned Session</h2>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-8 w-8 p-0 hover:bg-gray-100"
               onClick={onClose}
             >
-              Cancel
-            </Button>
-            <Button type="submit">
-              Add Planned Session
+              <X className="h-4 w-4" />
             </Button>
           </div>
-        </form>
+
+          {/* Modal Form */}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-gray-700">Start Time</label>
+                <input
+                  type="time"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                  value={formData.startTime}
+                  onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
+                  required
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-gray-700">End Time</label>
+                <input
+                  type="time"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                  value={formData.endTime}
+                  onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
+                  required
+                />
+              </div>
+            </div>
+            
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700">Session Type</label>
+              <select
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                value={formData.type}
+                onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+                required
+              >
+                {SESSION_TYPES.map(type => (
+                  <option key={type} value={type}>{type}</option>
+                ))}
+              </select>
+            </div>
+            
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700">Title</label>
+              <input
+                type="text"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                value={formData.title}
+                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                placeholder="Enter session title..."
+                required
+              />
+            </div>
+            
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-gray-700">Project</label>
+                <select
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                  value={formData.project}
+                  onChange={(e) => setFormData({ ...formData, project: e.target.value })}
+                  required
+                >
+                  {PROJECTS.map(project => (
+                    <option key={project} value={project}>{project}</option>
+                  ))}
+                </select>
+              </div>
+              
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-gray-700">Client</label>
+                <select
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                  value={formData.client}
+                  onChange={(e) => setFormData({ ...formData, client: e.target.value })}
+                  required
+                >
+                  {CLIENTS.map(client => (
+                    <option key={client} value={client}>{client}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700">Task</label>
+              <select
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                value={formData.task}
+                onChange={(e) => setFormData({ ...formData, task: e.target.value })}
+                required
+              >
+                {TASKS.map(task => (
+                  <option key={task} value={task}>{task}</option>
+                ))}
+              </select>
+            </div>
+            
+            {/* Modal Actions */}
+            <div className="flex gap-3 pt-4">
+              <Button 
+                variant="outline" 
+                type="button"
+                onClick={onClose}
+                className="flex-1"
+              >
+                Cancel
+              </Button>
+              <Button type="submit" className="flex-1 bg-rose-600 hover:bg-rose-700">
+                <Video className="h-4 w-4 mr-2" />
+                Add Planned Session
+              </Button>
+            </div>
+          </form>
+        </div>
       </div>
     </>
   );
@@ -1007,38 +1131,65 @@ const PlanScheduleForm = ({ onClose, onSubmit }: {
 
   return (
     <>
-      <div className="modalOverlay" onClick={onClose} />
-      <div className="modal">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-          <h2 style={{ fontSize: '18px', fontWeight: '600', color: '#111827' }}>Add Plan Schedule</h2>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
-            <X size={20} />
-          </button>
-        </div>
-        <form onSubmit={handleSubmit} className="form">
-          <div className="formGroup">
-            <label className="label">Description</label>
-            <textarea
-              className="input"
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              rows={4}
-              required
-            />
-          </div>
-          <div className="buttonGroup">
-            <Button 
-              variant="outline" 
-              type="button"
+      {/* Modal Overlay */}
+      <div 
+        className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"
+        onClick={onClose}
+      >
+        {/* Modal Content */}
+        <div 
+          className="bg-white rounded-lg shadow-xl w-full max-w-md p-6 transform transition-all"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Modal Header */}
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-rose-100 rounded-lg">
+                <CalendarIcon className="h-5 w-5 text-rose-600" />
+              </div>
+              <h2 className="text-lg font-semibold text-gray-900">Add Plan Schedule</h2>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-8 w-8 p-0 hover:bg-gray-100"
               onClick={onClose}
             >
-              Cancel
-            </Button>
-            <Button type="submit">
-              Add Plan Schedule
+              <X className="h-4 w-4" />
             </Button>
           </div>
-        </form>
+
+          {/* Modal Form */}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700">Schedule Description</label>
+              <textarea
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent resize-none"
+                value={formData.description}
+                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                rows={6}
+                placeholder="Describe your schedule plan in detail..."
+                required
+              />
+            </div>
+            
+            {/* Modal Actions */}
+            <div className="flex gap-3 pt-4">
+              <Button 
+                variant="outline" 
+                type="button"
+                onClick={onClose}
+                className="flex-1"
+              >
+                Cancel
+              </Button>
+              <Button type="submit" className="flex-1 bg-rose-600 hover:bg-rose-700">
+                <CalendarIcon className="h-4 w-4 mr-2" />
+                Add Plan Schedule
+              </Button>
+            </div>
+          </form>
+        </div>
       </div>
     </>
   );
