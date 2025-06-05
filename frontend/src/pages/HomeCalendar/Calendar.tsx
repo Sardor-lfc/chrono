@@ -91,6 +91,7 @@ interface DayColumnProps {
   icon: React.ElementType;
   showMoreIcon?: boolean;
   activities?: ActivityFormData[];
+  clientEntries?: ClientEntryFormData[];
   onAddActivity?: () => void;
   onAddProjectEntry?: () => void;
   onAddClientEntry?: () => void;
@@ -147,12 +148,14 @@ const SESSION_TYPES = [
   "Break",
   "Other"
 ];
+ 
 
 const DayColumn = ({ 
   title, 
   icon: IconComponent,
   showMoreIcon = false,
   activities = [],
+  clientEntries = [],
   onAddActivity,
   onAddProjectEntry,
   onAddClientEntry,
@@ -288,6 +291,19 @@ const DayColumn = ({
                     <p className="text-xs text-gray-600"><strong>Start:</strong> {activity.startTime}</p>
                     <p className="text-xs text-gray-600"><strong>End:</strong> {activity.endTime}</p>
                     <p className="text-xs text-gray-600"><strong>Category:</strong> {activity.category}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : title === 'Clients' && clientEntries.length > 0 ? (
+            <div>
+              <h3 className="text-sm font-semibold mb-3 text-gray-700">Client Entries</h3>
+              <ul className="space-y-3">
+                {clientEntries.map((entry, index) => (
+                  <li key={index} className="p-3 border rounded-lg shadow-sm bg-white">
+                    <p className="text-sm font-semibold text-gray-800 mb-1">{entry.client}</p>
+                    <p className="text-xs text-gray-600 mb-2">{entry.description}</p>
+                    <p className="text-xs text-gray-500">{entry.startTime} - {entry.endTime}</p>
                   </li>
                 ))}
               </ul>
@@ -538,7 +554,10 @@ const ProjectEntryForm = ({ onClose, onSubmit }: {
   );
 };
 
-const ClientEntryForm = ({ onClose, onSubmit }: { 
+export const ClientEntryForm = ({
+  onClose,
+  onSubmit,
+}: {
   onClose: () => void;
   onSubmit: (data: ClientEntryFormData) => void;
 }) => {
@@ -546,82 +565,128 @@ const ClientEntryForm = ({ onClose, onSubmit }: {
     startTime: '',
     endTime: '',
     client: CLIENTS[0],
-    description: ''
+    description: '',
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // 🔥 Send data to Spring Boot backend
+  const sendClientDataToBackend = async (data: ClientEntryFormData) => {
+    try {
+      const response = await fetch('http://localhost:8080/api/clients', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to send client entry');
+      }
+
+      const message = await response.text();
+      console.log('Server response:', message);
+    } catch (error) {
+      console.error('Error sending client entry:', error);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit(formData);
-    onClose();
+    await sendClientDataToBackend(formData); // ⬅️ send to backend
+    onSubmit(formData); // ⬅️ update frontend state if needed
+    onClose(); // ⬅️ close modal
   };
 
   return (
     <>
-      <div className="modalOverlay" onClick={onClose} />
-      <div className="modal">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-          <h2 style={{ fontSize: '18px', fontWeight: '600', color: '#111827' }}>Add Client Entry</h2>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
-            <X size={20} />
-          </button>
-        </div>
-        <form onSubmit={handleSubmit} className="form">
-          <div className="formGroup">
-            <label className="label">Start Time</label>
-            <input
-              type="time"
-              className="input"
-              value={formData.startTime}
-              onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
-              required
-            />
-          </div>
-          <div className="formGroup">
-            <label className="label">End Time</label>
-            <input
-              type="time"
-              className="input"
-              value={formData.endTime}
-              onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
-              required
-            />
-          </div>
-          <div className="formGroup">
-            <label className="label">Client</label>
-            <select
-              className="select"
-              value={formData.client}
-              onChange={(e) => setFormData({ ...formData, client: e.target.value })}
-              required
-            >
-              {CLIENTS.map(client => (
-                <option key={client} value={client}>{client}</option>
-              ))}
-            </select>
-          </div>
-          <div className="formGroup">
-            <label className="label">Description</label>
-            <textarea
-              className="input"
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              rows={4}
-              required
-            />
-          </div>
-          <div className="buttonGroup">
-            <Button 
-              variant="outline" 
-              type="button"
+      <div
+        className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"
+        onClick={onClose}
+      >
+        <div
+          className="bg-white rounded-lg shadow-xl w-full max-w-md p-6 transform transition-all"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-emerald-100 rounded-lg">
+                <Users className="h-5 w-5 text-emerald-600" />
+              </div>
+              <h2 className="text-lg font-semibold text-gray-900">Add Client Entry</h2>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-8 w-8 p-0 hover:bg-gray-100"
               onClick={onClose}
             >
-              Cancel
-            </Button>
-            <Button type="submit">
-              Add Entry
+              <X className="h-4 w-4" />
             </Button>
           </div>
-        </form>
+
+          {/* Form Fields */}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700">Start Time</label>
+              <input
+                type="time"
+                className="w-full px-3 py-2 border rounded-md"
+                value={formData.startTime}
+                onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
+                required
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700">End Time</label>
+              <input
+                type="time"
+                className="w-full px-3 py-2 border rounded-md"
+                value={formData.endTime}
+                onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
+                required
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700">Client</label>
+              <select
+                className="w-full px-3 py-2 border rounded-md"
+                value={formData.client}
+                onChange={(e) => setFormData({ ...formData, client: e.target.value })}
+                required
+              >
+                {CLIENTS.map((client) => (
+                  <option key={client} value={client}>
+                    {client}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700">Description</label>
+              <textarea
+                className="w-full px-3 py-2 border rounded-md resize-none"
+                value={formData.description}
+                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                rows={4}
+                placeholder="Describe the client meeting or call..."
+                required
+              />
+            </div>
+
+            <div className="flex gap-3 pt-4">
+              <Button variant="outline" type="button" onClick={onClose} className="flex-1">
+                Cancel
+              </Button>
+              <Button type="submit" className="flex-1 bg-emerald-600 hover:bg-emerald-700">
+                <Users className="h-4 w-4 mr-2" />
+                Add Client Entry
+              </Button>
+            </div>
+          </form>
+        </div>
       </div>
     </>
   );
@@ -637,6 +702,7 @@ const TaskEntryForm = ({ onClose, onSubmit }: {
     task: TASKS[0],
     description: ''
   });
+  
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -990,6 +1056,7 @@ const MyCalendar = () => {
   const [date, setDate] = useState(new Date());
   const [activeTab, setActiveTab] = useState('Activity');
   const [activities, setActivities] = useState<ActivityFormData[]>([]);
+  const [clientEntries, setClientEntries] = useState<ClientEntryFormData[]>([]);
   
   // Form state management
   const [showActivityForm, setShowActivityForm] = useState(false);
@@ -1045,6 +1112,7 @@ const MyCalendar = () => {
 
   const handleClientSubmit = (data: ClientEntryFormData) => {
     console.log('Client entry submitted:', data);
+    setClientEntries((prev: ClientEntryFormData[]) => [...prev, data]);
   };
 
   const handleTaskSubmit = (data: TaskEntryFormData) => {
@@ -1130,7 +1198,7 @@ const MyCalendar = () => {
       case 'Activity':
         return <DayColumn title="Activity" icon={Activity} activities={activities} {...commonProps} />;
       case 'Clients':
-        return <DayColumn title="Clients" icon={Users} {...commonProps} />;
+        return <DayColumn title="Clients" icon={Users} clientEntries={clientEntries} {...commonProps} />;
       case 'Projects':
         return <DayColumn title="Projects" icon={FolderKanban} {...commonProps} />;
       case 'Tasks':
