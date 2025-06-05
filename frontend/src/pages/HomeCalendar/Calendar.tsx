@@ -93,6 +93,7 @@ interface DayColumnProps {
   activities?: ActivityFormData[];
   clientEntries?: ClientEntryFormData[];
   projectEntries?: EntryFormData[];
+  taskEntries?: TaskEntryFormData[];
   onAddActivity?: () => void;
   onAddProjectEntry?: () => void;
   onAddClientEntry?: () => void;
@@ -158,6 +159,7 @@ const DayColumn = ({
   activities = [],
   clientEntries = [],
   projectEntries = [],
+  taskEntries = [],
   onAddActivity,
   onAddProjectEntry,
   onAddClientEntry,
@@ -317,6 +319,19 @@ const DayColumn = ({
                 {projectEntries.map((entry, index) => (
                   <li key={index} className="p-3 border rounded-lg shadow-sm bg-white">
                     <p className="text-sm font-semibold text-gray-800 mb-1">{entry.project}</p>
+                    <p className="text-xs text-gray-600 mb-2">{entry.description}</p>
+                    <p className="text-xs text-gray-500">{entry.startTime} - {entry.endTime}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : title === 'Tasks' && taskEntries.length > 0 ? (
+            <div>
+              <h3 className="text-sm font-semibold mb-3 text-gray-700">Task Entries</h3>
+              <ul className="space-y-3">
+                {taskEntries.map((entry, index) => (
+                  <li key={index} className="p-3 border rounded-lg shadow-sm bg-white">
+                    <p className="text-sm font-semibold text-gray-800 mb-1">{entry.task}</p>
                     <p className="text-xs text-gray-600 mb-2">{entry.description}</p>
                     <p className="text-xs text-gray-500">{entry.startTime} - {entry.endTime}</p>
                   </li>
@@ -1287,6 +1302,7 @@ const MyCalendar = () => {
   const [activities, setActivities] = useState<ActivityFormData[]>([]);
   const [clientEntries, setClientEntries] = useState<ClientEntryFormData[]>([]);
   const [projectEntries, setProjectEntries] = useState<EntryFormData[]>([]);
+  const [taskEntries, setTaskEntries] = useState<TaskEntryFormData[]>([]);
   
   // Form state management
   const [showActivityForm, setShowActivityForm] = useState(false);
@@ -1351,10 +1367,23 @@ const MyCalendar = () => {
       }
     };
 
+    const fetchTasks = async () => {
+      try {
+        const response = await fetch('http://localhost:8080/api/tasks');
+        if (response.ok) {
+          const data = await response.json();
+          setTaskEntries(data);
+        }
+      } catch (error) {
+        console.error('Failed to fetch tasks:', error);
+      }
+    };
+
     // Fetch all data
     fetchProjects();
     fetchActivities();
     fetchClients();
+    fetchTasks();
   }, []);
 
   const handleNavigate = (action: 'PREV' | 'NEXT' | 'TODAY') => {
@@ -1393,6 +1422,8 @@ const MyCalendar = () => {
 
   const handleTaskSubmit = (data: TaskEntryFormData) => {
     console.log('Task entry submitted:', data);
+    // Add to local state immediately for instant feedback
+    setTaskEntries(prev => [...prev, data]);
   };
 
   const handleSessionSubmit = (data: SessionFormData) => {
@@ -1478,7 +1509,7 @@ const MyCalendar = () => {
       case 'Projects':
         return <DayColumn title="Projects" icon={FolderKanban} projectEntries={projectEntries} {...commonProps} />;
       case 'Tasks':
-        return <DayColumn title="Tasks" icon={CheckSquare} {...commonProps} />;
+        return <DayColumn title="Tasks" icon={CheckSquare} taskEntries={taskEntries} {...commonProps} />;
       case 'Sessions':
         return <DayColumn title="Sessions" icon={Video} {...commonProps} />;
       default:
