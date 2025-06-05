@@ -94,6 +94,7 @@ interface DayColumnProps {
   clientEntries?: ClientEntryFormData[];
   projectEntries?: EntryFormData[];
   taskEntries?: TaskEntryFormData[];
+  sessions?: SessionFormData[];
   onAddActivity?: () => void;
   onAddProjectEntry?: () => void;
   onAddClientEntry?: () => void;
@@ -160,6 +161,7 @@ const DayColumn = ({
   clientEntries = [],
   projectEntries = [],
   taskEntries = [],
+  sessions = [],
   onAddActivity,
   onAddProjectEntry,
   onAddClientEntry,
@@ -334,6 +336,18 @@ const DayColumn = ({
                     <p className="text-sm font-semibold text-gray-800 mb-1">{entry.task}</p>
                     <p className="text-xs text-gray-600 mb-2">{entry.description}</p>
                     <p className="text-xs text-gray-500">{entry.startTime} - {entry.endTime}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : title === 'Sessions' && sessions.length > 0 ? (
+            <div>
+              <h3 className="text-sm font-semibold mb-3 text-gray-700">Sessions</h3>
+              <ul className="space-y-3">
+                {sessions.map((session, index) => (
+                  <li key={index} className="p-3 border rounded-lg shadow-sm bg-white">
+                    <p className="text-sm font-semibold text-gray-800 mb-1">{session.type}</p>
+                    <p className="text-xs text-gray-500">{session.startTime} - {session.endTime}</p>
                   </li>
                 ))}
               </ul>
@@ -924,7 +938,7 @@ const SessionForm = ({ onClose, onSubmit }: {
   });
 
   // Send data to Spring Boot backend
-  const sendSessionToBackend = async (data: SessionFormData) => {
+  const sendSessionToBackend = async (data: SessionFormData): Promise<SessionFormData | null> => {
     try {
       const response = await fetch('http://localhost:8080/api/sessions', {
         method: 'POST',
@@ -936,19 +950,24 @@ const SessionForm = ({ onClose, onSubmit }: {
   
       if (!response.ok) throw new Error('Failed to send session');
   
-      const message = await response.text();
-      console.log('Backend response:', message);
+      const savedSession = await response.json(); // Expect JSON from backend
+      return savedSession;
     } catch (error) {
       console.error('Error sending session:', error);
+      return null;
     }
   };
+  
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await sendSessionToBackend(formData); // Send to backend
-    onSubmit(formData); // Update frontend state if needed
-    onClose(); // Close modal
+    const savedSession = await sendSessionToBackend(formData);
+    if (savedSession) {
+      onSubmit(savedSession); // Pass the returned session data to the parent
+      onClose();
+    }
   };
+  
 
   return (
     <>
@@ -1303,6 +1322,7 @@ const MyCalendar = () => {
   const [clientEntries, setClientEntries] = useState<ClientEntryFormData[]>([]);
   const [projectEntries, setProjectEntries] = useState<EntryFormData[]>([]);
   const [taskEntries, setTaskEntries] = useState<TaskEntryFormData[]>([]);
+  const [sessions, setSessions] = useState<SessionFormData[]>([]);
   
   // Form state management
   const [showActivityForm, setShowActivityForm] = useState(false);
@@ -1379,11 +1399,24 @@ const MyCalendar = () => {
       }
     };
 
+    const fetchSessions = async () => {
+      try {
+        const response = await fetch('http://localhost:8080/api/sessions');
+        if (response.ok) {
+          const data = await response.json();
+          setSessions(data);
+        }
+      } catch (error) {
+        console.error('Failed to fetch sessions:', error);
+      }
+    };
+
     // Fetch all data
     fetchProjects();
     fetchActivities();
     fetchClients();
     fetchTasks();
+    fetchSessions();
   }, []);
 
   const handleNavigate = (action: 'PREV' | 'NEXT' | 'TODAY') => {
@@ -1428,6 +1461,8 @@ const MyCalendar = () => {
 
   const handleSessionSubmit = (data: SessionFormData) => {
     console.log('Session submitted:', data);
+    // Add to local state immediately for instant feedback
+    setSessions(prev => [...prev, data]);
   };
 
   const handlePlannedSessionSubmit = (data: PlannedSessionFormData) => {
@@ -1511,7 +1546,7 @@ const MyCalendar = () => {
       case 'Tasks':
         return <DayColumn title="Tasks" icon={CheckSquare} taskEntries={taskEntries} {...commonProps} />;
       case 'Sessions':
-        return <DayColumn title="Sessions" icon={Video} {...commonProps} />;
+        return <DayColumn title="Sessions" icon={Video} sessions={sessions} {...commonProps} />;
       default:
         return <DayColumn title="Activity" icon={Activity} activities={activities} {...commonProps} />;
     }
