@@ -7,6 +7,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @CrossOrigin(origins = "http://localhost:3000")
 public class HelloController {
+    @GetMapping("/")
+    public String Home() {
+        return "This is the home page";
+    }
 
     @GetMapping("/api/hello")
     public String sayHello() {
