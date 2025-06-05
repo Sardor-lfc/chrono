@@ -90,6 +90,7 @@ interface DayColumnProps {
   title: string;
   icon: React.ElementType;
   showMoreIcon?: boolean;
+  activities?: ActivityFormData[];
   onAddActivity?: () => void;
   onAddProjectEntry?: () => void;
   onAddClientEntry?: () => void;
@@ -150,7 +151,8 @@ const SESSION_TYPES = [
 const DayColumn = ({ 
   title, 
   icon: IconComponent,
-  showMoreIcon = false, 
+  showMoreIcon = false,
+  activities = [],
   onAddActivity,
   onAddProjectEntry,
   onAddClientEntry,
@@ -277,10 +279,25 @@ const DayColumn = ({
       </div>
       <div className="flex-1 overflow-y-auto p-3">
         <div className="space-y-2">
-          <div className="text-center py-6 text-gray-400">
-            <IconComponent className={`h-6 w-6 mx-auto mb-2 opacity-50 ${getIconColor()}`} />
-            <p className="text-xs">No {title.toLowerCase()} scheduled</p>
-          </div>
+          {title === 'Activity' && activities.length > 0 ? (
+            <div>
+              <h3 className="text-sm font-semibold mb-3 text-gray-700">Submitted Activities</h3>
+              <ul className="space-y-3">
+                {activities.map((activity, index) => (
+                  <li key={index} className="p-3 border rounded-lg shadow-sm bg-white">
+                    <p className="text-xs text-gray-600"><strong>Start:</strong> {activity.startTime}</p>
+                    <p className="text-xs text-gray-600"><strong>End:</strong> {activity.endTime}</p>
+                    <p className="text-xs text-gray-600"><strong>Category:</strong> {activity.category}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <div className="text-center py-6 text-gray-400">
+              <IconComponent className={`h-6 w-6 mx-auto mb-2 opacity-50 ${getIconColor()}`} />
+              <p className="text-xs">No {title.toLowerCase()} scheduled</p>
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -314,108 +331,119 @@ const ActivityForm = ({ onClose, onSubmit }: {
     endTime: '',
     category: ACTIVITY_CATEGORIES[0]
   });
+  const sendDataToBackend = async (data: ActivityFormData) => {
+    try {
+      const response = await fetch('http://localhost:8080/api/activities', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
 
-  const handleSubmit = (e: React.FormEvent) => {
+      if (!response.ok) {
+        throw new Error('Failed to send activity');
+      }
+
+      const message = await response.text();
+      console.log('Server response:', message);
+    } catch (error) {
+      console.error('Error sending activity:', error);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit(formData);
-    onClose();
+    await sendDataToBackend(formData); // send to Spring Boot
+    onSubmit(formData); // optional callback
+    onClose(); // close the form/modal
   };
 
   return (
     <>
-      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40" onClick={onClose} />
-      <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white backdrop-blur-sm p-6 rounded-2xl shadow-2xl z-50 w-[480px] border border-gray-200">
-        <div className="flex justify-between items-start mb-6">
-          <div>
-            <h2 className="text-xl font-semibold text-gray-900">Add Activity</h2>
-            <p className="text-gray-500 text-sm mt-1">Schedule a new activity to your timeline</p>
-          </div>
-          <Button variant="ghost" size="sm" onClick={onClose} className="h-8 w-8 p-0 hover:bg-gray-100">
-            <X size={18} className="text-gray-500" />
-          </Button>
-        </div>
-
-        {/* Warning Message */}
-        <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6">
-          <div className="flex items-start gap-3">
-            <div className="flex-shrink-0">
-              <div className="w-5 h-5 bg-amber-100 rounded-full flex items-center justify-center">
-                <div className="w-2 h-2 bg-amber-500 rounded-full"></div>
+      {/* Modal Overlay */}
+      <div 
+        className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"
+        onClick={onClose}
+      >
+        {/* Modal Content */}
+        <div 
+          className="bg-white rounded-lg shadow-xl w-full max-w-md p-6 transform transition-all"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Modal Header */}
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-blue-100 rounded-lg">
+                <Activity className="h-5 w-5 text-blue-600" />
               </div>
+              <h2 className="text-lg font-semibold text-gray-900">Add Activity</h2>
             </div>
-            <div>
-              <p className="text-sm text-amber-800 font-medium">Override Notice</p>
-              <p className="text-sm text-amber-700 mt-1">
-                Manually adding time to your timeline will override any existing activity during this time period.
-              </p>
-            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-8 w-8 p-0 hover:bg-gray-100"
+              onClick={onClose}
+            >
+              <X className="h-4 w-4" />
+            </Button>
           </div>
-        </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div className="grid grid-cols-2 gap-4">
+          {/* Modal Form */}
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
-                <Clock className="h-4 w-4 text-gray-500" />
-                Start Time
-              </label>
+              <label className="text-sm font-medium text-gray-700">Start Time</label>
               <input
                 type="time"
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white transition-colors"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 value={formData.startTime}
                 onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
                 required
               />
             </div>
+            
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
-                <Clock className="h-4 w-4 text-gray-500" />
-                End Time
-              </label>
+              <label className="text-sm font-medium text-gray-700">End Time</label>
               <input
                 type="time"
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white transition-colors"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 value={formData.endTime}
                 onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
                 required
               />
             </div>
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
-              <Activity className="h-4 w-4 text-gray-500" />
-              Select Category
-            </label>
-            <select
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
-              value={formData.category}
-              onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-              required
-            >
-              {ACTIVITY_CATEGORIES.map(category => (
-                <option key={category} value={category}>{category}</option>
-              ))}
-            </select>
-          </div>
-
-          <div className="flex justify-end gap-3 pt-6 border-t border-gray-100">
-            <Button 
-              variant="outline" 
-              type="button"
-              onClick={onClose}
-              className="px-6 py-2 rounded-lg border-gray-300 hover:bg-gray-50 transition-colors"
-            >
-              Cancel
-            </Button>
-            <Button 
-              type="submit" 
-              className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors shadow-sm"
-            >
-              Save Activity
-            </Button>
-          </div>
-        </form>
+            
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700">Category</label>
+              <select
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                value={formData.category}
+                onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                required
+              >
+                {ACTIVITY_CATEGORIES.map(category => (
+                  <option key={category} value={category}>{category}</option>
+                ))}
+              </select>
+            </div>
+            
+            {/* Modal Actions */}
+            <div className="flex gap-3 pt-4">
+              <Button 
+                variant="outline" 
+                type="button"
+                onClick={onClose}
+                className="flex-1"
+              >
+                Cancel
+              </Button>
+              <Button type="submit" className="flex-1">
+                <Plus className="h-4 w-4 mr-2" />
+                Add Activity
+              </Button>
+            </div>
+          </form>
+        </div>
       </div>
     </>
   );
@@ -961,6 +989,7 @@ const MyCalendar = () => {
   const [selectedView, setSelectedView] = useState<View>(Views.DAY);
   const [date, setDate] = useState(new Date());
   const [activeTab, setActiveTab] = useState('Activity');
+  const [activities, setActivities] = useState<ActivityFormData[]>([]);
   
   // Form state management
   const [showActivityForm, setShowActivityForm] = useState(false);
@@ -1005,6 +1034,7 @@ const MyCalendar = () => {
   // Form submission handlers
   const handleActivitySubmit = (data: ActivityFormData) => {
     console.log('Activity submitted:', data);
+    setActivities(prev => [...prev, data]);
     // Here you can add your logic to save the activity data
     // For example, add to events array, send to API, etc.
   };
@@ -1098,7 +1128,7 @@ const MyCalendar = () => {
 
     switch (activeTab) {
       case 'Activity':
-        return <DayColumn title="Activity" icon={Activity} {...commonProps} />;
+        return <DayColumn title="Activity" icon={Activity} activities={activities} {...commonProps} />;
       case 'Clients':
         return <DayColumn title="Clients" icon={Users} {...commonProps} />;
       case 'Projects':
@@ -1108,7 +1138,7 @@ const MyCalendar = () => {
       case 'Sessions':
         return <DayColumn title="Sessions" icon={Video} {...commonProps} />;
       default:
-        return <DayColumn title="Activity" icon={Activity} {...commonProps} />;
+        return <DayColumn title="Activity" icon={Activity} activities={activities} {...commonProps} />;
     }
   };
 
@@ -1271,6 +1301,8 @@ const MyCalendar = () => {
                 Quick Timer
               </Button>
             </div>
+
+
           </div>
         </div>
       </div>
