@@ -92,6 +92,7 @@ interface DayColumnProps {
   showMoreIcon?: boolean;
   activities?: ActivityFormData[];
   clientEntries?: ClientEntryFormData[];
+  projectEntries?: EntryFormData[];
   onAddActivity?: () => void;
   onAddProjectEntry?: () => void;
   onAddClientEntry?: () => void;
@@ -156,6 +157,7 @@ const DayColumn = ({
   showMoreIcon = false,
   activities = [],
   clientEntries = [],
+  projectEntries = [],
   onAddActivity,
   onAddProjectEntry,
   onAddClientEntry,
@@ -302,6 +304,19 @@ const DayColumn = ({
                 {clientEntries.map((entry, index) => (
                   <li key={index} className="p-3 border rounded-lg shadow-sm bg-white">
                     <p className="text-sm font-semibold text-gray-800 mb-1">{entry.client}</p>
+                    <p className="text-xs text-gray-600 mb-2">{entry.description}</p>
+                    <p className="text-xs text-gray-500">{entry.startTime} - {entry.endTime}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : title === 'Projects' && projectEntries.length > 0 ? (
+            <div>
+              <h3 className="text-sm font-semibold mb-3 text-gray-700">Project Entries</h3>
+              <ul className="space-y-3">
+                {projectEntries.map((entry, index) => (
+                  <li key={index} className="p-3 border rounded-lg shadow-sm bg-white">
+                    <p className="text-sm font-semibold text-gray-800 mb-1">{entry.project}</p>
                     <p className="text-xs text-gray-600 mb-2">{entry.description}</p>
                     <p className="text-xs text-gray-500">{entry.startTime} - {entry.endTime}</p>
                   </li>
@@ -476,12 +491,33 @@ const ProjectEntryForm = ({ onClose, onSubmit }: {
     description: ''
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSubmit(formData);
-    onClose();
+  // Send data to Spring Boot backend
+  const sendProjectToBackend = async (data: EntryFormData) => {
+    try {
+      const response = await fetch('http://localhost:8080/api/projects', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+  
+      if (!response.ok) throw new Error('Failed to send project entry');
+  
+      const message = await response.text();
+      console.log('Backend response:', message);
+    } catch (error) {
+      console.error('Error sending project entry:', error);
+    }
   };
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await sendProjectToBackend(formData); // Send to backend
+    onSubmit(formData); // Update frontend state if needed
+    onClose(); // Close modal
+  };
+  
   return (
     <>
       {/* Modal Overlay */}
@@ -626,7 +662,7 @@ export const ClientEntryForm = ({
     onSubmit(formData); // ⬅️ update frontend state if needed
     onClose(); // ⬅️ close modal
   };
-
+  
   return (
     <>
       <div
@@ -733,10 +769,31 @@ const TaskEntryForm = ({ onClose, onSubmit }: {
     description: ''
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Send data to Spring Boot backend
+  const sendTaskToBackend = async (data: TaskEntryFormData) => {
+    try {
+      const response = await fetch('http://localhost:8080/api/tasks', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+  
+      if (!response.ok) throw new Error('Failed to send task entry');
+  
+      const message = await response.text();
+      console.log('Backend response:', message);
+    } catch (error) {
+      console.error('Error sending task entry:', error);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit(formData);
-    onClose();
+    await sendTaskToBackend(formData); // Send to backend
+    onSubmit(formData); // Update frontend state if needed
+    onClose(); // Close modal
   };
 
   return (
@@ -851,10 +908,31 @@ const SessionForm = ({ onClose, onSubmit }: {
     type: SESSION_TYPES[0]
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Send data to Spring Boot backend
+  const sendSessionToBackend = async (data: SessionFormData) => {
+    try {
+      const response = await fetch('http://localhost:8080/api/sessions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+  
+      if (!response.ok) throw new Error('Failed to send session');
+  
+      const message = await response.text();
+      console.log('Backend response:', message);
+    } catch (error) {
+      console.error('Error sending session:', error);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit(formData);
-    onClose();
+    await sendSessionToBackend(formData); // Send to backend
+    onSubmit(formData); // Update frontend state if needed
+    onClose(); // Close modal
   };
 
   return (
@@ -1208,6 +1286,7 @@ const MyCalendar = () => {
   const [activeTab, setActiveTab] = useState('Activity');
   const [activities, setActivities] = useState<ActivityFormData[]>([]);
   const [clientEntries, setClientEntries] = useState<ClientEntryFormData[]>([]);
+  const [projectEntries, setProjectEntries] = useState<EntryFormData[]>([]);
   
   // Form state management
   const [showActivityForm, setShowActivityForm] = useState(false);
@@ -1234,6 +1313,50 @@ const MyCalendar = () => {
   const calendarRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
+  // Fetch data from backend on component mount
+  useEffect(() => {
+    const fetchProjects = async () => {
+      try {
+        const response = await fetch('http://localhost:8080/api/projects');
+        if (response.ok) {
+          const data = await response.json();
+          setProjectEntries(data);
+        }
+      } catch (error) {
+        console.error('Failed to fetch projects:', error);
+      }
+    };
+
+    const fetchActivities = async () => {
+      try {
+        const response = await fetch('http://localhost:8080/api/activities');
+        if (response.ok) {
+          const data = await response.json();
+          setActivities(data);
+        }
+      } catch (error) {
+        console.error('Failed to fetch activities:', error);
+      }
+    };
+
+    const fetchClients = async () => {
+      try {
+        const response = await fetch('http://localhost:8080/api/clients');
+        if (response.ok) {
+          const data = await response.json();
+          setClientEntries(data);
+        }
+      } catch (error) {
+        console.error('Failed to fetch clients:', error);
+      }
+    };
+
+    // Fetch all data
+    fetchProjects();
+    fetchActivities();
+    fetchClients();
+  }, []);
+
   const handleNavigate = (action: 'PREV' | 'NEXT' | 'TODAY') => {
     const newDate = new Date(date);
     switch (action) {
@@ -1259,6 +1382,8 @@ const MyCalendar = () => {
 
   const handleProjectSubmit = (data: EntryFormData) => {
     console.log('Project entry submitted:', data);
+    // Add to local state immediately for instant feedback
+    setProjectEntries(prev => [...prev, data]);
   };
 
   const handleClientSubmit = (data: ClientEntryFormData) => {
@@ -1351,7 +1476,7 @@ const MyCalendar = () => {
       case 'Clients':
         return <DayColumn title="Clients" icon={Users} clientEntries={clientEntries} {...commonProps} />;
       case 'Projects':
-        return <DayColumn title="Projects" icon={FolderKanban} {...commonProps} />;
+        return <DayColumn title="Projects" icon={FolderKanban} projectEntries={projectEntries} {...commonProps} />;
       case 'Tasks':
         return <DayColumn title="Tasks" icon={CheckSquare} {...commonProps} />;
       case 'Sessions':
