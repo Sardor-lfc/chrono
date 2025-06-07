@@ -30,6 +30,10 @@ interface CalendarEvent {
   title: string;
   start: Date;
   end: Date;
+  resource?: {
+    type: 'activity' | 'client' | 'project' | 'task' | 'session';
+    data: any;
+  };
 }
 
 interface TimeIndicator {
@@ -1312,7 +1316,8 @@ const MyCalendar = () => {
     { id: Views.DAY, label: 'Day' },
     { id: Views.WEEK, label: 'Week' },
     { id: Views.MONTH, label: 'Month' },
-    { id: Views.AGENDA, label: 'Agenda' }
+    { id: Views.MONTH, label: 'Year' },
+    { id: Views.AGENDA, label: 'Custom' }
   ];
 
   const [selectedView, setSelectedView] = useState<View>(Views.DAY);
@@ -1332,19 +1337,180 @@ const MyCalendar = () => {
   const [showSessionForm, setShowSessionForm] = useState(false);
   const [showPlannedSessionForm, setShowPlannedSessionForm] = useState(false);
   const [showPlanScheduleForm, setShowPlanScheduleForm] = useState(false);
-  
-  const events = [
-    {
-      title: 'Team Meeting',
-      start: new Date(2024, 2, 20, 10, 0),
-      end: new Date(2024, 2, 20, 11, 0),
-    },
-    {
-      title: 'Project Review',
-      start: new Date(2024, 2, 20, 14, 0),
-      end: new Date(2024, 2, 20, 15, 30),
+
+  // Helper function to convert time string to Date
+  const timeStringToDate = (timeStr: string, baseDate: Date = new Date()) => {
+    const [hours, minutes] = timeStr.split(':').map(Number);
+    const date = new Date(baseDate);
+    date.setHours(hours, minutes, 0, 0);
+    return date;
+  };
+
+  // Helper function to calculate duration in minutes
+  const calculateDuration = (startTime: string, endTime: string) => {
+    const start = timeStringToDate(startTime);
+    const end = timeStringToDate(endTime);
+    return (end.getTime() - start.getTime()) / (1000 * 60);
+  };
+
+  // Convert all entries to calendar events
+  const generateCalendarEvents = (): CalendarEvent[] => {
+    const events: CalendarEvent[] = [];
+    const today = new Date();
+
+    // Add activities
+    activities.forEach((activity) => {
+      events.push({
+        title: `${activity.category}\n${activity.startTime} - ${activity.endTime}`,
+        start: timeStringToDate(activity.startTime, today),
+        end: timeStringToDate(activity.endTime, today),
+        resource: { type: 'activity', data: activity }
+      });
+    });
+
+    // Add client entries
+    clientEntries.forEach((client) => {
+      events.push({
+        title: `${client.client}\n${client.startTime} - ${client.endTime}`,
+        start: timeStringToDate(client.startTime, today),
+        end: timeStringToDate(client.endTime, today),
+        resource: { type: 'client', data: client }
+      });
+    });
+
+    // Add project entries
+    projectEntries.forEach((project) => {
+      events.push({
+        title: `${project.project}\n${project.startTime} - ${project.endTime}`,
+        start: timeStringToDate(project.startTime, today),
+        end: timeStringToDate(project.endTime, today),
+        resource: { type: 'project', data: project }
+      });
+    });
+
+    // Add task entries
+    taskEntries.forEach((task) => {
+      events.push({
+        title: `${task.task}\n${task.startTime} - ${task.endTime}`,
+        start: timeStringToDate(task.startTime, today),
+        end: timeStringToDate(task.endTime, today),
+        resource: { type: 'task', data: task }
+      });
+    });
+
+    // Add sessions
+    sessions.forEach((session) => {
+      events.push({
+        title: `${session.type}\n${session.startTime} - ${session.endTime}`,
+        start: timeStringToDate(session.startTime, today),
+        end: timeStringToDate(session.endTime, today),
+        resource: { type: 'session', data: session }
+      });
+    });
+
+    return events;
+  };
+
+  // Calculate daily statistics
+  const calculateDailyStats = () => {
+    const totalMinutes = {
+      work: 0,
+      focus: 0,
+      meetings: 0,
+      breaks: 0,
+      other: 0
+    };
+
+    const clientStats: { [key: string]: number } = {};
+    const projectStats: { [key: string]: number } = {};
+    const taskStats: { [key: string]: number } = {};
+    const categoryStats: { [key: string]: number } = {};
+
+    // Calculate activity stats
+    activities.forEach((activity) => {
+      const duration = calculateDuration(activity.startTime, activity.endTime);
+      categoryStats[activity.category] = (categoryStats[activity.category] || 0) + duration;
+      
+      // Categorize activities
+      if (['Coding', 'Work', 'Study', 'Design', 'Testing', 'Research'].includes(activity.category)) {
+        totalMinutes.work += duration;
+        if (activity.category === 'Coding') totalMinutes.focus += duration;
+      } else if (['Meeting'].includes(activity.category)) {
+        totalMinutes.meetings += duration;
+      } else if (['Break'].includes(activity.category)) {
+        totalMinutes.breaks += duration;
+      } else {
+        totalMinutes.other += duration;
+      }
+    });
+
+    // Calculate client stats
+    clientEntries.forEach((client) => {
+      const duration = calculateDuration(client.startTime, client.endTime);
+      clientStats[client.client] = (clientStats[client.client] || 0) + duration;
+      totalMinutes.work += duration;
+    });
+
+    // Calculate project stats
+    projectEntries.forEach((project) => {
+      const duration = calculateDuration(project.startTime, project.endTime);
+      projectStats[project.project] = (projectStats[project.project] || 0) + duration;
+      totalMinutes.focus += duration;
+    });
+
+    // Calculate task stats
+    taskEntries.forEach((task) => {
+      const duration = calculateDuration(task.startTime, task.endTime);
+      taskStats[task.task] = (taskStats[task.task] || 0) + duration;
+      totalMinutes.work += duration;
+    });
+
+    // Calculate session stats
+    sessions.forEach((session) => {
+      const duration = calculateDuration(session.startTime, session.endTime);
+      if (session.type === 'Meeting') {
+        totalMinutes.meetings += duration;
+      } else if (session.type === 'Break') {
+        totalMinutes.breaks += duration;
+      } else {
+        totalMinutes.other += duration;
+      }
+    });
+
+    return {
+      totalMinutes,
+      clientStats,
+      projectStats,
+      taskStats,
+      categoryStats
+    };
+  };
+
+  // Format minutes to hours and minutes
+  const formatDuration = (minutes: number) => {
+    const hours = Math.floor(minutes / 60);
+    const mins = Math.round(minutes % 60);
+    if (hours > 0) {
+      return `${hours} hr ${mins > 0 ? `${mins} min` : ''}`.trim();
     }
-  ];
+    return `${mins} min`;
+  };
+
+  // Get top entries with percentages
+  const getTopEntries = (stats: { [key: string]: number }, limit: number = 3) => {
+    const total = Object.values(stats).reduce((sum, val) => sum + val, 0);
+    return Object.entries(stats)
+      .sort(([, a], [, b]) => b - a)
+      .slice(0, limit)
+      .map(([name, minutes]) => ({
+        name,
+        minutes,
+        percentage: total > 0 ? Math.round((minutes / total) * 100) : 0
+      }));
+  };
+
+  const events = generateCalendarEvents();
+  const dailyStats = calculateDailyStats();
 
   const calendarRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -1438,31 +1604,35 @@ const MyCalendar = () => {
   const handleActivitySubmit = (data: ActivityFormData) => {
     console.log('Activity submitted:', data);
     setActivities(prev => [...prev, data]);
-    // Here you can add your logic to save the activity data
-    // For example, add to events array, send to API, etc.
+    // Show success message
+    alert(`Activity "${data.category}" added successfully for ${data.startTime} - ${data.endTime}`);
   };
 
   const handleProjectSubmit = (data: EntryFormData) => {
     console.log('Project entry submitted:', data);
     // Add to local state immediately for instant feedback
     setProjectEntries(prev => [...prev, data]);
+    alert(`Project "${data.project}" added successfully for ${data.startTime} - ${data.endTime}`);
   };
 
   const handleClientSubmit = (data: ClientEntryFormData) => {
     console.log('Client entry submitted:', data);
     setClientEntries((prev: ClientEntryFormData[]) => [...prev, data]);
+    alert(`Client "${data.client}" meeting added successfully for ${data.startTime} - ${data.endTime}`);
   };
 
   const handleTaskSubmit = (data: TaskEntryFormData) => {
     console.log('Task entry submitted:', data);
     // Add to local state immediately for instant feedback
     setTaskEntries(prev => [...prev, data]);
+    alert(`Task "${data.task}" added successfully for ${data.startTime} - ${data.endTime}`);
   };
 
   const handleSessionSubmit = (data: SessionFormData) => {
     console.log('Session submitted:', data);
     // Add to local state immediately for instant feedback
     setSessions(prev => [...prev, data]);
+    alert(`Session "${data.type}" added successfully for ${data.startTime} - ${data.endTime}`);
   };
 
   const handlePlannedSessionSubmit = (data: PlannedSessionFormData) => {
@@ -1517,6 +1687,46 @@ const MyCalendar = () => {
           timeslots={4}
           toolbar={false}
           className="rize-calendar"
+          eventPropGetter={(event) => {
+            const type = event.resource?.type;
+            let backgroundColor = '#3b82f6';
+            let borderColor = '#2563eb';
+            
+            switch (type) {
+              case 'activity':
+                backgroundColor = '#3b82f6';
+                borderColor = '#2563eb';
+                break;
+              case 'client':
+                backgroundColor = '#10b981';
+                borderColor = '#059669';
+                break;
+              case 'project':
+                backgroundColor = '#8b5cf6';
+                borderColor = '#7c3aed';
+                break;
+              case 'task':
+                backgroundColor = '#f59e0b';
+                borderColor = '#d97706';
+                break;
+              case 'session':
+                backgroundColor = '#ef4444';
+                borderColor = '#dc2626';
+                break;
+            }
+            
+            return {
+              style: {
+                backgroundColor,
+                borderColor,
+                color: 'white',
+                border: `1px solid ${borderColor}`,
+                borderRadius: '4px',
+                fontSize: '12px',
+                fontWeight: '500'
+              }
+            };
+          }}
         />
       </div>
     );
@@ -1652,13 +1862,145 @@ const MyCalendar = () => {
           {renderActiveTabContent()}
         </div>
 
-        {/* Right Sidebar - Additional Info */}
-        <div className="w-80 p-4 border-l border-gray-200">
+        {/* Right Sidebar - Daily Summary */}
+        <div className="w-80 p-4 border-l border-gray-200 bg-gray-50">
           <div className="space-y-4">
             {/* Daily Summary */}
-            <div className="bg-gray-50 rounded-xl p-4">
-              <h3 className="text-sm font-semibold text-gray-900 mb-3">Daily Summary - Today</h3>
-              <p className="text-sm text-gray-500">There's no tracked time for this day.</p>
+            <div className="bg-white rounded-xl p-4 border border-gray-200">
+              <h3 className="text-sm font-semibold text-gray-900 mb-4">Daily Summary - Today</h3>
+              
+              {/* Work Hours */}
+              <div className="mb-4">
+                <div className="text-xs text-gray-500 uppercase tracking-wide font-medium mb-1">Work Hours</div>
+                <div className="text-lg font-bold text-gray-900">
+                  {formatDuration(dailyStats.totalMinutes.work)}
+                </div>
+              </div>
+
+              {/* Breakdown */}
+              <div className="mb-4">
+                <div className="text-xs text-gray-500 uppercase tracking-wide font-medium mb-2">Breakdown</div>
+                <div className="space-y-2">
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm text-gray-700">Focus</span>
+                    <span className="text-sm font-medium text-gray-900">
+                      {formatDuration(dailyStats.totalMinutes.focus)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm text-gray-700">Meetings</span>
+                    <span className="text-sm font-medium text-gray-900">
+                      {formatDuration(dailyStats.totalMinutes.meetings)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm text-gray-700">Breaks</span>
+                    <span className="text-sm font-medium text-gray-900">
+                      {formatDuration(dailyStats.totalMinutes.breaks)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm text-gray-700">Other</span>
+                    <span className="text-sm font-medium text-gray-900">
+                      {formatDuration(dailyStats.totalMinutes.other)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Top Clients */}
+              {Object.keys(dailyStats.clientStats).length > 0 && (
+                <div className="mb-4">
+                  <div className="text-xs text-gray-500 uppercase tracking-wide font-medium mb-2">Top Clients</div>
+                  <div className="space-y-2">
+                    {getTopEntries(dailyStats.clientStats).map((client, index) => (
+                      <div key={client.name} className="flex justify-between items-center">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-medium text-emerald-600">{client.percentage}%</span>
+                          <span className="text-sm text-gray-700">{client.name}</span>
+                        </div>
+                        <span className="text-sm font-medium text-gray-900">
+                          {formatDuration(client.minutes)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Top Projects */}
+              {Object.keys(dailyStats.projectStats).length > 0 && (
+                <div className="mb-4">
+                  <div className="text-xs text-gray-500 uppercase tracking-wide font-medium mb-2">Top Projects</div>
+                  <div className="space-y-2">
+                    {getTopEntries(dailyStats.projectStats).map((project, index) => (
+                      <div key={project.name} className="flex justify-between items-center">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-medium text-purple-600">{project.percentage}%</span>
+                          <span className="text-sm text-gray-700">{project.name}</span>
+                        </div>
+                        <span className="text-sm font-medium text-gray-900">
+                          {formatDuration(project.minutes)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Top Tasks */}
+              {Object.keys(dailyStats.taskStats).length > 0 && (
+                <div className="mb-4">
+                  <div className="text-xs text-gray-500 uppercase tracking-wide font-medium mb-2">Top Tasks</div>
+                  <div className="space-y-2">
+                    {getTopEntries(dailyStats.taskStats).map((task, index) => (
+                      <div key={task.name} className="flex justify-between items-center">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-medium text-amber-600">{task.percentage}%</span>
+                          <span className="text-sm text-gray-700">{task.name}</span>
+                        </div>
+                        <span className="text-sm font-medium text-gray-900">
+                          {formatDuration(task.minutes)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Top Categories */}
+              {Object.keys(dailyStats.categoryStats).length > 0 && (
+                <div className="mb-4">
+                  <div className="text-xs text-gray-500 uppercase tracking-wide font-medium mb-2">Top Categories</div>
+                  <div className="space-y-2">
+                    {getTopEntries(dailyStats.categoryStats).map((category, index) => (
+                      <div key={category.name} className="flex justify-between items-center">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-medium text-blue-600">{category.percentage}%</span>
+                          <span className="text-sm text-gray-700">{category.name}</span>
+                        </div>
+                        <span className="text-sm font-medium text-gray-900">
+                          {formatDuration(category.minutes)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {Object.keys(dailyStats.categoryStats).length === 0 && (
+                <p className="text-sm text-gray-500 text-center py-4">No tracked time for this day.</p>
+              )}
+
+              {/* Update Notice */}
+              {Object.keys(dailyStats.categoryStats).length > 0 && (
+                <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                  <p className="text-xs text-blue-700">
+                    We are currently updating your categories. 
+                    <button className="text-blue-600 underline ml-1">Click here to view details.</button>
+                  </p>
+                </div>
+              )}
             </div>
 
             {/* Tracking Status */}
@@ -1710,9 +2052,13 @@ const MyCalendar = () => {
                 <Clock className="h-4 w-4 mr-2" />
                 Quick Timer
               </Button>
+              <Button variant="outline" className="w-full justify-start">
+                Silence
+              </Button>
+              <Button variant="outline" className="w-full justify-start">
+                Dashboard
+              </Button>
             </div>
-
-
           </div>
         </div>
       </div>
