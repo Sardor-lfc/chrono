@@ -484,12 +484,10 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
       </div>
 
       {/* Main Content - Full Width Calendar */}
-      <div className="flex-1 px-8 pb-8" ref={containerRef}>
+      <div className="flex-1 px-8 pb-2" ref={containerRef}>
         <div className="max-w-7xl mx-auto h-full">
           <div className="h-full bg-white/80 mt-5 backdrop-blur-sm rounded-3xl border border-slate-200/60 overflow-hidden shadow-sm relative z-[1]">
-            <div className="p-6 border-b border-slate-200/60">
-              <h2 className="text-lg font-light text-slate-800">Calendar</h2>
-            </div>
+        
             <div className="h-full p-6">
               {renderCalendarContent()}
             </div>
