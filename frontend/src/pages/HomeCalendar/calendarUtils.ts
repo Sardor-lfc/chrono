@@ -111,6 +111,10 @@ export const calculateDailyStats = (
   taskEntries: TaskEntryFormData[],
   sessions: SessionFormData[]
 ) => {
+  // Keep detailed custom categories for pie chart
+  const customCategories: { [key: string]: number } = {};
+  
+  // Summary totals for overview
   const totalMinutes = {
     work: 0,
     focus: 0,
@@ -124,12 +128,15 @@ export const calculateDailyStats = (
   const taskStats: { [key: string]: number } = {};
   const categoryStats: { [key: string]: number } = {};
 
-  // Calculate activity stats
+  // Calculate activity stats - preserve custom categories
   activities.forEach((activity) => {
     const duration = calculateDuration(activity.startTime, activity.endTime);
-    categoryStats[activity.category] = (categoryStats[activity.category] || 0) + duration;
+    const categoryKey = `Activity: ${activity.category}`;
     
-    // Categorize activities
+    categoryStats[activity.category] = (categoryStats[activity.category] || 0) + duration;
+    customCategories[categoryKey] = (customCategories[categoryKey] || 0) + duration;
+    
+    // Categorize activities for summary
     if (['Coding', 'Work', 'Study', 'Design', 'Testing', 'Research'].includes(activity.category)) {
       totalMinutes.work += duration;
       if (activity.category === 'Coding') totalMinutes.focus += duration;
@@ -142,30 +149,43 @@ export const calculateDailyStats = (
     }
   });
 
-  // Calculate client stats
+  // Calculate client stats - preserve custom categories
   clientEntries.forEach((client) => {
     const duration = calculateDuration(client.startTime, client.endTime);
+    const categoryKey = `Client: ${client.client}`;
+    
     clientStats[client.client] = (clientStats[client.client] || 0) + duration;
+    customCategories[categoryKey] = (customCategories[categoryKey] || 0) + duration;
     totalMinutes.work += duration;
   });
 
-  // Calculate project stats
+  // Calculate project stats - preserve custom categories
   projectEntries.forEach((project) => {
     const duration = calculateDuration(project.startTime, project.endTime);
+    const categoryKey = `Project: ${project.project}`;
+    
     projectStats[project.project] = (projectStats[project.project] || 0) + duration;
+    customCategories[categoryKey] = (customCategories[categoryKey] || 0) + duration;
     totalMinutes.focus += duration;
   });
 
-  // Calculate task stats
+  // Calculate task stats - preserve custom categories
   taskEntries.forEach((task) => {
     const duration = calculateDuration(task.startTime, task.endTime);
+    const categoryKey = `Task: ${task.task}`;
+    
     taskStats[task.task] = (taskStats[task.task] || 0) + duration;
+    customCategories[categoryKey] = (customCategories[categoryKey] || 0) + duration;
     totalMinutes.work += duration;
   });
 
-  // Calculate session stats
+  // Calculate session stats - preserve custom categories
   sessions.forEach((session) => {
     const duration = calculateDuration(session.startTime, session.endTime);
+    const categoryKey = `Session: ${session.type}`;
+    
+    customCategories[categoryKey] = (customCategories[categoryKey] || 0) + duration;
+    
     if (session.type === 'Meeting') {
       totalMinutes.meetings += duration;
     } else if (session.type === 'Break') {
@@ -180,6 +200,7 @@ export const calculateDailyStats = (
     clientStats,
     projectStats,
     taskStats,
-    categoryStats
+    categoryStats,
+    customCategories // Add this for pie chart
   };
 }; 
