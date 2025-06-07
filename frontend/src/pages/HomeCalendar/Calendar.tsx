@@ -25,6 +25,13 @@ import {
 import { localizer } from "@/lib/localizer";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import "@/app/globals.css";
+import { 
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 
 interface CalendarEvent {
   title: string;
@@ -246,126 +253,126 @@ const DayColumn = ({
     }
   };
 
-  return (
-    <div className="border-r border-gray-100 h-full flex flex-col min-w-[240px] last:border-r-0 bg-white/50">
-      <div className={`px-4 py-4 bg-gradient-to-r ${getColumnColor()} border-b border-gray-100`}>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className={`p-2 rounded-lg bg-white/60 ${getIconColor()}`}>
-              <IconComponent className="h-5 w-5" />
-            </div>
-            <div>
-              <h3 className="font-semibold text-gray-900 text-base">{title}</h3>
-              <p className="text-gray-600 text-xs mt-0.5">Manage your {title.toLowerCase()}</p>
-            </div>
-          </div>
-          {showMoreIcon && (
-            <div className="relative">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 w-8 p-0 hover:bg-white/60"
-                onClick={() => setShowPopup(!showPopup)}
-              >
-                <MoreVertical className="h-4 w-4 text-gray-500" />
-              </Button>
-              {showPopup && (
-                <div className="absolute top-full right-0 mt-2 bg-white border border-gray-200 rounded-xl shadow-lg z-50 min-w-[200px] overflow-hidden">
-                  {getMenuItems().map((item, index) => (
-                    <button 
-                      key={item.label}
-                      className="w-full px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition-colors first:rounded-t-xl last:rounded-b-xl border-b border-gray-50 last:border-b-0"
-                      onClick={() => {
-                        setShowPopup(false);
-                        item.onClick?.();
-                      }}
-                    >
-                      <item.icon size={16} className="text-gray-400" />
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-      <div className="flex-1 overflow-y-auto p-3">
-        <div className="space-y-2">
-          {title === 'Activity' && activities.length > 0 ? (
-            <div>
-              <h3 className="text-sm font-semibold mb-3 text-gray-700">Submitted Activities</h3>
-              <ul className="space-y-3">
-                {activities.map((activity, index) => (
-                  <li key={index} className="p-3 border rounded-lg shadow-sm bg-white">
-                    <p className="text-xs text-gray-600"><strong>Start:</strong> {activity.startTime}</p>
-                    <p className="text-xs text-gray-600"><strong>End:</strong> {activity.endTime}</p>
-                    <p className="text-xs text-gray-600"><strong>Category:</strong> {activity.category}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : title === 'Clients' && clientEntries.length > 0 ? (
-            <div>
-              <h3 className="text-sm font-semibold mb-3 text-gray-700">Client Entries</h3>
-              <ul className="space-y-3">
-                {clientEntries.map((entry, index) => (
-                  <li key={index} className="p-3 border rounded-lg shadow-sm bg-white">
-                    <p className="text-sm font-semibold text-gray-800 mb-1">{entry.client}</p>
-                    <p className="text-xs text-gray-600 mb-2">{entry.description}</p>
-                    <p className="text-xs text-gray-500">{entry.startTime} - {entry.endTime}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : title === 'Projects' && projectEntries.length > 0 ? (
-            <div>
-              <h3 className="text-sm font-semibold mb-3 text-gray-700">Project Entries</h3>
-              <ul className="space-y-3">
-                {projectEntries.map((entry, index) => (
-                  <li key={index} className="p-3 border rounded-lg shadow-sm bg-white">
-                    <p className="text-sm font-semibold text-gray-800 mb-1">{entry.project}</p>
-                    <p className="text-xs text-gray-600 mb-2">{entry.description}</p>
-                    <p className="text-xs text-gray-500">{entry.startTime} - {entry.endTime}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : title === 'Tasks' && taskEntries.length > 0 ? (
-            <div>
-              <h3 className="text-sm font-semibold mb-3 text-gray-700">Task Entries</h3>
-              <ul className="space-y-3">
-                {taskEntries.map((entry, index) => (
-                  <li key={index} className="p-3 border rounded-lg shadow-sm bg-white">
-                    <p className="text-sm font-semibold text-gray-800 mb-1">{entry.task}</p>
-                    <p className="text-xs text-gray-600 mb-2">{entry.description}</p>
-                    <p className="text-xs text-gray-500">{entry.startTime} - {entry.endTime}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : title === 'Sessions' && sessions.length > 0 ? (
-            <div>
-              <h3 className="text-sm font-semibold mb-3 text-gray-700">Sessions</h3>
-              <ul className="space-y-3">
-                {sessions.map((session, index) => (
-                  <li key={index} className="p-3 border rounded-lg shadow-sm bg-white">
-                    <p className="text-sm font-semibold text-gray-800 mb-1">{session.type}</p>
-                    <p className="text-xs text-gray-500">{session.startTime} - {session.endTime}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : (
-            <div className="text-center py-6 text-gray-400">
-              <IconComponent className={`h-6 w-6 mx-auto mb-2 opacity-50 ${getIconColor()}`} />
-              <p className="text-xs">No {title.toLowerCase()} scheduled</p>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
+  // return (
+  //   <div className="border-r border-gray-100 h-full flex flex-col min-w-[240px] last:border-r-0 bg-white/50">
+  //     <div className={`px-4 py-4 bg-gradient-to-r ${getColumnColor()} border-b border-gray-100`}>
+  //       <div className="flex items-center justify-between">
+  //         <div className="flex items-center gap-3">
+  //           <div className={`p-2 rounded-lg bg-white/60 ${getIconColor()}`}>
+  //             <IconComponent className="h-5 w-5" />
+  //           </div>
+  //           <div>
+  //             <h3 className="font-semibold text-gray-900 text-base">{title}</h3>
+  //             <p className="text-gray-600 text-xs mt-0.5">Manage your {title.toLowerCase()}</p>
+  //           </div>
+  //         </div>
+  //         {showMoreIcon && (
+  //           <div className="relative">
+  //             <Button
+  //               variant="ghost"
+  //               size="sm"
+  //               className="h-8 w-8 p-0 hover:bg-white/60"
+  //               onClick={() => setShowPopup(!showPopup)}
+  //             >
+  //               <MoreVertical className="h-4 w-4 text-gray-500" />
+  //             </Button>
+  //             {showPopup && (
+  //               <div className="absolute top-full right-0 mt-2 bg-white border border-gray-200 rounded-xl shadow-lg z-50 min-w-[200px] overflow-hidden">
+  //                 {getMenuItems().map((item, index) => (
+  //                   <button 
+  //                     key={item.label}
+  //                     className="w-full px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition-colors first:rounded-t-xl last:rounded-b-xl border-b border-gray-50 last:border-b-0"
+  //                     onClick={() => {
+  //                       setShowPopup(false);
+  //                       item.onClick?.();
+  //                     }}
+  //                   >
+  //                     <item.icon size={16} className="text-gray-400" />
+  //                     {item.label}
+  //                   </button>
+  //                 ))}
+  //               </div>
+  //             )}
+  //           </div>
+  //         )}
+  //       </div>
+  //     </div>
+  //     <div className="flex-1 overflow-y-auto p-3">
+  //       <div className="space-y-2">
+  //         {title === 'Activity' && activities.length > 0 ? (
+  //           <div>
+  //             <h3 className="text-sm font-semibold mb-3 text-gray-700">Submitted Activities</h3>
+  //             <ul className="space-y-3">
+  //               {activities.map((activity, index) => (
+  //                 <li key={index} className="p-3 border rounded-lg shadow-sm bg-white">
+  //                   <p className="text-xs text-gray-600"><strong>Start:</strong> {activity.startTime}</p>
+  //                   <p className="text-xs text-gray-600"><strong>End:</strong> {activity.endTime}</p>
+  //                   <p className="text-xs text-gray-600"><strong>Category:</strong> {activity.category}</p>
+  //                 </li>
+  //               ))}
+  //             </ul>
+  //           </div>
+  //         ) : title === 'Clients' && clientEntries.length > 0 ? (
+  //           <div>
+  //             <h3 className="text-sm font-semibold mb-3 text-gray-700">Client Entries</h3>
+  //             <ul className="space-y-3">
+  //               {clientEntries.map((entry, index) => (
+  //                 <li key={index} className="p-3 border rounded-lg shadow-sm bg-white">
+  //                   <p className="text-sm font-semibold text-gray-800 mb-1">{entry.client}</p>
+  //                   <p className="text-xs text-gray-600 mb-2">{entry.description}</p>
+  //                   <p className="text-xs text-gray-500">{entry.startTime} - {entry.endTime}</p>
+  //                 </li>
+  //               ))}
+  //             </ul>
+  //           </div>
+  //         ) : title === 'Projects' && projectEntries.length > 0 ? (
+  //           <div>
+  //             <h3 className="text-sm font-semibold mb-3 text-gray-700">Project Entries</h3>
+  //             <ul className="space-y-3">
+  //               {projectEntries.map((entry, index) => (
+  //                 <li key={index} className="p-3 border rounded-lg shadow-sm bg-white">
+  //                   <p className="text-sm font-semibold text-gray-800 mb-1">{entry.project}</p>
+  //                   <p className="text-xs text-gray-600 mb-2">{entry.description}</p>
+  //                   <p className="text-xs text-gray-500">{entry.startTime} - {entry.endTime}</p>
+  //                 </li>
+  //               ))}
+  //             </ul>
+  //           </div>
+  //         ) : title === 'Tasks' && taskEntries.length > 0 ? (
+  //           <div>
+  //             <h3 className="text-sm font-semibold mb-3 text-gray-700">Task Entries</h3>
+  //             <ul className="space-y-3">
+  //               {taskEntries.map((entry, index) => (
+  //                 <li key={index} className="p-3 border rounded-lg shadow-sm bg-white">
+  //                   <p className="text-sm font-semibold text-gray-800 mb-1">{entry.task}</p>
+  //                   <p className="text-xs text-gray-600 mb-2">{entry.description}</p>
+  //                   <p className="text-xs text-gray-500">{entry.startTime} - {entry.endTime}</p>
+  //                 </li>
+  //               ))}
+  //             </ul>
+  //           </div>
+  //         ) : title === 'Sessions' && sessions.length > 0 ? (
+  //           <div>
+  //             <h3 className="text-sm font-semibold mb-3 text-gray-700">Sessions</h3>
+  //             <ul className="space-y-3">
+  //               {sessions.map((session, index) => (
+  //                 <li key={index} className="p-3 border rounded-lg shadow-sm bg-white">
+  //                   <p className="text-sm font-semibold text-gray-800 mb-1">{session.type}</p>
+  //                   <p className="text-xs text-gray-500">{session.startTime} - {session.endTime}</p>
+  //                 </li>
+  //               ))}
+  //             </ul>
+  //           </div>
+  //         ) : (
+  //           <div className="text-center py-6 text-gray-400">
+  //             <IconComponent className={`h-6 w-6 mx-auto mb-2 opacity-50 ${getIconColor()}`} />
+  //             <p className="text-xs">No {title.toLowerCase()} scheduled</p>
+  //           </div>
+  //         )}
+  //       </div>
+  //     </div>
+  //   </div>
+  // );
 };
 
 const TimeColumn = () => {
@@ -1311,7 +1318,48 @@ const PlanScheduleForm = ({ onClose, onSubmit }: {
   );
 };
 
-const MyCalendar = () => {
+interface MyCalendarProps {
+  onStatsChange?: (stats: any) => void;
+}
+
+interface SuccessModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  title: string;
+  data: any;
+}
+
+const SuccessModal = ({ isOpen, onClose, title, data }: SuccessModalProps) => {
+  if (!data) return null;
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="text-center flex items-center justify-center gap-2 text-emerald-600">
+            <CheckSquare className="h-5 w-5" />
+            {title}
+          </DialogTitle>
+          <DialogDescription className="text-center">
+            Successfully added new entry
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-4 py-4">
+          <div className="bg-slate-50 rounded-lg p-4 space-y-3">
+            {Object.entries(data || {}).map(([key, value]) => (
+              <div key={key} className="flex justify-between items-center text-sm">
+                <span className="font-medium text-slate-600 capitalize">{key.replace(/([A-Z])/g, ' $1').trim()}</span>
+                <span className="text-slate-900">{value as string}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+const MyCalendar = ({ onStatsChange }: MyCalendarProps = {}) => {
   const views = [
     { id: Views.DAY, label: 'Day' },
     { id: Views.WEEK, label: 'Week' },
@@ -1337,6 +1385,16 @@ const MyCalendar = () => {
   const [showSessionForm, setShowSessionForm] = useState(false);
   const [showPlannedSessionForm, setShowPlannedSessionForm] = useState(false);
   const [showPlanScheduleForm, setShowPlanScheduleForm] = useState(false);
+  const [showTabPopup, setShowTabPopup] = useState(false);
+  const [successModal, setSuccessModal] = useState<{
+    isOpen: boolean;
+    title: string;
+    data: any;
+  }>({
+    isOpen: false,
+    title: '',
+    data: null,
+  });
 
   // Helper function to convert time string to Date
   const timeStringToDate = (timeStr: string, baseDate: Date = new Date()) => {
@@ -1512,6 +1570,48 @@ const MyCalendar = () => {
   const events = generateCalendarEvents();
   const dailyStats = calculateDailyStats();
 
+  // Send stats to parent component when they change
+  useEffect(() => {
+    if (onStatsChange) {
+      onStatsChange(dailyStats);
+    }
+  }, [dailyStats, onStatsChange]);
+
+  // Function to get menu items based on active tab
+  const getTabMenuItems = () => {
+    switch(activeTab) {
+      case 'Activity':
+        return [
+          { label: 'Add Activity', icon: Plus, onClick: () => setShowActivityForm(true) }
+        ];
+      case 'Clients':
+        return [
+          { label: 'Add Client Meeting', icon: Plus, onClick: () => setShowClientForm(true) },
+          { label: 'New Client Call', icon: Video, onClick: () => setShowClientForm(true) }
+        ];
+      case 'Projects':
+        return [
+          { label: 'Add Project Task', icon: Plus, onClick: () => setShowProjectForm(true) },
+          { label: 'Project Review', icon: CheckSquare, onClick: () => setShowProjectForm(true) }
+        ];
+      case 'Tasks':
+        return [
+          { label: 'Add Task', icon: Plus, onClick: () => setShowTaskForm(true) },
+          { label: 'Quick Task', icon: Clock, onClick: () => setShowTaskForm(true) }
+        ];
+      case 'Sessions':
+        return [
+          { label: 'Add Session', icon: Plus, onClick: () => setShowSessionForm(true) },
+          { label: 'Add Planned Session', icon: Plus, onClick: () => setShowPlannedSessionForm(true) },
+          { label: 'Add Plan Schedule', icon: Plus, onClick: () => setShowPlanScheduleForm(true) },
+          { label: 'Refresh Schedule', icon: ChevronRight, onClick: handleRefreshSchedule },
+          { label: 'Clear Schedule', icon: X, onClick: handleClearSchedule }
+        ];
+      default:
+        return [];
+    }
+  };
+
   const calendarRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -1601,38 +1701,59 @@ const MyCalendar = () => {
   };
 
   // Form submission handlers
-  const handleActivitySubmit = (data: ActivityFormData) => {
+  const handleActivitySubmit = async (data: ActivityFormData) => {
     console.log('Activity submitted:', data);
     setActivities(prev => [...prev, data]);
-    // Show success message
-    alert(`Activity "${data.category}" added successfully for ${data.startTime} - ${data.endTime}`);
+    setSuccessModal({
+      isOpen: true,
+      title: 'Activity Added',
+      data: data,
+    });
+    setShowActivityForm(false);
   };
 
-  const handleProjectSubmit = (data: EntryFormData) => {
+  const handleProjectSubmit = async (data: EntryFormData) => {
     console.log('Project entry submitted:', data);
-    // Add to local state immediately for instant feedback
     setProjectEntries(prev => [...prev, data]);
-    alert(`Project "${data.project}" added successfully for ${data.startTime} - ${data.endTime}`);
+    setSuccessModal({
+      isOpen: true,
+      title: 'Project Added',
+      data: data,
+    });
+    setShowProjectForm(false);
   };
 
-  const handleClientSubmit = (data: ClientEntryFormData) => {
+  const handleClientSubmit = async (data: ClientEntryFormData) => {
     console.log('Client entry submitted:', data);
-    setClientEntries((prev: ClientEntryFormData[]) => [...prev, data]);
-    alert(`Client "${data.client}" meeting added successfully for ${data.startTime} - ${data.endTime}`);
+    setClientEntries(prev => [...prev, data]);
+    setSuccessModal({
+      isOpen: true,
+      title: 'Client Meeting Added',
+      data: data,
+    });
+    setShowClientForm(false);
   };
 
-  const handleTaskSubmit = (data: TaskEntryFormData) => {
+  const handleTaskSubmit = async (data: TaskEntryFormData) => {
     console.log('Task entry submitted:', data);
-    // Add to local state immediately for instant feedback
     setTaskEntries(prev => [...prev, data]);
-    alert(`Task "${data.task}" added successfully for ${data.startTime} - ${data.endTime}`);
+    setSuccessModal({
+      isOpen: true,
+      title: 'Task Added',
+      data: data,
+    });
+    setShowTaskForm(false);
   };
 
-  const handleSessionSubmit = (data: SessionFormData) => {
+  const handleSessionSubmit = async (data: SessionFormData) => {
     console.log('Session submitted:', data);
-    // Add to local state immediately for instant feedback
     setSessions(prev => [...prev, data]);
-    alert(`Session "${data.type}" added successfully for ${data.startTime} - ${data.endTime}`);
+    setSuccessModal({
+      isOpen: true,
+      title: 'Session Added',
+      data: data,
+    });
+    setShowSessionForm(false);
   };
 
   const handlePlannedSessionSubmit = (data: PlannedSessionFormData) => {
@@ -1746,318 +1867,228 @@ const MyCalendar = () => {
       onClearSchedule: handleClearSchedule,
     };
 
-    switch (activeTab) {
-      case 'Activity':
-        return <DayColumn title="Activity" icon={Activity} activities={activities} {...commonProps} />;
-      case 'Clients':
-        return <DayColumn title="Clients" icon={Users} clientEntries={clientEntries} {...commonProps} />;
-      case 'Projects':
-        return <DayColumn title="Projects" icon={FolderKanban} projectEntries={projectEntries} {...commonProps} />;
-      case 'Tasks':
-        return <DayColumn title="Tasks" icon={CheckSquare} taskEntries={taskEntries} {...commonProps} />;
-      case 'Sessions':
-        return <DayColumn title="Sessions" icon={Video} sessions={sessions} {...commonProps} />;
-      default:
-        return <DayColumn title="Activity" icon={Activity} activities={activities} {...commonProps} />;
-    }
+    // switch (activeTab) {
+    //   case 'Activity':
+    //     return <DayColumn title="Activity" icon={Activity} activities={activities} {...commonProps} />;
+    //   case 'Clients':
+    //     return <DayColumn title="Clients" icon={Users} clientEntries={clientEntries} {...commonProps} />;
+    //   case 'Projects':
+    //     return <DayColumn title="Projects" icon={FolderKanban} projectEntries={projectEntries} {...commonProps} />;
+    //   case 'Tasks':
+    //     return <DayColumn title="Tasks" icon={CheckSquare} taskEntries={taskEntries} {...commonProps} />;
+    //   case 'Sessions':
+    //     return <DayColumn title="Sessions" icon={Video} sessions={sessions} {...commonProps} />;
+    //   default:
+    //     return <DayColumn title="Activity" icon={Activity} activities={activities} {...commonProps} />;
+    // }
   };
 
   return (
-    <div className="h-full flex flex-col bg-white">
-      {/* Top Header with Navigation */}
-      <div className="bg-white border-b border-gray-200 px-6 py-4">
-        <div className="flex items-center justify-between">
-          {/* Left side - Navigation */}
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2">
+    <div className="h-full flex flex-col bg-slate-50">
+      {/* Minimal Top Header */}
+      <div className="bg-white/80 backdrop-blur-sm border-b border-slate-200/60 px-8 py-6">
+        <div className="flex items-center justify-between max-w-7xl mx-auto">
+          {/* Minimal Navigation */}
+          <div className="flex items-center gap-6">
+            <div className="flex items-center gap-1">
               <Button 
                 variant="ghost" 
                 size="sm"
-                className="h-9 w-9 p-0 hover:bg-gray-100"
+                className="h-8 w-8 p-0 hover:bg-slate-100 rounded-full"
                 onClick={() => handleNavigate('PREV')}
               >
-                <ChevronLeft className="h-4 w-4" />
+                <ChevronLeft className="h-4 w-4 text-slate-600" />
               </Button>
               <Button 
                 variant="ghost" 
                 size="sm"
-                className="h-9 w-9 p-0 hover:bg-gray-100"
+                className="h-8 w-8 p-0 hover:bg-slate-100 rounded-full"
                 onClick={() => handleNavigate('NEXT')}
               >
-                <ChevronRight className="h-4 w-4" />
+                <ChevronRight className="h-4 w-4 text-slate-600" />
               </Button>
             </div>
-            <div>
-              <h1 className="text-lg font-semibold text-gray-900">
+            <div className="flex items-center gap-4">
+              <h1 className="text-xl font-light text-slate-800 tracking-tight">
                 {format(date, "EEEE, MMMM d, yyyy")}
               </h1>
             </div>
           </div>
 
-          {/* Right side - View Controls */}
-          <div className="flex items-center gap-2">
-            <div className="bg-gray-100 rounded-lg p-1 flex">
-              {views.map((v) => (
-                <button
-                  key={v.id}
-                  onClick={() => setSelectedView(v.id)}
-                  className={`
-                    px-3 py-1.5 text-sm font-medium rounded-md transition-all duration-200
-                    ${selectedView === v.id 
-                      ? 'bg-white text-gray-900 shadow-sm' 
-                      : 'text-gray-600 hover:text-gray-900'
-                    }
-                  `}
-                >
-                  {v.label}
-                </button>
-              ))}
-            </div>
+          {/* Clean View Controls */}
+          <div className="flex items-center gap-1 bg-slate-100/80 rounded-full p-1">
+            {views.map((v) => (
+              <button
+                key={v.id}
+                onClick={() => setSelectedView(v.id)}
+                className={`
+                  px-4 py-2 text-sm font-medium rounded-full transition-all duration-300
+                  ${selectedView === v.id 
+                    ? 'bg-white text-slate-900 shadow-sm' 
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+                  }
+                `}
+              >
+                {v.label}
+              </button>
+            ))}
           </div>
         </div>
       </div>
 
-      {/* Productivity Tabs */}
-      <div className="bg-white border-b border-gray-200 px-6">
-        <div className="flex gap-1">
-          {productivityTabs.map((tab) => {
-            const IconComponent = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
+      {/* Floating Productivity Tabs */}
+      <div className="px-8 py-4">
+  <div className="max-w-7xl mx-auto">
+    <div className="flex gap-2 bg-white/60 backdrop-blur-sm rounded-2xl p-2 border border-slate-200/60 justify-between items-center">
+      <div className="flex gap-2">
+        {productivityTabs.map((tab) => {
+          const IconComponent = tab.icon;
+          const isActive = activeTab === tab.id;
+          const isPopupVisible = showTabPopup && isActive;
+
+          return (
+            <div key={tab.id} className="relative flex items-center">
               <button
-                key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`
-                  flex items-center gap-2 px-4 py-3 text-sm font-medium rounded-t-lg border-b-2 transition-all duration-200
+                className={`flex items-center gap-3 px-6 py-3 text-sm font-medium rounded-xl transition-all duration-300
                   ${isActive 
-                    ? `${getTabColor(tab.color, true)} border-current` 
-                    : `${getTabColor(tab.color, false)} border-transparent hover:border-gray-200`
+                    ? `${getTabColor(tab.color, true)} shadow-lg shadow-current/20` 
+                    : `${getTabColor(tab.color, false)} hover:bg-white/80`
                   }
                 `}
               >
                 <IconComponent className="h-4 w-4" />
                 {tab.label}
               </button>
-            );
-          })}
-        </div>
-      </div>
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex" ref={containerRef}>
-        {/* Calendar Section */}
-        <div className="flex-1 p-4">
-          <div className="h-full bg-gray-50 rounded-xl border border-gray-200 overflow-hidden">
-            <div className="bg-white border-b border-gray-200 px-4 py-2">
-              <h2 className="text-sm font-medium text-gray-900">Calendar</h2>
+              {/* Three Dots Button + Popup */}
+              <div className="relative ml-1">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-8 w-8 p-0 hover:bg-slate-100 rounded-full"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setActiveTab(tab.id);
+                    setShowTabPopup(isPopupVisible ? false : true);
+                  }}
+                >
+                  <MoreVertical className="h-4 w-4 text-slate-500" />
+                </Button>
+
+                {/* Popup to the right of the button */}
+                {isPopupVisible && (
+                  <div 
+                    className="absolute left-full top-1/2 -translate-y-1/2 ml-2 bg-white border border-slate-200 rounded-xl shadow-xl z-50 min-w-[200px]"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {getTabMenuItems().map((item) => (
+                      <button
+                        key={item.label}
+                        className="w-full px-4 py-3 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-3 transition-colors border-b border-slate-50 last:border-b-0 first:rounded-t-xl last:rounded-b-xl"
+                        onClick={() => {
+                          setShowTabPopup(false);
+                          item.onClick?.();
+                        }}
+                      >
+                        <item.icon size={16} className="text-slate-400" />
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
-            <div className="h-full p-4">
-              {renderCalendarContent()}
+          );
+        })}
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+      {/* Main Content Grid */}
+      <div className="flex-1 px-8 pb-8" ref={containerRef}>
+        <div className="max-w-7xl mx-auto h-full grid grid-cols-12 gap-6">
+          
+          {/* Calendar Section - Takes up more space */}
+          <div className="col-span-7 h-full">
+            <div className="h-full bg-white/80 mt-5 backdrop-blur-sm rounded-3xl border border-slate-200/60 overflow-hidden shadow-sm relative z-[1]">
+              <div className="p-6 border-b border-slate-200/60">
+                <h2 className="text-lg font-light text-slate-800">Calendar</h2>
+              </div>
+              <div className="h-full p-6">
+                {renderCalendarContent()}
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Right Sidebar - Active Tab Content */}
-        <div className="w-80 border-l border-gray-200">
-          {renderActiveTabContent()}
-        </div>
+          {/* Right Side - Quick Actions & Controls */}
+          <div className="col-span-5 h-full">
 
-        {/* Right Sidebar - Daily Summary */}
-        <div className="w-80 p-4 border-l border-gray-200 bg-gray-50">
-          <div className="space-y-4">
-            {/* Daily Summary */}
-            <div className="bg-white rounded-xl p-4 border border-gray-200">
-              <h3 className="text-sm font-semibold text-gray-900 mb-4">Daily Summary - Today</h3>
-              
-              {/* Work Hours */}
-              <div className="mb-4">
-                <div className="text-xs text-gray-500 uppercase tracking-wide font-medium mb-1">Work Hours</div>
-                <div className="text-lg font-bold text-gray-900">
-                  {formatDuration(dailyStats.totalMinutes.work)}
+            {/* Quick Actions & Controls - Full Height */}
+            <div className="bg-white/80 backdrop-blur-sm rounded-3xl border border-slate-200/60 p-6 overflow-y-auto shadow-sm">
+              <div className="space-y-6">
+                <h3 className="text-lg font-light text-slate-800">Quick Actions</h3>
+
+                {/* Tracking Status - Minimalist */}
+                <div className="p-4 bg-slate-50/80 rounded-2xl">
+                  <div className="flex items-center justify-between mb-3">
+                    <div>
+                      <div className="text-xs text-slate-500 uppercase tracking-wider font-medium">Status</div>
+                      <div className="text-sm font-medium text-slate-900 mt-1">Paused</div>
+                    </div>
+                    <div className="w-2 h-2 bg-amber-400 rounded-full"></div>
+                  </div>
+                  <Button className="w-full bg-slate-900 hover:bg-slate-800 text-white rounded-xl">
+                    <Play className="h-4 w-4 mr-2" />
+                    Start Session
+                  </Button>
                 </div>
+
+                                 {/* Quick Actions - Clean grid */}
+                 <div className="grid grid-cols-2 gap-2">
+                   <Button 
+                     variant="outline" 
+                     className="justify-center rounded-xl border-slate-200 hover:bg-slate-50"
+                     onClick={() => {
+                       switch(activeTab) {
+                         case 'Activity':
+                           setShowActivityForm(true);
+                           break;
+                         case 'Projects':
+                           setShowProjectForm(true);
+                           break;
+                         case 'Clients':
+                           setShowClientForm(true);
+                           break;
+                         case 'Tasks':
+                           setShowTaskForm(true);
+                           break;
+                         case 'Sessions':
+                           setShowSessionForm(true);
+                           break;
+                         default:
+                           setShowActivityForm(true);
+                       }
+                     }}
+                   >
+                     <Plus className="h-4 w-4 mr-2" />
+                     Add {activeTab}
+                   </Button>
+                   <Button variant="outline" className="justify-center rounded-xl border-slate-200 hover:bg-slate-50">
+                     <Clock className="h-4 w-4 mr-2" />
+                     Timer
+                   </Button>
+                   <Button variant="outline" className="justify-center rounded-xl border-slate-200 hover:bg-slate-50">
+                     Silence
+                   </Button>
+                   <Button variant="outline" className="justify-center rounded-xl border-slate-200 hover:bg-slate-50">
+                     Dashboard
+                   </Button>
+                 </div>
               </div>
-
-              {/* Breakdown */}
-              <div className="mb-4">
-                <div className="text-xs text-gray-500 uppercase tracking-wide font-medium mb-2">Breakdown</div>
-                <div className="space-y-2">
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-gray-700">Focus</span>
-                    <span className="text-sm font-medium text-gray-900">
-                      {formatDuration(dailyStats.totalMinutes.focus)}
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-gray-700">Meetings</span>
-                    <span className="text-sm font-medium text-gray-900">
-                      {formatDuration(dailyStats.totalMinutes.meetings)}
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-gray-700">Breaks</span>
-                    <span className="text-sm font-medium text-gray-900">
-                      {formatDuration(dailyStats.totalMinutes.breaks)}
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-gray-700">Other</span>
-                    <span className="text-sm font-medium text-gray-900">
-                      {formatDuration(dailyStats.totalMinutes.other)}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Top Clients */}
-              {Object.keys(dailyStats.clientStats).length > 0 && (
-                <div className="mb-4">
-                  <div className="text-xs text-gray-500 uppercase tracking-wide font-medium mb-2">Top Clients</div>
-                  <div className="space-y-2">
-                    {getTopEntries(dailyStats.clientStats).map((client, index) => (
-                      <div key={client.name} className="flex justify-between items-center">
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-medium text-emerald-600">{client.percentage}%</span>
-                          <span className="text-sm text-gray-700">{client.name}</span>
-                        </div>
-                        <span className="text-sm font-medium text-gray-900">
-                          {formatDuration(client.minutes)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Top Projects */}
-              {Object.keys(dailyStats.projectStats).length > 0 && (
-                <div className="mb-4">
-                  <div className="text-xs text-gray-500 uppercase tracking-wide font-medium mb-2">Top Projects</div>
-                  <div className="space-y-2">
-                    {getTopEntries(dailyStats.projectStats).map((project, index) => (
-                      <div key={project.name} className="flex justify-between items-center">
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-medium text-purple-600">{project.percentage}%</span>
-                          <span className="text-sm text-gray-700">{project.name}</span>
-                        </div>
-                        <span className="text-sm font-medium text-gray-900">
-                          {formatDuration(project.minutes)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Top Tasks */}
-              {Object.keys(dailyStats.taskStats).length > 0 && (
-                <div className="mb-4">
-                  <div className="text-xs text-gray-500 uppercase tracking-wide font-medium mb-2">Top Tasks</div>
-                  <div className="space-y-2">
-                    {getTopEntries(dailyStats.taskStats).map((task, index) => (
-                      <div key={task.name} className="flex justify-between items-center">
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-medium text-amber-600">{task.percentage}%</span>
-                          <span className="text-sm text-gray-700">{task.name}</span>
-                        </div>
-                        <span className="text-sm font-medium text-gray-900">
-                          {formatDuration(task.minutes)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Top Categories */}
-              {Object.keys(dailyStats.categoryStats).length > 0 && (
-                <div className="mb-4">
-                  <div className="text-xs text-gray-500 uppercase tracking-wide font-medium mb-2">Top Categories</div>
-                  <div className="space-y-2">
-                    {getTopEntries(dailyStats.categoryStats).map((category, index) => (
-                      <div key={category.name} className="flex justify-between items-center">
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-medium text-blue-600">{category.percentage}%</span>
-                          <span className="text-sm text-gray-700">{category.name}</span>
-                        </div>
-                        <span className="text-sm font-medium text-gray-900">
-                          {formatDuration(category.minutes)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {Object.keys(dailyStats.categoryStats).length === 0 && (
-                <p className="text-sm text-gray-500 text-center py-4">No tracked time for this day.</p>
-              )}
-
-              {/* Update Notice */}
-              {Object.keys(dailyStats.categoryStats).length > 0 && (
-                <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                  <p className="text-xs text-blue-700">
-                    We are currently updating your categories. 
-                    <button className="text-blue-600 underline ml-1">Click here to view details.</button>
-                  </p>
-                </div>
-              )}
-            </div>
-
-            {/* Tracking Status */}
-            <div className="bg-white border border-gray-200 rounded-xl p-4">
-              <div className="flex items-center justify-between mb-3">
-                <div>
-                  <div className="text-xs text-gray-500 uppercase tracking-wide font-medium">TRACKING STATUS</div>
-                  <div className="text-sm font-medium text-gray-900 mt-1">Paused</div>
-                </div>
-                <div className="w-2 h-2 bg-yellow-400 rounded-full"></div>
-              </div>
-              <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white">
-                <Play className="h-4 w-4 mr-2" />
-                Start Session
-              </Button>
-            </div>
-
-            {/* Quick Actions */}
-            <div className="space-y-2">
-              <Button 
-                variant="outline" 
-                className="w-full justify-start"
-                onClick={() => {
-                  switch(activeTab) {
-                    case 'Activity':
-                      setShowActivityForm(true);
-                      break;
-                    case 'Projects':
-                      setShowProjectForm(true);
-                      break;
-                    case 'Clients':
-                      setShowClientForm(true);
-                      break;
-                    case 'Tasks':
-                      setShowTaskForm(true);
-                      break;
-                    case 'Sessions':
-                      setShowSessionForm(true);
-                      break;
-                    default:
-                      setShowActivityForm(true);
-                  }
-                }}
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                Add {activeTab}
-              </Button>
-              <Button variant="outline" className="w-full justify-start">
-                <Clock className="h-4 w-4 mr-2" />
-                Quick Timer
-              </Button>
-              <Button variant="outline" className="w-full justify-start">
-                Silence
-              </Button>
-              <Button variant="outline" className="w-full justify-start">
-                Dashboard
-              </Button>
             </div>
           </div>
         </div>
@@ -2066,35 +2097,50 @@ const MyCalendar = () => {
       {/* Form Modals */}
       {showActivityForm && (
         <ActivityForm 
-          onClose={() => setShowActivityForm(false)} 
+          onClose={() => {
+            setShowActivityForm(false);
+            setSuccessModal({ isOpen: false, title: '', data: null });
+          }} 
           onSubmit={handleActivitySubmit}
         />
       )}
       
       {showProjectForm && (
         <ProjectEntryForm 
-          onClose={() => setShowProjectForm(false)} 
+          onClose={() => {
+            setShowProjectForm(false);
+            setSuccessModal({ isOpen: false, title: '', data: null });
+          }} 
           onSubmit={handleProjectSubmit}
         />
       )}
       
       {showClientForm && (
         <ClientEntryForm 
-          onClose={() => setShowClientForm(false)} 
+          onClose={() => {
+            setShowClientForm(false);
+            setSuccessModal({ isOpen: false, title: '', data: null });
+          }} 
           onSubmit={handleClientSubmit}
         />
       )}
       
       {showTaskForm && (
         <TaskEntryForm 
-          onClose={() => setShowTaskForm(false)} 
+          onClose={() => {
+            setShowTaskForm(false);
+            setSuccessModal({ isOpen: false, title: '', data: null });
+          }} 
           onSubmit={handleTaskSubmit}
         />
       )}
       
       {showSessionForm && (
         <SessionForm 
-          onClose={() => setShowSessionForm(false)} 
+          onClose={() => {
+            setShowSessionForm(false);
+            setSuccessModal({ isOpen: false, title: '', data: null });
+          }} 
           onSubmit={handleSessionSubmit}
         />
       )}
@@ -2112,6 +2158,14 @@ const MyCalendar = () => {
           onSubmit={handlePlanScheduleSubmit}
         />
       )}
+
+      {/* Success Modal */}
+      <SuccessModal
+        isOpen={successModal.isOpen}
+        onClose={() => setSuccessModal(prev => ({ ...prev, isOpen: false }))}
+        title={successModal.title}
+        data={successModal.data}
+      />
     </div>
   );
 };
