@@ -1,4 +1,6 @@
-import React from 'react'
+"use client";
+
+import React, { useState } from 'react'
 import dynamic from 'next/dynamic'
 
 // Dynamically import client components with no SSR
@@ -10,6 +12,8 @@ const Calendar = dynamic(() => import('../../pages/HomeCalendar/Calendar'), {
 })
 
 export default function HomePage() {
+  const [dailyStats, setDailyStats] = useState<any>(null)
+
   return (
     <div className="h-full w-full">
       {/* Main Content Grid - Full Page */}
@@ -17,14 +21,14 @@ export default function HomePage() {
         {/* Calendar Section - 75% */}
         <div className="col-span-9 h-full">
           <div className="h-full border-r border-gray-200">
-            <Calendar />
+            <Calendar onStatsChange={setDailyStats} />
           </div>
         </div>
 
         {/* Analytics Section - 25% */}
         <div className="col-span-3 h-full">
-          <div className="h-full bg-white">
-            <PieChart />
+          <div className="h-full bg-white p-6">
+            <PieChart dailyStats={dailyStats} />
           </div>
         </div>
       </div>
