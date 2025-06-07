@@ -129,18 +129,30 @@ export const ActivityForm = ({ onClose, onSubmit }: {
             </div>
             
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Category</label>
-              <select
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                value={formData.category}
-                onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                required
-              >
-                {ACTIVITY_CATEGORIES.map(category => (
-                  <option key={category} value={category}>{category}</option>
-                ))}
-              </select>
-            </div>
+  <label className="text-sm font-medium text-gray-700">What are you going to do?</label>
+  
+  <select
+    className="w-full px-3 py-2 border border-gray-300 rounded-md"
+    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+  >
+    <option value="">Select a category</option>
+    {ACTIVITY_CATEGORIES.map(category => (
+      <option key={category} value={category}>{category}</option>
+    ))}
+  </select>
+
+  <div className="text-sm text-gray-500">Or type a custom activity below</div>
+
+  <input
+    type="text"
+    placeholder="Custom activity (optional)"
+    className="w-full px-3 py-2 border border-gray-300 rounded-md"
+    value={formData.category}
+    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+  />
+</div>
+
+
             
             <div className="flex gap-3 pt-4">
               <Button 
@@ -252,18 +264,31 @@ export const ProjectEntryForm = ({ onClose, onSubmit }: {
             </div>
             
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Project</label>
-              <select
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                value={formData.project}
-                onChange={(e) => setFormData({ ...formData, project: e.target.value })}
-                required
-              >
-                {PROJECTS.map(project => (
-                  <option key={project} value={project}>{project}</option>
-                ))}
-              </select>
-            </div>
+  <label className="text-sm font-medium text-gray-700">Project</label>
+
+  <select
+    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+    onChange={(e) => setFormData({ ...formData, project: e.target.value })}
+  >
+    <option value="">Select a project</option>
+    {PROJECTS.map((project) => (
+      <option key={project} value={project}>
+        {project}
+      </option>
+    ))}
+  </select>
+
+  <div className="text-sm text-gray-500">Or type a custom project name below</div>
+
+  <input
+    type="text"
+    placeholder="Custom project name (optional)"
+    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+    value={formData.project}
+    onChange={(e) => setFormData({ ...formData, project: e.target.value })}
+  />
+</div>
+
             
             <div className="space-y-2">
               <label className="text-sm font-medium text-gray-700">Description</label>
@@ -392,20 +417,31 @@ export const ClientEntryForm = ({
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Client</label>
-              <select
-                className="w-full px-3 py-2 border rounded-md"
-                value={formData.client}
-                onChange={(e) => setFormData({ ...formData, client: e.target.value })}
-                required
-              >
-                {CLIENTS.map((client) => (
-                  <option key={client} value={client}>
-                    {client}
-                  </option>
-                ))}
-              </select>
-            </div>
+  <label className="text-sm font-medium text-gray-700">Client</label>
+
+  <select
+    className="w-full px-3 py-2 border rounded-md"
+    onChange={(e) => setFormData({ ...formData, client: e.target.value })}
+  >
+    <option value="">Select a client</option>
+    {CLIENTS.map((client) => (
+      <option key={client} value={client}>
+        {client}
+      </option>
+    ))}
+  </select>
+
+  <div className="text-sm text-gray-500">Or type a new client below</div>
+
+  <input
+    type="text"
+    placeholder="Custom client name (optional)"
+    className="w-full px-3 py-2 border rounded-md"
+    value={formData.client}
+    onChange={(e) => setFormData({ ...formData, client: e.target.value })}
+  />
+</div>
+
 
             <div className="space-y-2">
               <label className="text-sm font-medium text-gray-700">Description</label>
@@ -523,19 +559,32 @@ export const TaskEntryForm = ({ onClose, onSubmit }: {
               />
             </div>
             
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Task</label>
-              <select
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
-                value={formData.task}
-                onChange={(e) => setFormData({ ...formData, task: e.target.value })}
-                required
-              >
-                {TASKS.map(task => (
-                  <option key={task} value={task}>{task}</option>
-                ))}
-              </select>
-            </div>
+         <div className="space-y-2">
+  <label className="text-sm font-medium text-gray-700">Task</label>
+
+  <select
+    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+    onChange={(e) => setFormData({ ...formData, task: e.target.value })}
+  >
+    <option value="">Select a task</option>
+    {TASKS.map((task) => (
+      <option key={task} value={task}>
+        {task}
+      </option>
+    ))}
+  </select>
+
+  <div className="text-sm text-gray-500">Or type a custom task below</div>
+
+  <input
+    type="text"
+    placeholder="Custom task name (optional)"
+    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+    value={formData.task}
+    onChange={(e) => setFormData({ ...formData, task: e.target.value })}
+  />
+</div>
+
             
             <div className="space-y-2">
               <label className="text-sm font-medium text-gray-700">Description</label>
@@ -661,18 +710,31 @@ export const SessionForm = ({ onClose, onSubmit }: {
             </div>
             
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Session Type</label>
-              <select
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent"
-                value={formData.type}
-                onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                required
-              >
-                {SESSION_TYPES.map(type => (
-                  <option key={type} value={type}>{type}</option>
-                ))}
-              </select>
-            </div>
+  <label className="text-sm font-medium text-gray-700">Session Type</label>
+
+  <select
+    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+    onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+  >
+    <option value="">Select a session type</option>
+    {SESSION_TYPES.map((type) => (
+      <option key={type} value={type}>
+        {type}
+      </option>
+    ))}
+  </select>
+
+  <div className="text-sm text-gray-500">Or type a custom session type below</div>
+
+  <input
+    type="text"
+    placeholder="Custom session type (optional)"
+    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+    value={formData.type}
+    onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+  />
+</div>
+
             
             <div className="flex gap-3 pt-4">
               <Button 
@@ -769,18 +831,31 @@ export const PlannedSessionForm = ({ onClose, onSubmit }: {
             </div>
             
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Session Type</label>
-              <select
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent"
-                value={formData.type}
-                onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                required
-              >
-                {SESSION_TYPES.map(type => (
-                  <option key={type} value={type}>{type}</option>
-                ))}
-              </select>
-            </div>
+  <label className="text-sm font-medium text-gray-700">Session Type</label>
+
+  <select
+    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+    onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+  >
+    <option value="">Select a session type</option>
+    {SESSION_TYPES.map((type) => (
+      <option key={type} value={type}>
+        {type}
+      </option>
+    ))}
+  </select>
+
+  <div className="text-sm text-gray-500">Or type a custom session type below</div>
+
+  <input
+    type="text"
+    placeholder="Custom session type (optional)"
+    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+    value={formData.type}
+    onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+  />
+</div>
+
             
             <div className="space-y-2">
               <label className="text-sm font-medium text-gray-700">Title</label>
