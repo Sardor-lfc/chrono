@@ -5,6 +5,7 @@ import { Calendar as BigCalendar, View, Views } from "react-big-calendar";
 import { format, addMinutes, startOfDay, set, addHours, parse } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import dynamic from "next/dynamic";
 import { 
   ChevronLeft, 
   ChevronRight, 
@@ -57,6 +58,8 @@ import {
   calculateDailyStats,
   formatDuration
 } from "./calendarUtils";
+
+
 
 const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
   const views = [
@@ -480,86 +483,15 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
         </div>
       </div>
 
-      {/* Main Content Grid */}
+      {/* Main Content - Full Width Calendar */}
       <div className="flex-1 px-8 pb-8" ref={containerRef}>
-        <div className="max-w-7xl mx-auto h-full grid grid-cols-12 gap-6">
-          
-          {/* Calendar Section - Takes up more space */}
-          <div className="col-span-7 h-full">
-            <div className="h-full bg-white/80 mt-5 backdrop-blur-sm rounded-3xl border border-slate-200/60 overflow-hidden shadow-sm relative z-[1]">
-              <div className="p-6 border-b border-slate-200/60">
-                <h2 className="text-lg font-light text-slate-800">Calendar</h2>
-              </div>
-              <div className="h-full p-6">
-                {renderCalendarContent()}
-              </div>
+        <div className="max-w-7xl mx-auto h-full">
+          <div className="h-full bg-white/80 mt-5 backdrop-blur-sm rounded-3xl border border-slate-200/60 overflow-hidden shadow-sm relative z-[1]">
+            <div className="p-6 border-b border-slate-200/60">
+              <h2 className="text-lg font-light text-slate-800">Calendar</h2>
             </div>
-          </div>
-
-          {/* Right Side - Quick Actions & Controls */}
-          <div className="col-span-5 h-full">
-            {/* Quick Actions & Controls - Full Height */}
-            <div className="bg-white/80 backdrop-blur-sm rounded-3xl border border-slate-200/60 p-6 overflow-y-auto shadow-sm">
-              <div className="space-y-6">
-                <h3 className="text-lg font-light text-slate-800">Quick Actions</h3>
-
-                {/* Tracking Status - Minimalist */}
-                <div className="p-4 bg-slate-50/80 rounded-2xl">
-                  <div className="flex items-center justify-between mb-3">
-                    <div>
-                      <div className="text-xs text-slate-500 uppercase tracking-wider font-medium">Status</div>
-                      <div className="text-sm font-medium text-slate-900 mt-1">Paused</div>
-                    </div>
-                    <div className="w-2 h-2 bg-amber-400 rounded-full"></div>
-                  </div>
-                  <Button className="w-full bg-slate-900 hover:bg-slate-800 text-white rounded-xl">
-                    <Play className="h-4 w-4 mr-2" />
-                    Start Session
-                  </Button>
-                </div>
-
-                {/* Quick Actions - Clean grid */}
-                <div className="grid grid-cols-2 gap-2">
-                  <Button 
-                    variant="outline" 
-                    className="justify-center rounded-xl border-slate-200 hover:bg-slate-50"
-                    onClick={() => {
-                      switch(activeTab) {
-                        case 'Activity':
-                          setShowActivityForm(true);
-                          break;
-                        case 'Projects':
-                          setShowProjectForm(true);
-                          break;
-                        case 'Clients':
-                          setShowClientForm(true);
-                          break;
-                        case 'Tasks':
-                          setShowTaskForm(true);
-                          break;
-                        case 'Sessions':
-                          setShowSessionForm(true);
-                          break;
-                        default:
-                          setShowActivityForm(true);
-                      }
-                    }}
-                  >
-                    <Plus className="h-4 w-4 mr-2" />
-                    Add {activeTab}
-                  </Button>
-                  <Button variant="outline" className="justify-center rounded-xl border-slate-200 hover:bg-slate-50">
-                    <Clock className="h-4 w-4 mr-2" />
-                    Timer
-                  </Button>
-                  <Button variant="outline" className="justify-center rounded-xl border-slate-200 hover:bg-slate-50">
-                    Silence
-                  </Button>
-                  <Button variant="outline" className="justify-center rounded-xl border-slate-200 hover:bg-slate-50">
-                    Dashboard
-                  </Button>
-                </div>
-              </div>
+            <div className="h-full p-6">
+              {renderCalendarContent()}
             </div>
           </div>
         </div>

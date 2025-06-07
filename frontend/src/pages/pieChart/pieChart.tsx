@@ -88,7 +88,7 @@ export default function PieChart({ dailyStats }: PieChartProps) {
 
 
   return (
-    <div className="h-full flex flex-col space-y-6">
+    <div className="h-10vh flex flex-col space-y-6">
       {/* Main Content - Chart on Right, Legend on Left */}
       <div className="flex-1 flex gap-6 items-center">
         {/* Legend - Left Side */}
