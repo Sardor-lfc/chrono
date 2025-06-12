@@ -1,11 +1,14 @@
 // Re-export all form components
-export { ActivityForm } from './FormsCollection';
-export { ProjectEntryForm } from './FormsCollection';
-export { ClientEntryForm } from './FormsCollection';
-export { TaskEntryForm } from './FormsCollection';
-export { SessionForm } from './FormsCollection';
-export { PlannedSessionForm } from './FormsCollection';
-export { PlanScheduleForm } from './FormsCollection';
+export { 
+  ActivityForm,
+  ProjectEntryForm,
+  ClientEntryForm,
+  TaskEntryForm,
+  SessionForm,
+  PlannedSessionForm,
+  PlanScheduleForm
+} from './FormsCollection';
 
 // Re-export modal components
-export { default as SuccessModal } from './SuccessModal'; 
+export { default as SuccessModal } from './SuccessModal';
+export { default as PDFReportsModal } from './PDFReportsModal'; 
