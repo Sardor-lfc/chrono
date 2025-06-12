@@ -2,12 +2,21 @@ package com.example.backend;
 
 
 public class ClientEntryDTO {
+    private Long id;
     private String startTime;
     private String endTime;
     private String client;
     private String description;
 
     // Getters and setters
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
     public String getStartTime() {
         return startTime;
     }

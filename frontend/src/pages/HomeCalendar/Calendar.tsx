@@ -92,6 +92,10 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
   const [showPlanScheduleForm, setShowPlanScheduleForm] = useState(false);
   const [showTabPopup, setShowTabPopup] = useState(false);
   const [editingActivity, setEditingActivity] = useState<ActivityFormData | null>(null);
+  const [editingClient, setEditingClient] = useState<ClientEntryFormData | null>(null);
+  const [editingProject, setEditingProject] = useState<EntryFormData | null>(null);
+  const [editingTask, setEditingTask] = useState<TaskEntryFormData | null>(null);
+  const [editingSession, setEditingSession] = useState<SessionFormData | null>(null);
 
   const [successModal, setSuccessModal] = useState<{
     isOpen: boolean;
@@ -288,59 +292,321 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
 
 
 
+  // Client CRUD operations
+  const handleClientSubmit = async (data: ClientEntryFormData) => {
+    try {
+      console.log('Client submission started:', data);
+      
+      if (editingClient && editingClient.id) {
+        // Update existing client
+        const response = await fetch(`http://localhost:8080/api/clients/${editingClient.id}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(data),
+        });
+
+        if (response.ok) {
+          const updatedClient = await response.json();
+          setClientEntries(prev => prev.map(client => 
+            client.id === editingClient.id ? updatedClient : client
+          ));
+          setSuccessModal({
+            isOpen: true,
+            title: 'Client Entry Updated Successfully',
+            data: updatedClient,
+          });
+        }
+      } else {
+        // Create new client entry - use backend response with ID
+        const response = await fetch('http://localhost:8080/api/clients', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(data),
+        });
+
+        if (response.ok) {
+          const newClient = await response.json();
+          setClientEntries(prev => [...prev, newClient]); // Use backend response with ID
+          setSuccessModal({
+            isOpen: true,
+            title: 'Client Entry Added Successfully',
+            data: newClient,
+          });
+        }
+      }
+      
+      setShowClientForm(false);
+      setEditingClient(null);
+    } catch (error) {
+      console.error('Error submitting client:', error);
+    }
+  };
+
+  const handleEditClient = (client: ClientEntryFormData) => {
+    setEditingClient(client);
+    setShowClientForm(true);
+  };
+
+  const handleDeleteClient = async (clientId: number) => {
+    try {
+      const response = await fetch(`http://localhost:8080/api/clients/${clientId}`, {
+        method: 'DELETE',
+      });
+
+      if (response.ok) {
+        setClientEntries(prev => prev.filter(client => client.id !== clientId));
+        setSuccessModal({
+          isOpen: true,
+          title: 'Client Entry Deleted Successfully',
+          data: { message: 'Client entry has been removed from your calendar' },
+        });
+      }
+
+    } catch (error) {
+      console.error('Error deleting client:', error);
+    }
+  };
+
+  // Project CRUD operations
   const handleProjectSubmit = async (data: EntryFormData) => {
     try {
-      setProjectEntries(prev => [...prev, data]);
+      console.log('Project submission started:', data);
+      
+      if (editingProject && editingProject.id) {
+        // Update existing project
+        const response = await fetch(`http://localhost:8080/api/projects/${editingProject.id}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(data),
+        });
+
+        if (response.ok) {
+          const updatedProject = await response.json();
+          setProjectEntries(prev => prev.map(project => 
+            project.id === editingProject.id ? updatedProject : project
+          ));
+          setSuccessModal({
+            isOpen: true,
+            title: 'Project Entry Updated Successfully',
+            data: updatedProject,
+          });
+        }
+      } else {
+        // Create new project entry - use backend response with ID
+        const response = await fetch('http://localhost:8080/api/projects', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(data),
+        });
+
+        if (response.ok) {
+          const newProject = await response.json();
+          setProjectEntries(prev => [...prev, newProject]); // Use backend response with ID
+          setSuccessModal({
+            isOpen: true,
+            title: 'Project Entry Added Successfully',
+            data: newProject,
+          });
+        }
+      }
+      
       setShowProjectForm(false);
-      setSuccessModal({
-        isOpen: true,
-        title: 'Project Added Successfully',
-        data: data,
-      });
+      setEditingProject(null);
     } catch (error) {
       console.error('Error submitting project:', error);
     }
   };
 
-  const handleClientSubmit = async (data: ClientEntryFormData) => {
+  const handleEditProject = (project: EntryFormData) => {
+    setEditingProject(project);
+    setShowProjectForm(true);
+  };
+
+  const handleDeleteProject = async (projectId: number) => {
     try {
-      setClientEntries(prev => [...prev, data]);
-      setShowClientForm(false);
-      setSuccessModal({
-        isOpen: true,
-        title: 'Client Meeting Added Successfully',
-        data: data,
+      const response = await fetch(`http://localhost:8080/api/projects/${projectId}`, {
+        method: 'DELETE',
       });
+
+      if (response.ok) {
+        setProjectEntries(prev => prev.filter(project => project.id !== projectId));
+        setSuccessModal({
+          isOpen: true,
+          title: 'Project Entry Deleted Successfully',
+          data: { message: 'Project entry has been removed from your calendar' },
+        });
+      }
+
     } catch (error) {
-      console.error('Error submitting client meeting:', error);
+      console.error('Error deleting project:', error);
     }
   };
 
+
+
+  // Task CRUD operations
   const handleTaskSubmit = async (data: TaskEntryFormData) => {
     try {
-      setTaskEntries(prev => [...prev, data]);
+      console.log('Task submission started:', data);
+      
+      if (editingTask && editingTask.id) {
+        // Update existing task
+        const response = await fetch(`http://localhost:8080/api/tasks/${editingTask.id}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(data),
+        });
+
+        if (response.ok) {
+          const updatedTask = await response.json();
+          setTaskEntries(prev => prev.map(task => 
+            task.id === editingTask.id ? updatedTask : task
+          ));
+          setSuccessModal({
+            isOpen: true,
+            title: 'Task Entry Updated Successfully',
+            data: updatedTask,
+          });
+        }
+      } else {
+        // Create new task entry - use backend response with ID
+        const response = await fetch('http://localhost:8080/api/tasks', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(data),
+        });
+
+        if (response.ok) {
+          const newTask = await response.json();
+          setTaskEntries(prev => [...prev, newTask]); // Use backend response with ID
+          setSuccessModal({
+            isOpen: true,
+            title: 'Task Entry Added Successfully',
+            data: newTask,
+          });
+        }
+      }
+      
       setShowTaskForm(false);
-      setSuccessModal({
-        isOpen: true,
-        title: 'Task Added Successfully',
-        data: data,
-      });
+      setEditingTask(null);
     } catch (error) {
       console.error('Error submitting task:', error);
     }
   };
 
+  const handleEditTask = (task: TaskEntryFormData) => {
+    setEditingTask(task);
+    setShowTaskForm(true);
+  };
+
+  const handleDeleteTask = async (taskId: number) => {
+    try {
+      const response = await fetch(`http://localhost:8080/api/tasks/${taskId}`, {
+        method: 'DELETE',
+      });
+
+      if (response.ok) {
+        setTaskEntries(prev => prev.filter(task => task.id !== taskId));
+        setSuccessModal({
+          isOpen: true,
+          title: 'Task Entry Deleted Successfully',
+          data: { message: 'Task entry has been removed from your calendar' },
+        });
+      }
+
+    } catch (error) {
+      console.error('Error deleting task:', error);
+    }
+  };
+
+  // Session CRUD operations
   const handleSessionSubmit = async (data: SessionFormData) => {
     try {
-      setSessions(prev => [...prev, data]);
+      console.log('Session submission started:', data);
+      
+      if (editingSession && editingSession.id) {
+        // Update existing session
+        const response = await fetch(`http://localhost:8080/api/sessions/${editingSession.id}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(data),
+        });
+
+        if (response.ok) {
+          const updatedSession = await response.json();
+          setSessions(prev => prev.map(session => 
+            session.id === editingSession.id ? updatedSession : session
+          ));
+          setSuccessModal({
+            isOpen: true,
+            title: 'Session Updated Successfully',
+            data: updatedSession,
+          });
+        }
+      } else {
+        // Create new session - use backend response with ID
+        const response = await fetch('http://localhost:8080/api/sessions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(data),
+        });
+
+        if (response.ok) {
+          const newSession = await response.json();
+          setSessions(prev => [...prev, newSession]); // Use backend response with ID
+          setSuccessModal({
+            isOpen: true,
+            title: 'Session Added Successfully',
+            data: newSession,
+          });
+        }
+      }
+      
       setShowSessionForm(false);
-      setSuccessModal({
-        isOpen: true,
-        title: 'Session Added Successfully',
-        data: data,
-      });
+      setEditingSession(null);
     } catch (error) {
       console.error('Error submitting session:', error);
+    }
+  };
+
+  const handleEditSession = (session: SessionFormData) => {
+    setEditingSession(session);
+    setShowSessionForm(true);
+  };
+
+  const handleDeleteSession = async (sessionId: number) => {
+    try {
+      const response = await fetch(`http://localhost:8080/api/sessions/${sessionId}`, {
+        method: 'DELETE',
+      });
+
+      if (response.ok) {
+        setSessions(prev => prev.filter(session => session.id !== sessionId));
+        setSuccessModal({
+          isOpen: true,
+          title: 'Session Deleted Successfully',
+          data: { message: 'Session has been removed from your calendar' },
+        });
+      }
+
+    } catch (error) {
+      console.error('Error deleting session:', error);
     }
   };
 
@@ -381,26 +647,87 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
 
   // Custom Event Component with inline edit/delete buttons
   const CustomEvent = ({ event }: { event: CalendarEvent }) => {
-    const isActivity = event.resource?.type === 'activity';
+    const entityType = event.resource?.type;
+    const hasId = event.resource?.data?.id;
+    
+    const getDisplayTitle = () => {
+      switch (entityType) {
+        case 'activity':
+          return event.resource?.data?.category || event.title;
+        case 'client':
+          return event.resource?.data?.client || event.title;
+        case 'project':
+          return event.resource?.data?.project || event.title;
+        case 'task':
+          return event.resource?.data?.task || event.title;
+        case 'session':
+          return event.resource?.data?.type || event.title;
+        default:
+          return event.title;
+      }
+    };
+
+    const handleEdit = () => {
+      switch (entityType) {
+        case 'activity':
+          handleEditActivity(event.resource?.data);
+          break;
+        case 'client':
+          handleEditClient(event.resource?.data);
+          break;
+        case 'project':
+          handleEditProject(event.resource?.data);
+          break;  
+        case 'task':
+          handleEditTask(event.resource?.data);
+          break;
+        case 'session':
+          handleEditSession(event.resource?.data);
+          break;
+      }
+    };
+
+    const handleDelete = () => {
+      const id = event.resource?.data?.id;
+      if (!id) return;
+
+      switch (entityType) {
+        case 'activity':
+          handleDeleteActivity(id);
+          break;
+        case 'client':
+          handleDeleteClient(id);
+          break;
+        case 'project':
+          handleDeleteProject(id);
+          break;
+        case 'task':
+          handleDeleteTask(id);
+          break;
+        case 'session':
+          handleDeleteSession(id);
+          break;
+      }
+    };
     
     return (
       <div className="h-full w-full flex items-center justify-between p-1 text-xs">
         <div className="flex-1 min-w-0">
           <div className="truncate font-medium">
-            {event.resource?.data?.category || event.title}
+            {getDisplayTitle()}
           </div>
           <div className="truncate text-[10px] opacity-75">
             {event.resource?.data?.startTime} - {event.resource?.data?.endTime}
           </div>
         </div>
         
-        {isActivity && event.resource?.data?.id && (
+        {hasId && (
           <div className="flex gap-1 ml-1">
             <button
               className="p-1 hover:bg-white/20 rounded transition-colors"
               onClick={(e) => {
                 e.stopPropagation();
-                handleEditActivity(event.resource?.data);
+                handleEdit();
               }}
               title="Edit"
             >
@@ -410,9 +737,7 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
               className="p-1 hover:bg-white/20 rounded transition-colors"
               onClick={(e) => {
                 e.stopPropagation();
-                if (event.resource?.data?.id) {
-                  handleDeleteActivity(event.resource.data.id);
-                }
+                handleDelete();
               }}
               title="Delete"
             >
@@ -650,9 +975,11 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
         <ProjectEntryForm 
           onClose={() => {
             setShowProjectForm(false);
+            setEditingProject(null);
             setSuccessModal(prev => ({ ...prev, isOpen: false }));
           }} 
           onSubmit={handleProjectSubmit}
+          editingProject={editingProject}
         />
       )}
       
@@ -660,9 +987,11 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
         <ClientEntryForm 
           onClose={() => {
             setShowClientForm(false);
+            setEditingClient(null);
             setSuccessModal(prev => ({ ...prev, isOpen: false }));
           }} 
           onSubmit={handleClientSubmit}
+          editingClient={editingClient}
         />
       )}
       
@@ -670,9 +999,11 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
         <TaskEntryForm 
           onClose={() => {
             setShowTaskForm(false);
+            setEditingTask(null);
             setSuccessModal(prev => ({ ...prev, isOpen: false }));
           }} 
           onSubmit={handleTaskSubmit}
+          editingTask={editingTask}
         />
       )}
       
@@ -680,9 +1011,11 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
         <SessionForm 
           onClose={() => {
             setShowSessionForm(false);
+            setEditingSession(null);
             setSuccessModal(prev => ({ ...prev, isOpen: false }));
           }} 
           onSubmit={handleSessionSubmit}
+          editingSession={editingSession}
         />
       )}
       
