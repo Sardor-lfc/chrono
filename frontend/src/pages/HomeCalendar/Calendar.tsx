@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { Calendar as BigCalendar, View, Views } from "react-big-calendar";
 import { format, addMinutes, startOfDay, set, addHours, parse } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
@@ -21,7 +21,9 @@ import {
   CheckSquare,
   Video,
   Play,
-  Pause
+  Pause,
+  Edit,
+  Trash2
 } from "lucide-react";
 import { localizer } from "@/lib/localizer";
 import "react-big-calendar/lib/css/react-big-calendar.css";
@@ -89,6 +91,8 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
   const [showPlannedSessionForm, setShowPlannedSessionForm] = useState(false);
   const [showPlanScheduleForm, setShowPlanScheduleForm] = useState(false);
   const [showTabPopup, setShowTabPopup] = useState(false);
+  const [editingActivity, setEditingActivity] = useState<ActivityFormData | null>(null);
+
   const [successModal, setSuccessModal] = useState<{
     isOpen: boolean;
     title: string;
@@ -99,16 +103,28 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
     data: null,
   });
 
-  // Generate calendar events and daily stats
-  const events = generateCalendarEvents(activities, clientEntries, projectEntries, taskEntries, sessions);
-  const dailyStats = calculateDailyStats(activities, clientEntries, projectEntries, taskEntries, sessions);
+  // Memoize calendar events and daily stats to prevent infinite re-renders
+  const events = useMemo(() => 
+    generateCalendarEvents(activities, clientEntries, projectEntries, taskEntries, sessions),
+    [activities, clientEntries, projectEntries, taskEntries, sessions]
+  );
+  
+  const dailyStats = useMemo(() => 
+    calculateDailyStats(activities, clientEntries, projectEntries, taskEntries, sessions),
+    [activities, clientEntries, projectEntries, taskEntries, sessions]
+  );
+
+  // Memoize the onStatsChange callback to prevent dependency changes
+  const handleStatsChange = useCallback((stats: any) => {
+    if (onStatsChange) {
+      onStatsChange(stats);
+    }
+  }, [onStatsChange]);
 
   // Send stats to parent component when they change
   useEffect(() => {
-    if (onStatsChange) {
-      onStatsChange(dailyStats);
-    }
-  }, [dailyStats, onStatsChange]);
+    handleStatsChange(dailyStats);
+  }, [dailyStats, handleStatsChange]);
 
   // Function to get menu items based on active tab
   const getTabMenuItems = () => {
@@ -190,22 +206,87 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
     setDate(newDate);
   };
 
-  // Form submission handlers
+  // Activity CRUD operations
   const handleActivitySubmit = async (data: ActivityFormData) => {
     try {
       console.log('Activity submission started:', data);
-      setActivities(prev => [...prev, data]);
+      
+      if (editingActivity && editingActivity.id) {
+        // Update existing activity
+        const response = await fetch(`http://localhost:8080/api/activities/${editingActivity.id}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(data),
+        });
+
+        if (response.ok) {
+          const updatedActivity = await response.json();
+          setActivities(prev => prev.map(activity => 
+            activity.id === editingActivity.id ? updatedActivity : activity
+          ));
+          setSuccessModal({
+            isOpen: true,
+            title: 'Activity Updated Successfully',
+            data: updatedActivity,
+          });
+        }
+      } else {
+        // Create new activity - use backend response with ID
+        const response = await fetch('http://localhost:8080/api/activities', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(data),
+        });
+
+        if (response.ok) {
+          const newActivity = await response.json();
+          setActivities(prev => [...prev, newActivity]); // Use backend response with ID
+          setSuccessModal({
+            isOpen: true,
+            title: 'Activity Added Successfully',
+            data: newActivity,
+          });
+        }
+      }
+      
       setShowActivityForm(false);
-      setSuccessModal({
-        isOpen: true,
-        title: 'Activity Added Successfully',
-        data: data,
-      });
+      setEditingActivity(null);
       console.log('Success modal should be visible now');
     } catch (error) {
       console.error('Error submitting activity:', error);
     }
   };
+
+  const handleEditActivity = (activity: ActivityFormData) => {
+    setEditingActivity(activity);
+    setShowActivityForm(true);
+  };
+
+  const handleDeleteActivity = async (activityId: number) => {
+    try {
+      const response = await fetch(`http://localhost:8080/api/activities/${activityId}`, {
+        method: 'DELETE',
+      });
+
+      if (response.ok) {
+        setActivities(prev => prev.filter(activity => activity.id !== activityId));
+        setSuccessModal({
+          isOpen: true,
+          title: 'Activity Deleted Successfully',
+          data: { message: 'Activity has been removed from your calendar' },
+        });
+      }
+
+    } catch (error) {
+      console.error('Error deleting activity:', error);
+    }
+  };
+
+
 
   const handleProjectSubmit = async (data: EntryFormData) => {
     try {
@@ -298,6 +379,51 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
     return colors[color as keyof typeof colors] || colors.blue;
   };
 
+  // Custom Event Component with inline edit/delete buttons
+  const CustomEvent = ({ event }: { event: CalendarEvent }) => {
+    const isActivity = event.resource?.type === 'activity';
+    
+    return (
+      <div className="h-full w-full flex items-center justify-between p-1 text-xs">
+        <div className="flex-1 min-w-0">
+          <div className="truncate font-medium">
+            {event.resource?.data?.category || event.title}
+          </div>
+          <div className="truncate text-[10px] opacity-75">
+            {event.resource?.data?.startTime} - {event.resource?.data?.endTime}
+          </div>
+        </div>
+        
+        {isActivity && event.resource?.data?.id && (
+          <div className="flex gap-1 ml-1">
+            <button
+              className="p-1 hover:bg-white/20 rounded transition-colors"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleEditActivity(event.resource?.data);
+              }}
+              title="Edit"
+            >
+              <Edit size={10} className="text-white" />
+            </button>
+            <button
+              className="p-1 hover:bg-white/20 rounded transition-colors"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (event.resource?.data?.id) {
+                  handleDeleteActivity(event.resource.data.id);
+                }
+              }}
+              title="Delete"
+            >
+              <Trash2 size={10} className="text-white" />
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  };
+
   const renderCalendarContent = () => {
     return (
       <div className="w-full h-full relative" ref={calendarRef}>
@@ -315,6 +441,9 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
           timeslots={4}
           toolbar={false}
           className="rize-calendar"
+          components={{
+            event: CustomEvent
+          }}
           eventPropGetter={(event) => {
             const type = event.resource?.type;
             let backgroundColor = '#3b82f6';
@@ -351,7 +480,8 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
                 border: `1px solid ${borderColor}`,
                 borderRadius: '4px',
                 fontSize: '12px',
-                fontWeight: '500'
+                fontWeight: '500',
+                minHeight: '28px'
               }
             };
           }}
@@ -508,9 +638,11 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
         <ActivityForm 
           onClose={() => {
             setShowActivityForm(false);
+            setEditingActivity(null);
             setSuccessModal(prev => ({ ...prev, isOpen: false }));
           }} 
           onSubmit={handleActivitySubmit}
+          editingActivity={editingActivity}
         />
       )}
       

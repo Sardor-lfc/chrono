@@ -16,6 +16,7 @@ export interface TimeIndicator {
 }
 
 export interface ActivityFormData {
+  id?: number;
   startTime: string;
   endTime: string;
   category: string;

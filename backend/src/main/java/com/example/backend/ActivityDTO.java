@@ -1,11 +1,20 @@
 package com.example.backend;
 
 public class ActivityDTO {
+    private Long id;
     private String startTime;
     private String endTime;
     private String category;
 
     // Getters and setters
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
     public String getStartTime() {
         return startTime;
     }
