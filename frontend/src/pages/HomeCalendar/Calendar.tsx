@@ -50,9 +50,10 @@ import {
   TaskEntryForm,
   SessionForm,
   PlannedSessionForm,
-  PlanScheduleForm,
-  SuccessModal
-} from "./components";
+  PlanScheduleForm
+} from "./components/FormsCollection";
+import SuccessModal from "./components/SuccessModal";
+import PDFReportsModal from "./components/PDFReportsModal";
 
 // Import utils
 import {
@@ -96,6 +97,7 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
   const [editingProject, setEditingProject] = useState<EntryFormData | null>(null);
   const [editingTask, setEditingTask] = useState<TaskEntryFormData | null>(null);
   const [editingSession, setEditingSession] = useState<SessionFormData | null>(null);
+  const [showPDFReports, setShowPDFReports] = useState(false);
 
   const [successModal, setSuccessModal] = useState<{
     isOpen: boolean;
@@ -129,6 +131,18 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
   useEffect(() => {
     handleStatsChange(dailyStats);
   }, [dailyStats, handleStatsChange]);
+
+  // Listen for PDF reports modal open event from PieChart
+  useEffect(() => {
+    const handleOpenPDFReports = () => {
+      setShowPDFReports(true);
+    };
+
+    window.addEventListener('openPDFReports', handleOpenPDFReports);
+    return () => {
+      window.removeEventListener('openPDFReports', handleOpenPDFReports);
+    };
+  }, []);
 
   // Function to get menu items based on active tab
   const getTabMenuItems = () => {
@@ -956,6 +970,17 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
         onClose={() => setSuccessModal(prev => ({ ...prev, isOpen: false }))}
         title={successModal.title}
         data={successModal.data}
+      />
+
+      {/* PDF Reports Modal */}
+      <PDFReportsModal
+        isOpen={showPDFReports}
+        onClose={() => setShowPDFReports(false)}
+        activities={activities}
+        clientEntries={clientEntries}
+        projectEntries={projectEntries}
+        taskEntries={taskEntries}
+        sessions={sessions}
       />
 
       {/* Form Modals */}
