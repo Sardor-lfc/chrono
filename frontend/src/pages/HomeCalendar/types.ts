@@ -23,6 +23,7 @@ export interface ActivityFormData {
 }
 
 export interface EntryFormData {
+  id?: number;
   startTime: string;
   endTime: string;
   project: string;
@@ -30,6 +31,7 @@ export interface EntryFormData {
 }
 
 export interface ClientEntryFormData {
+  id?: number;
   startTime: string;
   endTime: string;
   client: string;
@@ -37,6 +39,7 @@ export interface ClientEntryFormData {
 }
 
 export interface TaskEntryFormData {
+  id?: number;
   startTime: string;
   endTime: string;
   task: string;
@@ -44,6 +47,7 @@ export interface TaskEntryFormData {
 }
 
 export interface SessionFormData {
+  id?: number;
   startTime: string;
   endTime: string;
   type: string;

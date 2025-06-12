@@ -150,41 +150,31 @@ export const ActivityForm = ({ onClose, onSubmit, editingActivity }: {
 };
 
 // Project Entry Form Component
-export const ProjectEntryForm = ({ onClose, onSubmit }: { 
+export const ProjectEntryForm = ({ onClose, onSubmit, editingProject }: { 
   onClose: () => void;
   onSubmit: (data: EntryFormData) => void;
+  editingProject?: EntryFormData | null;
 }) => {
   const [formData, setFormData] = useState<EntryFormData>({
-    startTime: '',
-    endTime: '',
-    project: PROJECTS[0],
-    description: ''
+    startTime: editingProject?.startTime || '',
+    endTime: editingProject?.endTime || '',
+    project: editingProject?.project || PROJECTS[0],
+    description: editingProject?.description || ''
   });
 
-  const sendProjectToBackend = async (data: EntryFormData) => {
+  const handleProjectSubmit = async (data: EntryFormData) => {
     try {
-      const response = await fetch('http://localhost:8080/api/projects', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(data),
-      });
-  
-      if (!response.ok) throw new Error('Failed to send project entry');
-  
-      const message = await response.text();
-      console.log('Backend response:', message);
+      console.log('Project form submission:', data);
+      onSubmit(data); // Let parent handle backend calls
+      onClose();
     } catch (error) {
-      console.error('Error sending project entry:', error);
+      console.error('Error submitting project:', error);
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await sendProjectToBackend(formData);
-    onSubmit(formData);
-    onClose();
+    handleProjectSubmit(formData);
   };
   
   return (
@@ -202,7 +192,9 @@ export const ProjectEntryForm = ({ onClose, onSubmit }: {
               <div className="p-2 bg-purple-100 rounded-lg">
                 <FolderKanban className="h-5 w-5 text-purple-600" />
               </div>
-              <h2 className="text-lg font-semibold text-gray-900">Add Project Entry</h2>
+              <h2 className="text-lg font-semibold text-gray-900">
+                {editingProject ? 'Edit Project Entry' : 'Add Project Entry'}
+              </h2>
             </div>
             <Button
               variant="ghost"
@@ -286,7 +278,7 @@ export const ProjectEntryForm = ({ onClose, onSubmit }: {
               </Button>
               <Button type="submit" className="flex-1 bg-purple-600 hover:bg-purple-700">
                 <FolderKanban className="h-4 w-4 mr-2" />
-                Add Project Entry
+                {editingProject ? 'Update Project Entry' : 'Add Project Entry'}
               </Button>
             </div>
           </form>
@@ -300,43 +292,32 @@ export const ProjectEntryForm = ({ onClose, onSubmit }: {
 export const ClientEntryForm = ({
   onClose,
   onSubmit,
+  editingClient,
 }: {
   onClose: () => void;
   onSubmit: (data: ClientEntryFormData) => void;
+  editingClient?: ClientEntryFormData | null;
 }) => {
   const [formData, setFormData] = useState<ClientEntryFormData>({
-    startTime: '',
-    endTime: '',
-    client: CLIENTS[0],
-    description: '',
+    startTime: editingClient?.startTime || '',
+    endTime: editingClient?.endTime || '',
+    client: editingClient?.client || CLIENTS[0],
+    description: editingClient?.description || '',
   });
 
-  const sendClientDataToBackend = async (data: ClientEntryFormData) => {
+  const handleClientSubmit = async (data: ClientEntryFormData) => {
     try {
-      const response = await fetch('http://localhost:8080/api/clients', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(data),
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to send client entry');
-      }
-
-      const message = await response.text();
-      console.log('Server response:', message);
+      console.log('Client form submission:', data);
+      onSubmit(data); // Let parent handle backend calls
+      onClose();
     } catch (error) {
-      console.error('Error sending client entry:', error);
+      console.error('Error submitting client:', error);
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await sendClientDataToBackend(formData);
-    onSubmit(formData);
-    onClose();
+    handleClientSubmit(formData);
   };
   
   return (
@@ -354,7 +335,9 @@ export const ClientEntryForm = ({
               <div className="p-2 bg-emerald-100 rounded-lg">
                 <Users className="h-5 w-5 text-emerald-600" />
               </div>
-              <h2 className="text-lg font-semibold text-gray-900">Add Client Entry</h2>
+              <h2 className="text-lg font-semibold text-gray-900">
+                {editingClient ? 'Edit Client Entry' : 'Add Client Entry'}
+              </h2>
             </div>
             <Button
               variant="ghost"
@@ -433,7 +416,7 @@ export const ClientEntryForm = ({
               </Button>
               <Button type="submit" className="flex-1 bg-emerald-600 hover:bg-emerald-700">
                 <Users className="h-4 w-4 mr-2" />
-                Add Client Entry
+                {editingClient ? 'Update Client Entry' : 'Add Client Entry'}
               </Button>
             </div>
           </form>
@@ -444,41 +427,31 @@ export const ClientEntryForm = ({
 };
 
 // Task Entry Form Component
-export const TaskEntryForm = ({ onClose, onSubmit }: { 
+export const TaskEntryForm = ({ onClose, onSubmit, editingTask }: { 
   onClose: () => void;
   onSubmit: (data: TaskEntryFormData) => void;
+  editingTask?: TaskEntryFormData | null;
 }) => {
   const [formData, setFormData] = useState<TaskEntryFormData>({
-    startTime: '',
-    endTime: '',
-    task: TASKS[0],
-    description: ''
+    startTime: editingTask?.startTime || '',
+    endTime: editingTask?.endTime || '',
+    task: editingTask?.task || TASKS[0],
+    description: editingTask?.description || ''
   });
 
-  const sendTaskToBackend = async (data: TaskEntryFormData) => {
+  const handleTaskSubmit = async (data: TaskEntryFormData) => {
     try {
-      const response = await fetch('http://localhost:8080/api/tasks', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(data),
-      });
-  
-      if (!response.ok) throw new Error('Failed to send task entry');
-  
-      const message = await response.text();
-      console.log('Backend response:', message);
+      console.log('Task form submission:', data);
+      onSubmit(data); // Let parent handle backend calls
+      onClose();
     } catch (error) {
-      console.error('Error sending task entry:', error);
+      console.error('Error submitting task:', error);
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await sendTaskToBackend(formData);
-    onSubmit(formData);
-    onClose();
+    handleTaskSubmit(formData);
   };
 
   return (
@@ -496,7 +469,9 @@ export const TaskEntryForm = ({ onClose, onSubmit }: {
               <div className="p-2 bg-amber-100 rounded-lg">
                 <CheckSquare className="h-5 w-5 text-amber-600" />
               </div>
-              <h2 className="text-lg font-semibold text-gray-900">Add Task Entry</h2>
+              <h2 className="text-lg font-semibold text-gray-900">
+                {editingTask ? 'Edit Task Entry' : 'Add Task Entry'}
+              </h2>
             </div>
             <Button
               variant="ghost"
@@ -580,7 +555,7 @@ export const TaskEntryForm = ({ onClose, onSubmit }: {
               </Button>
               <Button type="submit" className="flex-1 bg-amber-600 hover:bg-amber-700">
                 <CheckSquare className="h-4 w-4 mr-2" />
-                Add Task Entry
+                {editingTask ? 'Update Task Entry' : 'Add Task Entry'}
               </Button>
             </div>
           </form>
@@ -591,43 +566,30 @@ export const TaskEntryForm = ({ onClose, onSubmit }: {
 };
 
 // Session Form Component
-export const SessionForm = ({ onClose, onSubmit }: { 
+export const SessionForm = ({ onClose, onSubmit, editingSession }: { 
   onClose: () => void;
   onSubmit: (data: SessionFormData) => void;
+  editingSession?: SessionFormData | null;
 }) => {
   const [formData, setFormData] = useState<SessionFormData>({
-    startTime: '',
-    endTime: '',
-    type: SESSION_TYPES[0]
+    startTime: editingSession?.startTime || '',
+    endTime: editingSession?.endTime || '',
+    type: editingSession?.type || SESSION_TYPES[0]
   });
 
-  const sendSessionToBackend = async (data: SessionFormData): Promise<SessionFormData | null> => {
+  const handleSessionSubmit = async (data: SessionFormData) => {
     try {
-      const response = await fetch('http://localhost:8080/api/sessions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(data),
-      });
-  
-      if (!response.ok) throw new Error('Failed to send session');
-  
-      const savedSession = await response.json();
-      return savedSession;
+      console.log('Session form submission:', data);
+      onSubmit(data); // Let parent handle backend calls
+      onClose();
     } catch (error) {
-      console.error('Error sending session:', error);
-      return null;
+      console.error('Error submitting session:', error);
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const savedSession = await sendSessionToBackend(formData);
-    if (savedSession) {
-      onSubmit(savedSession);
-      onClose();
-    }
+    handleSessionSubmit(formData);
   };
 
   return (
@@ -645,7 +607,9 @@ export const SessionForm = ({ onClose, onSubmit }: {
               <div className="p-2 bg-rose-100 rounded-lg">
                 <Video className="h-5 w-5 text-rose-600" />
               </div>
-              <h2 className="text-lg font-semibold text-gray-900">Add Session</h2>
+              <h2 className="text-lg font-semibold text-gray-900">
+                {editingSession ? 'Edit Session' : 'Add Session'}
+              </h2>
             </div>
             <Button
               variant="ghost"
@@ -717,7 +681,7 @@ export const SessionForm = ({ onClose, onSubmit }: {
               </Button>
               <Button type="submit" className="flex-1 bg-rose-600 hover:bg-rose-700">
                 <Video className="h-4 w-4 mr-2" />
-                Add Session
+                {editingSession ? 'Update Session' : 'Add Session'}
               </Button>
             </div>
           </form>

@@ -1,6 +1,7 @@
 package com.example.backend;
 
 public class ProjectEntry {
+    private Long id;
     private String startTime;
     private String endTime;
     private String project;
@@ -14,6 +15,14 @@ public class ProjectEntry {
         this.endTime = endTime;
         this.project = project;
         this.description = description;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getStartTime() {
