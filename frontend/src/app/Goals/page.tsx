@@ -2,7 +2,7 @@ import React from 'react'
 
 function Goals() {
   return (
-	<div>Goals</div>
+    <div>Goals</div>
   )
 }
 

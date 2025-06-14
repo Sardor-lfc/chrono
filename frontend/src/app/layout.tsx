@@ -39,12 +39,13 @@ const inter = Inter({ subsets: ['latin'] });
 
 const mainSidebarItems = [
   { icon: Home, label: "Home", href: "/Home" },
+  { icon: Clock, label: "Time", href: "/Time" },
   { icon: BarChart3, label: "Productivity", href: "/Productivity" },
   { icon: LineChart, label: "Insights", href: "/Insights" },
   { icon: FolderKanban, label: "Projects", href: "/Projects" },
   { icon: Mail, label: "Tasks", href: "/Tasks" },
   { icon: Users, label: "Categories", href: "/Categories" },
-  { icon: Clock, label: "Time", href: "/Time" },
+  
   { icon: Target, label: "Goals", href: "/Goals" },
   { icon: UserSquare2, label: "Clients", href: "/Clients" },
 ]

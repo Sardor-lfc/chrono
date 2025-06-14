@@ -2,7 +2,7 @@ import React from 'react'
 
 function Productivity() {
   return (
-	<div>Productivity</div>
+    <div>Productivity</div>
   )
 }
 

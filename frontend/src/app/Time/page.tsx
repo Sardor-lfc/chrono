@@ -2,7 +2,7 @@ import React from 'react'
 
 function Time() {
   return (
-	<div>Time</div>
+    <div>Time</div>
   )
 }
 
