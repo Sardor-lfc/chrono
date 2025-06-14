@@ -18,10 +18,18 @@ public class TaskEntryController {
     @PostMapping
     public ResponseEntity<TaskEntryDTO> createTaskEntry(@RequestBody TaskEntryDTO entry) {
         System.out.println("Received task entry:");
-        System.out.println("Start: " + entry.getStartTime());
-        System.out.println("End: " + entry.getEndTime());
-        System.out.println("Task: " + entry.getTask());
+        System.out.println("Task Name: " + entry.getTaskName());
+        System.out.println("Hours to Spend: " + entry.getHoursToSpend());
+        System.out.println("Budget Hours: " + entry.getBudgetHours());
+        System.out.println("Project: " + entry.getProject());
+        System.out.println("Team: " + entry.getTeam());
+        System.out.println("Status: " + entry.getStatus());
         System.out.println("Description: " + entry.getDescription());
+        
+        // Set default status if not provided
+        if (entry.getStatus() == null || entry.getStatus().isEmpty()) {
+            entry.setStatus("In Progress");
+        }
         
         // Generate ID and save task entry
         entry.setId(idGenerator.getAndIncrement());
@@ -32,9 +40,27 @@ public class TaskEntryController {
     }
 
     @GetMapping
-    public ResponseEntity<List<TaskEntryDTO>> getAllTaskEntries() {
-        System.out.println("Fetching all task entries. Count: " + taskEntries.size());
-        return ResponseEntity.ok(taskEntries);
+    public ResponseEntity<List<TaskEntryDTO>> getAllTaskEntries(
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String project) {
+        System.out.println("Fetching task entries. Count: " + taskEntries.size());
+        
+        List<TaskEntryDTO> filteredTasks = taskEntries;
+        
+        if (status != null && !status.isEmpty() && !status.equals("All")) {
+            filteredTasks = filteredTasks.stream()
+                    .filter(task -> status.equals(task.getStatus()))
+                    .collect(java.util.stream.Collectors.toList());
+        }
+        
+        if (project != null && !project.isEmpty() && !project.equals("All")) {
+            filteredTasks = filteredTasks.stream()
+                    .filter(task -> project.equals(task.getProject()))
+                    .collect(java.util.stream.Collectors.toList());
+        }
+        
+        System.out.println("Returning " + filteredTasks.size() + " filtered tasks");
+        return ResponseEntity.ok(filteredTasks);
     }
 
     @PutMapping("/{id}")
@@ -46,8 +72,24 @@ public class TaskEntryController {
             if (entry.getId().equals(id)) {
                 updatedEntry.setId(id);
                 taskEntries.set(i, updatedEntry);
-                System.out.println("Task entry updated: " + updatedEntry.getTask());
+                System.out.println("Task entry updated: " + updatedEntry.getTaskName());
                 return ResponseEntity.ok(updatedEntry);
+            }
+        }
+        
+        System.out.println("Task entry not found with ID: " + id);
+        return ResponseEntity.notFound().build();
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<TaskEntryDTO> updateTaskStatus(@PathVariable Long id, @RequestParam String status) {
+        System.out.println("Updating task status for ID: " + id + " to: " + status);
+        
+        for (TaskEntryDTO entry : taskEntries) {
+            if (entry.getId().equals(id)) {
+                entry.setStatus(status);
+                System.out.println("Task status updated successfully");
+                return ResponseEntity.ok(entry);
             }
         }
         
