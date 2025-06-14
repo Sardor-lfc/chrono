@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Plus, Filter, Clock, Users, Building, CheckCircle, Circle } from 'lucide-react'
+import { Plus, Filter, Clock, Users, Building, CheckCircle, Circle, Edit, Trash2, MoreVertical } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 
 interface Task {
@@ -40,6 +40,9 @@ function Tasks() {
   const [statusFilter, setStatusFilter] = useState<string>('All')
   const [projectFilter, setProjectFilter] = useState<string>('All')
   const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
+  const [selectedTask, setSelectedTask] = useState<Task | null>(null)
   const [isLoading, setIsLoading] = useState(false)
 
   const { register, handleSubmit, reset, setValue, watch, formState: { errors } } = useForm<TaskFormData>()
@@ -124,6 +127,77 @@ function Tasks() {
     } catch (error) {
       console.error('Error updating task status:', error)
     }
+  }
+
+  // Delete task
+  const deleteTask = async (taskId: number) => {
+    setIsLoading(true)
+    try {
+      const response = await fetch(`http://localhost:8080/api/tasks/${taskId}`, {
+        method: 'DELETE',
+      })
+
+      if (response.ok) {
+        setTasks(prev => prev.filter(task => task.id !== taskId))
+        setIsDeleteDialogOpen(false)
+        setSelectedTask(null)
+      }
+    } catch (error) {
+      console.error('Error deleting task:', error)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  // Edit task
+  const editTask = async (data: TaskFormData) => {
+    if (!selectedTask) return
+    
+    setIsLoading(true)
+    try {
+      const response = await fetch(`http://localhost:8080/api/tasks/${selectedTask.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ...data,
+          status: selectedTask.status
+        }),
+      })
+
+      if (response.ok) {
+        const updatedTask = await response.json()
+        setTasks(prev => prev.map(task => 
+          task.id === selectedTask.id ? updatedTask : task
+        ))
+        reset()
+        setIsEditDialogOpen(false)
+        setSelectedTask(null)
+      }
+    } catch (error) {
+      console.error('Error updating task:', error)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  // Open edit dialog with task data
+  const openEditDialog = (task: Task) => {
+    setSelectedTask(task)
+    setValue('taskName', task.taskName)
+    setValue('hoursToSpend', task.hoursToSpend)
+    setValue('budgetHours', task.budgetHours)
+    setValue('project', task.project)
+    setValue('team', task.team)
+    setValue('description', task.description)
+    setIsEditDialogOpen(true)
+  }
+
+  // Open delete dialog
+  const openDeleteDialog = (task: Task) => {
+    setSelectedTask(task)
+    setIsDeleteDialogOpen(true)
   }
 
   return (
@@ -258,6 +332,158 @@ function Tasks() {
             </form>
           </DialogContent>
         </Dialog>
+
+        {/* Edit Task Dialog */}
+        <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+          <DialogContent className="sm:max-w-[600px]">
+            <DialogHeader>
+              <DialogTitle>Edit Task</DialogTitle>
+              <DialogDescription>
+                Update the task details. All changes will be saved automatically.
+              </DialogDescription>
+            </DialogHeader>
+            <form onSubmit={handleSubmit(editTask)} className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="editTaskName">Task Name</Label>
+                  <Input
+                    id="editTaskName"
+                    {...register('taskName', { required: 'Task name is required' })}
+                    placeholder="Enter task name"
+                  />
+                  {errors.taskName && (
+                    <p className="text-sm text-red-600">{errors.taskName.message}</p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="editHoursToSpend">Hours to Spend</Label>
+                  <Input
+                    id="editHoursToSpend"
+                    type="number"
+                    step="0.5"
+                    {...register('hoursToSpend', { 
+                      required: 'Hours to spend is required',
+                      min: { value: 0.5, message: 'Minimum 0.5 hours' }
+                    })}
+                    placeholder="0.0"
+                  />
+                  {errors.hoursToSpend && (
+                    <p className="text-sm text-red-600">{errors.hoursToSpend.message}</p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="editBudgetHours">Budget Hours</Label>
+                  <Input
+                    id="editBudgetHours"
+                    type="number"
+                    step="0.5"
+                    {...register('budgetHours', { 
+                      required: 'Budget hours is required',
+                      min: { value: 0.5, message: 'Minimum 0.5 hours' }
+                    })}
+                    placeholder="0.0"
+                  />
+                  {errors.budgetHours && (
+                    <p className="text-sm text-red-600">{errors.budgetHours.message}</p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="editProject">Project</Label>
+                  <Select value={watch('project')} onValueChange={(value) => setValue('project', value)}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select project" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {mockProjects.map((project) => (
+                        <SelectItem key={project} value={project}>
+                          {project}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="editTeam">Team</Label>
+                  <Select value={watch('team')} onValueChange={(value) => setValue('team', value)}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select team" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {mockTeams.map((team) => (
+                        <SelectItem key={team} value={team}>
+                          {team}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="editDescription">Description</Label>
+                <textarea
+                  id="editDescription"
+                  {...register('description')}
+                  className="w-full min-h-[100px] px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="Enter task description..."
+                />
+              </div>
+
+              <DialogFooter>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    reset()
+                    setIsEditDialogOpen(false)
+                    setSelectedTask(null)
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={isLoading}>
+                  {isLoading ? 'Updating...' : 'Update Task'}
+                </Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
+
+        {/* Delete Confirmation Dialog */}
+        <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle>Delete Task</DialogTitle>
+              <DialogDescription>
+                Are you sure you want to delete "{selectedTask?.taskName}"? This action cannot be undone.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setIsDeleteDialogOpen(false)
+                  setSelectedTask(null)
+                }}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                onClick={() => selectedTask && deleteTask(selectedTask.id)}
+                disabled={isLoading}
+              >
+                {isLoading ? 'Deleting...' : 'Delete Task'}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
 
       {/* Filters */}
@@ -305,7 +531,7 @@ function Tasks() {
         </div>
       </div>
 
-      {/* Tasks Grid */}
+      {/* Tasks List */}
       {filteredTasks.length === 0 ? (
         <div className="text-center py-12">
           <div className="mx-auto w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mb-4">
@@ -328,14 +554,63 @@ function Tasks() {
           </Dialog>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="space-y-2">
+          {/* Header - Hidden on mobile */}
+          <div className="hidden md:block bg-gray-50 rounded-lg p-4 border border-gray-200">
+            <div className="grid grid-cols-12 gap-4 items-center text-sm font-medium text-gray-700">
+              <div className="col-span-3">Task Name</div>
+              <div className="col-span-2">Project</div>
+              <div className="col-span-1">Team</div>
+              <div className="col-span-2">Hours (Plan/Budget)</div>
+              <div className="col-span-1">Status</div>
+              <div className="col-span-3">Actions</div>
+            </div>
+          </div>
+
+          {/* Task Rows */}
           {filteredTasks.map((task) => (
-            <Card key={task.id} className="hover:shadow-lg transition-shadow">
-              <CardHeader>
-                <div className="flex justify-between items-start">
-                  <CardTitle className="text-lg font-semibold">
-                    {task.taskName}
-                  </CardTitle>
+            <div 
+              key={task.id} 
+              className="bg-white rounded-lg p-4 border border-gray-200 hover:shadow-md hover:border-gray-300 transition-all duration-200"
+            >
+              {/* Desktop Layout */}
+              <div className="hidden md:grid md:grid-cols-12 gap-4 items-center">
+                {/* Task Name */}
+                <div className="col-span-3">
+                  <div className="font-semibold text-gray-900">{task.taskName}</div>
+                  {task.description && (
+                    <div className="text-sm text-gray-500 mt-1 truncate">{task.description}</div>
+                  )}
+                </div>
+
+                {/* Project */}
+                <div className="col-span-2">
+                  <div className="flex items-center gap-2 text-sm">
+                    <Building className="w-4 h-4 text-gray-500" />
+                    <span className="text-gray-700">{task.project}</span>
+                  </div>
+                </div>
+
+                {/* Team */}
+                <div className="col-span-1">
+                  <div className="flex items-center gap-2 text-sm">
+                    <Users className="w-4 h-4 text-gray-500" />
+                    <span className="text-gray-700">{task.team}</span>
+                  </div>
+                </div>
+
+                {/* Hours */}
+                <div className="col-span-2">
+                  <div className="flex items-center gap-2 text-sm">
+                    <Clock className="w-4 h-4 text-gray-500" />
+                    <span className="text-gray-700">
+                      {task.hoursToSpend}h / {task.budgetHours}h
+                    </span>
+                  </div>
+                </div>
+
+                {/* Status */}
+                <div className="col-span-1">
                   <Badge 
                     variant={task.status === 'Completed' ? 'default' : 'secondary'}
                     className={task.status === 'Completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}
@@ -343,57 +618,132 @@ function Tasks() {
                     {task.status}
                   </Badge>
                 </div>
-                {task.description && (
-                  <CardDescription className="text-sm text-gray-600">
-                    {task.description}
-                  </CardDescription>
-                )}
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2 text-sm">
+
+                {/* Actions */}
+                <div className="col-span-3 flex items-center gap-2">
+                  {/* Status Toggle */}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => updateTaskStatus(task.id, task.status === 'Completed' ? 'In Progress' : 'Completed')}
+                    className="flex items-center gap-1 px-3"
+                  >
+                    {task.status === 'Completed' ? (
+                      <>
+                        <Circle className="w-3 h-3" />
+                        <span className="hidden sm:inline">In Progress</span>
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle className="w-3 h-3" />
+                        <span className="hidden sm:inline">Complete</span>
+                      </>
+                    )}
+                  </Button>
+
+                  {/* Edit Button */}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => openEditDialog(task)}
+                    className="h-8 w-8 p-0 hover:bg-blue-50"
+                    title="Edit Task"
+                  >
+                    <Edit className="w-4 h-4 text-blue-600" />
+                  </Button>
+
+                  {/* Delete Button */}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => openDeleteDialog(task)}
+                    className="h-8 w-8 p-0 hover:bg-red-50"
+                    title="Delete Task"
+                  >
+                    <Trash2 className="w-4 h-4 text-red-600" />
+                  </Button>
+                </div>
+              </div>
+
+              {/* Mobile Layout */}
+              <div className="md:hidden space-y-3">
+                {/* Task Name and Status */}
+                <div className="flex justify-between items-start">
+                  <div className="flex-1">
+                    <div className="font-semibold text-gray-900">{task.taskName}</div>
+                    {task.description && (
+                      <div className="text-sm text-gray-500 mt-1">{task.description}</div>
+                    )}
+                  </div>
+                  <Badge 
+                    variant={task.status === 'Completed' ? 'default' : 'secondary'}
+                    className={task.status === 'Completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}
+                  >
+                    {task.status}
+                  </Badge>
+                </div>
+
+                {/* Task Details */}
+                <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div className="flex items-center gap-2">
                     <Building className="w-4 h-4 text-gray-500" />
-                    <span className="font-medium">Project:</span>
-                    <span className="text-gray-600">{task.project}</span>
+                    <span className="text-gray-700">{task.project}</span>
                   </div>
-                  
-                  <div className="flex items-center gap-2 text-sm">
+                  <div className="flex items-center gap-2">
                     <Users className="w-4 h-4 text-gray-500" />
-                    <span className="font-medium">Team:</span>
-                    <span className="text-gray-600">{task.team}</span>
+                    <span className="text-gray-700">{task.team}</span>
                   </div>
-                  
-                  <div className="flex items-center gap-2 text-sm">
+                  <div className="flex items-center gap-2 col-span-2">
                     <Clock className="w-4 h-4 text-gray-500" />
-                    <span className="font-medium">Hours:</span>
-                    <span className="text-gray-600">
+                    <span className="text-gray-700">
                       {task.hoursToSpend}h planned / {task.budgetHours}h budget
                     </span>
                   </div>
-
-                  <div className="flex items-center justify-between pt-4 border-t">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => updateTaskStatus(task.id, task.status === 'Completed' ? 'In Progress' : 'Completed')}
-                      className="flex items-center gap-2"
-                    >
-                      {task.status === 'Completed' ? (
-                        <>
-                          <Circle className="w-4 h-4" />
-                          Mark In Progress
-                        </>
-                      ) : (
-                        <>
-                          <CheckCircle className="w-4 h-4" />
-                          Mark Complete
-                        </>
-                      )}
-                    </Button>
-                  </div>
                 </div>
-              </CardContent>
-            </Card>
+
+                {/* Mobile Actions */}
+                <div className="flex items-center gap-2 pt-2 border-t border-gray-100">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => updateTaskStatus(task.id, task.status === 'Completed' ? 'In Progress' : 'Completed')}
+                    className="flex items-center gap-1 flex-1"
+                  >
+                    {task.status === 'Completed' ? (
+                      <>
+                        <Circle className="w-3 h-3" />
+                        Mark In Progress
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle className="w-3 h-3" />
+                        Mark Complete
+                      </>
+                    )}
+                  </Button>
+
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => openEditDialog(task)}
+                    className="h-8 w-8 p-0 hover:bg-blue-50"
+                    title="Edit Task"
+                  >
+                    <Edit className="w-4 h-4 text-blue-600" />
+                  </Button>
+
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => openDeleteDialog(task)}
+                    className="h-8 w-8 p-0 hover:bg-red-50"
+                    title="Delete Task"
+                  >
+                    <Trash2 className="w-4 h-4 text-red-600" />
+                  </Button>
+                </div>
+              </div>
+            </div>
           ))}
         </div>
       )}
