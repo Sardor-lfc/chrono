@@ -469,10 +469,11 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
   // Task CRUD operations
   const handleTaskSubmit = async (data: TaskEntryFormData) => {
     try {
-      console.log('Task submission started:', data);
+      console.log('Calendar handleTaskSubmit called with data:', data);
       
       if (editingTask && editingTask.id) {
         // Update existing task
+        console.log('Updating existing task with ID:', editingTask.id);
         const response = await fetch(`http://localhost:8080/api/tasks/${editingTask.id}`, {
           method: 'PUT',
           headers: {
@@ -481,8 +482,10 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
           body: JSON.stringify(data),
         });
 
+        console.log('PUT response status:', response.status);
         if (response.ok) {
           const updatedTask = await response.json();
+          console.log('Task updated successfully:', updatedTask);
           setTaskEntries(prev => prev.map(task => 
             task.id === editingTask.id ? updatedTask : task
           ));
@@ -491,25 +494,68 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
             title: 'Task Entry Updated Successfully',
             data: updatedTask,
           });
+        } else {
+          console.error('Failed to update task. Response:', response.status, await response.text());
         }
       } else {
-        // Create new task entry - use backend response with ID
+        // Create new task entry - transform data to match backend DTO
+        console.log('Creating new task entry');
+        
+        // Calculate hours from time difference
+        const calculateHours = (startTime: string, endTime: string) => {
+          const start = new Date(`2000-01-01T${startTime}`);
+          const end = new Date(`2000-01-01T${endTime}`);
+          return (end.getTime() - start.getTime()) / (1000 * 60 * 60);
+        };
+        
+        const backendData = {
+          taskName: data.task,
+          description: data.description,
+          hoursToSpend: calculateHours(data.startTime, data.endTime),
+          budgetHours: calculateHours(data.startTime, data.endTime),
+          project: "Default Project", // You can make this dynamic later
+          team: "Default Team", // You can make this dynamic later
+          status: "In Progress"
+        };
+        
+        console.log('Transformed data for backend:', backendData);
+        
         const response = await fetch('http://localhost:8080/api/tasks', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify(data),
+          body: JSON.stringify(backendData),
         });
 
+        console.log('POST response status:', response.status);
         if (response.ok) {
-          const newTask = await response.json();
-          setTaskEntries(prev => [...prev, newTask]); // Use backend response with ID
+          const backendTask = await response.json();
+          console.log('New task created successfully:', backendTask);
+          
+          // Transform backend response to frontend format
+          const frontendTask = {
+            id: backendTask.id,
+            startTime: data.startTime,
+            endTime: data.endTime,
+            task: backendTask.taskName,
+            description: backendTask.description
+          };
+          
+          console.log('Transformed task for frontend:', frontendTask);
+          
+          setTaskEntries(prev => {
+            const updated = [...prev, frontendTask];
+            console.log('Updated taskEntries:', updated);
+            return updated;
+          });
           setSuccessModal({
             isOpen: true,
             title: 'Task Entry Added Successfully',
-            data: newTask,
+            data: frontendTask,
           });
+        } else {
+          console.error('Failed to create task. Response:', response.status, await response.text());
         }
       }
       
