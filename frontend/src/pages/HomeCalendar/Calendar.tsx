@@ -2,26 +2,20 @@
 
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { Calendar as BigCalendar, View, Views } from "react-big-calendar";
-import { format, addMinutes, startOfDay, set, addHours, parse } from "date-fns";
-import { Card, CardContent } from "@/components/ui/card";
+import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
-import dynamic from "next/dynamic";
 import { 
   ChevronLeft, 
   ChevronRight, 
-  Calendar as CalendarIcon,
   MoreVertical,
   Plus,
   X,
   Clock,
-  Filter,
   Activity,
   Users,
   FolderKanban,
   CheckSquare,
   Video,
-  Play,
-  Pause,
   Edit,
   Trash2
 } from "lucide-react";
@@ -61,8 +55,6 @@ import {
   calculateDailyStats,
   formatDuration
 } from "./calendarUtils";
-
-
 
 const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
   const views = [
@@ -186,7 +178,6 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // Fetch all data in parallel
         const [projectsRes, activitiesRes, clientsRes, tasksRes, sessionsRes] = await Promise.all([
           fetch('http://localhost:8080/api/projects'),
           fetch('http://localhost:8080/api/activities'),
@@ -303,8 +294,6 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
       console.error('Error deleting activity:', error);
     }
   };
-
-
 
   // Client CRUD operations
   const handleClientSubmit = async (data: ClientEntryFormData) => {
@@ -463,8 +452,6 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
       console.error('Error deleting project:', error);
     }
   };
-
-
 
   // Task CRUD operations
   const handleTaskSubmit = async (data: TaskEntryFormData) => {
