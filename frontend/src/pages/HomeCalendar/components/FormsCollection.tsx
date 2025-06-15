@@ -26,7 +26,7 @@ import {
   PROJECTS, 
   CLIENTS, 
   TASKS, 
-  SESSION_TYPES 
+  SESSION_TYPES
 } from "../constants";
 
 // Activity Form Component
@@ -435,13 +435,21 @@ export const TaskEntryForm = ({ onClose, onSubmit, editingTask }: {
   const [formData, setFormData] = useState<TaskEntryFormData>({
     startTime: editingTask?.startTime || '',
     endTime: editingTask?.endTime || '',
-    task: editingTask?.task || TASKS[0],
+    task: editingTask?.task || '',
     description: editingTask?.description || ''
   });
 
   const handleTaskSubmit = async (data: TaskEntryFormData) => {
     try {
-      console.log('Task form submission:', data);
+      console.log('Task form submission started:', data);
+      console.log('Form data validation:', {
+        startTime: data.startTime,
+        endTime: data.endTime,
+        task: data.task,
+        description: data.description,
+        hasTask: !!data.task,
+        hasDescription: !!data.description
+      });
       onSubmit(data); // Let parent handle backend calls
       onClose();
     } catch (error) {
@@ -451,6 +459,19 @@ export const TaskEntryForm = ({ onClose, onSubmit, editingTask }: {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    console.log('Task form submit event triggered, current form data:', formData);
+    
+    // Validate required fields
+    if (!formData.startTime || !formData.endTime) {
+      console.error('Missing start or end time');
+      return;
+    }
+    
+    if (!formData.task && !formData.description) {
+      console.error('Must provide either a task or description');
+      return;
+    }
+    
     handleTaskSubmit(formData);
   };
 
@@ -511,6 +532,7 @@ export const TaskEntryForm = ({ onClose, onSubmit, editingTask }: {
 
               <select
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                value={formData.task}
                 onChange={(e) => setFormData({ ...formData, task: e.target.value })}
               >
                 <option value="">Select a task</option>
@@ -540,7 +562,6 @@ export const TaskEntryForm = ({ onClose, onSubmit, editingTask }: {
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 rows={4}
                 placeholder="Describe the task details..."
-                required
               />
             </div>
             
