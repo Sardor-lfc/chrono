@@ -5,8 +5,8 @@ import { Loader2 } from 'lucide-react'
 
 // Import components
 import ClientStats from './components/ClientStats'
-import ClientFilters from './components/ClientFilters'
 import ClientCard from './components/ClientCard'
+import ClientTabs from './components/ClientTabs'
 import AddClientForm from './components/AddClientForm'
 import EditClientForm from './components/EditClientForm'
 import ConfirmationDialog from './components/ConfirmationDialog'
@@ -28,7 +28,11 @@ import { Team } from '@/types/Client'
 export default function Clients() {
   // Custom hooks for state management
   const { clients, loading, error, addClient, editClient, removeClient, toggleClientStatus } = useClients()
-  const { statusFilter, setStatusFilter, searchTerm, setSearchTerm, filteredClients } = useClientFilters(clients)
+  const { 
+    activeTab, setActiveTab, 
+    activeClients, archivedClients, filteredClients,
+    activeCount, archivedCount 
+  } = useClientFilters(clients)
   const { projects } = useProjects()
   const { 
     successModal, showSuccess, hideSuccess,
@@ -95,6 +99,14 @@ export default function Clients() {
     try {
       const updatedClient = await toggleClientStatus(client)
       const newStatus = client.status === 'active' ? 'archived' : 'active'
+      
+      // Switch to the appropriate tab after status change
+      if (newStatus === 'archived') {
+        setActiveTab('archived')
+      } else {
+        setActiveTab('active')
+      }
+      
       showSuccess(
         `Client ${newStatus === 'active' ? 'Restored' : 'Archived'} Successfully`,
         createStatusSuccessData(client, newStatus)
@@ -127,14 +139,12 @@ export default function Clients() {
         {/* Statistics Cards */}
         <ClientStats clients={clients} />
 
-        {/* Filters */}
-        <ClientFilters
-          statusFilter={statusFilter}
-          searchTerm={searchTerm}
-          onStatusFilterChange={setStatusFilter}
-          onSearchTermChange={setSearchTerm}
-          totalClients={clients.length}
-          filteredCount={filteredClients.length}
+        {/* Client Tabs */}
+        <ClientTabs
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+          activeCount={activeCount}
+          archivedCount={archivedCount}
         />
 
         {/* Error Display */}
@@ -148,7 +158,9 @@ export default function Clients() {
         <div className="bg-white rounded-lg shadow-sm overflow-hidden">
           <div className="px-6 py-4 border-b border-gray-200">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-gray-900">Clients</h2>
+              <h2 className="text-lg font-semibold text-gray-900">
+                {activeTab === 'active' ? 'Active' : 'Archived'} Clients
+              </h2>
               {loading && (
                 <div className="flex items-center text-sm text-gray-500">
                   <Loader2 className="h-4 w-4 animate-spin mr-2" />
@@ -177,10 +189,7 @@ export default function Clients() {
           {filteredClients.length === 0 && !loading && (
             <div className="px-6 py-12 text-center">
               <div className="text-gray-500">
-                {searchTerm || statusFilter !== 'all' 
-                  ? 'No clients match your current filters.' 
-                  : 'No clients found. Add your first client to get started.'
-                }
+                {`No ${activeTab} clients found. ${activeTab === 'active' ? 'Add your first client to get started.' : 'All clients are currently active.'}`}
               </div>
             </div>
           )}
