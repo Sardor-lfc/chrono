@@ -71,6 +71,7 @@ export default function AddClientForm({ onAddClient, projects, teams }: AddClien
           <DialogTitle>Add New Client</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Client Name */}
           <div className="space-y-2">
             <Label htmlFor="name">Client Name</Label>
             <Input
@@ -82,6 +83,7 @@ export default function AddClientForm({ onAddClient, projects, teams }: AddClien
             />
           </div>
 
+          {/* Hours and Rate */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="hours">Maximum Hours</Label>
@@ -110,18 +112,25 @@ export default function AddClientForm({ onAddClient, projects, teams }: AddClien
             </div>
           </div>
 
+          {/* Projects Selection */}
           <div className="space-y-2">
             <Label htmlFor="projects">Projects</Label>
             <Select value="" onValueChange={(value) => handleProjectSelect(value)}>
               <SelectTrigger>
-                <SelectValue placeholder="Select projects" />
+                <SelectValue placeholder={`Select projects (${projects.length} available)`} />
               </SelectTrigger>
               <SelectContent>
-                {projects.map((project) => (
-                  <SelectItem key={project.id} value={project.id}>
-                    {project.name}
+                {projects.length === 0 ? (
+                  <SelectItem value="no-projects" disabled>
+                    No projects available
                   </SelectItem>
-                ))}
+                ) : (
+                  projects.map((project) => (
+                    <SelectItem key={project.id} value={project.id}>
+                      {project.name}
+                    </SelectItem>
+                  ))
+                )}
               </SelectContent>
             </Select>
             {formData.projects.length > 0 && (
@@ -148,6 +157,7 @@ export default function AddClientForm({ onAddClient, projects, teams }: AddClien
             )}
           </div>
 
+          {/* Team Assignment */}
           <div className="space-y-2">
             <Label htmlFor="team">Assign Team</Label>
             <Select value={formData.team} onValueChange={(value) => setFormData(prev => ({ ...prev, team: value }))}>
@@ -164,6 +174,7 @@ export default function AddClientForm({ onAddClient, projects, teams }: AddClien
             </Select>
           </div>
 
+          {/* Form Actions */}
           <div className="flex justify-end space-x-2 pt-4">
             <Button type="button" variant="outline" onClick={handleCancel}>
               Cancel

@@ -43,8 +43,7 @@ export const ActivityForm = ({ onClose, onSubmit, editingActivity }: {
 
   const handleActivitySubmit = async (data: ActivityFormData) => {
     try {
-      console.log('Activity form submission:', data);
-      onSubmit(data); // Let parent handle backend calls
+      onSubmit(data);
       onClose();
     } catch (error) {
       console.error('Error submitting activity:', error);

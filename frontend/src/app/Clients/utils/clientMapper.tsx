@@ -1,25 +1,41 @@
 import { Client, CreateClientData } from '@/types/Client';
-import { ClientEntryDTO } from './api';
+import { ClientEntryDTO } from '../../../lib/api';
 
-// Convert Spring Boot ClientEntryDTO to Frontend Client
 export function mapClientEntryToClient(clientEntry: ClientEntryDTO): Client {
+  const description = clientEntry.description || '';
+  
+  const extractFromDescription = (pattern: RegExp, defaultValue: any = '') => {
+    const match = description.match(pattern);
+    return match ? match[1] : defaultValue;
+  };
+  
+  const hoursStr = extractFromDescription(/Max Hours: (\d+)h/, '0');
+  const hourlyRateStr = extractFromDescription(/Rate: \$([0-9.]+)\/hr/, '0');
+  const teamStr = extractFromDescription(/Team: ([^,]+)/, '');
+  const projectsStr = extractFromDescription(/Projects: ([^,]+(?:, [^,]+)*)(?:, Rate:|$)/, '');
+  
+  const projects = projectsStr ? projectsStr.split(', ').filter((p: string) => p.trim() !== '') : [];
+  
+  const hours = parseInt(hoursStr) || 0;
+  const hourlyRate = parseFloat(hourlyRateStr) || 0;
+  const timeSpent = calculateHours(clientEntry.startTime, clientEntry.endTime);
+  
   return {
     id: clientEntry.id?.toString() || '',
     name: clientEntry.client,
-    hours: 0, // Default value, you might want to add this field to your backend
-    hourlyRate: 0, // Default value, you might want to add this field to your backend
-    projects: [], // Default value, you might want to add this field to your backend
-    team: '', // Default value, you might want to add this field to your backend
-    status: 'active', // Default value
+    hours,
+    hourlyRate,
+    projects,
+    team: teamStr,
+    status: 'active',
     lastActivity: new Date().toISOString().split('T')[0],
-    timeSpent: calculateHours(clientEntry.startTime, clientEntry.endTime),
-    billableAmount: 0, // Will be calculated based on hours and rate
+    timeSpent,
+    billableAmount: timeSpent * hourlyRate,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
 }
 
-// Convert Frontend CreateClientData to Spring Boot ClientEntryDTO
 export function mapCreateClientToClientEntry(clientData: CreateClientData): Omit<ClientEntryDTO, 'id'> {
   const now = new Date();
   const startTime = now.toISOString();
@@ -33,10 +49,9 @@ export function mapCreateClientToClientEntry(clientData: CreateClientData): Omit
   };
 }
 
-// Helper function to calculate hours between start and end time
 function calculateHours(startTime: string, endTime: string): number {
   const start = new Date(startTime);
   const end = new Date(endTime);
   const diffMs = end.getTime() - start.getTime();
-  return Math.round(diffMs / (1000 * 60 * 60)); // Convert to hours
+  return Math.round(diffMs / (1000 * 60 * 60));
 } 

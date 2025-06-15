@@ -15,48 +15,73 @@ export const ACTIVITY_CATEGORIES = [
   "Other"
 ];
 
-export const PROJECTS = [
-  "Project A",
-  "Project B",
-  "Project C",
-  "Project D"
-];
+// Fetch project names from Spring Boot API and populate PROJECTS array
+let projectNames: string[] = ["Loading projects..."];
 
-export const CLIENTS = [
-  "Client A",
-  "Client B",
-  "Client C",
-  "Client D"
-];
+const fetchProjectNames = async () => {
+  try {
+    const response = await fetch('http://localhost:8080/api/projects');
+    if (response.ok) {
+      const projects = await response.json();
+      const names = [...new Set(projects.map((project: any) => project.name))].filter(Boolean) as string[];
+      if (names.length > 0) {
+        projectNames.length = 0;
+        projectNames.push(...names);
+      }
+    }
+  } catch (error) {
+    projectNames.length = 0;
+    projectNames.push("Project A", "Project B", "Project C", "Project D");
+  }
+};
+
+fetchProjectNames();
+export const PROJECTS = projectNames;
+
+// Fetch client names from Spring Boot API and populate CLIENTS array
+let clientNames: string[] = ["Loading clients..."];
+
+const fetchClientNames = async () => {
+  try {
+    const response = await fetch('http://localhost:8080/api/clients');
+    if (response.ok) {
+      const clients = await response.json();
+      const names = [...new Set(clients.map((client: any) => client.client))].filter(Boolean) as string[];
+      if (names.length > 0) {
+        clientNames.length = 0;
+        clientNames.push(...names);
+      }
+    }
+  } catch (error) {
+    clientNames.length = 0;
+    clientNames.push("Client A", "Client B", "Client C", "Client D");
+  }
+};
+
+fetchClientNames();
+export const CLIENTS = clientNames;
 
 // Fetch task names from Spring Boot API and populate TASKS array
-let taskNames: string[] = [
-  "Loading tasks...", // Temporary placeholder while fetching
-];
+let taskNames: string[] = ["Loading tasks..."];
 
 const fetchTaskNames = async () => {
   try {
     const response = await fetch('http://localhost:8080/api/tasks');
     if (response.ok) {
       const tasks = await response.json();
-      // Extract unique task names from the API response
       const names = [...new Set(tasks.map((task: any) => task.taskName))].filter(Boolean) as string[];
       if (names.length > 0) {
-        taskNames.length = 0; // Clear existing array
-        taskNames.push(...names); // Add fetched task names
+        taskNames.length = 0;
+        taskNames.push(...names);
       }
     }
   } catch (error) {
-    console.error('Error fetching tasks:', error);
-    // Fallback to default tasks if API fails
     taskNames.length = 0;
     taskNames.push("Task 1", "Task 2", "Task 3", "Task 4");
   }
 };
 
-// Initialize with API data
 fetchTaskNames();
-
 export const TASKS = taskNames;
 
 export const SESSION_TYPES = [
