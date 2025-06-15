@@ -12,9 +12,12 @@ export function mapClientEntryToClient(clientEntry: ClientEntryDTO): Client {
   const hoursStr = extractFromDescription(/Max Hours: (\d+)h/, '0');
   const hourlyRateStr = extractFromDescription(/Rate: \$([0-9.]+)\/hr/, '0');
   const teamStr = extractFromDescription(/Team: ([^,]+)/, '');
-  const projectsStr = extractFromDescription(/Projects: ([^,]+(?:, [^,]+)*)(?:, Rate:|$)/, '');
   
-  const projects = projectsStr ? projectsStr.split(', ').filter((p: string) => p.trim() !== '') : [];
+  // Fix the project extraction to only get project names before the first comma
+  const projectsStr = extractFromDescription(/Projects: ([^,]+)(?:,|$)/, '');
+  
+  // Clean up projects - only take the first project name, no duplicates
+  const projects = projectsStr ? [projectsStr.trim()].filter((p: string) => p !== '') : [];
   
   const hours = parseInt(hoursStr) || 0;
   const hourlyRate = parseFloat(hourlyRateStr) || 0;

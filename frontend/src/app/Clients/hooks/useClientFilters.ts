@@ -1,31 +1,31 @@
-import { useState, useEffect, useMemo } from 'react'
-import { Client, ClientStatus } from '@/types/Client'
+import { useState, useMemo } from 'react'
+import { Client } from '@/types/Client'
 
 export const useClientFilters = (clients: Client[]) => {
-  const [statusFilter, setStatusFilter] = useState<ClientStatus | 'all'>('all')
-  const [searchTerm, setSearchTerm] = useState('')
+  const [activeTab, setActiveTab] = useState<'active' | 'archived'>('active')
 
-  const filteredClients = useMemo(() => {
-    let filtered = clients
+  const { activeClients, archivedClients, filteredClients } = useMemo(() => {
+    // Separate clients by status
+    const active = clients.filter(client => client.status === 'active')
+    const archived = clients.filter(client => client.status === 'archived')
     
-    if (statusFilter !== 'all') {
-      filtered = filtered.filter(client => client.status === statusFilter)
+    // Get current tab's clients (no search filtering)
+    const filtered = activeTab === 'active' ? active : archived
+    
+    return {
+      activeClients: active,
+      archivedClients: archived,
+      filteredClients: filtered
     }
-    
-    if (searchTerm) {
-      filtered = filtered.filter(client => 
-        client.name.toLowerCase().includes(searchTerm.toLowerCase())
-      )
-    }
-    
-    return filtered
-  }, [clients, statusFilter, searchTerm])
+  }, [clients, activeTab])
 
   return {
-    statusFilter,
-    setStatusFilter,
-    searchTerm,
-    setSearchTerm,
-    filteredClients
+    activeTab,
+    setActiveTab,
+    activeClients,
+    archivedClients,
+    filteredClients,
+    activeCount: activeClients.length,
+    archivedCount: archivedClients.length
   }
 } 
