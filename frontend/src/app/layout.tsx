@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from 'next/font/google';
 import "./globals.css";
-import { LogOutButton } from "@/auth/nextjs/components/LogOutButton"
-import { getCurrentUser } from "@/auth/nextjs/currentUser"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { 
@@ -40,7 +38,6 @@ const inter = Inter({ subsets: ['latin'] });
 const mainSidebarItems = [
   { icon: Home, label: "Home", href: "/Home" },
   { icon: Clock, label: "Time", href: "/Time" },
-
   { icon: FolderKanban, label: "Projects", href: "/Projects" },
   { icon: Mail, label: "Tasks", href: "/Tasks" },
   { icon: UserSquare2, label: "Clients", href: "/Clients" },
@@ -61,25 +58,9 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode
 }) {
-  const fullUser = await getCurrentUser({ withFullUser: true })
-
-  if (!fullUser) {
-    return (
-      <html lang="en">
-        <body>
-          <div className="flex gap-4 p-4">
-            <Button asChild>
-              <Link href="/sign-in">Sign In</Link>
-            </Button>
-            <Button asChild>
-              <Link href="/sign-up">Sign Up</Link>
-            </Button>
-          </div>
-        </body>
-      </html>
-    )
-  }
-
+  // TODO: Implement new authentication system here
+  // For now, showing the dashboard without authentication
+  
   return (
     <html lang="en">
       <body>
@@ -118,7 +99,7 @@ export default async function RootLayout({
                 <Bell className="h-5 w-5" />
               </Button>
               <Avatar>
-                <AvatarFallback>{fullUser.name?.[0]}</AvatarFallback>
+                <AvatarFallback>U</AvatarFallback>
               </Avatar>
             </div>
           </header>
@@ -171,19 +152,7 @@ export default async function RootLayout({
                       </Tooltip>
                     ))}
                     
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <LogOutButton 
-                          className={cn(
-                            "w-full flex items-center gap-3 rounded-lg px-3 py-2 text-gray-500 transition-colors hover:text-gray-900 hover:bg-gray-100",
-                            "overflow-hidden whitespace-nowrap"
-                          )}
-                        />
-                      </TooltipTrigger>
-                      <TooltipContent side="right">
-                        Logout
-                      </TooltipContent>
-                    </Tooltip>
+                    {/* TODO: Add logout functionality when new auth is implemented */}
                   </div>
                 </div>
               </TooltipProvider>
