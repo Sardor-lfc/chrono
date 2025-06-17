@@ -1,0 +1,16 @@
+com\example\backend\SessionController.class
+com\example\backend\ActivityController.class
+com\example\backend\BackendApplication.class
+com\example\backend\ClientEntryDTO.class
+com\example\demo\model\User.class
+com\example\backend\TaskEntryController.class
+com\example\demo\repository\UserRepository.class
+com\example\backend\Session.class
+com\example\demo\config\WebConfig.class
+com\example\backend\ClientEntryController.class
+com\example\backend\ActivityDTO.class
+com\example\backend\TaskEntryDTO.class
+com\example\backend\HelloController.class
+com\example\backend\ProjectEntry.class
+com\example\demo\controller\UserController.class
+com\example\backend\ProjectEntryController.class
