@@ -5,9 +5,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/clients")
@@ -16,57 +16,102 @@ public class ClientEntryController {
 
     private static final Logger logger = LoggerFactory.getLogger(ClientEntryController.class);
     
-    // In-memory storage for client entries
-    private final List<ClientEntryDTO> clientEntries = new ArrayList<>();
-    private final AtomicLong idGenerator = new AtomicLong(1);
+    private final ClientEntryRepository clientEntryRepository;
+
+    public ClientEntryController(ClientEntryRepository clientEntryRepository) {
+        this.clientEntryRepository = clientEntryRepository;
+    }
+
+    // Helper method to convert Entity to DTO
+    private ClientEntryDTO convertToDTO(ClientEntry entity) {
+        ClientEntryDTO dto = new ClientEntryDTO();
+        dto.setId(entity.getId());
+        dto.setClientName(entity.getClientName());
+        dto.setMaxHours(entity.getMaxHours());
+        dto.setHourlyRate(entity.getHourlyRate());
+        dto.setProjects(entity.getProjects());
+        dto.setTeam(entity.getTeam());
+        dto.setStatus(entity.getStatus());
+        dto.setStartTime(entity.getStartTime());
+        dto.setEndTime(entity.getEndTime());
+        dto.setDescription(entity.getDescription());
+        return dto;
+    }
+
+    // Helper method to convert DTO to Entity
+    private ClientEntry convertToEntity(ClientEntryDTO dto) {
+        ClientEntry entity = new ClientEntry();
+        entity.setId(dto.getId());
+        entity.setClientName(dto.getClientName());
+        entity.setMaxHours(dto.getMaxHours());
+        entity.setHourlyRate(dto.getHourlyRate());
+        entity.setProjects(dto.getProjects());
+        entity.setTeam(dto.getTeam());
+        entity.setStatus(dto.getStatus());
+        entity.setStartTime(dto.getStartTime());
+        entity.setEndTime(dto.getEndTime());
+        entity.setDescription(dto.getDescription());
+        return entity;
+    }
 
     @PostMapping
     public ResponseEntity<ClientEntryDTO> createClientEntry(@RequestBody ClientEntryDTO entry) {
         logger.info("Received client entry:");
-        logger.info("Start Time: {}", entry.getStartTime());
-        logger.info("End Time: {}", entry.getEndTime());
-        logger.info("Client: {}", entry.getClient());
-        logger.info("Description: {}", entry.getDescription());
+        logger.info("Client Name: {}", entry.getClientName());
+        logger.info("Max Hours: {}", entry.getMaxHours());
+        logger.info("Hourly Rate: {}", entry.getHourlyRate());
+        logger.info("Projects: {}", entry.getProjects());
+        logger.info("Team: {}", entry.getTeam());
 
-        // Generate ID and save client entry
-        entry.setId(idGenerator.getAndIncrement());
-        clientEntries.add(entry);
+        // Convert DTO to Entity and save to database
+        ClientEntry entity = convertToEntity(entry);
+        entity.setId(null); // Let the database generate the ID
+        ClientEntry savedEntity = clientEntryRepository.save(entity);
         
-        logger.info("Client entry saved with ID: {}", entry.getId());
-        return ResponseEntity.ok(entry);
+        // Convert back to DTO for response
+        ClientEntryDTO savedDTO = convertToDTO(savedEntity);
+        
+        logger.info("Client entry saved with ID: {}", savedDTO.getId());
+        return ResponseEntity.ok(savedDTO);
     }
 
     @GetMapping
     public ResponseEntity<List<ClientEntryDTO>> getAllClientEntries() {
-        logger.info("Fetching all client entries. Count: {}", clientEntries.size());
-        return ResponseEntity.ok(clientEntries);
+        List<ClientEntry> entities = clientEntryRepository.findAll();
+        List<ClientEntryDTO> dtos = entities.stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+        
+        logger.info("Fetching all client entries. Count: {}", dtos.size());
+        return ResponseEntity.ok(dtos);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<ClientEntryDTO> updateClientEntry(@PathVariable Long id, @RequestBody ClientEntryDTO updatedEntry) {
         logger.info("Updating client entry with ID: {}", id);
         
-        for (int i = 0; i < clientEntries.size(); i++) {
-            ClientEntryDTO entry = clientEntries.get(i);
-            if (entry.getId().equals(id)) {
-                updatedEntry.setId(id);
-                clientEntries.set(i, updatedEntry);
-                logger.info("Client entry updated: {}", updatedEntry.getClient());
-                return ResponseEntity.ok(updatedEntry);
-            }
-        }
+        Optional<ClientEntry> existingEntry = clientEntryRepository.findById(id);
         
-        logger.info("Client entry not found with ID: {}", id);
-        return ResponseEntity.notFound().build();
+        if (existingEntry.isPresent()) {
+            ClientEntry entity = convertToEntity(updatedEntry);
+            entity.setId(id); // Ensure the ID is set for update
+            ClientEntry savedEntity = clientEntryRepository.save(entity);
+            ClientEntryDTO savedDTO = convertToDTO(savedEntity);
+            
+            logger.info("Client entry updated: {}", savedDTO.getClientName());
+            return ResponseEntity.ok(savedDTO);
+        } else {
+            logger.info("Client entry not found with ID: {}", id);
+            return ResponseEntity.notFound().build();
+        }
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteClientEntry(@PathVariable Long id) {
         logger.info("Deleting client entry with ID: {}", id);
         
-        boolean removed = clientEntries.removeIf(entry -> entry.getId().equals(id));
-        
-        if (removed) {
+        if (clientEntryRepository.existsById(id)) {
+            clientEntryRepository.deleteById(id);
             logger.info("Client entry deleted successfully");
             return ResponseEntity.ok("Client entry deleted successfully");
         } else {

@@ -2,9 +2,14 @@ const API_BASE_URL = 'http://localhost:8080/api/clients';
 
 export interface ClientEntryDTO {
   id?: number;
+  clientName: string;
+  maxHours: number;
+  hourlyRate: number;
+  projects: string; // Comma-separated string
+  team: string;
+  status?: string;
   startTime: string;
   endTime: string;
-  client: string;
   description: string;
 }
 
