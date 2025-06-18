@@ -3,9 +3,14 @@ package com.example.backend;
 
 public class ClientEntryDTO {
     private Long id;
+    private String clientName;
+    private Integer maxHours;
+    private Double hourlyRate;
+    private String projects; // Comma-separated string
+    private String team;
+    private String status = "active";
     private String startTime;
     private String endTime;
-    private String client;
     private String description;
 
     // Getters and setters
@@ -15,6 +20,54 @@ public class ClientEntryDTO {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public String getClientName() {
+        return clientName;
+    }
+
+    public void setClientName(String clientName) {
+        this.clientName = clientName;
+    }
+
+    public Integer getMaxHours() {
+        return maxHours;
+    }
+
+    public void setMaxHours(Integer maxHours) {
+        this.maxHours = maxHours;
+    }
+
+    public Double getHourlyRate() {
+        return hourlyRate;
+    }
+
+    public void setHourlyRate(Double hourlyRate) {
+        this.hourlyRate = hourlyRate;
+    }
+
+    public String getProjects() {
+        return projects;
+    }
+
+    public void setProjects(String projects) {
+        this.projects = projects;
+    }
+
+    public String getTeam() {
+        return team;
+    }
+
+    public void setTeam(String team) {
+        this.team = team;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
     }
 
     public String getStartTime() {
@@ -31,14 +84,6 @@ public class ClientEntryDTO {
 
     public void setEndTime(String endTime) {
         this.endTime = endTime;
-    }
-
-    public String getClient() {
-        return client;
-    }
-
-    public void setClient(String client) {
-        this.client = client;
     }
 
     public String getDescription() {
