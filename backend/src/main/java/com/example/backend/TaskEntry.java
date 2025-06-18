@@ -1,0 +1,113 @@
+package com.example.backend;
+
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "task_entries")
+public class TaskEntry {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "task_name")
+    private String taskName;
+
+    @Column(name = "hours_to_spend")
+    private Double hoursToSpend;
+
+    @Column(name = "budget_hours")
+    private Double budgetHours;
+
+    @Column(name = "project")
+    private String project;
+
+    @Column(name = "team")
+    private String team;
+
+    @Column(name = "status")
+    private String status; // "In Progress" or "Completed"
+
+    @Column(name = "description", columnDefinition = "TEXT")
+    private String description;
+
+    // No-argument constructor (required by JPA)
+    public TaskEntry() {
+    }
+
+    // All-arguments constructor
+    public TaskEntry(String taskName, Double hoursToSpend, Double budgetHours, String project, String team, String status, String description) {
+        this.taskName = taskName;
+        this.hoursToSpend = hoursToSpend;
+        this.budgetHours = budgetHours;
+        this.project = project;
+        this.team = team;
+        this.status = status;
+        this.description = description;
+    }
+
+    // Getters and setters
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getTaskName() {
+        return taskName;
+    }
+
+    public void setTaskName(String taskName) {
+        this.taskName = taskName;
+    }
+
+    public Double getHoursToSpend() {
+        return hoursToSpend;
+    }
+
+    public void setHoursToSpend(Double hoursToSpend) {
+        this.hoursToSpend = hoursToSpend;
+    }
+
+    public Double getBudgetHours() {
+        return budgetHours;
+    }
+
+    public void setBudgetHours(Double budgetHours) {
+        this.budgetHours = budgetHours;
+    }
+
+    public String getProject() {
+        return project;
+    }
+
+    public void setProject(String project) {
+        this.project = project;
+    }
+
+    public String getTeam() {
+        return team;
+    }
+
+    public void setTeam(String team) {
+        this.team = team;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+} 
