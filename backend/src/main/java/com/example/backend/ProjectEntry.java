@@ -1,21 +1,36 @@
 package com.example.backend;
-
+import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.List;
-
+@Entity
+@Table(name = "project_entries")
 public class ProjectEntry {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(nullable = false)
     private String name;
+    @Column(name = "budget_hours")
     private Integer budgetHours;
+    @Column(name = "client")
     private String client;
-    private List<String> tasks;
+    @Column(name = "tasks", columnDefinition = "TEXT")
+    private String tasks; // Store tasks as comma-separated string
+    @Column(name = "hourly_rate")
     private Double hourlyRate;
+    @Column(name = "team")
     private String team;
+    @Column(name = "status")
     private String status; // "in-progress" or "completed"
+    @Column(name = "last_activity")
     private String lastActivity;
+    @Column(name = "time_spent")
     private Double timeSpent; // in hours
+    @Column(name = "budget_used")
     private Double budgetUsed; // in currency
+    @Column(name = "created_at")
     private LocalDateTime createdAt;
+    @Column(name = "updated_at")
     private LocalDateTime updatedAt;
     
     // Legacy fields for backward compatibility
@@ -33,7 +48,7 @@ public class ProjectEntry {
         this.lastActivity = LocalDateTime.now().toString();
     }
 
-    public ProjectEntry(String name, Integer budgetHours, String client, List<String> tasks, 
+    public ProjectEntry(String name, Integer budgetHours, String client, String tasks, 
                        Double hourlyRate, String team) {
         this();
         this.name = name;
@@ -77,11 +92,11 @@ public class ProjectEntry {
         this.client = client;
     }
 
-    public List<String> getTasks() {
+    public String getTasks() {
         return tasks;
     }
 
-    public void setTasks(List<String> tasks) {
+    public void setTasks(String tasks) {
         this.tasks = tasks;
     }
 
