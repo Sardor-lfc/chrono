@@ -11,11 +11,14 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.Optional;
+import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.stream.Collectors;
 
 @RestController
@@ -23,97 +26,150 @@ import java.util.stream.Collectors;
 @CrossOrigin(origins = "http://localhost:3000")
 public class ProjectEntryController {
 
-    // In-memory storage for project entries
-    private final List<ProjectEntry> projectEntries = new ArrayList<>();
-    private final AtomicLong idGenerator = new AtomicLong(1);
+    private static final Logger logger = LoggerFactory.getLogger(ProjectEntryController.class);
+    private final ProjectEntryRepository projectEntryRepository;
+
+    public ProjectEntryController(ProjectEntryRepository projectEntryRepository) {
+        this.projectEntryRepository = projectEntryRepository;
+    }
+
+    // Helper method to convert Entity to DTO (for sending to frontend)
+    private ProjectDTO convertToDTO(ProjectEntry entity) {
+        ProjectDTO dto = new ProjectDTO();
+        dto.setId(entity.getId());
+        dto.setName(entity.getName());
+        dto.setBudgetHours(entity.getBudgetHours());
+        dto.setClient(entity.getClient());
+        
+        // Convert String to List<String> for frontend
+        if (entity.getTasks() != null && !entity.getTasks().isEmpty()) {
+            dto.setTasks(Arrays.asList(entity.getTasks().split(",")));
+        } else {
+            dto.setTasks(new ArrayList<>());
+        }
+        
+        dto.setHourlyRate(entity.getHourlyRate());
+        dto.setTeam(entity.getTeam());
+        dto.setStatus(entity.getStatus());
+        dto.setLastActivity(entity.getLastActivity());
+        dto.setTimeSpent(entity.getTimeSpent());
+        dto.setBudgetUsed(entity.getBudgetUsed());
+        dto.setCreatedAt(entity.getCreatedAt());
+        dto.setUpdatedAt(entity.getUpdatedAt());
+        
+        return dto;
+    }
+
+    // Helper method to convert DTO to Entity (for saving to database)
+    private ProjectEntry convertToEntity(ProjectDTO dto) {
+        ProjectEntry entity = new ProjectEntry();
+        entity.setId(dto.getId());
+        entity.setName(dto.getName());
+        entity.setBudgetHours(dto.getBudgetHours());
+        entity.setClient(dto.getClient());
+        
+        // Convert List<String> to String for database
+        if (dto.getTasks() != null && !dto.getTasks().isEmpty()) {
+            entity.setTasks(String.join(",", dto.getTasks()));
+        } else {
+            entity.setTasks("");
+        }
+        
+        entity.setHourlyRate(dto.getHourlyRate());
+        entity.setTeam(dto.getTeam());
+        entity.setStatus(dto.getStatus());
+        entity.setLastActivity(dto.getLastActivity());
+        entity.setTimeSpent(dto.getTimeSpent());
+        entity.setBudgetUsed(dto.getBudgetUsed());
+        entity.setCreatedAt(dto.getCreatedAt());
+        entity.setUpdatedAt(dto.getUpdatedAt());
+        
+        return entity;
+    }
 
     @PostMapping
-    public ResponseEntity<ProjectEntry> createProjectEntry(@RequestBody ProjectEntry entry) {
-        System.out.println("Received project entry:");
-        System.out.println("Name: " + entry.getName());
-        System.out.println("Budget Hours: " + entry.getBudgetHours());
-        System.out.println("Client: " + entry.getClient());
-        System.out.println("Tasks: " + entry.getTasks());
-        System.out.println("Hourly Rate: " + entry.getHourlyRate());
-        System.out.println("Team: " + entry.getTeam());
+    public ResponseEntity<ProjectDTO> createProjectEntry(@RequestBody ProjectDTO entryDTO) {
+        logger.info("Received project entry:");
+        logger.info("Name: {}", entryDTO.getName());
+        logger.info("Budget Hours: {}", entryDTO.getBudgetHours());
+        logger.info("Client: {}", entryDTO.getClient());
+        logger.info("Tasks: {}", entryDTO.getTasks());
+        logger.info("Hourly Rate: {}", entryDTO.getHourlyRate());
+        logger.info("Team: {}", entryDTO.getTeam());
         
-        // Generate ID and save project entry
-        entry.setId(idGenerator.getAndIncrement());
-        entry.setLastActivity(LocalDateTime.now().toString());
-        projectEntries.add(entry);
+        // Convert DTO to Entity and save to database
+        ProjectEntry entity = convertToEntity(entryDTO);
+        entity.setId(null); // Let database generate ID
+        entity.setLastActivity(LocalDateTime.now().toString());
+        ProjectEntry savedEntity = projectEntryRepository.save(entity);
         
-        System.out.println("Project entry saved with ID: " + entry.getId());
-        return ResponseEntity.ok(entry);
+        // Convert saved Entity back to DTO for response
+        ProjectDTO savedDTO = convertToDTO(savedEntity);
+        
+        logger.info("Project entry saved with ID: {}", savedDTO.getId());
+        return ResponseEntity.ok(savedDTO);
     }
 
     @GetMapping
-    public ResponseEntity<List<ProjectEntry>> getAllProjectEntries(
+    public ResponseEntity<List<ProjectDTO>> getAllProjectEntries(
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String client) {
         
-        List<ProjectEntry> filteredProjects = projectEntries;
+        // Use repository method for database-level filtering
+        List<ProjectEntry> entities = projectEntryRepository.findProjectsWithFilters(status, client);
         
-        // Filter by status if provided
-        if (status != null && !status.isEmpty()) {
-            filteredProjects = filteredProjects.stream()
-                    .filter(project -> status.equals(project.getStatus()))
-                    .collect(Collectors.toList());
-        }
+        // Convert all entities to DTOs for frontend
+        List<ProjectDTO> dtos = entities.stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
         
-        // Filter by client if provided
-        if (client != null && !client.isEmpty()) {
-            filteredProjects = filteredProjects.stream()
-                    .filter(project -> client.equals(project.getClient()))
-                    .collect(Collectors.toList());
-        }
-        
-        System.out.println("Fetching filtered project entries. Count: " + filteredProjects.size());
-        return ResponseEntity.ok(filteredProjects);
+        logger.info("Fetching filtered project entries. Count: {}", dtos.size());
+        return ResponseEntity.ok(dtos);
     }
 
     @GetMapping("/clients")
     public ResponseEntity<List<String>> getAllClients() {
-        List<String> clients = projectEntries.stream()
-                .map(ProjectEntry::getClient)
-                .filter(client -> client != null && !client.isEmpty())
-                .distinct()
-                .collect(Collectors.toList());
+        List<String> clients = projectEntryRepository.findDistinctClients();
         
-        System.out.println("Fetching unique clients. Count: " + clients.size());
+        logger.info("Fetching unique clients. Count: {}", clients.size());
         return ResponseEntity.ok(clients);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ProjectEntry> updateProjectEntry(@PathVariable Long id, @RequestBody ProjectEntry updatedEntry) {
-        System.out.println("Updating project entry with ID: " + id);
+    public ResponseEntity<ProjectDTO> updateProjectEntry(@PathVariable Long id, @RequestBody ProjectDTO updatedEntryDTO) {
+        logger.info("Updating project entry with ID: {}", id);
         
-        for (int i = 0; i < projectEntries.size(); i++) {
-            ProjectEntry entry = projectEntries.get(i);
-            if (entry.getId().equals(id)) {
-                updatedEntry.setId(id);
-                updatedEntry.setUpdatedAt(LocalDateTime.now());
-                updatedEntry.setLastActivity(LocalDateTime.now().toString());
-                projectEntries.set(i, updatedEntry);
-                System.out.println("Project entry updated: " + updatedEntry.getName());
-                return ResponseEntity.ok(updatedEntry);
-            }
+        Optional<ProjectEntry> existingEntry = projectEntryRepository.findById(id);
+        
+        if (existingEntry.isPresent()) {
+            // Convert DTO to Entity for database
+            ProjectEntry entity = convertToEntity(updatedEntryDTO);
+            entity.setId(id); // Ensure ID is preserved
+            entity.setUpdatedAt(LocalDateTime.now());
+            entity.setLastActivity(LocalDateTime.now().toString());
+            ProjectEntry savedEntity = projectEntryRepository.save(entity);
+            
+            // Convert saved Entity back to DTO for response
+            ProjectDTO savedDTO = convertToDTO(savedEntity);
+            
+            logger.info("Project entry updated: {}", savedDTO.getName());
+            return ResponseEntity.ok(savedDTO);
+        } else {
+            logger.info("Project entry not found with ID: {}", id);
+            return ResponseEntity.notFound().build();
         }
-        
-        System.out.println("Project entry not found with ID: " + id);
-        return ResponseEntity.notFound().build();
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteProjectEntry(@PathVariable Long id) {
-        System.out.println("Deleting project entry with ID: " + id);
+        logger.info("Deleting project entry with ID: {}", id);
         
-        boolean removed = projectEntries.removeIf(entry -> entry.getId().equals(id));
-        
-        if (removed) {
-            System.out.println("Project entry deleted successfully");
+        if (projectEntryRepository.existsById(id)) {
+            projectEntryRepository.deleteById(id);
+            logger.info("Project entry deleted successfully");
             return ResponseEntity.ok("Project entry deleted successfully");
         } else {
-            System.out.println("Project entry not found with ID: " + id);
+            logger.info("Project entry not found with ID: {}", id);
             return ResponseEntity.notFound().build();
         }
     }
