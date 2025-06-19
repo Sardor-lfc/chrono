@@ -11,7 +11,8 @@ pipeline {
         stage('Build Backend (Spring Boot)') {
             steps {
                 dir('backend') {
-                    sh './mvn clean install' // Use './mvnw clean install' if wrapper is present
+                    // Use ./mvnw if Maven Wrapper is present, else 'mvn'
+                    sh './mvnw clean install || mvn clean install'
                 }
             }
         }
@@ -20,20 +21,20 @@ pipeline {
             steps {
                 dir('frontend') {
                     sh 'npm install'
-                    sh 'npm run build' // 'npm run dev' is for local dev only
+                    sh 'npm run build' // build for production, not 'dev'
                 }
             }
         }
 
         stage('Test') {
             steps {
-                echo 'Testing...' // Replace with real test logic when ready
+                echo 'Testing... (add real tests here later)'
             }
         }
 
         stage('Deploy') {
             steps {
-                echo 'Deploying...' // Add real deployment logic here
+                echo 'Deploying... (add deployment commands here)'
             }
         }
     }
