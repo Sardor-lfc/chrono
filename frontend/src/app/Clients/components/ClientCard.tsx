@@ -46,14 +46,14 @@ export default function ClientCard({
         <div className="flex items-start space-x-4 flex-1">
           <Avatar className="h-12 w-12 mt-1">
             <AvatarFallback className="bg-blue-100 text-blue-600 font-semibold">
-              {client.name.split(' ').map(n => n[0]).join('').toUpperCase()}
+              {client.name ? client.name.split(' ').map(n => n[0]).join('').toUpperCase() : 'NA'}
             </AvatarFallback>
           </Avatar>
           
           <div className="flex-1 space-y-3">
             {/* Name and Status */}
             <div className="flex items-center space-x-2">
-              <h3 className="text-lg font-semibold text-gray-900">{client.name}</h3>
+              <h3 className="text-lg font-semibold text-gray-900">{client.name || 'Unnamed Client'}</h3>
               <Badge variant={getStatusBadgeVariant(client.status)}>
                 {client.status}
               </Badge>

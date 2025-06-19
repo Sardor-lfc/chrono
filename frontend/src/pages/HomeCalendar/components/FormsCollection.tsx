@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { 
   X,
@@ -297,12 +297,38 @@ export const ClientEntryForm = ({
   onSubmit: (data: ClientEntryFormData) => void;
   editingClient?: ClientEntryFormData | null;
 }) => {
+  const [availableClients, setAvailableClients] = useState<string[]>([]);
+  const [loading, setLoading] = useState(true);
   const [formData, setFormData] = useState<ClientEntryFormData>({
     startTime: editingClient?.startTime || '',
     endTime: editingClient?.endTime || '',
-    client: editingClient?.client || CLIENTS[0],
+    client: editingClient?.client || '',
     description: editingClient?.description || '',
   });
+
+  useEffect(() => {
+    const fetchClients = async () => {
+      try {
+        const response = await fetch('http://localhost:8080/api/clients');
+        if (response.ok) {
+          const clients = await response.json();
+          const clientNames = [...new Set(clients.map((client: any) => client.clientName))].filter(Boolean) as string[];
+          setAvailableClients(clientNames);
+        } else {
+          // Fallback to constants
+          setAvailableClients(CLIENTS);
+        }
+      } catch (error) {
+        console.error('Error fetching clients:', error);
+        // Fallback to constants
+        setAvailableClients(CLIENTS);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchClients();
+  }, []);
 
   const handleClientSubmit = async (data: ClientEntryFormData) => {
     try {
@@ -376,10 +402,12 @@ export const ClientEntryForm = ({
 
               <select
                 className="w-full px-3 py-2 border rounded-md"
+                value={formData.client}
                 onChange={(e) => setFormData({ ...formData, client: e.target.value })}
+                disabled={loading}
               >
-                <option value="">Select a client</option>
-                {CLIENTS.map((client) => (
+                <option value="">{loading ? 'Loading clients...' : 'Select a client'}</option>
+                {availableClients.map((client) => (
                   <option key={client} value={client}>
                     {client}
                   </option>

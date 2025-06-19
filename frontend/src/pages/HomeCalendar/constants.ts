@@ -46,16 +46,22 @@ const fetchClientNames = async () => {
     const response = await fetch('http://localhost:8080/api/clients');
     if (response.ok) {
       const clients = await response.json();
-      const names = [...new Set(clients.map((client: any) => client.client))].filter(Boolean) as string[];
+      const names = [...new Set(clients.map((client: any) => client.clientName))].filter(Boolean) as string[];
       if (names.length > 0) {
         clientNames.length = 0;
         clientNames.push(...names);
       }
     }
   } catch (error) {
+    console.error('Error fetching clients:', error);
     clientNames.length = 0;
     clientNames.push("Client A", "Client B", "Client C", "Client D");
   }
+};
+
+// Add a function to refresh client names (can be called from forms)
+export const refreshClientNames = async () => {
+  await fetchClientNames();
 };
 
 fetchClientNames();
