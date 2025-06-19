@@ -9,7 +9,7 @@ export function mapClientEntryToClient(clientEntry: ClientEntryDTO): Client {
   
   return {
     id: clientEntry.id?.toString() || '',
-    name: clientEntry.clientName,
+    name: clientEntry.clientName || 'Unnamed Client',
     hours: clientEntry.maxHours || 0,
     hourlyRate: clientEntry.hourlyRate || 0,
     projects,

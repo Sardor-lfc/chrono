@@ -55,6 +55,7 @@ import {
   calculateDailyStats,
   formatDuration
 } from "./calendarUtils";
+import { refreshClientNames } from "./constants";
 
 const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
   const views = [
@@ -188,7 +189,18 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
 
         if (projectsRes.ok) setProjectEntries(await projectsRes.json());
         if (activitiesRes.ok) setActivities(await activitiesRes.json());
-        if (clientsRes.ok) setClientEntries(await clientsRes.json());
+        if (clientsRes.ok) {
+          const clientsData = await clientsRes.json();
+          // Transform ClientEntryDTO to ClientEntryFormData
+          const transformedClients = clientsData.map((client: any) => ({
+            id: client.id,
+            startTime: client.startTime,
+            endTime: client.endTime,
+            client: client.clientName || 'Unnamed Client', // Map clientName to client
+            description: client.description || ''
+          }));
+          setClientEntries(transformedClients);
+        }
         if (tasksRes.ok) setTaskEntries(await tasksRes.json());
         if (sessionsRes.ok) setSessions(await sessionsRes.json());
       } catch (error) {
@@ -301,17 +313,37 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
       console.log('Client submission started:', data);
       
       if (editingClient && editingClient.id) {
-        // Update existing client
+        // Update existing client - transform data to match backend DTO
+        const backendData = {
+          startTime: data.startTime,
+          endTime: data.endTime,
+          clientName: data.client, // Map client field to clientName for backend
+          description: data.description,
+          maxHours: 40, // Default value, can be made configurable
+          hourlyRate: 100, // Default value, can be made configurable
+          projects: "", // Default empty projects
+          team: "Default Team", // Default team
+          status: "active"
+        };
+        
         const response = await fetch(`http://localhost:8080/api/clients/${editingClient.id}`, {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify(data),
+          body: JSON.stringify(backendData),
         });
 
         if (response.ok) {
-          const updatedClient = await response.json();
+          const updatedClientDTO = await response.json();
+          // Transform ClientEntryDTO to ClientEntryFormData
+          const updatedClient = {
+            id: updatedClientDTO.id,
+            startTime: updatedClientDTO.startTime,
+            endTime: updatedClientDTO.endTime,
+            client: updatedClientDTO.clientName || 'Unnamed Client',
+            description: updatedClientDTO.description || ''
+          };
           setClientEntries(prev => prev.map(client => 
             client.id === editingClient.id ? updatedClient : client
           ));
@@ -322,18 +354,40 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
           });
         }
       } else {
-        // Create new client entry - use backend response with ID
+        // Create new client entry - transform data to match backend DTO
+        const backendData = {
+          startTime: data.startTime,
+          endTime: data.endTime,
+          clientName: data.client, // Map client field to clientName for backend
+          description: data.description,
+          maxHours: 40, // Default value, can be made configurable
+          hourlyRate: 100, // Default value, can be made configurable
+          projects: "", // Default empty projects
+          team: "Default Team", // Default team
+          status: "active"
+        };
+        
         const response = await fetch('http://localhost:8080/api/clients', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify(data),
+          body: JSON.stringify(backendData),
         });
 
         if (response.ok) {
-          const newClient = await response.json();
+          const newClientDTO = await response.json();
+          // Transform ClientEntryDTO to ClientEntryFormData
+          const newClient = {
+            id: newClientDTO.id,
+            startTime: newClientDTO.startTime,
+            endTime: newClientDTO.endTime,
+            client: newClientDTO.clientName || 'Unnamed Client',
+            description: newClientDTO.description || ''
+          };
           setClientEntries(prev => [...prev, newClient]); // Use backend response with ID
+          // Refresh the client constants so they appear in the dropdown
+          await refreshClientNames();
           setSuccessModal({
             isOpen: true,
             title: 'Client Entry Added Successfully',
