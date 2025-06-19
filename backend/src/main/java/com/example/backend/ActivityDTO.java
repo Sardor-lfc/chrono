@@ -1,10 +1,14 @@
 package com.example.backend;
 
+import java.time.LocalDateTime;
+
 public class ActivityDTO {
     private Long id;
     private String startTime;
     private String endTime;
     private String category;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 
     // Getters and setters
     public Long getId() {
@@ -32,5 +36,21 @@ public class ActivityDTO {
     }
     public void setCategory(String category) {
         this.category = category;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
     }
 }
