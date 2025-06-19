@@ -9,71 +9,138 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-import java.util.ArrayList;
+import java.time.LocalDateTime;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/activities")
 @CrossOrigin(origins = "http://localhost:3000") // allow requests from Next.js dev server
 public class ActivityController {
 
-    // In-memory storage for activities (in real app, you'd use a database)
-    private final List<ActivityDTO> activities = new ArrayList<>();
-    private final AtomicLong idGenerator = new AtomicLong(1);
+    private static final Logger logger = LoggerFactory.getLogger(ActivityController.class);
+    private final ActivityEntryRepository activityEntryRepository;
+
+    public ActivityController(ActivityEntryRepository activityEntryRepository) {
+        this.activityEntryRepository = activityEntryRepository;
+    }
+
+    // Helper method to convert Entity to DTO (for sending to frontend)
+    private ActivityDTO convertToDTO(ActivityEntry entity) {
+        ActivityDTO dto = new ActivityDTO();
+        dto.setId(entity.getId());
+        dto.setStartTime(entity.getStartTime());
+        dto.setEndTime(entity.getEndTime());
+        dto.setCategory(entity.getCategory());
+        dto.setCreatedAt(entity.getCreatedAt());
+        dto.setUpdatedAt(entity.getUpdatedAt());
+        return dto;
+    }
+
+    // Helper method to convert DTO to Entity (for saving to database)
+    private ActivityEntry convertToEntity(ActivityDTO dto) {
+        ActivityEntry entity = new ActivityEntry();
+        entity.setId(dto.getId());
+        entity.setStartTime(dto.getStartTime());
+        entity.setEndTime(dto.getEndTime());
+        entity.setCategory(dto.getCategory());
+        if (dto.getCreatedAt() != null) {
+            entity.setCreatedAt(dto.getCreatedAt());
+        }
+        if (dto.getUpdatedAt() != null) {
+            entity.setUpdatedAt(dto.getUpdatedAt());
+        }
+        return entity;
+    }
 
     @PostMapping
     public ResponseEntity<ActivityDTO> createActivity(@RequestBody ActivityDTO activity) {
-        System.out.println("Received activity:");
-        System.out.println("Start Time: " + activity.getStartTime());
-        System.out.println("End Time: " + activity.getEndTime());
-        System.out.println("Category: " + activity.getCategory());
+        logger.info("Received activity:");
+        logger.info("Start Time: {}", activity.getStartTime());
+        logger.info("End Time: {}", activity.getEndTime());
+        logger.info("Category: {}", activity.getCategory());
 
-        // Generate ID and save activity
-        activity.setId(idGenerator.getAndIncrement());
-        activities.add(activity);
+        // Convert DTO to Entity and save to database
+        ActivityEntry entity = convertToEntity(activity);
+        entity.setId(null); // Let database generate ID
+        ActivityEntry savedEntity = activityEntryRepository.save(entity);
         
-        System.out.println("Activity saved with ID: " + activity.getId());
-        return ResponseEntity.ok(activity);
+        // Convert saved Entity back to DTO for response
+        ActivityDTO savedDTO = convertToDTO(savedEntity);
+        
+        logger.info("Activity saved with ID: {}", savedDTO.getId());
+        return ResponseEntity.ok(savedDTO);
     }
 
     @GetMapping
-    public ResponseEntity<List<ActivityDTO>> getAllActivities() {
-        System.out.println("Fetching all activities. Count: " + activities.size());
-        return ResponseEntity.ok(activities);
+    public ResponseEntity<List<ActivityDTO>> getAllActivities(
+            @RequestParam(required = false) String category) {
+        
+        // Use repository method for database-level filtering
+        List<ActivityEntry> entities;
+        if (category != null && !category.isEmpty() && !category.equals("all")) {
+            entities = activityEntryRepository.findByCategory(category);
+        } else {
+            entities = activityEntryRepository.findAllByOrderByCreatedAtDesc();
+        }
+        
+        // Convert all entities to DTOs for frontend
+        List<ActivityDTO> dtos = entities.stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+        
+        logger.info("Fetching filtered activities. Count: {}", dtos.size());
+        return ResponseEntity.ok(dtos);
+    }
+
+    @GetMapping("/categories")
+    public ResponseEntity<List<String>> getAllCategories() {
+        List<String> categories = activityEntryRepository.findDistinctCategories();
+        
+        logger.info("Fetching unique categories. Count: {}", categories.size());
+        return ResponseEntity.ok(categories);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<ActivityDTO> updateActivity(@PathVariable Long id, @RequestBody ActivityDTO updatedActivity) {
-        System.out.println("Updating activity with ID: " + id);
+        logger.info("Updating activity with ID: {}", id);
         
-        for (int i = 0; i < activities.size(); i++) {
-            ActivityDTO activity = activities.get(i);
-            if (activity.getId().equals(id)) {
-                updatedActivity.setId(id);
-                activities.set(i, updatedActivity);
-                System.out.println("Activity updated: " + updatedActivity.getCategory());
-                return ResponseEntity.ok(updatedActivity);
-            }
+        Optional<ActivityEntry> existingEntry = activityEntryRepository.findById(id);
+        
+        if (existingEntry.isPresent()) {
+            // Convert DTO to Entity for database
+            ActivityEntry entity = convertToEntity(updatedActivity);
+            entity.setId(id); // Ensure ID is preserved
+            entity.setUpdatedAt(LocalDateTime.now());
+            ActivityEntry savedEntity = activityEntryRepository.save(entity);
+            
+            // Convert saved Entity back to DTO for response
+            ActivityDTO savedDTO = convertToDTO(savedEntity);
+            
+            logger.info("Activity updated: {}", savedDTO.getCategory());
+            return ResponseEntity.ok(savedDTO);
+        } else {
+            logger.info("Activity not found with ID: {}", id);
+            return ResponseEntity.notFound().build();
         }
-        
-        System.out.println("Activity not found with ID: " + id);
-        return ResponseEntity.notFound().build();
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteActivity(@PathVariable Long id) {
-        System.out.println("Deleting activity with ID: " + id);
+        logger.info("Deleting activity with ID: {}", id);
         
-        boolean removed = activities.removeIf(activity -> activity.getId().equals(id));
-        
-        if (removed) {
-            System.out.println("Activity deleted successfully");
+        if (activityEntryRepository.existsById(id)) {
+            activityEntryRepository.deleteById(id);
+            logger.info("Activity deleted successfully");
             return ResponseEntity.ok("Activity deleted successfully");
         } else {
-            System.out.println("Activity not found with ID: " + id);
+            logger.info("Activity not found with ID: {}", id);
             return ResponseEntity.notFound().build();
         }
     }
