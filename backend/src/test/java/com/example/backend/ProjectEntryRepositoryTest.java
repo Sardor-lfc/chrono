@@ -41,10 +41,29 @@ public class ProjectEntryRepositoryTest {
         repository.save(entry1);
         repository.save(entry2);
     
-        List<ProjectEntry> results = repository.findByStatus("in-progress");
+        List<ProjectEntry> results = repository.findByStatus("completed");
     
         assertEquals(1, results.size());
+        assertEquals("Project B", results.get(0).getName());
+    }
+    @Test
+    void findByStatusAndClient(){
+        ProjectEntry entry1= new ProjectEntry("Project A", 100, "", "Task1", 50.0, "Team Alpha");
+        entry1.setStatus("completed");
+        entry1.setClient("ClientX");
+
+        ProjectEntry entry2= new ProjectEntry("Project B", 80, "", "Task2", 40.0, "Team Beta");
+        entry2.setStatus("in-progress");
+        entry2.setClient("ClientB");
+
+        repository.save(entry1);
+        repository.save(entry2);
+
+        List<ProjectEntry> results=repository.findByStatusAndClient("completed","ClientX");
+        assertEquals(1, results.size());
         assertEquals("Project A", results.get(0).getName());
+
+       
     }
     
 } 
