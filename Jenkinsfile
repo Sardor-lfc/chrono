@@ -26,11 +26,15 @@ pipeline {
             }
         }
 
-        stage('Test') {
+        stage('Test Backend') {
             steps {
-                echo 'Testing... (add your tests here later)'
+                dir('backend') {
+                    // Run tests only
+                    sh './mvnw test || mvn test'
+                }
             }
         }
+
 
         stage('Deploy') {
             steps {
