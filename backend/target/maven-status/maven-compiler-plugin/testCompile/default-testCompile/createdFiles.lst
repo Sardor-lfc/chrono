@@ -1,1 +1,3 @@
+com\example\backend\ProjectEntryControllerIntegrationTest.class
 com\example\backend\ProjectEntryRepositoryTest.class
+com\example\backend\TaskEntryRepositoryTest.class

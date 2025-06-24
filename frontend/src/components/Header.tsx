@@ -1,0 +1,130 @@
+'use client'
+
+import { Button } from "@/components/ui/button"
+import Link from "next/link"
+import { useSession, signOut } from "next-auth/react"
+import { 
+  Bell, 
+  Menu, 
+  LogIn,
+  UserPlus,
+  Sparkles,
+  LogOut,
+  Home,
+  Clock,
+  FolderKanban,
+  Mail,
+  UserSquare2
+} from "lucide-react"
+import {
+  Sheet,
+  SheetContent,
+  SheetTrigger,
+} from "@/components/ui/sheet"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+
+const mainSidebarItems = [
+  { icon: Home, label: "Home", href: "/Home" },
+  { icon: Clock, label: "Time", href: "/Time" },
+  { icon: FolderKanban, label: "Projects", href: "/Projects" },
+  { icon: Mail, label: "Tasks", href: "/Tasks" },
+  { icon: UserSquare2, label: "Clients", href: "/Clients" },
+]
+
+export default function Header() {
+  const { data: session, status } = useSession()
+
+  const handleLogout = () => {
+    signOut({ callbackUrl: "/" })
+  }
+
+  return (
+    <header className="sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-white px-4 shadow-sm">
+      <div className="flex items-center gap-4">
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button variant="ghost" size="icon" className="md:hidden">
+              <Menu className="h-5 w-5" />
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="left" className="w-64">
+            <nav className="flex flex-col gap-4 pt-4">
+              {mainSidebarItems.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="flex items-center gap-2 rounded-lg px-3 py-2 text-gray-500 transition-colors hover:text-gray-900 hover:bg-gray-100"
+                >
+                  <item.icon className="h-5 w-5" />
+                  <span>{item.label}</span>
+                </Link>
+              ))}
+            </nav>
+          </SheetContent>
+        </Sheet>
+        <Link href="/Home" className="flex items-center gap-2">
+          <span className="text-xl font-bold">Dashboard</span>
+        </Link>
+      </div>
+
+      <div className="flex items-center gap-4">
+        <Button variant="ghost" size="icon">
+          <Bell className="h-5 w-5" />
+        </Button>
+        
+        {status === "loading" ? (
+          <div>Loading...</div>
+        ) : session ? (
+          // Show user info and logout when logged in
+          <div className="flex items-center gap-3">
+            <Avatar>
+              <AvatarFallback>
+                {session.user?.name?.charAt(0).toUpperCase() || 'U'}
+              </AvatarFallback>
+            </Avatar>
+            <span className="font-medium text-gray-700">
+              {session.user?.name || session.user?.email}
+            </span>
+            <Button 
+              variant="outline" 
+              size="default"
+              onClick={handleLogout}
+              className="group relative overflow-hidden border border-red-200 hover:border-red-300 hover:bg-gradient-to-r hover:from-red-50 hover:to-red-100 transition-all duration-300"
+            >
+              <LogOut className="h-4 w-4 mr-2 group-hover:rotate-12 transition-transform duration-300" />
+              <span className="font-medium text-red-600">Logout</span>
+            </Button>
+          </div>
+        ) : (
+          // Show login/register when not logged in
+          <div className="flex items-center gap-3">
+            <Avatar>
+              <AvatarFallback>U</AvatarFallback>
+            </Avatar>
+            <Link href="/login">
+              <Button 
+                variant="ghost" 
+                size="default"
+                className="group relative overflow-hidden border border-gray-200 hover:border-blue-300 hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 transition-all duration-300"
+              >
+                <LogIn className="h-4 w-4 mr-2 group-hover:rotate-12 transition-transform duration-300" />
+                <span className="font-medium">Login</span>
+              </Button>
+            </Link>
+            <Link href="/register">
+              <Button 
+                variant="default" 
+                size="default"
+                className="group relative overflow-hidden bg-gradient-to-r from-blue-600 via-purple-600 to-blue-700 hover:from-blue-700 hover:via-purple-700 hover:to-blue-800 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-300"
+              >
+                <UserPlus className="h-4 w-4 mr-2 group-hover:scale-110 transition-transform duration-300" />
+                <span className="font-medium">Register</span>
+                <Sparkles className="h-3 w-3 ml-1 opacity-70 group-hover:opacity-100 group-hover:animate-pulse" />
+              </Button>
+            </Link>
+          </div>
+        )}
+      </div>
+    </header>
+  )
+} 

@@ -86,3 +86,22 @@ export async function deleteClient(id: number): Promise<void> {
     throw error;
   }
 } 
+// lib/api.ts
+import { getSession } from "next-auth/react";
+
+// Extend the session type to include accessToken
+declare module "next-auth" {
+  interface Session {
+    accessToken?: string;
+  }
+}
+
+export async function fetchWithAuth(url: string) {
+  const session = await getSession();
+  const res = await fetch(url, {
+    headers: {
+      Authorization: `Bearer ${session?.accessToken}`,
+    },
+  });
+  return res.json();
+}
