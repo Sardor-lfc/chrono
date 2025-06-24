@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ActivityController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">backend</a> &gt; <a href="index.source.html" class="el_package">com.example.backend</a> &gt; <span class="el_source">ActivityController.java</span></div><h1>ActivityController.java</h1><pre class="source lang-java linenums">package com.example.backend;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+@RestController
+@RequestMapping(&quot;/api/activities&quot;)
+@CrossOrigin(origins = &quot;http://localhost:3000&quot;) // allow requests from Next.js dev server
+public class ActivityController {
+
+<span class="fc" id="L27">    private static final Logger logger = LoggerFactory.getLogger(ActivityController.class);</span>
+    private final ActivityEntryRepository activityEntryRepository;
+
+<span class="fc" id="L30">    public ActivityController(ActivityEntryRepository activityEntryRepository) {</span>
+<span class="fc" id="L31">        this.activityEntryRepository = activityEntryRepository;</span>
+<span class="fc" id="L32">    }</span>
+
+    // Helper method to convert Entity to DTO (for sending to frontend)
+    private ActivityDTO convertToDTO(ActivityEntry entity) {
+<span class="nc" id="L36">        ActivityDTO dto = new ActivityDTO();</span>
+<span class="nc" id="L37">        dto.setId(entity.getId());</span>
+<span class="nc" id="L38">        dto.setStartTime(entity.getStartTime());</span>
+<span class="nc" id="L39">        dto.setEndTime(entity.getEndTime());</span>
+<span class="nc" id="L40">        dto.setCategory(entity.getCategory());</span>
+<span class="nc" id="L41">        dto.setCreatedAt(entity.getCreatedAt());</span>
+<span class="nc" id="L42">        dto.setUpdatedAt(entity.getUpdatedAt());</span>
+<span class="nc" id="L43">        return dto;</span>
+    }
+
+    // Helper method to convert DTO to Entity (for saving to database)
+    private ActivityEntry convertToEntity(ActivityDTO dto) {
+<span class="nc" id="L48">        ActivityEntry entity = new ActivityEntry();</span>
+<span class="nc" id="L49">        entity.setId(dto.getId());</span>
+<span class="nc" id="L50">        entity.setStartTime(dto.getStartTime());</span>
+<span class="nc" id="L51">        entity.setEndTime(dto.getEndTime());</span>
+<span class="nc" id="L52">        entity.setCategory(dto.getCategory());</span>
+<span class="nc bnc" id="L53" title="All 2 branches missed.">        if (dto.getCreatedAt() != null) {</span>
+<span class="nc" id="L54">            entity.setCreatedAt(dto.getCreatedAt());</span>
+        }
+<span class="nc bnc" id="L56" title="All 2 branches missed.">        if (dto.getUpdatedAt() != null) {</span>
+<span class="nc" id="L57">            entity.setUpdatedAt(dto.getUpdatedAt());</span>
+        }
+<span class="nc" id="L59">        return entity;</span>
+    }
+
+    @PostMapping
+    public ResponseEntity&lt;ActivityDTO&gt; createActivity(@RequestBody ActivityDTO activity) {
+<span class="nc" id="L64">        logger.info(&quot;Received activity:&quot;);</span>
+<span class="nc" id="L65">        logger.info(&quot;Start Time: {}&quot;, activity.getStartTime());</span>
+<span class="nc" id="L66">        logger.info(&quot;End Time: {}&quot;, activity.getEndTime());</span>
+<span class="nc" id="L67">        logger.info(&quot;Category: {}&quot;, activity.getCategory());</span>
+
+        // Convert DTO to Entity and save to database
+<span class="nc" id="L70">        ActivityEntry entity = convertToEntity(activity);</span>
+<span class="nc" id="L71">        entity.setId(null); // Let database generate ID</span>
+<span class="nc" id="L72">        ActivityEntry savedEntity = activityEntryRepository.save(entity);</span>
+        
+        // Convert saved Entity back to DTO for response
+<span class="nc" id="L75">        ActivityDTO savedDTO = convertToDTO(savedEntity);</span>
+        
+<span class="nc" id="L77">        logger.info(&quot;Activity saved with ID: {}&quot;, savedDTO.getId());</span>
+<span class="nc" id="L78">        return ResponseEntity.ok(savedDTO);</span>
+    }
+
+    @GetMapping
+    public ResponseEntity&lt;List&lt;ActivityDTO&gt;&gt; getAllActivities(
+            @RequestParam(required = false) String category) {
+        
+        // Use repository method for database-level filtering
+        List&lt;ActivityEntry&gt; entities;
+<span class="nc bnc" id="L87" title="All 6 branches missed.">        if (category != null &amp;&amp; !category.isEmpty() &amp;&amp; !category.equals(&quot;all&quot;)) {</span>
+<span class="nc" id="L88">            entities = activityEntryRepository.findByCategory(category);</span>
+        } else {
+<span class="nc" id="L90">            entities = activityEntryRepository.findAllByOrderByCreatedAtDesc();</span>
+        }
+        
+        // Convert all entities to DTOs for frontend
+<span class="nc" id="L94">        List&lt;ActivityDTO&gt; dtos = entities.stream()</span>
+<span class="nc" id="L95">                .map(this::convertToDTO)</span>
+<span class="nc" id="L96">                .collect(Collectors.toList());</span>
+        
+<span class="nc" id="L98">        logger.info(&quot;Fetching filtered activities. Count: {}&quot;, dtos.size());</span>
+<span class="nc" id="L99">        return ResponseEntity.ok(dtos);</span>
+    }
+
+    @GetMapping(&quot;/categories&quot;)
+    public ResponseEntity&lt;List&lt;String&gt;&gt; getAllCategories() {
+<span class="nc" id="L104">        List&lt;String&gt; categories = activityEntryRepository.findDistinctCategories();</span>
+        
+<span class="nc" id="L106">        logger.info(&quot;Fetching unique categories. Count: {}&quot;, categories.size());</span>
+<span class="nc" id="L107">        return ResponseEntity.ok(categories);</span>
+    }
+
+    @PutMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;ActivityDTO&gt; updateActivity(@PathVariable Long id, @RequestBody ActivityDTO updatedActivity) {
+<span class="nc" id="L112">        logger.info(&quot;Updating activity with ID: {}&quot;, id);</span>
+        
+<span class="nc" id="L114">        Optional&lt;ActivityEntry&gt; existingEntry = activityEntryRepository.findById(id);</span>
+        
+<span class="nc bnc" id="L116" title="All 2 branches missed.">        if (existingEntry.isPresent()) {</span>
+            // Convert DTO to Entity for database
+<span class="nc" id="L118">            ActivityEntry entity = convertToEntity(updatedActivity);</span>
+<span class="nc" id="L119">            entity.setId(id); // Ensure ID is preserved</span>
+<span class="nc" id="L120">            entity.setUpdatedAt(LocalDateTime.now());</span>
+<span class="nc" id="L121">            ActivityEntry savedEntity = activityEntryRepository.save(entity);</span>
+            
+            // Convert saved Entity back to DTO for response
+<span class="nc" id="L124">            ActivityDTO savedDTO = convertToDTO(savedEntity);</span>
+            
+<span class="nc" id="L126">            logger.info(&quot;Activity updated: {}&quot;, savedDTO.getCategory());</span>
+<span class="nc" id="L127">            return ResponseEntity.ok(savedDTO);</span>
+        } else {
+<span class="nc" id="L129">            logger.info(&quot;Activity not found with ID: {}&quot;, id);</span>
+<span class="nc" id="L130">            return ResponseEntity.notFound().build();</span>
+        }
+    }
+
+    @DeleteMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;String&gt; deleteActivity(@PathVariable Long id) {
+<span class="nc" id="L136">        logger.info(&quot;Deleting activity with ID: {}&quot;, id);</span>
+        
+<span class="nc bnc" id="L138" title="All 2 branches missed.">        if (activityEntryRepository.existsById(id)) {</span>
+<span class="nc" id="L139">            activityEntryRepository.deleteById(id);</span>
+<span class="nc" id="L140">            logger.info(&quot;Activity deleted successfully&quot;);</span>
+<span class="nc" id="L141">            return ResponseEntity.ok(&quot;Activity deleted successfully&quot;);</span>
+        } else {
+<span class="nc" id="L143">            logger.info(&quot;Activity not found with ID: {}&quot;, id);</span>
+<span class="nc" id="L144">            return ResponseEntity.notFound().build();</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
