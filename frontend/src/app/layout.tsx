@@ -17,7 +17,10 @@ import {
   Command,
   BarChart3,
   UserSquare2,
-  PowerOff
+  PowerOff,
+  LogIn,
+  UserPlus,
+  Sparkles
 } from "lucide-react"
 import {
   Sheet,
@@ -101,6 +104,25 @@ export default async function RootLayout({
               <Avatar>
                 <AvatarFallback>U</AvatarFallback>
               </Avatar>
+              <div className="flex items-center gap-3">
+                <Button 
+                  variant="ghost" 
+                  size="default"
+                  className="group relative overflow-hidden border border-gray-200 hover:border-blue-300 hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 transition-all duration-300"
+                >
+                  <LogIn className="h-4 w-4 mr-2 group-hover:rotate-12 transition-transform duration-300" />
+                  <span className="font-medium">Login</span>
+                </Button>
+                <Button 
+                  variant="default" 
+                  size="default"
+                  className="group relative overflow-hidden bg-gradient-to-r from-blue-600 via-purple-600 to-blue-700 hover:from-blue-700 hover:via-purple-700 hover:to-blue-800 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-300"
+                >
+                  <UserPlus className="h-4 w-4 mr-2 group-hover:scale-110 transition-transform duration-300" />
+                  <span className="font-medium">Register</span>
+                  <Sparkles className="h-3 w-3 ml-1 opacity-70 group-hover:opacity-100 group-hover:animate-pulse" />
+                </Button>
+              </div>
             </div>
           </header>
 
