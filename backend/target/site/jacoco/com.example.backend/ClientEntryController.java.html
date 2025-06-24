@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ClientEntryController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">backend</a> &gt; <a href="index.source.html" class="el_package">com.example.backend</a> &gt; <span class="el_source">ClientEntryController.java</span></div><h1>ClientEntryController.java</h1><pre class="source lang-java linenums">package com.example.backend;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+@RestController
+@RequestMapping(&quot;/api/clients&quot;)
+@CrossOrigin(origins = &quot;http://localhost:3000&quot;) // allow frontend requests
+public class ClientEntryController {
+
+<span class="fc" id="L17">    private static final Logger logger = LoggerFactory.getLogger(ClientEntryController.class);</span>
+    
+    private final ClientEntryRepository clientEntryRepository;
+
+<span class="fc" id="L21">    public ClientEntryController(ClientEntryRepository clientEntryRepository) {</span>
+<span class="fc" id="L22">        this.clientEntryRepository = clientEntryRepository;</span>
+<span class="fc" id="L23">    }</span>
+
+    // Helper method to convert Entity to DTO
+    private ClientEntryDTO convertToDTO(ClientEntry entity) {
+<span class="nc" id="L27">        ClientEntryDTO dto = new ClientEntryDTO();</span>
+<span class="nc" id="L28">        dto.setId(entity.getId());</span>
+<span class="nc" id="L29">        dto.setClientName(entity.getClientName());</span>
+<span class="nc" id="L30">        dto.setMaxHours(entity.getMaxHours());</span>
+<span class="nc" id="L31">        dto.setHourlyRate(entity.getHourlyRate());</span>
+<span class="nc" id="L32">        dto.setProjects(entity.getProjects());</span>
+<span class="nc" id="L33">        dto.setTeam(entity.getTeam());</span>
+<span class="nc" id="L34">        dto.setStatus(entity.getStatus());</span>
+<span class="nc" id="L35">        dto.setStartTime(entity.getStartTime());</span>
+<span class="nc" id="L36">        dto.setEndTime(entity.getEndTime());</span>
+<span class="nc" id="L37">        dto.setDescription(entity.getDescription());</span>
+<span class="nc" id="L38">        return dto;</span>
+    }
+
+    // Helper method to convert DTO to Entity
+    private ClientEntry convertToEntity(ClientEntryDTO dto) {
+<span class="nc" id="L43">        ClientEntry entity = new ClientEntry();</span>
+<span class="nc" id="L44">        entity.setId(dto.getId());</span>
+<span class="nc" id="L45">        entity.setClientName(dto.getClientName());</span>
+<span class="nc" id="L46">        entity.setMaxHours(dto.getMaxHours());</span>
+<span class="nc" id="L47">        entity.setHourlyRate(dto.getHourlyRate());</span>
+<span class="nc" id="L48">        entity.setProjects(dto.getProjects());</span>
+<span class="nc" id="L49">        entity.setTeam(dto.getTeam());</span>
+<span class="nc" id="L50">        entity.setStatus(dto.getStatus());</span>
+<span class="nc" id="L51">        entity.setStartTime(dto.getStartTime());</span>
+<span class="nc" id="L52">        entity.setEndTime(dto.getEndTime());</span>
+<span class="nc" id="L53">        entity.setDescription(dto.getDescription());</span>
+<span class="nc" id="L54">        return entity;</span>
+    }
+
+    @PostMapping
+    public ResponseEntity&lt;ClientEntryDTO&gt; createClientEntry(@RequestBody ClientEntryDTO entry) {
+<span class="nc" id="L59">        logger.info(&quot;Received client entry:&quot;);</span>
+<span class="nc" id="L60">        logger.info(&quot;Client Name: {}&quot;, entry.getClientName());</span>
+<span class="nc" id="L61">        logger.info(&quot;Max Hours: {}&quot;, entry.getMaxHours());</span>
+<span class="nc" id="L62">        logger.info(&quot;Hourly Rate: {}&quot;, entry.getHourlyRate());</span>
+<span class="nc" id="L63">        logger.info(&quot;Projects: {}&quot;, entry.getProjects());</span>
+<span class="nc" id="L64">        logger.info(&quot;Team: {}&quot;, entry.getTeam());</span>
+
+        // Convert DTO to Entity and save to database
+<span class="nc" id="L67">        ClientEntry entity = convertToEntity(entry);</span>
+<span class="nc" id="L68">        entity.setId(null); // Let the database generate the ID</span>
+<span class="nc" id="L69">        ClientEntry savedEntity = clientEntryRepository.save(entity);</span>
+        
+        // Convert back to DTO for response
+<span class="nc" id="L72">        ClientEntryDTO savedDTO = convertToDTO(savedEntity);</span>
+        
+<span class="nc" id="L74">        logger.info(&quot;Client entry saved with ID: {}&quot;, savedDTO.getId());</span>
+<span class="nc" id="L75">        return ResponseEntity.ok(savedDTO);</span>
+    }
+
+    @GetMapping
+    public ResponseEntity&lt;List&lt;ClientEntryDTO&gt;&gt; getAllClientEntries() {
+<span class="nc" id="L80">        List&lt;ClientEntry&gt; entities = clientEntryRepository.findAll();</span>
+<span class="nc" id="L81">        List&lt;ClientEntryDTO&gt; dtos = entities.stream()</span>
+<span class="nc" id="L82">                .map(this::convertToDTO)</span>
+<span class="nc" id="L83">                .collect(Collectors.toList());</span>
+        
+<span class="nc" id="L85">        logger.info(&quot;Fetching all client entries. Count: {}&quot;, dtos.size());</span>
+<span class="nc" id="L86">        return ResponseEntity.ok(dtos);</span>
+    }
+
+    @PutMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;ClientEntryDTO&gt; updateClientEntry(@PathVariable Long id, @RequestBody ClientEntryDTO updatedEntry) {
+<span class="nc" id="L91">        logger.info(&quot;Updating client entry with ID: {}&quot;, id);</span>
+        
+<span class="nc" id="L93">        Optional&lt;ClientEntry&gt; existingEntry = clientEntryRepository.findById(id);</span>
+        
+<span class="nc bnc" id="L95" title="All 2 branches missed.">        if (existingEntry.isPresent()) {</span>
+<span class="nc" id="L96">            ClientEntry entity = convertToEntity(updatedEntry);</span>
+<span class="nc" id="L97">            entity.setId(id); // Ensure the ID is set for update</span>
+<span class="nc" id="L98">            ClientEntry savedEntity = clientEntryRepository.save(entity);</span>
+<span class="nc" id="L99">            ClientEntryDTO savedDTO = convertToDTO(savedEntity);</span>
+            
+<span class="nc" id="L101">            logger.info(&quot;Client entry updated: {}&quot;, savedDTO.getClientName());</span>
+<span class="nc" id="L102">            return ResponseEntity.ok(savedDTO);</span>
+        } else {
+<span class="nc" id="L104">            logger.info(&quot;Client entry not found with ID: {}&quot;, id);</span>
+<span class="nc" id="L105">            return ResponseEntity.notFound().build();</span>
+        }
+    }
+
+    @DeleteMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;String&gt; deleteClientEntry(@PathVariable Long id) {
+<span class="nc" id="L111">        logger.info(&quot;Deleting client entry with ID: {}&quot;, id);</span>
+        
+<span class="nc bnc" id="L113" title="All 2 branches missed.">        if (clientEntryRepository.existsById(id)) {</span>
+<span class="nc" id="L114">            clientEntryRepository.deleteById(id);</span>
+<span class="nc" id="L115">            logger.info(&quot;Client entry deleted successfully&quot;);</span>
+<span class="nc" id="L116">            return ResponseEntity.ok(&quot;Client entry deleted successfully&quot;);</span>
+        } else {
+<span class="nc" id="L118">            logger.info(&quot;Client entry not found with ID: {}&quot;, id);</span>
+<span class="nc" id="L119">            return ResponseEntity.notFound().build();</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ActivityEntry.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">backend</a> &gt; <a href="index.source.html" class="el_package">com.example.backend</a> &gt; <span class="el_source">ActivityEntry.java</span></div><h1>ActivityEntry.java</h1><pre class="source lang-java linenums">package com.example.backend;
+
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = &quot;activity_entries&quot;)
+public class ActivityEntry {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = &quot;start_time&quot;, nullable = false)
+    private String startTime;
+
+    @Column(name = &quot;end_time&quot;, nullable = false)
+    private String endTime;
+
+    @Column(name = &quot;category&quot;, nullable = false)
+    private String category;
+
+    @Column(name = &quot;created_at&quot;)
+    private LocalDateTime createdAt;
+
+    @Column(name = &quot;updated_at&quot;)
+    private LocalDateTime updatedAt;
+
+    // Constructors
+<span class="fc" id="L29">    public ActivityEntry() {</span>
+<span class="fc" id="L30">        this.createdAt = LocalDateTime.now();</span>
+<span class="fc" id="L31">        this.updatedAt = LocalDateTime.now();</span>
+<span class="fc" id="L32">    }</span>
+
+    public ActivityEntry(String startTime, String endTime, String category) {
+<span class="nc" id="L35">        this();</span>
+<span class="nc" id="L36">        this.startTime = startTime;</span>
+<span class="nc" id="L37">        this.endTime = endTime;</span>
+<span class="nc" id="L38">        this.category = category;</span>
+<span class="nc" id="L39">    }</span>
+
+    // Getters and Setters
+    public Long getId() {
+<span class="nc" id="L43">        return id;</span>
+    }
+
+    public void setId(Long id) {
+<span class="nc" id="L47">        this.id = id;</span>
+<span class="nc" id="L48">    }</span>
+
+    public String getStartTime() {
+<span class="nc" id="L51">        return startTime;</span>
+    }
+
+    public void setStartTime(String startTime) {
+<span class="nc" id="L55">        this.startTime = startTime;</span>
+<span class="nc" id="L56">        this.updatedAt = LocalDateTime.now();</span>
+<span class="nc" id="L57">    }</span>
+
+    public String getEndTime() {
+<span class="nc" id="L60">        return endTime;</span>
+    }
+
+    public void setEndTime(String endTime) {
+<span class="nc" id="L64">        this.endTime = endTime;</span>
+<span class="nc" id="L65">        this.updatedAt = LocalDateTime.now();</span>
+<span class="nc" id="L66">    }</span>
+
+    public String getCategory() {
+<span class="nc" id="L69">        return category;</span>
+    }
+
+    public void setCategory(String category) {
+<span class="nc" id="L73">        this.category = category;</span>
+<span class="nc" id="L74">        this.updatedAt = LocalDateTime.now();</span>
+<span class="nc" id="L75">    }</span>
+
+    public LocalDateTime getCreatedAt() {
+<span class="nc" id="L78">        return createdAt;</span>
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+<span class="nc" id="L82">        this.createdAt = createdAt;</span>
+<span class="nc" id="L83">    }</span>
+
+    public LocalDateTime getUpdatedAt() {
+<span class="nc" id="L86">        return updatedAt;</span>
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+<span class="nc" id="L90">        this.updatedAt = updatedAt;</span>
+<span class="nc" id="L91">    }</span>
+} 
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
