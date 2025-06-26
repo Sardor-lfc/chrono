@@ -39,7 +39,6 @@ const mainSidebarItems = [
   { icon: Layout, label: "Dashboard", href: "/Dashboard" },
   { icon: FolderKanban, label: "Projects", href: "/Projects" },
   { icon: Mail, label: "Tasks", href: "/Tasks" },
-  { icon: UserSquare2, label: "Clients", href: "/Clients" },
   { icon: Users, label: "Team", href: "/TeamDashboard" },
   { icon: BarChart3, label: "Analytics", href: "/AdvancedAnalytics" },
   { icon: Brain, label: "AI Insights", href: "/AIInsights" },
