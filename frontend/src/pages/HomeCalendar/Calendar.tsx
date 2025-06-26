@@ -919,8 +919,8 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
   return (
     <div className="h-full flex flex-col bg-slate-50">
       {/* Minimal Top Header */}
-      <div className="bg-white/80 backdrop-blur-sm border-b border-slate-200/60 px-8 py-6">
-        <div className="flex items-center justify-between max-w-7xl mx-auto">
+      <div className="bg-white/80 backdrop-blur-sm border-b border-slate-200/60 px-4 py-3">
+        <div className="flex items-center justify-between w-full">
           {/* Minimal Navigation */}
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-1">
@@ -970,8 +970,8 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
       </div>
 
       {/* Floating Productivity Tabs */}
-      <div className="px-8 py-4">
-        <div className="max-w-7xl mx-auto">
+      <div className="px-4 py-2">
+        <div className="w-full">
           <div className="flex gap-2 bg-white/60 backdrop-blur-sm rounded-2xl p-2 border border-slate-200/60 justify-between items-center">
             <div className="flex gap-2">
               {productivityTabs.map((tab) => {
@@ -983,7 +983,7 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
                   <div key={tab.id} className="relative flex items-center">
                     <button
                       onClick={() => setActiveTab(tab.id)}
-                      className={`flex items-center gap-3 px-6 py-3 text-sm font-medium rounded-xl transition-all duration-300
+                      className={`flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-xl transition-all duration-300
                         ${isActive 
                           ? `${getTabColor(tab.color, true)} shadow-lg shadow-current/20` 
                           : `${getTabColor(tab.color, false)} hover:bg-white/80`
@@ -1040,11 +1040,10 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
       </div>
 
       {/* Main Content - Full Width Calendar */}
-      <div className="flex-1 px-8 pb-2" ref={containerRef}>
-        <div className="max-w-7xl mx-auto h-full">
-          <div className="h-full bg-white/80 mt-5 backdrop-blur-sm rounded-3xl border border-slate-200/60 overflow-hidden shadow-sm relative z-[1]">
-        
-            <div className="h-full p-6">
+      <div className="flex-1 px-4 pb-4" ref={containerRef}>
+        <div className="w-full h-full">
+          <div className="h-full bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200/60 overflow-hidden shadow-sm relative z-[1]">
+            <div className="h-full p-4">
               {renderCalendarContent()}
             </div>
           </div>
