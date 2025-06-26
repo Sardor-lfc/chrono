@@ -8,20 +8,20 @@ import {
   Home, 
   Clock,
   FolderKanban,
-  Mail, 
+  CheckSquare, 
   UserSquare2,
   Command,
   Settings,
   Users,
   BarChart3,
-  Eye,
+  Building2,
   Trophy,
-  Palette,
+  Settings2,
   Brain,
-  Mic,
-  User,
+  MicVocal,
+  UserCircle,
   Bot,
-  Layout,
+  Activity,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import {
@@ -36,20 +36,20 @@ const inter = Inter({ subsets: ['latin'] });
 
 const mainSidebarItems = [
   { icon: Home, label: "Home", href: "/Home" },
-  { icon: Layout, label: "Dashboard", href: "/Dashboard" },
+  { icon: Activity, label: "Dashboard", href: "/Dashboard" },
   { icon: FolderKanban, label: "Projects", href: "/Projects" },
-  { icon: Mail, label: "Tasks", href: "/Tasks" },
+  { icon: CheckSquare, label: "Tasks", href: "/Tasks" },
   { icon: Users, label: "Team", href: "/TeamDashboard" },
   { icon: BarChart3, label: "Analytics", href: "/AdvancedAnalytics" },
   { icon: Brain, label: "AI Insights", href: "/AIInsights" },
-  { icon: Mic, label: "Voice Entry", href: "/VoiceTimeEntry" },
+  { icon: MicVocal, label: "Voice Entry", href: "/VoiceTimeEntry" },
 ]
 
 const bottomSidebarItems = [
-  { icon: Eye, label: "Client Portal", href: "/ClientPortal" },
+  { icon: Building2, label: "Client Portal", href: "/ClientPortal" },
   { icon: Trophy, label: "Gamification", href: "/Gamification" },
-  { icon: Palette, label: "Personalization", href: "/Personalization" },
-  { icon: User, label: "Personal Dashboard", href: "/PersonalizedDashboard" },
+  { icon: Settings2, label: "Personalization", href: "/Personalization" },
+  { icon: UserCircle, label: "Personal Dashboard", href: "/PersonalizedDashboard" },
   { icon: Bot, label: "Smart Automation", href: "/SmartAutomation" },
   { icon: Settings, label: "Setting", href: "/Setting" },
 ]
