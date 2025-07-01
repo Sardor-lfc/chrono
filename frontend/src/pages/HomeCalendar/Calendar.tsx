@@ -34,7 +34,7 @@ import {
   PlannedSessionFormData,
   PlanScheduleFormData,
   CalendarProps
-} from "./types";
+} from "@/types/calendar-types";
 
 // Import components
 import {
@@ -45,17 +45,17 @@ import {
   SessionForm,
   PlannedSessionForm,
   PlanScheduleForm
-} from "./components/FormsCollection";
-import SuccessModal from "./components/SuccessModal";
-import PDFReportsModal from "./components/PDFReportsModal";
+} from "@/components/calendar/FormsCollection";
+import SuccessModal from "@/components/calendar/SuccessModal";
+import PDFReportsModal from "@/components/calendar/PDFReportsModal";
 
 // Import utils
 import {
   generateCalendarEvents,
   calculateDailyStats,
   formatDuration
-} from "./calendarUtils";
-import { refreshClientNames } from "./constants";
+} from "@/lib/calendar/calendarUtils";
+import { refreshClientNames } from "@/lib/calendar/constants";
 
 const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
   const views = [

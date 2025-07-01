@@ -1,5 +1,5 @@
 import { format, addHours, startOfDay } from "date-fns";
-import { CalendarEvent, ActivityFormData, ClientEntryFormData, EntryFormData, TaskEntryFormData, SessionFormData } from "./types";
+import { CalendarEvent, ActivityFormData, ClientEntryFormData, EntryFormData, TaskEntryFormData, SessionFormData } from "@/types/calendar-types";
 
 // Helper function to convert time string to Date
 export const timeStringToDate = (timeStr: string, baseDate: Date = new Date()) => {
