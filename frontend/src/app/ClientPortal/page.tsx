@@ -38,7 +38,7 @@ import ClientCard from '../Clients/components/ClientCard'
 import AddClientForm from '../Clients/components/AddClientForm'
 import EditClientForm from '../Clients/components/EditClientForm'
 import ConfirmationDialog from '../Clients/components/ConfirmationDialog'
-import SuccessModal from '@/pages/HomeCalendar/components/SuccessModal'
+import SuccessModal from '@/components/calendar/SuccessModal'
 
 // Import client management hooks
 import { useClients } from '../Clients/hooks/useClients'

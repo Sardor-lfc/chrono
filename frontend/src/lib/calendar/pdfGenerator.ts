@@ -7,8 +7,8 @@ import {
   EntryFormData, 
   TaskEntryFormData, 
   SessionFormData 
-} from '../types';
-import { calculateDuration, formatDuration } from '../calendarUtils';
+} from '@/types/calendar-types';
+import { calculateDuration, formatDuration } from './calendarUtils';
 
 // jsPDF autoTable is imported separately
 

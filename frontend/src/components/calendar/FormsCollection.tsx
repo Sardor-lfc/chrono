@@ -20,14 +20,14 @@ import {
   SessionFormData,
   PlannedSessionFormData,
   PlanScheduleFormData
-} from "../types";
+} from "@/types/calendar-types";
 import { 
   ACTIVITY_CATEGORIES, 
   PROJECTS, 
   CLIENTS, 
   TASKS, 
   SESSION_TYPES
-} from "../constants";
+} from "@/lib/calendar/constants";
 
 // Activity Form Component
 export const ActivityForm = ({ onClose, onSubmit, editingActivity }: { 
