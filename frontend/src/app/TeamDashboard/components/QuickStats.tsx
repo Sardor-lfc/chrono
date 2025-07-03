@@ -14,8 +14,8 @@ interface QuickStatsProps {
 const QuickStats: React.FC<QuickStatsProps> = ({ teamMembers, activeProjects }) => {
   const stats = [
     {
-      title: 'Active Members',
-      value: getActiveMembers(teamMembers),
+      title: 'Total Members',
+      value: teamMembers.length,
       icon: <Users className="h-8 w-8 text-green-500" />,
       color: 'text-green-600',
       borderColor: 'border-l-green-500'
