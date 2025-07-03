@@ -3,6 +3,7 @@ C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\demo\controller\
 C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\backend\ActivityEntryRepository.java
 C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\backend\ActivityDTO.java
 C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\backend\SessionController.java
+C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\backend\TeamMemberDTO.java
 C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\demo\controller\LoginController.java
 C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\demo\service\JwtService.java
 C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\demo\service\UserDetailsServiceImpl.java
@@ -16,6 +17,7 @@ C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\demo\model\User.
 C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\backend\ClientEntryDTO.java
 C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\demo\config\SecurityConfig.java
 C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\backend\ProjectEntry.java
+C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\backend\TeamMemberController.java
 C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\demo\config\JwtAuthenticationFilter.java
 C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\demo\repository\UserRepository.java
 C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\demo\controller\RegisterController.java
@@ -23,8 +25,10 @@ C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\backend\HelloCon
 C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\backend\TaskEntryRepository.java
 C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\demo\config\WebConfig.java
 C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\backend\TaskEntry.java
+C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\backend\TeamMember.java
 C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\backend\ActivityEntry.java
 C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\backend\ActivityController.java
+C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\backend\TeamMemberRepository.java
 C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\backend\ProjectEntryController.java
 C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\backend\TaskEntryDTO.java
 C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\backend\ClientEntryController.java

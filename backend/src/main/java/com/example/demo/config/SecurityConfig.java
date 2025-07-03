@@ -41,6 +41,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/clients/**").permitAll() // Allow clients endpoint
                 .requestMatchers("/api/projects/**").permitAll() // Allow projects endpoint  
                 .requestMatchers("/api/tasks/**").permitAll() // Allow tasks endpoint
+                .requestMatchers("/api/team-members/**").permitAll()
                 .anyRequest().authenticated()
             )
             .sessionManagement(session -> session
