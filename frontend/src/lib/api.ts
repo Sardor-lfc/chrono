@@ -1,5 +1,6 @@
 const API_BASE_URL = 'http://localhost:8080/api/clients';
 const TEAM_MEMBERS_API_URL = 'http://localhost:8080/api/team-members';
+const PROJECTS_API_URL = 'http://localhost:8080/api/projects';
 
 export interface ClientEntryDTO {
   id?: number;
@@ -26,6 +27,22 @@ export interface TeamMemberDTO {
   workload?: number;
   lastSeen?: string;
   avatar?: string;
+}
+
+export interface ProjectEntryDTO {
+  id?: number;
+  name: string;
+  budgetHours: number;
+  client: string;
+  tasks: string[];
+  hourlyRate: number;
+  team: string;
+  status: 'in-progress' | 'completed';
+  lastActivity: string;
+  timeSpent: number;
+  budgetUsed: number;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 // Fetch all clients from Spring Boot API
@@ -174,6 +191,22 @@ export async function deleteTeamMember(id: number): Promise<void> {
     }
   } catch (error) {
     console.error('Error deleting team member:', error);
+    throw error;
+  }
+}
+
+// Project API functions
+
+// Fetch all projects from Spring Boot API
+export async function fetchProjects(): Promise<ProjectEntryDTO[]> {
+  try {
+    const response = await fetch(PROJECTS_API_URL);
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    return await response.json();
+  } catch (error) {
+    console.error('Error fetching projects:', error);
     throw error;
   }
 }
