@@ -1,4 +1,5 @@
 com\example\backend\ActivityController.class
+com\example\backend\TeamMemberRepository.class
 com\example\demo\service\JwtService.class
 com\example\backend\ClientEntry.class
 com\example\demo\controller\RegisterController$RegisterDto.class
@@ -15,6 +16,7 @@ com\example\backend\ActivityEntry.class
 com\example\backend\ClientEntryRepository.class
 com\example\backend\ProjectDTO.class
 com\example\backend\SessionController.class
+com\example\backend\TeamMemberController.class
 com\example\demo\controller\LoginController$LoginDto.class
 com\example\backend\BackendApplication.class
 com\example\backend\ClientEntryDTO.class
@@ -22,6 +24,8 @@ com\example\demo\model\User.class
 com\example\demo\service\UserDetailsServiceImpl.class
 com\example\backend\ActivityEntryRepository.class
 com\example\backend\TaskEntryController.class
+com\example\backend\TeamMember.class
+com\example\backend\TeamMemberDTO.class
 com\example\backend\Session.class
 com\example\demo\config\SecurityConfig.class
 com\example\backend\TaskEntryRepository.class
