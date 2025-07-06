@@ -1,11 +1,12 @@
 "use client"
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { fetchTimeCategories, TimeCategoryDTO } from '@/lib/api'
 import { 
   TrendingUp, 
   TrendingDown, 
@@ -26,6 +27,24 @@ import {
 
 const AdvancedAnalytics = () => {
   const [timeRange, setTimeRange] = useState('week')
+  const [timeCategories, setTimeCategories] = useState<TimeCategoryDTO[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+
+  useEffect(() => {
+    const loadTimeCategories = async () => {
+      try {
+        setIsLoading(true)
+        const categories = await fetchTimeCategories()
+        setTimeCategories(categories)
+      } catch (error) {
+        console.error('Failed to load time categories:', error)
+      } finally {
+        setIsLoading(false)
+      }
+    }
+
+    loadTimeCategories()
+  }, [])
 
   const heatmapData = [
     { date: '2024-01-01', hours: 6.5, productivity: 85, category: 'Development' },
@@ -389,32 +408,38 @@ const AdvancedAnalytics = () => {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              {[
-                { category: 'Development', hours: 18.5, color: 'bg-blue-500', percentage: 45 },
-                { category: 'Design', hours: 8.2, color: 'bg-purple-500', percentage: 20 },
-                { category: 'Meetings', hours: 6.1, color: 'bg-green-500', percentage: 15 },
-                { category: 'Admin', hours: 4.9, color: 'bg-yellow-500', percentage: 12 },
-                { category: 'Learning', hours: 3.3, color: 'bg-pink-500', percentage: 8 }
-              ].map((item, index) => (
-                <div key={index} className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50">
-                  <div className={`w-3 h-3 rounded-full ${item.color}`}></div>
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-sm font-medium text-gray-900">{item.category}</span>
-                      <span className="text-sm text-gray-600">{item.hours}h</span>
-                    </div>
-                    <div className="w-full bg-gray-200 rounded-full h-1.5">
-                      <div 
-                        className={`h-1.5 rounded-full ${item.color}`}
-                        style={{ width: `${item.percentage}%` }}
-                      ></div>
-                    </div>
-                  </div>
-                  <span className="text-xs text-gray-500">{item.percentage}%</span>
+              {isLoading ? (
+                <div className="flex items-center justify-center py-8">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                  <span className="ml-2 text-sm text-gray-600">Loading time categories...</span>
                 </div>
-              ))}
+              ) : timeCategories.length > 0 ? (
+                timeCategories.map((item, index) => (
+                  <div key={index} className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50">
+                    <div className={`w-3 h-3 rounded-full ${item.color}`}></div>
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-sm font-medium text-gray-900">{item.category}</span>
+                        <span className="text-sm text-gray-600">{item.hours}h</span>
+                      </div>
+                      <div className="w-full bg-gray-200 rounded-full h-1.5">
+                        <div 
+                          className={`h-1.5 rounded-full ${item.color}`}
+                          style={{ width: `${item.percentage}%` }}
+                        ></div>
+                      </div>
+                    </div>
+                    <span className="text-xs text-gray-500">{item.percentage}%</span>
+                  </div>
+                ))
+              ) : (
+                <div className="text-center py-8 text-gray-500">
+                  <PieChart className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                  <p className="text-sm">No time categories available</p>
+                </div>
+              )}
 
-              <Button variant="outline" className="w-full mt-4 gap-2">
+              <Button variant="outline" className="w-full mt-4 gap-2" disabled={isLoading}>
                 <BarChart3 className="h-4 w-4" />
                 View Detailed Report
               </Button>
