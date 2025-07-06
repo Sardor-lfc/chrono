@@ -37,9 +37,9 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, teamMembers }) => {
               const member = teamMembers.find(m => m.id === memberId)
               return member ? (
                 <Avatar key={memberId} className="h-6 w-6 border-2 border-white">
-                  <AvatarImage src={member.avatar} alt={member.name} />
+                  <AvatarImage src={member.avatar} alt={member.name || member.firstName} />
                   <AvatarFallback className="text-xs">
-                    {member.name.split(' ').map(n => n[0]).join('')}
+                    {(member.name || member.firstName).split(' ').map(n => n[0]).join('')}
                   </AvatarFallback>
                 </Avatar>
               ) : null
