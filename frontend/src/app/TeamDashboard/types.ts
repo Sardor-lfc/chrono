@@ -1,4 +1,5 @@
 export interface TeamMember {
+  name: string | undefined
   id: string | number
   firstName: string
   email: string

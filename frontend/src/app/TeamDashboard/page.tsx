@@ -17,6 +17,7 @@ const TeamDashboard = () => {
   // Convert API DTO to UI type
   const convertDTOToTeamMember = (dto: TeamMemberDTO): TeamMember => ({
     id: dto.id || 0,
+    name: dto.firstName, // Use firstName as the name since DTO doesn't have a separate name field
     firstName: dto.firstName,
     email: dto.email,
     teamOfWork: dto.teamOfWork,

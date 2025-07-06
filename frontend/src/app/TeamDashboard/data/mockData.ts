@@ -4,6 +4,10 @@ export const teamMembers: TeamMember[] = [
   {
     id: '1',
     name: 'Sarah Chen',
+    firstName: 'Sarah',
+    email: 'sarah.chen@company.com',
+    teamOfWork: 'design',
+    dateAdded: '2024-01-15',
     avatar: '/api/placeholder/32/32',
     status: 'active',
     currentTask: 'UI Design for Dashboard',
@@ -13,6 +17,10 @@ export const teamMembers: TeamMember[] = [
   {
     id: '2',
     name: 'Marcus Rodriguez',
+    firstName: 'Marcus',
+    email: 'marcus.rodriguez@company.com',
+    teamOfWork: 'backend',
+    dateAdded: '2024-01-10',
     avatar: '/api/placeholder/32/32',
     status: 'break',
     currentTask: 'API Integration',
@@ -22,6 +30,10 @@ export const teamMembers: TeamMember[] = [
   {
     id: '3',
     name: 'Emily Watson',
+    firstName: 'Emily',
+    email: 'emily.watson@company.com',
+    teamOfWork: 'backend',
+    dateAdded: '2024-01-20',
     avatar: '/api/placeholder/32/32',
     status: 'active',
     currentTask: 'Database Optimization',
@@ -31,6 +43,10 @@ export const teamMembers: TeamMember[] = [
   {
     id: '4',
     name: 'David Kim',
+    firstName: 'David',
+    email: 'david.kim@company.com',
+    teamOfWork: 'frontend',
+    dateAdded: '2024-01-05',
     avatar: '/api/placeholder/32/32',
     status: 'offline',
     currentTask: 'Code Review',
