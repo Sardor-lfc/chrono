@@ -1,40 +1,40 @@
 import { useState, useEffect } from 'react'
-import { Project } from '@/types/Client'
+import { Project } from '../types'
+import { ProjectEntry } from '@/types/ProjectEntry'
+import { fetchProjects } from '@/lib/api/projects/projectsApi'
+import { mapProjectEntriesToProjects } from '../utils/projectMapper'
 
 export const useProjects = () => {
   const [projects, setProjects] = useState<Project[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
-  const fetchProjects = async () => {
+  const fetchProjectsData = async () => {
     try {
       setLoading(true)
-      const response = await fetch('http://localhost:8080/api/projects')
+      setError(null)
       
-      if (response.ok) {
-        const projectsData = await response.json()
-        const transformedProjects: Project[] = projectsData.map((project: any) => ({
-          id: project.id.toString(),
-          name: project.name,
-          description: project.description || '',
-          status: project.status || 'active'
-        }))
-        
-        setProjects(transformedProjects)
-      }
+      const projectEntries: ProjectEntry[] = await fetchProjects()
+      const transformedProjects: Project[] = mapProjectEntriesToProjects(projectEntries)
+      
+      setProjects(transformedProjects)
     } catch (error) {
       console.error('Error fetching projects:', error)
+      setError(error instanceof Error ? error.message : 'Failed to fetch projects')
     } finally {
       setLoading(false)
     }
   }
 
   useEffect(() => {
-    fetchProjects()
+    fetchProjectsData()
   }, [])
 
   return {
     projects,
     loading,
-    fetchProjects
+    error,
+    fetchProjects: fetchProjectsData,
+    refreshProjects: fetchProjectsData
   }
 } 
