@@ -51,7 +51,7 @@ const bottomSidebarItems = [
   { icon: Trophy, label: "Gamification", href: "/Gamification" },
   { icon: Settings2, label: "Personalization", href: "/Personalization" },
   { icon: UserCircle, label: "Personal Dashboard", href: "/PersonalizedDashboard" },
-  { icon: Bot, label: "Smart Automation", href: "/SmartAutomation" },
+   
 
   { icon: Settings, label: "Setting", href: "/Setting" },
 ]
