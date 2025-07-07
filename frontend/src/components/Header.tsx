@@ -63,7 +63,8 @@ export default function Header() {
           </SheetContent>
         </Sheet>
         <Link href="/Home" className="flex items-center gap-2">
-          <span className="text-xl font-bold">Dashboard</span>
+           
+          <span className="text-xl font-bold">Chrono</span>
         </Link>
       </div>
 

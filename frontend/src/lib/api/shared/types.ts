@@ -24,12 +24,12 @@ export interface TeamMemberDTO {
   firstName: string;
   email: string;
   teamOfWork: string;
-  dateAdded?: string;
+  dateAdded?: string; // ISO date string
   status?: string;
   currentTask?: string;
   hoursToday?: number;
   workload?: number;
-  lastSeen?: string;
+  lastSeen?: string; // ISO date string
   avatar?: string;
 }
 
@@ -71,4 +71,47 @@ export interface TimeCategoryDTO {
 // AUTHENTICATION TYPES
 export interface SessionWithToken {
   accessToken?: string;
+}
+
+// =================================
+// SHARED TYPE DEFINITIONS
+// =================================
+// This file contains TypeScript interfaces that match the backend DTOs
+
+export interface ProjectDTO {
+  id?: number;
+  name: string;
+  description?: string;
+  startDate?: string; // ISO date string
+  endDate?: string; // ISO date string
+  status?: string;
+  priority?: string;
+  budget?: number;
+  clientName?: string;
+  teamMembers?: TeamMemberDTO[];
+}
+
+export interface TaskDTO {
+  id?: number;
+  title: string;
+  description?: string;
+  status?: string;
+  priority?: string;
+  assignedTo?: string;
+  projectId?: number;
+  dueDate?: string; // ISO date string
+  estimatedHours?: number;
+  actualHours?: number;
+  tags?: string[];
+}
+
+export interface ClientDTO {
+  id?: number;
+  name: string;
+  email?: string;
+  phone?: string;
+  company?: string;
+  address?: string;
+  status?: string;
+  projects?: ProjectDTO[];
 } 
