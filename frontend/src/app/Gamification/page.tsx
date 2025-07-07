@@ -38,6 +38,7 @@ import {
   Eye,
   EyeOff
 } from 'lucide-react'
+import { useTeamData } from './hooks/useTeamData'
 
 interface Achievement {
   id: string
@@ -66,21 +67,11 @@ interface Challenge {
   participants: number
 }
 
-interface TeamMember {
-  id: string
-  name: string
-  avatar: string
-  score: number
-  rank: number
-  badges: string[]
-  streak: number
-  weeklyHours: number
-  trend: 'up' | 'down' | 'stable'
-}
-
 const GamificationPage = () => {
   const [activeTab, setActiveTab] = useState('overview')
   const [leaderboardVisible, setLeaderboardVisible] = useState(true)
+  
+  const { teamMembers, loading: teamLoading, error: teamError } = useTeamData()
 
   const userStats = {
     totalPoints: 2847,
@@ -210,63 +201,7 @@ const GamificationPage = () => {
     }
   ]
 
-  const teamMembers: TeamMember[] = [
-    {
-      id: '1',
-      name: 'Sarah Chen',
-      avatar: '/api/placeholder/40/40',
-      score: 3240,
-      rank: 1,
-      badges: ['focus-master', 'early-bird', 'team-player'],
-      streak: 22,
-      weeklyHours: 42,
-      trend: 'up'
-    },
-    {
-      id: '2',
-      name: 'Marcus Rodriguez',
-      avatar: '/api/placeholder/40/40',
-      score: 2980,
-      rank: 2,
-      badges: ['speed-demon', 'milestone-crusher'],
-      streak: 18,
-      weeklyHours: 38,
-      trend: 'up'
-    },
-    {
-      id: '3',
-      name: 'You',
-      avatar: '/api/placeholder/40/40',
-      score: 2847,
-      rank: 3,
-      badges: ['early-bird', 'focus-master'],
-      streak: 15,
-      weeklyHours: 35,
-      trend: 'stable'
-    },
-    {
-      id: '4',
-      name: 'Emily Watson',
-      avatar: '/api/placeholder/40/40',
-      score: 2650,
-      rank: 4,
-      badges: ['team-player', 'consistent-performer'],
-      streak: 12,
-      weeklyHours: 40,
-      trend: 'down'
-    },
-    {
-      id: '5',
-      name: 'David Kim',
-      avatar: '/api/placeholder/40/40',
-      score: 2420,
-      rank: 5,
-      badges: ['night-owl', 'problem-solver'],
-      streak: 8,
-      weeklyHours: 32,
-      trend: 'up'
-    }
-  ]
+
 
   const getRarityColor = (rarity: string) => {
     switch (rarity) {
@@ -714,63 +649,76 @@ const GamificationPage = () => {
 
             {leaderboardVisible && (
               <div className="space-y-4">
-                {teamMembers.map((member, index) => (
-                  <Card key={member.id} className={`shadow-lg border-0 hover:shadow-xl transition-shadow ${
-                    member.name === 'You' ? 'ring-2 ring-purple-500 bg-purple-50' : ''
-                  }`}>
-                    <CardContent className="p-6">
-                      <div className="flex items-center gap-4">
-                        {/* Rank */}
-                        <div className="flex items-center justify-center w-12 h-12">
-                          {member.rank === 1 && <Crown className="h-8 w-8 text-yellow-500" />}
-                          {member.rank === 2 && <Medal className="h-8 w-8 text-gray-400" />}
-                          {member.rank === 3 && <Medal className="h-8 w-8 text-amber-600" />}
-                          {member.rank > 3 && (
-                            <div className="text-2xl font-bold text-gray-400">#{member.rank}</div>
-                          )}
-                        </div>
+                {teamLoading ? (
+                  <div className="flex items-center justify-center py-8">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+                    <span className="ml-2 text-gray-600">Loading team data...</span>
+                  </div>
+                ) : teamError ? (
+                  <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+                    <h3 className="text-lg font-medium text-red-800 mb-2">Error Loading Team Data</h3>
+                    <p className="text-red-600">{teamError}</p>
+                  </div>
+                ) : teamMembers.length === 0 ? (
+                  <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                    <h3 className="text-lg font-medium text-yellow-800 mb-2">No Team Members Found</h3>
+                    <p className="text-yellow-600">No team members are currently available in the system.</p>
+                  </div>
+                ) : (
+                  teamMembers.map((member, index) => (
+                    <Card key={member.id} className={`shadow-lg border-0 hover:shadow-xl transition-shadow ${
+                      member.name === 'You' ? 'ring-2 ring-purple-500 bg-purple-50' : ''
+                    }`}>
+                      <CardContent className="p-6">
+                        <div className="flex items-center gap-4">
+                          <div className="flex items-center justify-center w-12 h-12">
+                            {member.rank === 1 && <Crown className="h-8 w-8 text-yellow-500" />}
+                            {member.rank === 2 && <Medal className="h-8 w-8 text-gray-400" />}
+                            {member.rank === 3 && <Medal className="h-8 w-8 text-amber-600" />}
+                            {member.rank > 3 && (
+                              <div className="text-2xl font-bold text-gray-400">#{member.rank}</div>
+                            )}
+                          </div>
 
-                        {/* Avatar & Name */}
-                        <div className="flex items-center gap-3 flex-1">
-                          <Avatar className="h-12 w-12">
-                            <AvatarImage src={member.avatar} alt={member.name} />
-                            <AvatarFallback>{member.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
-                          </Avatar>
-                          <div>
-                            <h3 className="font-semibold text-lg">{member.name}</h3>
-                            <div className="flex items-center gap-2">
-                              <Badge variant="outline" className="gap-1">
-                                <Flame className="h-3 w-3" />
-                                {member.streak} day streak
-                              </Badge>
-                              {getTrendIcon(member.trend)}
+                          <div className="flex items-center gap-3 flex-1">
+                            <Avatar className="h-12 w-12">
+                              <AvatarImage src={member.avatar} alt={member.name} />
+                              <AvatarFallback>{member.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+                            </Avatar>
+                            <div>
+                              <h3 className="font-semibold text-lg">{member.name}</h3>
+                              <div className="flex items-center gap-2">
+                                <Badge variant="outline" className="gap-1">
+                                  <Flame className="h-3 w-3" />
+                                  {member.streak} day streak
+                                </Badge>
+                                {getTrendIcon(member.trend)}
+                              </div>
                             </div>
                           </div>
-                        </div>
 
-                        {/* Stats */}
-                        <div className="text-right">
-                          <div className="text-2xl font-bold text-purple-600">{member.score}</div>
-                          <div className="text-sm text-gray-600">{member.weeklyHours}h this week</div>
-                        </div>
+                          <div className="text-right">
+                            <div className="text-2xl font-bold text-purple-600">{member.score}</div>
+                            <div className="text-sm text-gray-600">{member.weeklyHours}h this week</div>
+                          </div>
 
-                        {/* Badges */}
-                        <div className="flex gap-1">
-                          {member.badges.slice(0, 3).map((badge, i) => (
-                            <div key={i} className="h-8 w-8 bg-yellow-100 rounded-full flex items-center justify-center">
-                              <Star className="h-4 w-4 text-yellow-600" />
-                            </div>
-                          ))}
-                          {member.badges.length > 3 && (
-                            <div className="h-8 w-8 bg-gray-100 rounded-full flex items-center justify-center text-xs font-medium">
-                              +{member.badges.length - 3}
-                            </div>
-                          )}
+                          <div className="flex gap-1">
+                            {member.badges.slice(0, 3).map((badge, i) => (
+                              <div key={i} className="h-8 w-8 bg-yellow-100 rounded-full flex items-center justify-center">
+                                <Star className="h-4 w-4 text-yellow-600" />
+                              </div>
+                            ))}
+                            {member.badges.length > 3 && (
+                              <div className="h-8 w-8 bg-gray-100 rounded-full flex items-center justify-center text-xs font-medium">
+                                +{member.badges.length - 3}
+                              </div>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
+                      </CardContent>
+                    </Card>
+                  ))
+                )}
               </div>
             )}
 
