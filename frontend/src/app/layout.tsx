@@ -53,7 +53,7 @@ const bottomSidebarItems = [
   { icon: UserCircle, label: "Personal Dashboard", href: "/PersonalizedDashboard" },
    
 
-  { icon: Settings, label: "Setting", href: "/Setting" },
+  { icon: Settings, label: "Settings", href: "/Settings" },
 ]
 
 function Sidebar() {
