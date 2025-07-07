@@ -1,0 +1,103 @@
+import React from 'react'
+import { Card, CardContent, CardHeader } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Progress } from '@/components/ui/progress'
+import { CheckCircle } from 'lucide-react'
+
+interface Achievement {
+  id: string
+  title: string
+  description: string
+  icon: React.ReactNode
+  rarity: 'common' | 'rare' | 'epic' | 'legendary'
+  progress: number
+  maxProgress: number
+  unlocked: boolean
+  unlockedDate?: string
+  points: number
+}
+
+interface AchievementGalleryProps {
+  achievements: Achievement[]
+}
+
+const AchievementGallery: React.FC<AchievementGalleryProps> = ({ achievements }) => {
+  const getRarityColor = (rarity: string) => {
+    switch (rarity) {
+      case 'common': return 'border-gray-300 bg-gray-50 text-gray-700'
+      case 'rare': return 'border-blue-300 bg-blue-50 text-blue-700'
+      case 'epic': return 'border-purple-300 bg-purple-50 text-purple-700'
+      case 'legendary': return 'border-yellow-300 bg-yellow-50 text-yellow-700'
+      default: return 'border-gray-300 bg-gray-50 text-gray-700'
+    }
+  }
+
+  const unlockedCount = achievements.filter(a => a.unlocked).length
+  const inProgressCount = achievements.filter(a => !a.unlocked).length
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-2xl font-bold">Achievement Gallery</h2>
+        <div className="flex gap-2">
+          <Badge variant="outline">{unlockedCount} Unlocked</Badge>
+          <Badge variant="outline">{inProgressCount} In Progress</Badge>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {achievements.map((achievement) => (
+          <Card key={achievement.id} className={`shadow-lg border-2 hover:shadow-xl transition-all ${
+            achievement.unlocked ? getRarityColor(achievement.rarity) : 'border-gray-200 bg-gray-50'
+          } ${achievement.unlocked ? 'hover:scale-105' : 'opacity-75'}`}>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <div className={`h-14 w-14 rounded-xl flex items-center justify-center ${
+                  achievement.unlocked ? 'bg-white shadow-sm' : 'bg-gray-200'
+                }`}>
+                  {achievement.unlocked ? achievement.icon : <div className="opacity-50">{achievement.icon}</div>}
+                </div>
+                <div className="text-right">
+                  <Badge className={`${getRarityColor(achievement.rarity)} border`}>
+                    {achievement.rarity}
+                  </Badge>
+                  {achievement.unlocked && (
+                    <div className="text-sm font-bold text-green-600 mt-1">
+                      +{achievement.points} XP
+                    </div>
+                  )}
+                </div>
+              </div>
+            </CardHeader>
+            
+            <CardContent className="space-y-4">
+              <div>
+                <h3 className="font-bold text-lg text-gray-900">{achievement.title}</h3>
+                <p className="text-sm text-gray-600">{achievement.description}</p>
+              </div>
+
+              {!achievement.unlocked && (
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span>Progress</span>
+                    <span>{achievement.progress}/{achievement.maxProgress}</span>
+                  </div>
+                  <Progress value={(achievement.progress / achievement.maxProgress) * 100} className="h-2" />
+                </div>
+              )}
+
+              {achievement.unlocked && achievement.unlockedDate && (
+                <div className="flex items-center gap-2 text-sm text-gray-600">
+                  <CheckCircle className="h-4 w-4 text-green-500" />
+                  Unlocked on {achievement.unlockedDate}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export default AchievementGallery 
