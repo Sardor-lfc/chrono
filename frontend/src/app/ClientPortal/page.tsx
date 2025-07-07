@@ -11,7 +11,6 @@ import {
   Archive 
 } from 'lucide-react'
 
-// Import components
 import PortalHeader from './components/PortalHeader'
 import ProjectsTab from './components/ProjectsTab'
 import TimesheetsTab from './components/TimesheetsTab'
@@ -25,14 +24,15 @@ import EditClientForm from './components/EditClientForm'
 import ConfirmationDialog from './components/ConfirmationDialog'
 import SuccessModal from '@/components/calendar/SuccessModal'
 
-// Import hook and data
 import { useClientPortal } from './hooks/useClientPortal'
-import { projects, timesheets, invoices } from './data/mockData'
+import { timesheets, invoices } from './data/mockData'
 import { TabType } from './types'
+import { useProjects } from './hooks/useProjects'
 
 const ClientPortalPage = () => {
+  const { projects, loading: projectsLoading, error: projectsError } = useProjects()
+  
   const {
-    // State
     activeTab,
     setActiveTab,
     showCommentSystem,
@@ -52,8 +52,6 @@ const ClientPortalPage = () => {
     showEditDialog,
     editFormData,
     setEditFormData,
-    
-    // Handlers
     handleAddClient,
     handleUpdateClient,
     handleDeleteClient,
@@ -63,21 +61,16 @@ const ClientPortalPage = () => {
     handleCloseCommentSystem,
     handleOpenMessages,
     handleCloseMessages,
-    
-    // Helper functions
     getTeamNameHelper,
     getProjectNamesHelper,
     formatDateHelper,
     getStatusBadgeVariantHelper,
-    
-    // Modal functions
     hideSuccess,
     hideConfirm,
     openEditDialog,
     closeEditDialog
   } = useClientPortal()
 
-  // Type-safe wrapper for tab change
   const handleTabChange = (value: string) => {
     setActiveTab(value as TabType)
   }
@@ -116,10 +109,22 @@ const ClientPortalPage = () => {
           </TabsList>
 
           <TabsContent value="projects">
-            <ProjectsTab 
-              projects={projects} 
-              onOpenCommentSystem={handleOpenCommentSystem}
-            />
+            {projectsLoading ? (
+              <div className="flex items-center justify-center py-8">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+                <span className="ml-2 text-gray-600">Loading projects...</span>
+              </div>
+            ) : projectsError ? (
+              <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+                <h3 className="text-lg font-medium text-red-800 mb-2">Error Loading Projects</h3>
+                <p className="text-red-600">{projectsError}</p>
+              </div>
+            ) : (
+              <ProjectsTab 
+                projects={projects} 
+                onOpenCommentSystem={handleOpenCommentSystem}
+              />
+            )}
           </TabsContent>
 
           <TabsContent value="timesheets">
@@ -130,7 +135,19 @@ const ClientPortalPage = () => {
           </TabsContent>
 
           <TabsContent value="milestones">
-            <MilestonesTab projects={projects} />
+            {projectsLoading ? (
+              <div className="flex items-center justify-center py-8">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+                <span className="ml-2 text-gray-600">Loading milestones...</span>
+              </div>
+            ) : projectsError ? (
+              <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+                <h3 className="text-lg font-medium text-red-800 mb-2">Error Loading Milestones</h3>
+                <p className="text-red-600">{projectsError}</p>
+              </div>
+            ) : (
+              <MilestonesTab projects={projects} />
+            )}
           </TabsContent>
 
           <TabsContent value="invoices">
@@ -178,7 +195,6 @@ const ClientPortalPage = () => {
           </TabsContent>
         </Tabs>
 
-        {/* Edit Client Dialog */}
         <EditClientForm
           isOpen={showEditDialog}
           onClose={closeEditDialog}
@@ -190,7 +206,6 @@ const ClientPortalPage = () => {
           onProjectSelect={handleProjectSelectWrapper}
         />
 
-        {/* Success Modal */}
         <SuccessModal
           isOpen={successModal.isOpen}
           onClose={hideSuccess}
@@ -198,7 +213,6 @@ const ClientPortalPage = () => {
           data={successModal.data}
         />
 
-        {/* Confirmation Dialog */}
         <ConfirmationDialog
           isOpen={confirmDialog.isOpen}
           onClose={hideConfirm}
@@ -209,14 +223,12 @@ const ClientPortalPage = () => {
         />
       </div>
 
-      {/* Comment System Modal */}
       <CommentSystemModal
         isOpen={showCommentSystem}
         onClose={handleCloseCommentSystem}
         commentContext={commentContext}
       />
 
-      {/* Messages Modal */}
       <MessagesModal
         isOpen={showMessagesModal}
         onClose={handleCloseMessages}
