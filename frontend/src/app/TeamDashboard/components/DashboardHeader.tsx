@@ -27,22 +27,7 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({ selectedView, onViewC
             <Activity className="h-4 w-4" />
             Overview
           </Button>
-          <Button 
-            variant={selectedView === 'workload' ? 'default' : 'outline'}
-            onClick={() => onViewChange('workload')}
-            className="gap-2"
-          >
-            <BarChart3 className="h-4 w-4" />
-            Workload
-          </Button>
-          <Button 
-            variant={selectedView === 'activity' ? 'default' : 'outline'}
-            onClick={() => onViewChange('activity')}
-            className="gap-2"
-          >
-            <TrendingUp className="h-4 w-4" />
-            Activity
-          </Button>
+       
         </div>
       </div>
     </div>
