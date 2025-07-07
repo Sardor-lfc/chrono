@@ -58,46 +58,7 @@ const ProfitabilityAnalysis: React.FC<ProfitabilityAnalysisProps> = ({
       
       <CardContent>
         <div className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="bg-gradient-to-r from-green-50 to-emerald-50 p-4 rounded-xl border">
-              <div className="flex items-center gap-2 mb-2">
-                <TrendingUp className="h-5 w-5 text-green-600" />
-                <span className="font-semibold text-green-800">Total Revenue</span>
-              </div>
-              <p className="text-2xl font-bold text-green-600">
-                {formatters.currency(overallMetrics.totalRevenue)}
-              </p>
-              <p className="text-sm text-green-600">
-                Planned income from {totalProjects} projects
-              </p>
-            </div>
-            
-            <div className="bg-gradient-to-r from-blue-50 to-cyan-50 p-4 rounded-xl border">
-              <div className="flex items-center gap-2 mb-2">
-                <BarChart3 className="h-5 w-5 text-blue-600" />
-                <span className="font-semibold text-blue-800">Total Costs</span>
-              </div>
-              <p className="text-2xl font-bold text-blue-600">
-                {formatters.currency(overallMetrics.totalCost)}
-              </p>
-              <p className="text-sm text-blue-600">
-                Money spent on work hours
-              </p>
-            </div>
-            
-            <div className="bg-gradient-to-r from-purple-50 to-pink-50 p-4 rounded-xl border">
-              <div className="flex items-center gap-2 mb-2">
-                <Target className="h-5 w-5 text-purple-600" />
-                <span className="font-semibold text-purple-800">Net Profit</span>
-              </div>
-              <p className="text-2xl font-bold text-purple-600">
-                {formatters.currency(overallMetrics.totalProfit)}
-              </p>
-              <p className="text-sm text-purple-600">
-                {overallMetrics.overallMargin.toFixed(1)}% profit margin
-              </p>
-            </div>
-          </div>
+          
 
           <div className="space-y-3">
             <h4 className="font-semibold text-gray-900 flex items-center gap-2">
