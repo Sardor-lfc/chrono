@@ -4,6 +4,7 @@ import { Inter } from 'next/font/google';
 import "./globals.css";
 import Header from "@/components/Header"
 import Link from "next/link"
+import { usePathname } from 'next/navigation'
 import { 
   Home, 
   Clock,
@@ -41,7 +42,7 @@ const mainSidebarItems = [
   { icon: CheckSquare, label: "Tasks", href: "/Tasks" },
   { icon: Users, label: "Team", href: "/TeamDashboard" },
   { icon: BarChart3, label: "Analytics", href: "/AdvancedAnalytics" },
-  { icon: Brain, label: "AI Insights", href: "/AIInsights" },
+ 
   { icon: MicVocal, label: "Voice Entry", href: "/VoiceTimeEntry" },
 ]
 
@@ -51,8 +52,69 @@ const bottomSidebarItems = [
   { icon: Settings2, label: "Personalization", href: "/Personalization" },
   { icon: UserCircle, label: "Personal Dashboard", href: "/PersonalizedDashboard" },
   { icon: Bot, label: "Smart Automation", href: "/SmartAutomation" },
+
   { icon: Settings, label: "Setting", href: "/Setting" },
 ]
+
+function Sidebar() {
+  const pathname = usePathname();
+
+  return (
+    <aside className="hidden sm:flex flex-col fixed left-0 top-16 gap-2 p-3 border-r bg-white h-[calc(100vh-4rem)] w-[60px] hover:w-[200px] transition-all duration-300 z-10 group">
+      <TooltipProvider>
+        <div className="flex flex-col h-full">
+          <div className="flex flex-col gap-2">
+            {mainSidebarItems.map((item) => {
+              const isActive = pathname === item.href;
+              return (
+                <div key={item.href} className="relative">
+                  <Link
+                    href={item.href}
+                    className={cn(
+                      "flex items-center rounded-md p-2 transition-colors w-full h-10",
+                      isActive 
+                        ? "bg-blue-600 text-white shadow-sm" 
+                        : "text-gray-500 hover:text-gray-900 hover:bg-gray-100"
+                    )}
+                    style={isActive ? { borderRadius: '6px' } : {}}
+                  >
+                    <item.icon className="h-5 w-5 flex-shrink-0" />
+                    <span className="ml-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">
+                      {item.label}
+                    </span>
+                  </Link>
+                </div>
+              );
+            })}
+            
+            {bottomSidebarItems.map((item) => {
+              const isActive = pathname === item.href;
+              return (
+                <div key={item.href} className="relative">
+                  <Link
+                    href={item.href}
+                    className={cn(
+                      "flex items-center rounded-md p-2 transition-colors w-full h-10",
+                      isActive 
+                        ? "bg-blue-600 text-white shadow-sm" 
+                        : "text-gray-500 hover:text-gray-900 hover:bg-gray-100"
+                    )}
+                    style={isActive ? { borderRadius: '6px' } : {}}
+                  >
+                    <item.icon className="h-5 w-5 flex-shrink-0" />
+                    <span className="ml-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">
+                      {item.label}
+                    </span>
+                  </Link>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </TooltipProvider>
+    </aside>
+  );
+}
 
 export default function RootLayout({
   children,
@@ -71,53 +133,7 @@ export default function RootLayout({
             <Header />
 
             <div className="flex">
-              {/* Sidebar - Icon-only version with proper spacing - Visible on 13" laptops */}
-              <aside className="hidden sm:flex flex-col fixed left-0 top-16 gap-2 p-3 border-r bg-white h-[calc(100vh-4rem)] w-[60px] transition-none z-10">
-                <TooltipProvider>
-                  <div className="flex flex-col h-full">
-                    <div className="flex flex-col gap-2">
-                      {mainSidebarItems.map((item) => (
-                        <Tooltip key={item.href}>
-                          <TooltipTrigger asChild>
-                            <Link
-                              href={item.href}
-                              className={cn(
-                                "flex items-center justify-center rounded-lg p-2 text-gray-500 transition-colors hover:text-gray-900 hover:bg-gray-100 w-full h-10",
-                                "group"
-                              )}
-                            >
-                              <item.icon className="h-5 w-5 flex-shrink-0" />
-                            </Link>
-                          </TooltipTrigger>
-                          <TooltipContent side="right" className="ml-2">
-                            {item.label}
-                          </TooltipContent>
-                        </Tooltip>
-                      ))}
-                      
-                      {/* Bottom items without gap */}
-                      {bottomSidebarItems.map((item) => (
-                        <Tooltip key={item.href}>
-                          <TooltipTrigger asChild>
-                            <Link
-                              href={item.href}
-                              className={cn(
-                                "flex items-center justify-center rounded-lg p-2 text-gray-500 transition-colors hover:text-gray-900 hover:bg-gray-100 w-full h-10",
-                                "group"
-                              )}
-                            >
-                              <item.icon className="h-5 w-5 flex-shrink-0" />
-                            </Link>
-                          </TooltipTrigger>
-                          <TooltipContent side="right" className="ml-2">
-                            {item.label}
-                          </TooltipContent>
-                        </Tooltip>
-                      ))}
-                    </div>
-                  </div>
-                </TooltipProvider>
-              </aside>
+              <Sidebar />
 
               {/* Main Content - Responsive margin for different screen sizes */}
               <main className="flex-1 p-6 sm:ml-[60px] ml-0">
