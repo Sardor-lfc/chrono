@@ -24,7 +24,6 @@ const VoiceTimeEntryPage = () => {
   const [savedTranscriptions, setSavedTranscriptions] = useState<any[]>([]);
   const [deletingItems, setDeletingItems] = useState<Set<string>>(new Set());
   const [loadingSaved, setLoadingSaved] = useState(false);
-  const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
   const [deleteDialog, setDeleteDialog] = useState<{
     open: boolean
     transcription?: any
@@ -86,7 +85,6 @@ const VoiceTimeEntryPage = () => {
 
   // Delete transcription function with confirmation dialog
   const deleteTranscription = async (filename: string) => {
-    // Add to deleting items for loading state
     setDeletingItems(prev => new Set([...prev, filename]));
 
     try {
@@ -95,7 +93,6 @@ const VoiceTimeEntryPage = () => {
       });
       
       if (response.ok) {
-        // Remove from local state immediately for better UX
         setSavedTranscriptions(prev => 
           prev.filter(t => t.filename !== filename)
         );
@@ -108,7 +105,6 @@ const VoiceTimeEntryPage = () => {
       console.error("Failed to delete transcription:", err);
       setError("Failed to delete transcription");
     } finally {
-      // Remove from deleting items
       setDeletingItems(prev => {
         const newSet = new Set(prev);
         newSet.delete(filename);
@@ -137,22 +133,17 @@ const VoiceTimeEntryPage = () => {
       };
 
       mediaRecorder.onstop = async () => {
-        // Clean up timer and reset duration
         if (timerRef.current) {
           clearInterval(timerRef.current);
         }
         setRecordingDuration('00:00');
         secondsRef.current = 0;
 
-        // Stop all tracks to free up microphone
         stream.getTracks().forEach(track => track.stop());
 
-        // Create blob from recorded chunks
         const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
-        setAudioBlob(blob);
         audioChunksRef.current = [];
 
-        // Send to backend for transcription
         const formData = new FormData();
         formData.append('file', blob, 'recording.webm');
 
@@ -174,8 +165,6 @@ const VoiceTimeEntryPage = () => {
           
           setCurrentTranscript(data.transcription);
           setError(null);
-          
-          // Refresh saved transcriptions to show the new one
           refreshSavedTranscriptions();
 
         } catch (error) {
@@ -212,18 +201,6 @@ const VoiceTimeEntryPage = () => {
     }
   };
 
-  const handleStartRecording = () => {
-    startRecording();
-  };
-
-  const handleStopRecording = () => {
-    stopRecording();
-  };
-
-  const handleCommandClick = (command: string) => {
-    setCurrentTranscript(command);
-  };
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-purple-50 to-indigo-50 p-6">
       <div className="max-w-6xl mx-auto space-y-8">
@@ -252,30 +229,20 @@ const VoiceTimeEntryPage = () => {
           </div>
         )}
 
-        {/* Recording Duration Display */}
-        {isRecording && (
-          <div className="text-center mb-4">
-            <div className="text-2xl font-mono text-gray-700 mb-2">
-              {recordingDuration}
-            </div>
-            <p className="text-sm text-gray-500">Recording in progress...</p>
-          </div>
-        )}
-
         <VoiceRecordingInterface
           isRecording={isRecording}
           recordingDuration={recordingDuration}
           isProcessing={isProcessing}
           currentTranscript={currentTranscript}
           onToggleRecording={toggleRecording}
-          onStartRecording={handleStartRecording}
-          onStopRecording={handleStopRecording}
+          onStartRecording={startRecording}
+          onStopRecording={stopRecording}
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <QuickCommands
             quickCommands={quickCommands}
-            onCommandClick={handleCommandClick}
+            onCommandClick={setCurrentTranscript}
           />
 
           <VoiceCommandHistory recentCommands={recentCommands} />
@@ -322,7 +289,6 @@ const VoiceTimeEntryPage = () => {
                     <button
                       onClick={() => {
                         navigator.clipboard.writeText(transcription.text);
-                        // You could add a toast notification here
                       }}
                       className="px-3 py-1 text-sm text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-md transition-colors"
                     >
