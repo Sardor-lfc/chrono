@@ -31,14 +31,6 @@ const VoiceTimeEntryPage = () => {
       setIsProcessing(false);
     }, 2000);
   };
-  const [message, setMessage] = useState('');
-
-  useEffect(() => {
-    fetch('http://localhost:8000/api/message')
-      .then((res) => res.json())
-      .then((data) => setMessage(data.message))
-      .catch((err) => console.error('Error fetching message:', err));
-  }, []);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-purple-50 to-indigo-50 p-6">
@@ -67,8 +59,7 @@ const VoiceTimeEntryPage = () => {
         <VoiceAnalytics analytics={voiceAnalytics} />
 
         <VoiceTips />
-        <h1>Frontend (Next.js)</h1>
-        <p>Backend says: {message}</p>
+       
       </div>
     </div>
   );

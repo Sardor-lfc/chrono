@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Zap, Mic } from 'lucide-react'
@@ -9,6 +9,15 @@ interface QuickCommandsProps {
 }
 
 const QuickCommands: React.FC<QuickCommandsProps> = ({ quickCommands, onCommandClick }) => {
+  const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    fetch('http://localhost:8000/api/message')
+      .then((res) => res.json())
+      .then((data) => setMessage(data.message))
+      .catch((err) => console.error('Error fetching message:', err));
+  }, []);
+
   return (
     <Card className="shadow-xl border-0 bg-white/80 backdrop-blur-sm">
       <CardHeader>
@@ -21,6 +30,14 @@ const QuickCommands: React.FC<QuickCommandsProps> = ({ quickCommands, onCommandC
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
+        {/* Display backend message */}
+        {message && (
+          <div className="mb-4 p-3 bg-blue-50 rounded-lg">
+            <h3 className="font-semibold text-blue-900">Backend Status:</h3>
+            <p className="text-blue-700">{message}</p>
+          </div>
+        )}
+        
         {quickCommands.map((command, index) => (
           <Button
             key={index}
