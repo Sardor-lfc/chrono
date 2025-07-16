@@ -1,10 +1,6 @@
 'use client';
 
 import React, { useEffect, useState, useRef } from 'react';
-import { recentCommands } from './data/mockVoiceCommands';
-import { quickCommands } from './data/mockQuickCommands';
-import { voiceSettings } from './data/mockVoiceSettings';
-import { voiceAnalytics } from './data/mockVoiceAnalytics';
 import VoiceHeader from './components/VoiceHeader';
 import VoiceRecordingInterface from './components/VoiceRecordingInterface';
 import QuickCommands from './components/QuickCommands';
@@ -13,6 +9,30 @@ import VoiceAnalytics from './components/VoiceAnalytics';
 import VoiceTips from './components/VoiceTips';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+
+// Mock data for components that don't use real data yet
+const quickCommands = [
+  "Log 1 hour on current project",
+  "Start timer for client meeting",
+  "Add 30 minutes to documentation",
+  "Track break time for 15 minutes",
+  "Log 2 hours for code review",
+  "Add travel time 45 minutes"
+];
+
+const voiceSettings = {
+  language: "English (US)",
+  sensitivity: 75,
+  autoSubmit: true,
+  confidenceThreshold: 80
+};
+
+const voiceAnalytics = {
+  commandsThisWeek: 127,
+  averageAccuracy: 94,
+  avgProcessingTime: '2.3s',
+  timeSaved: '18h'
+};
 
 const VoiceTimeEntryPage = () => {
   // Recording state
@@ -245,103 +265,15 @@ const VoiceTimeEntryPage = () => {
             onCommandClick={setCurrentTranscript}
           />
 
-          <VoiceCommandHistory recentCommands={recentCommands} />
+          <VoiceCommandHistory 
+            transcriptions={savedTranscriptions}
+            loadingSaved={loadingSaved}
+            deletingItems={deletingItems}
+            onDeleteTranscription={(transcription) => setDeleteDialog({ open: true, transcription })}
+          />
         </div>
 
         <VoiceAnalytics analytics={voiceAnalytics} />
-
-        {/* Saved Transcriptions Section */}
-        <div className="mb-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6">
-            Saved Transcriptions
-          </h2>
-          
-          {loadingSaved ? (
-            <div className="flex items-center justify-center p-8">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mr-3"></div>
-              <span className="text-gray-600">Loading saved transcriptions...</span>
-            </div>
-          ) : savedTranscriptions.length > 0 ? (
-            <div className="space-y-4">
-              {savedTranscriptions.map((transcription, index) => (
-                <div key={transcription.key} className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
-                  <div className="flex items-start justify-between mb-4">
-                    <div>
-                      <h3 className="font-semibold text-gray-900 mb-1">
-                        Recording {transcription.filename}
-                      </h3>
-                      <p className="text-sm text-gray-500">
-                        {new Date(transcription.timestamp).toLocaleString()}
-                      </p>
-                    </div>
-                    <span className="text-xs text-gray-400 bg-gray-100 px-2 py-1 rounded">
-                      {Math.round(transcription.size / 1024)} KB
-                    </span>
-                  </div>
-                  
-                  <div className="bg-gray-50 rounded-md p-4">
-                    <p className="text-gray-700 whitespace-pre-wrap">
-                      {transcription.text}
-                    </p>
-                  </div>
-                  
-                  <div className="flex items-center justify-end mt-4 space-x-2">
-                    <button
-                      onClick={() => {
-                        navigator.clipboard.writeText(transcription.text);
-                      }}
-                      className="px-3 py-1 text-sm text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-md transition-colors"
-                    >
-                      Copy
-                    </button>
-                    <button
-                      onClick={() => {
-                        const blob = new Blob([transcription.text], { type: 'text/plain' });
-                        const url = URL.createObjectURL(blob);
-                        const a = document.createElement('a');
-                        a.href = url;
-                        a.download = `${transcription.filename}.txt`;
-                        a.click();
-                        URL.revokeObjectURL(url);
-                      }}
-                      className="px-3 py-1 text-sm text-green-600 hover:text-green-800 hover:bg-green-50 rounded-md transition-colors"
-                    >
-                      Download
-                    </button>
-                    <button
-                      onClick={() => {
-                        setDeleteDialog({ open: true, transcription });
-                      }}
-                      disabled={deletingItems.has(transcription.filename)}
-                      className={`px-3 py-1 text-sm rounded-md transition-colors ${
-                        deletingItems.has(transcription.filename)
-                          ? 'text-gray-400 bg-gray-100 cursor-not-allowed'
-                          : 'text-red-600 hover:text-red-800 hover:bg-red-50'
-                      }`}
-                    >
-                      {deletingItems.has(transcription.filename) ? (
-                        <span className="flex items-center">
-                          <svg className="animate-spin h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24">
-                            <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" className="opacity-25"></circle>
-                            <path fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" className="opacity-75"></path>
-                          </svg>
-                          Deleting...
-                        </span>
-                      ) : (
-                        'Delete'
-                      )}
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-8 text-gray-500">
-              <p>No saved transcriptions found.</p>
-              <p className="text-sm mt-2">Record some audio to see transcriptions here.</p>
-            </div>
-          )}
-        </div>
 
         {/* Delete Confirmation Dialog */}
         <Dialog 
