@@ -1,7 +1,13 @@
 import React from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Headphones } from 'lucide-react'
-import { VoiceAnalytics as VoiceAnalyticsType } from '../types'
+
+interface VoiceAnalyticsType {
+  commandsThisWeek: number
+  averageAccuracy: number
+  avgProcessingTime: string
+  timeSaved: string
+}
 
 interface VoiceAnalyticsProps {
   analytics: VoiceAnalyticsType
