@@ -182,10 +182,7 @@ const VoiceRecordingInterface: React.FC<VoiceRecordingInterfaceProps> = ({
                       </Badge>
                       
                       <div className="flex gap-3">
-                        <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 shadow-md">
-                          <Send className="h-3 w-3 mr-1" />
-                          Use Command
-                        </Button>
+                       
                         <Button size="sm" variant="outline" onClick={() => window.location.reload()}>
                           <RotateCcw className="h-3 w-3 mr-1" />
                           New Recording
