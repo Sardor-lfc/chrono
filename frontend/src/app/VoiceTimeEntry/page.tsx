@@ -27,13 +27,6 @@ const voiceSettings = {
   confidenceThreshold: 80
 };
 
-const voiceAnalytics = {
-  commandsThisWeek: 127,
-  averageAccuracy: 94,
-  avgProcessingTime: '2.3s',
-  timeSaved: '18h'
-};
-
 const VoiceTimeEntryPage = () => {
   // Recording state
   const [isRecording, setIsRecording] = useState(false);
@@ -273,7 +266,7 @@ const VoiceTimeEntryPage = () => {
           />
         </div>
 
-        <VoiceAnalytics analytics={voiceAnalytics} />
+        <VoiceAnalytics />
 
         {/* Delete Confirmation Dialog */}
         <Dialog 
