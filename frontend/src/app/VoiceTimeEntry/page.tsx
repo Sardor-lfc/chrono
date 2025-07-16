@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import VoiceHeader from './components/VoiceHeader';
 import VoiceRecordingInterface from './components/VoiceRecordingInterface';
-import QuickCommands from './components/QuickCommands';
+import CommandExamples from './components/CommandExamples';
 import VoiceCommandHistory from './components/VoiceCommandHistory';
 import VoiceAnalytics from './components/VoiceAnalytics';
 import VoiceTips from './components/VoiceTips';
@@ -11,14 +11,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from '@/components/ui/button';
 
 // Mock data for components that don't use real data yet
-const quickCommands = [
-  "Log 1 hour on current project",
-  "Start timer for client meeting",
-  "Add 30 minutes to documentation",
-  "Track break time for 15 minutes",
-  "Log 2 hours for code review",
-  "Add travel time 45 minutes"
-];
 
 const voiceSettings = {
   language: "English (US)",
@@ -253,10 +245,7 @@ const VoiceTimeEntryPage = () => {
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <QuickCommands
-            quickCommands={quickCommands}
-            onCommandClick={setCurrentTranscript}
-          />
+          <CommandExamples />
 
           <VoiceCommandHistory 
             transcriptions={savedTranscriptions}
