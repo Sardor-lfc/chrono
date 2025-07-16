@@ -11,13 +11,6 @@ import { Button } from '@/components/ui/button';
 
 // Mock data for components that don't use real data yet
 
-const voiceSettings = {
-  language: "English (US)",
-  sensitivity: 75,
-  autoSubmit: true,
-  confidenceThreshold: 80
-};
-
 const VoiceTimeEntryPage = () => {
   // Recording state
   const [isRecording, setIsRecording] = useState(false);
@@ -209,7 +202,9 @@ const VoiceTimeEntryPage = () => {
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-purple-50 to-indigo-50 p-6">
       <div className="max-w-6xl mx-auto space-y-8">
         
-        <VoiceHeader voiceSettings={voiceSettings} />
+        <VoiceHeader />
+
+        <VoiceAnalytics />
 
         {/* Error Display */}
         {error && (
@@ -253,8 +248,6 @@ const VoiceTimeEntryPage = () => {
             onDeleteTranscription={(transcription) => setDeleteDialog({ open: true, transcription })}
           />
         </div>
-
-        <VoiceAnalytics />
 
         {/* Delete Confirmation Dialog */}
         <Dialog 
