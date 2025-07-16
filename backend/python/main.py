@@ -43,10 +43,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-@app.get("/api/message")
-def get_message():
-    return {"message": "This Sardor testing basic start of Fast API sending simple data to front end"}
-
 @app.post("/transcribe")
 async def transcribe(file: UploadFile = File(...)):
     session_id = str(uuid.uuid4())
