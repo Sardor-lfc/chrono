@@ -6,7 +6,6 @@ import VoiceRecordingInterface from './components/VoiceRecordingInterface';
 import CommandExamples from './components/CommandExamples';
 import VoiceCommandHistory from './components/VoiceCommandHistory';
 import VoiceAnalytics from './components/VoiceAnalytics';
-import VoiceTips from './components/VoiceTips';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 
@@ -300,8 +299,6 @@ const VoiceTimeEntryPage = () => {
             </DialogFooter>
           </DialogContent>
         </Dialog>
-
-        <VoiceTips />
        
       </div>
     </div>
