@@ -1,0 +1,194 @@
+import React from 'react'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Clock, Users, Building, CheckCircle, Circle, Edit, Trash2 } from 'lucide-react'
+import { Task } from '../types'
+
+interface TaskCardProps {
+  task: Task
+  onStatusChange: (taskId: number, newStatus: 'In Progress' | 'Completed') => void
+  onEdit: (task: Task) => void
+  onDelete: (task: Task) => void
+}
+
+export const TaskCard: React.FC<TaskCardProps> = ({
+  task,
+  onStatusChange,
+  onEdit,
+  onDelete
+}) => {
+  return (
+    <div className="bg-white rounded-lg p-4 border border-gray-200 hover:shadow-md hover:border-gray-300 transition-all duration-200">
+      {/* Desktop Layout */}
+      <div className="hidden md:grid md:grid-cols-12 gap-4 items-center">
+        {/* Task Name */}
+        <div className="col-span-3">
+          <div className="font-semibold text-gray-900">{task.taskName}</div>
+          {task.description && (
+            <div className="text-sm text-gray-500 mt-1 truncate">{task.description}</div>
+          )}
+        </div>
+
+        {/* Project */}
+        <div className="col-span-2">
+          <div className="flex items-center gap-2 text-sm">
+            <Building className="w-4 h-4 text-gray-500" />
+            <span className="text-gray-700">{task.project}</span>
+          </div>
+        </div>
+
+        {/* Team */}
+        <div className="col-span-1">
+          <div className="flex items-center gap-2 text-sm">
+            <Users className="w-4 h-4 text-gray-500" />
+            <span className="text-gray-700">{task.team}</span>
+          </div>
+        </div>
+
+        {/* Hours */}
+        <div className="col-span-2">
+          <div className="flex items-center gap-2 text-sm">
+            <Clock className="w-4 h-4 text-gray-500" />
+            <span className="text-gray-700">
+              {task.hoursToSpend}h / {task.budgetHours}h
+            </span>
+          </div>
+        </div>
+
+        {/* Status */}
+        <div className="col-span-1">
+          <Badge 
+            variant={task.status === 'Completed' ? 'default' : 'secondary'}
+            className={task.status === 'Completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}
+          >
+            {task.status}
+          </Badge>
+        </div>
+
+        {/* Actions */}
+        <div className="col-span-3 flex items-center gap-2">
+          {/* Status Toggle */}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onStatusChange(task.id, task.status === 'Completed' ? 'In Progress' : 'Completed')}
+            className="flex items-center gap-1 px-3"
+          >
+            {task.status === 'Completed' ? (
+              <>
+                <Circle className="w-3 h-3" />
+                <span className="hidden sm:inline">In Progress</span>
+              </>
+            ) : (
+              <>
+                <CheckCircle className="w-3 h-3" />
+                <span className="hidden sm:inline">Complete</span>
+              </>
+            )}
+          </Button>
+
+          {/* Edit Button */}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => onEdit(task)}
+            className="h-8 w-8 p-0 hover:bg-blue-50"
+            title="Edit Task"
+          >
+            <Edit className="w-4 h-4 text-blue-600" />
+          </Button>
+
+          {/* Delete Button */}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => onDelete(task)}
+            className="h-8 w-8 p-0 hover:bg-red-50"
+            title="Delete Task"
+          >
+            <Trash2 className="w-4 h-4 text-red-600" />
+          </Button>
+        </div>
+      </div>
+
+      {/* Mobile Layout */}
+      <div className="md:hidden space-y-3">
+        {/* Task Name and Status */}
+        <div className="flex justify-between items-start">
+          <div className="flex-1">
+            <div className="font-semibold text-gray-900">{task.taskName}</div>
+            {task.description && (
+              <div className="text-sm text-gray-500 mt-1">{task.description}</div>
+            )}
+          </div>
+          <Badge 
+            variant={task.status === 'Completed' ? 'default' : 'secondary'}
+            className={task.status === 'Completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}
+          >
+            {task.status}
+          </Badge>
+        </div>
+
+        {/* Task Details */}
+        <div className="grid grid-cols-2 gap-4 text-sm">
+          <div className="flex items-center gap-2">
+            <Building className="w-4 h-4 text-gray-500" />
+            <span className="text-gray-700">{task.project}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Users className="w-4 h-4 text-gray-500" />
+            <span className="text-gray-700">{task.team}</span>
+          </div>
+          <div className="flex items-center gap-2 col-span-2">
+            <Clock className="w-4 h-4 text-gray-500" />
+            <span className="text-gray-700">
+              {task.hoursToSpend}h planned / {task.budgetHours}h budget
+            </span>
+          </div>
+        </div>
+
+        {/* Mobile Actions */}
+        <div className="flex items-center gap-2 pt-2 border-t border-gray-100">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onStatusChange(task.id, task.status === 'Completed' ? 'In Progress' : 'Completed')}
+            className="flex items-center gap-1 flex-1"
+          >
+            {task.status === 'Completed' ? (
+              <>
+                <Circle className="w-3 h-3" />
+                Mark In Progress
+              </>
+            ) : (
+              <>
+                <CheckCircle className="w-3 h-3" />
+                Mark Complete
+              </>
+            )}
+          </Button>
+
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => onEdit(task)}
+            className="h-8 w-8 p-0 hover:bg-blue-50"
+            title="Edit Task"
+          >
+            <Edit className="w-4 h-4 text-blue-600" />
+          </Button>
+
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => onDelete(task)}
+            className="h-8 w-8 p-0 hover:bg-red-50"
+            title="Delete Task"
+          >
+            <Trash2 className="w-4 h-4 text-red-600" />
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+} 
