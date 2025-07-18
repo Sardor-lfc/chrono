@@ -6,7 +6,7 @@ import { TaskCard } from './TaskCard'
 
 interface TaskListProps {
   tasks: Task[]
-  onStatusChange: (taskId: number, newStatus: 'In Progress' | 'Completed') => void
+  onStatusChange: (taskId: number | string, newStatus: 'In Progress' | 'Completed') => void
   onEdit: (task: Task) => void
   onDelete: (task: Task) => void
   onAddTask: () => void
