@@ -65,6 +65,24 @@ export const TaskFilters: React.FC<TaskFiltersProps> = ({
             </SelectContent>
           </Select>
         </div>
+
+        {/* Source Filter */}
+        <div className="space-y-1">
+          <Label className="text-xs text-gray-600">Source</Label>
+          <Select 
+            value={filters.source} 
+            onValueChange={(value) => onFiltersChange({ source: value })}
+          >
+            <SelectTrigger className="w-40">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="All">All Sources</SelectItem>
+              <SelectItem value="manual">Manual Entry</SelectItem>
+              <SelectItem value="voice">Voice Entry</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {/* Results Count */}
