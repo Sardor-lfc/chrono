@@ -1,12 +1,12 @@
 import React from 'react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Clock, Users, Building, CheckCircle, Circle, Edit, Trash2 } from 'lucide-react'
+import { Clock, Users, Building, CheckCircle, Circle, Edit, Trash2, Mic, Keyboard } from 'lucide-react'
 import { Task } from '../types'
 
 interface TaskCardProps {
   task: Task
-  onStatusChange: (taskId: number, newStatus: 'In Progress' | 'Completed') => void
+  onStatusChange: (taskId: number | string, newStatus: 'In Progress' | 'Completed') => void
   onEdit: (task: Task) => void
   onDelete: (task: Task) => void
 }
@@ -17,15 +17,38 @@ export const TaskCard: React.FC<TaskCardProps> = ({
   onEdit,
   onDelete
 }) => {
+  const formatTimestamp = (timestamp: string) => {
+    const date = new Date(timestamp)
+    return date.toLocaleString()
+  }
+
+  const canEdit = task.source === 'manual'
+
   return (
     <div className="bg-white rounded-lg p-4 border border-gray-200 hover:shadow-md hover:border-gray-300 transition-all duration-200">
       {/* Desktop Layout */}
       <div className="hidden md:grid md:grid-cols-12 gap-4 items-center">
         {/* Task Name */}
         <div className="col-span-3">
-          <div className="font-semibold text-gray-900">{task.taskName}</div>
+          <div className="flex items-center gap-2 mb-1">
+            <div className="font-semibold text-gray-900">{task.taskName}</div>
+            {task.source === 'voice' ? (
+              <span title="Voice Entry">
+                <Mic className="w-4 h-4 text-blue-500" />
+              </span>
+            ) : (
+              <span title="Manual Entry">
+                <Keyboard className="w-4 h-4 text-gray-500" />
+              </span>
+            )}
+          </div>
           {task.description && (
             <div className="text-sm text-gray-500 mt-1 truncate">{task.description}</div>
+          )}
+          {task.timestamp && (
+            <div className="text-xs text-gray-400 mt-1">
+              {formatTimestamp(task.timestamp)}
+            </div>
           )}
         </div>
 
@@ -93,9 +116,10 @@ export const TaskCard: React.FC<TaskCardProps> = ({
             size="sm"
             onClick={() => onEdit(task)}
             className="h-8 w-8 p-0 hover:bg-blue-50"
-            title="Edit Task"
+            title={canEdit ? "Edit Task" : "Cannot edit voice transcription"}
+            disabled={!canEdit}
           >
-            <Edit className="w-4 h-4 text-blue-600" />
+            <Edit className={`w-4 h-4 ${canEdit ? 'text-blue-600' : 'text-gray-400'}`} />
           </Button>
 
           {/* Delete Button */}
@@ -116,9 +140,25 @@ export const TaskCard: React.FC<TaskCardProps> = ({
         {/* Task Name and Status */}
         <div className="flex justify-between items-start">
           <div className="flex-1">
-            <div className="font-semibold text-gray-900">{task.taskName}</div>
+            <div className="flex items-center gap-2 mb-1">
+              <div className="font-semibold text-gray-900">{task.taskName}</div>
+              {task.source === 'voice' ? (
+                <span title="Voice Entry">
+                  <Mic className="w-4 h-4 text-blue-500" />
+                </span>
+              ) : (
+                <span title="Manual Entry">
+                  <Keyboard className="w-4 h-4 text-gray-500" />
+                </span>
+              )}
+            </div>
             {task.description && (
               <div className="text-sm text-gray-500 mt-1">{task.description}</div>
+            )}
+            {task.timestamp && (
+              <div className="text-xs text-gray-400 mt-1">
+                {formatTimestamp(task.timestamp)}
+              </div>
             )}
           </div>
           <Badge 
@@ -173,9 +213,10 @@ export const TaskCard: React.FC<TaskCardProps> = ({
             size="sm"
             onClick={() => onEdit(task)}
             className="h-8 w-8 p-0 hover:bg-blue-50"
-            title="Edit Task"
+            title={canEdit ? "Edit Task" : "Cannot edit voice transcription"}
+            disabled={!canEdit}
           >
-            <Edit className="w-4 h-4 text-blue-600" />
+            <Edit className={`w-4 h-4 ${canEdit ? 'text-blue-600' : 'text-gray-400'}`} />
           </Button>
 
           <Button
