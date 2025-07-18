@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Task, TaskFormData, TaskFilters, TaskDialogState } from '../types'
+import { Task, TaskFormData, TaskFilters, TaskDialogState, VoiceTranscription } from '../types'
 
 export const useTasks = () => {
   // State for tasks
@@ -10,7 +10,8 @@ export const useTasks = () => {
   // State for filters
   const [filters, setFilters] = useState<TaskFilters>({
     status: 'All',
-    project: 'All'
+    project: 'All',
+    source: 'All'
   })
 
   // State for dialogs
@@ -21,17 +22,110 @@ export const useTasks = () => {
     selectedTask: null
   })
 
-  // Fetch tasks from backend
-  const fetchTasks = async () => {
+  // Convert voice transcription to Task format
+  const convertVoiceToTask = (transcription: VoiceTranscription): Task => {
+    // Extract task information from transcription text
+    // This is a simple implementation - you can enhance it with better parsing
+    const text = transcription.text.toLowerCase()
+    
+    // Try to extract project name (look for common project keywords)
+    let project = 'General'
+    if (text.includes('alpha')) project = 'Project Alpha'
+    else if (text.includes('beta')) project = 'Project Beta'
+    else if (text.includes('gamma')) project = 'Project Gamma'
+    else if (text.includes('delta')) project = 'Project Delta'
+    
+    // Try to extract hours (look for numbers followed by "hour" or "hours")
+    let hoursToSpend = 1
+    const hourMatch = text.match(/(\d+(?:\.\d+)?)\s*(?:hour|hr)/i)
+    if (hourMatch) {
+      hoursToSpend = parseFloat(hourMatch[1])
+    }
+    
+    // Try to extract team
+    let team = 'Development'
+    if (text.includes('design')) team = 'Design'
+    else if (text.includes('marketing')) team = 'Marketing'
+    else if (text.includes('qa') || text.includes('test')) team = 'QA'
+    
+    return {
+      id: `voice_${transcription.filename}`,
+      taskName: transcription.text.length > 50 
+        ? transcription.text.substring(0, 50) + '...' 
+        : transcription.text,
+      hoursToSpend,
+      budgetHours: hoursToSpend + 1, // Add buffer
+      project,
+      team,
+      status: 'In Progress' as const,
+      description: transcription.text,
+      source: 'voice' as const,
+      timestamp: transcription.timestamp,
+      originalTranscription: transcription.text
+    }
+  }
+
+  // Fetch manual tasks from backend
+  const fetchManualTasks = async (): Promise<Task[]> => {
     try {
       const response = await fetch('http://localhost:8080/api/tasks')
       if (response.ok) {
         const data = await response.json()
-        setTasks(data)
-        setFilteredTasks(data)
+        return data.map((task: any) => ({
+          ...task,
+          source: 'manual' as const
+        }))
       }
     } catch (error) {
+      console.error('Error fetching manual tasks:', error)
+    }
+    return []
+  }
+
+  // Fetch voice transcriptions from backend
+  const fetchVoiceTranscriptions = async (): Promise<Task[]> => {
+    try {
+      const response = await fetch('http://localhost:8000/transcriptions')
+      if (response.ok) {
+        const data = await response.json()
+        if (data.transcriptions) {
+          return data.transcriptions.map((transcription: VoiceTranscription) => 
+            convertVoiceToTask(transcription)
+          )
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching voice transcriptions:', error)
+    }
+    return []
+  }
+
+  // Fetch all tasks (both manual and voice)
+  const fetchTasks = async () => {
+    setIsLoading(true)
+    try {
+      const [manualTasks, voiceTasks] = await Promise.all([
+        fetchManualTasks(),
+        fetchVoiceTranscriptions()
+      ])
+      
+      const allTasks = [...manualTasks, ...voiceTasks]
+      // Sort by timestamp/id, most recent first
+      allTasks.sort((a, b) => {
+        if (a.timestamp && b.timestamp) {
+          return new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+        }
+        if (a.timestamp) return -1
+        if (b.timestamp) return 1
+        return (b.id as number) - (a.id as number)
+      })
+      
+      setTasks(allTasks)
+      setFilteredTasks(allTasks)
+    } catch (error) {
       console.error('Error fetching tasks:', error)
+    } finally {
+      setIsLoading(false)
     }
   }
 
@@ -45,6 +139,10 @@ export const useTasks = () => {
 
     if (filters.project !== 'All') {
       filtered = filtered.filter(task => task.project === filters.project)
+    }
+
+    if (filters.source !== 'All') {
+      filtered = filtered.filter(task => task.source === filters.source)
     }
 
     setFilteredTasks(filtered)
@@ -72,7 +170,8 @@ export const useTasks = () => {
 
       if (response.ok) {
         const newTask = await response.json()
-        setTasks(prev => [...prev, newTask])
+        const taskWithSource = { ...newTask, source: 'manual' as const }
+        setTasks(prev => [taskWithSource, ...prev])
         closeCreateDialog()
         return true
       }
@@ -84,9 +183,9 @@ export const useTasks = () => {
     return false
   }
 
-  // Update task
+  // Update task (only for manual tasks)
   const updateTask = async (data: TaskFormData) => {
-    if (!dialogState.selectedTask) return false
+    if (!dialogState.selectedTask || dialogState.selectedTask.source === 'voice') return false
     
     setIsLoading(true)
     try {
@@ -103,8 +202,9 @@ export const useTasks = () => {
 
       if (response.ok) {
         const updatedTask = await response.json()
+        const taskWithSource = { ...updatedTask, source: 'manual' as const }
         setTasks(prev => prev.map(task => 
-          task.id === dialogState.selectedTask!.id ? updatedTask : task
+          task.id === dialogState.selectedTask!.id ? taskWithSource : task
         ))
         closeEditDialog()
         return true
@@ -118,7 +218,18 @@ export const useTasks = () => {
   }
 
   // Update task status
-  const updateTaskStatus = async (taskId: number, newStatus: 'In Progress' | 'Completed') => {
+  const updateTaskStatus = async (taskId: number | string, newStatus: 'In Progress' | 'Completed') => {
+    const task = tasks.find(t => t.id === taskId)
+    if (!task) return
+    
+    if (task.source === 'voice') {
+      // For voice tasks, just update locally since they're not stored in the main database
+      setTasks(prev => prev.map(t => 
+        t.id === taskId ? { ...t, status: newStatus } : t
+      ))
+      return
+    }
+
     try {
       const response = await fetch(`http://localhost:8080/api/tasks/${taskId}/status?status=${newStatus}`, {
         method: 'PATCH',
@@ -135,16 +246,33 @@ export const useTasks = () => {
   }
 
   // Delete task
-  const deleteTask = async (taskId: number) => {
+  const deleteTask = async (taskId: number | string) => {
+    const task = tasks.find(t => t.id === taskId)
+    if (!task) return
+
     setIsLoading(true)
     try {
-      const response = await fetch(`http://localhost:8080/api/tasks/${taskId}`, {
-        method: 'DELETE',
-      })
+      if (task.source === 'voice') {
+        // For voice tasks, delete from the transcription service
+        const filename = taskId.toString().replace('voice_', '')
+        const response = await fetch(`http://localhost:8000/transcriptions/${filename}`, {
+          method: 'DELETE',
+        })
+        
+        if (response.ok) {
+          setTasks(prev => prev.filter(task => task.id !== taskId))
+          closeDeleteDialog()
+        }
+      } else {
+        // For manual tasks, delete from the main backend
+        const response = await fetch(`http://localhost:8080/api/tasks/${taskId}`, {
+          method: 'DELETE',
+        })
 
-      if (response.ok) {
-        setTasks(prev => prev.filter(task => task.id !== taskId))
-        closeDeleteDialog()
+        if (response.ok) {
+          setTasks(prev => prev.filter(task => task.id !== taskId))
+          closeDeleteDialog()
+        }
       }
     } catch (error) {
       console.error('Error deleting task:', error)
@@ -221,6 +349,7 @@ export const useTasks = () => {
     updateTask,
     updateTaskStatus,
     deleteTask,
+    fetchTasks,
     
     // Dialog management
     openCreateDialog,
@@ -235,7 +364,7 @@ export const useTasks = () => {
     
     // Computed values
     availableProjects: Array.from(new Set([
-      'Project Alpha', 'Project Beta', 'Project Gamma', 'Project Delta',
+      'Project Alpha', 'Project Beta', 'Project Gamma', 'Project Delta', 'General',
       ...tasks.map(task => task.project)
     ]))
   }
