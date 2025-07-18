@@ -9,6 +9,8 @@ import {
   TaskList, 
   DeleteConfirmDialog 
 } from './components'
+import { Button } from '@/components/ui/button'
+import { RefreshCw } from 'lucide-react'
 
 function Tasks() {
   const {
@@ -25,6 +27,7 @@ function Tasks() {
     updateTask,
     updateTaskStatus,
     deleteTask,
+    fetchTasks,
     
     // Dialog management
     openCreateDialog,
@@ -38,10 +41,26 @@ function Tasks() {
     updateFilters
   } = useTasks()
 
+  const handleRefresh = async () => {
+    await fetchTasks()
+  }
+
   return (
     <div className="container mx-auto px-4 py-8">
       {/* Header */}
-      <TaskHeader onAddTask={openCreateDialog} />
+      <div className="flex justify-between items-center mb-6">
+        <TaskHeader onAddTask={openCreateDialog} />
+        <Button
+          onClick={handleRefresh}
+          variant="outline"
+          size="sm"
+          disabled={isLoading}
+          className="flex items-center gap-2"
+        >
+          <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+          Refresh
+        </Button>
+      </div>
 
       {/* Create Task Form */}
       <TaskForm
@@ -66,15 +85,6 @@ function Tasks() {
         availableProjects={availableProjects}
       />
 
-      {/* Delete Confirmation Dialog */}
-      <DeleteConfirmDialog
-        isOpen={dialogState.isDeleteOpen}
-        task={dialogState.selectedTask}
-        onClose={closeDeleteDialog}
-        onConfirm={deleteTask}
-        isLoading={isLoading}
-      />
-
       {/* Filters */}
       <TaskFilters
         filters={filters}
@@ -84,7 +94,7 @@ function Tasks() {
         filteredCount={filteredTasks.length}
       />
 
-      {/* Tasks List */}
+      {/* Task List */}
       <TaskList
         tasks={filteredTasks}
         onStatusChange={updateTaskStatus}
@@ -93,6 +103,15 @@ function Tasks() {
         onAddTask={openCreateDialog}
         isEmpty={filteredTasks.length === 0}
         isFiltered={tasks.length > 0 && filteredTasks.length === 0}
+      />
+
+      {/* Delete Confirmation Dialog */}
+      <DeleteConfirmDialog
+        isOpen={dialogState.isDeleteOpen}
+        onClose={closeDeleteDialog}
+        onConfirm={deleteTask}
+        task={dialogState.selectedTask}
+        isLoading={isLoading}
       />
     </div>
   )

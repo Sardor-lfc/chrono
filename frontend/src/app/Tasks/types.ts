@@ -1,5 +1,5 @@
 export interface Task {
-  id: number
+  id: number | string
   taskName: string
   hoursToSpend: number
   budgetHours: number
@@ -7,6 +7,9 @@ export interface Task {
   team: string
   status: 'In Progress' | 'Completed'
   description: string
+  source: 'manual' | 'voice'
+  timestamp?: string
+  originalTranscription?: string
 }
 
 export interface TaskFormData {
@@ -21,6 +24,7 @@ export interface TaskFormData {
 export interface TaskFilters {
   status: string
   project: string
+  source: string
 }
 
 export interface TaskDialogState {
@@ -28,4 +32,12 @@ export interface TaskDialogState {
   isEditOpen: boolean
   isDeleteOpen: boolean
   selectedTask: Task | null
+}
+
+export interface VoiceTranscription {
+  key: string
+  filename: string
+  text: string
+  timestamp: string
+  size: number
 } 
