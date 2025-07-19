@@ -173,7 +173,7 @@ const VoiceRecordingInterface: React.FC<VoiceRecordingInterfaceProps> = ({
                   </div>
                   <div className="flex-1 text-left">
                     <p className="font-medium text-slate-900 mb-3">Detected Command:</p>
-                    <p className="text-slate-700 italic text-lg leading-relaxed">"{currentTranscript}"</p>
+                    <p className="text-slate-700 text-lg leading-relaxed">{currentTranscript}</p>
                     
                     <div className="flex items-center gap-4 mt-6">
                       <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300">

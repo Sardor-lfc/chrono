@@ -52,7 +52,7 @@ const VoiceCommandHistory: React.FC<VoiceCommandHistoryProps> = ({
                 </div>
                 
                 <div className="space-y-3">
-                  <p className="text-sm text-gray-700 italic">"{transcription.text}"</p>
+                  <p className="text-sm text-gray-700">{transcription.text}</p>
                   
                   <div className="flex items-center justify-end space-x-2">
                     <button
