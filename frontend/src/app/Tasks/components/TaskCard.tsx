@@ -65,17 +65,21 @@ export const TaskCard: React.FC<TaskCardProps> = ({
       <div className="hidden md:grid md:grid-cols-12 gap-4 items-center">
         {/* Task Name */}
         <div className="col-span-3">
-          <div className="flex items-center gap-2 mb-1">
-            <div className="font-semibold text-gray-900">{task.taskName}</div>
-            {task.source === 'voice' ? (
-              <span title="Voice Entry">
-                <Mic className="w-4 h-4 text-blue-500" />
-              </span>
-            ) : (
-              <span title="Manual Entry">
-                <Keyboard className="w-4 h-4 text-gray-500" />
-              </span>
-            )}
+          <div className="flex items-start gap-2 mb-1">
+            <div className="flex-1">
+              <div className="font-semibold text-gray-900">{task.taskName}</div>
+            </div>
+            <div className="flex-shrink-0">
+              {task.source === 'voice' ? (
+                <span title="Voice Entry">
+                  <Mic className="w-4 h-4 text-blue-500" />
+                </span>
+              ) : (
+                <span title="Manual Entry">
+                  <Keyboard className="w-4 h-4 text-gray-500" />
+                </span>
+              )}
+            </div>
           </div>
           {task.description && (
             <TruncatedText
@@ -179,17 +183,21 @@ export const TaskCard: React.FC<TaskCardProps> = ({
         {/* Task Name and Status */}
         <div className="flex justify-between items-start">
           <div className="flex-1">
-            <div className="flex items-center gap-2 mb-1">
-              <div className="font-semibold text-gray-900">{task.taskName}</div>
-              {task.source === 'voice' ? (
-                <span title="Voice Entry">
-                  <Mic className="w-4 h-4 text-blue-500" />
-                </span>
-              ) : (
-                <span title="Manual Entry">
-                  <Keyboard className="w-4 h-4 text-gray-500" />
-                </span>
-              )}
+            <div className="flex items-start gap-2 mb-1">
+              <div className="flex-1">
+                <div className="font-semibold text-gray-900">{task.taskName}</div>
+              </div>
+              <div className="flex-shrink-0">
+                {task.source === 'voice' ? (
+                  <span title="Voice Entry">
+                    <Mic className="w-4 h-4 text-blue-500" />
+                  </span>
+                ) : (
+                  <span title="Manual Entry">
+                    <Keyboard className="w-4 h-4 text-gray-500" />
+                  </span>
+                )}
+              </div>
             </div>
             {task.description && (
               <TruncatedText
