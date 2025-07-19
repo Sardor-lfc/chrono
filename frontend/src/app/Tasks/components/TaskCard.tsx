@@ -28,7 +28,7 @@ const TruncatedText: React.FC<{
   return (
     <div className="relative inline-block">
       <div 
-        className={`${className} cursor-help hover:text-blue-600`}
+        className={`${className} cursor-help hover:text-gray-700 transition-colors duration-200`}
         onMouseEnter={() => setShowTooltip(true)}
         onMouseLeave={() => setShowTooltip(false)}
       >
@@ -36,9 +36,10 @@ const TruncatedText: React.FC<{
       </div>
       
       {showTooltip && (
-        <div className="absolute bottom-full left-0 mb-2 bg-gray-800 text-white text-sm px-3 py-2 rounded-md shadow-lg whitespace-nowrap z-50 min-w-max">
+        <div className="absolute bottom-full left-0 mb-2 px-3 py-2 bg-gray-900 text-white text-sm rounded-md shadow-lg z-50 max-w-xs whitespace-pre-wrap break-words leading-relaxed">
           {text}
-          <div className="absolute top-full left-4 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-800"></div>
+          {/* Arrow pointing down */}
+          <div className="absolute top-full left-4 w-0 h-0 border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-gray-900"></div>
         </div>
       )}
     </div>
@@ -65,27 +66,24 @@ export const TaskCard: React.FC<TaskCardProps> = ({
         {/* Task Name */}
         <div className="col-span-3">
           <div className="flex items-center gap-2 mb-1">
-            {/* Only apply tooltip to voice transcriptions */}
+            <div className="font-semibold text-gray-900">{task.taskName}</div>
             {task.source === 'voice' ? (
-              <>
-                <TruncatedText
-                  text={task.taskName}
-                  className="font-semibold text-gray-900"
-                  maxLength={50}
-                />
-                <span title="Voice Entry">
-                  <Mic className="w-4 h-4 text-blue-500" />
-                </span>
-              </>
+              <span title="Voice Entry">
+                <Mic className="w-4 h-4 text-blue-500" />
+              </span>
             ) : (
-              <>
-                <div className="font-semibold text-gray-900">{task.taskName}</div>
-                <span title="Manual Entry">
-                  <Keyboard className="w-4 h-4 text-gray-500" />
-                </span>
-              </>
+              <span title="Manual Entry">
+                <Keyboard className="w-4 h-4 text-gray-500" />
+              </span>
             )}
           </div>
+          {task.description && (
+            <TruncatedText
+              text={task.description}
+              className="text-sm text-gray-500 mt-1"
+              maxLength={40}
+            />
+          )}
           {task.timestamp && (
             <div className="text-xs text-gray-400 mt-1">
               {formatTimestamp(task.timestamp)}
@@ -182,27 +180,24 @@ export const TaskCard: React.FC<TaskCardProps> = ({
         <div className="flex justify-between items-start">
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-1">
-              {/* Only apply tooltip to voice transcriptions */}
+              <div className="font-semibold text-gray-900">{task.taskName}</div>
               {task.source === 'voice' ? (
-                <>
-                  <TruncatedText
-                    text={task.taskName}
-                    className="font-semibold text-gray-900"
-                    maxLength={40}
-                  />
-                  <span title="Voice Entry">
-                    <Mic className="w-4 h-4 text-blue-500" />
-                  </span>
-                </>
+                <span title="Voice Entry">
+                  <Mic className="w-4 h-4 text-blue-500" />
+                </span>
               ) : (
-                <>
-                  <div className="font-semibold text-gray-900">{task.taskName}</div>
-                  <span title="Manual Entry">
-                    <Keyboard className="w-4 h-4 text-gray-500" />
-                  </span>
-                </>
+                <span title="Manual Entry">
+                  <Keyboard className="w-4 h-4 text-gray-500" />
+                </span>
               )}
             </div>
+            {task.description && (
+              <TruncatedText
+                text={task.description}
+                className="text-sm text-gray-500 mt-1"
+                maxLength={100}
+              />
+            )}
             {task.timestamp && (
               <div className="text-xs text-gray-400 mt-1">
                 {formatTimestamp(task.timestamp)}
