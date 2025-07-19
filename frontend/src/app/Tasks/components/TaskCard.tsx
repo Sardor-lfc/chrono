@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Clock, Users, Building, CheckCircle, Circle, Edit, Trash2, Mic, Keyboard } from 'lucide-react'
@@ -9,6 +9,40 @@ interface TaskCardProps {
   onStatusChange: (taskId: number | string, newStatus: 'In Progress' | 'Completed') => void
   onEdit: (task: Task) => void
   onDelete: (task: Task) => void
+}
+
+// Simple custom tooltip component that definitely works
+const TruncatedText: React.FC<{ 
+  text: string
+  className?: string
+  maxLength?: number 
+}> = ({ text, className, maxLength = 50 }) => {
+  const [showTooltip, setShowTooltip] = useState(false)
+  const isTruncated = text.length > maxLength
+  const displayText = isTruncated ? `${text.slice(0, maxLength)}...` : text
+
+  if (!isTruncated) {
+    return <div className={className}>{text}</div>
+  }
+
+  return (
+    <div className="relative inline-block">
+      <div 
+        className={`${className} cursor-help hover:text-blue-600`}
+        onMouseEnter={() => setShowTooltip(true)}
+        onMouseLeave={() => setShowTooltip(false)}
+      >
+        {displayText}
+      </div>
+      
+      {showTooltip && (
+        <div className="absolute bottom-full left-0 mb-2 bg-gray-800 text-white text-sm px-3 py-2 rounded-md shadow-lg whitespace-nowrap z-50 min-w-max">
+          {text}
+          <div className="absolute top-full left-4 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-800"></div>
+        </div>
+      )}
+    </div>
+  )
 }
 
 export const TaskCard: React.FC<TaskCardProps> = ({
@@ -31,20 +65,27 @@ export const TaskCard: React.FC<TaskCardProps> = ({
         {/* Task Name */}
         <div className="col-span-3">
           <div className="flex items-center gap-2 mb-1">
-            <div className="font-semibold text-gray-900">{task.taskName}</div>
+            {/* Only apply tooltip to voice transcriptions */}
             {task.source === 'voice' ? (
-              <span title="Voice Entry">
-                <Mic className="w-4 h-4 text-blue-500" />
-              </span>
+              <>
+                <TruncatedText
+                  text={task.taskName}
+                  className="font-semibold text-gray-900"
+                  maxLength={50}
+                />
+                <span title="Voice Entry">
+                  <Mic className="w-4 h-4 text-blue-500" />
+                </span>
+              </>
             ) : (
-              <span title="Manual Entry">
-                <Keyboard className="w-4 h-4 text-gray-500" />
-              </span>
+              <>
+                <div className="font-semibold text-gray-900">{task.taskName}</div>
+                <span title="Manual Entry">
+                  <Keyboard className="w-4 h-4 text-gray-500" />
+                </span>
+              </>
             )}
           </div>
-          {task.description && (
-            <div className="text-sm text-gray-500 mt-1 truncate">{task.description}</div>
-          )}
           {task.timestamp && (
             <div className="text-xs text-gray-400 mt-1">
               {formatTimestamp(task.timestamp)}
@@ -141,20 +182,27 @@ export const TaskCard: React.FC<TaskCardProps> = ({
         <div className="flex justify-between items-start">
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-1">
-              <div className="font-semibold text-gray-900">{task.taskName}</div>
+              {/* Only apply tooltip to voice transcriptions */}
               {task.source === 'voice' ? (
-                <span title="Voice Entry">
-                  <Mic className="w-4 h-4 text-blue-500" />
-                </span>
+                <>
+                  <TruncatedText
+                    text={task.taskName}
+                    className="font-semibold text-gray-900"
+                    maxLength={40}
+                  />
+                  <span title="Voice Entry">
+                    <Mic className="w-4 h-4 text-blue-500" />
+                  </span>
+                </>
               ) : (
-                <span title="Manual Entry">
-                  <Keyboard className="w-4 h-4 text-gray-500" />
-                </span>
+                <>
+                  <div className="font-semibold text-gray-900">{task.taskName}</div>
+                  <span title="Manual Entry">
+                    <Keyboard className="w-4 h-4 text-gray-500" />
+                  </span>
+                </>
               )}
             </div>
-            {task.description && (
-              <div className="text-sm text-gray-500 mt-1">{task.description}</div>
-            )}
             {task.timestamp && (
               <div className="text-xs text-gray-400 mt-1">
                 {formatTimestamp(task.timestamp)}
