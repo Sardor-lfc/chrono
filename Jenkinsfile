@@ -4,7 +4,7 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                git url: 'https://github.com/Sardor-lfc/chrono.git', credentialsId: 'githubtoken'
+                git url: 'https://github.com/Sardor-lfc/chrono.git',
             }
         }
 
