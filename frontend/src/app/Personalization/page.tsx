@@ -9,7 +9,6 @@ import { accessibilityFeatures } from './data/mockAccessibilityFeatures'
 import { keyboardShortcuts } from './data/mockKeyboardShortcuts'
 import { productivityInsights } from './data/mockProductivityInsights'
 import { languages } from './data/mockLanguages'
-import PersonalizationHeader from './components/PersonalizationHeader'
 import ThemeCustomization from './components/ThemeCustomization'
 import AccessibilitySettings from './components/AccessibilitySettings'
 import KeyboardShortcuts from './components/KeyboardShortcuts'
@@ -26,8 +25,7 @@ const PersonalizationPage = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
-      <PersonalizationHeader />
-
+ 
       <div className="max-w-7xl mx-auto px-6 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList className="grid w-full grid-cols-5 lg:w-[600px]">
