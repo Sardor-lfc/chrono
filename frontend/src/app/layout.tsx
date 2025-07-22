@@ -49,9 +49,7 @@ const mainSidebarItems = [
 const bottomSidebarItems = [
   { icon: Building2, label: "Client Portal", href: "/ClientPortal" },
   { icon: Trophy, label: "Gamification", href: "/Gamification" },
-  { icon: Settings2, label: "Personalization", href: "/Personalization" },
-  { icon: UserCircle, label: "Personal Dashboard", href: "/PersonalizedDashboard" },
-   
+    
 
   { icon: Settings, label: "Settings", href: "/Settings" },
 ]
