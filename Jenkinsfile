@@ -4,7 +4,8 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                git url: 'https://github.com/Sardor-lfc/chrono.git'
+                git url: 'https://github.com/Sardor-lfc/chrono.git',
+                    credentialsId: 'Github-chrono-jenkins' // <-- Add this line
             }
         }
 
@@ -20,7 +21,7 @@ pipeline {
             steps {
                 dir('frontend') {
                     sh 'npm install'
-                    sh 'npm run build' // build frontend for production
+                    sh 'npm run build'
                 }
             }
         }
