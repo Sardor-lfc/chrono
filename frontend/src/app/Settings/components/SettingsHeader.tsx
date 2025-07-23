@@ -2,10 +2,23 @@ import React from 'react'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Settings, Save, Download, Upload, User } from 'lucide-react'
-import { UserProfile } from '../types'
+
+interface UserProfileData {
+  id: string;
+  name: string;
+  email: string;
+  avatar?: string;
+  jobTitle?: string;
+  company?: string;
+  timezone?: string;
+  dateJoined?: string;
+  lastLogin?: string;
+  phoneNumber?: string;
+  bio?: string;
+}
 
 interface SettingsHeaderProps {
-  userProfile: UserProfile
+  userProfile: UserProfileData
   onSave: () => void
   onExport: () => void
   onImport: () => void
@@ -17,6 +30,16 @@ const SettingsHeader: React.FC<SettingsHeaderProps> = ({
   onExport, 
   onImport 
 }) => {
+  // Generate initials for avatar fallback
+  const getInitials = (name: string) => {
+    return name
+      .split(' ')
+      .map(word => word.charAt(0))
+      .join('')
+      .toUpperCase()
+      .slice(0, 2)
+  }
+
   return (
     <div className="bg-white/80 backdrop-blur-sm border-b shadow-sm">
       <div className="max-w-7xl mx-auto px-6 py-6">
@@ -33,28 +56,35 @@ const SettingsHeader: React.FC<SettingsHeaderProps> = ({
           
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-3">
-              <Avatar className="h-8 w-8">
-                <AvatarImage src={userProfile.avatar} alt={userProfile.name} />
-                <AvatarFallback>
-                  <User className="h-4 w-4" />
+              <Avatar className="h-10 w-10 border-2 border-white shadow-sm">
+                <AvatarImage 
+                  src={userProfile.avatar} 
+                  alt={userProfile.name}
+                  className="object-cover"
+                />
+                <AvatarFallback className="bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold">
+                  {getInitials(userProfile.name)}
                 </AvatarFallback>
               </Avatar>
               <div className="text-sm">
-                <p className="font-medium text-gray-900">{userProfile.name}</p>
+                <p className="font-semibold text-gray-900">{userProfile.name}</p>
                 <p className="text-gray-500">{userProfile.email}</p>
+                {userProfile.jobTitle && (
+                  <p className="text-xs text-gray-400">{userProfile.jobTitle}</p>
+                )}
               </div>
             </div>
             
             <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm" onClick={onExport} className="gap-2">
+              <Button variant="outline" size="sm" onClick={onExport} className="gap-2 hover:bg-gray-50">
                 <Download className="h-4 w-4" />
                 Export
               </Button>
-              <Button variant="outline" size="sm" onClick={onImport} className="gap-2">
+              <Button variant="outline" size="sm" onClick={onImport} className="gap-2 hover:bg-gray-50">
                 <Upload className="h-4 w-4" />
                 Import
               </Button>
-              <Button size="sm" onClick={onSave} className="gap-2">
+              <Button size="sm" onClick={onSave} className="gap-2 bg-purple-600 hover:bg-purple-700">
                 <Save className="h-4 w-4" />
                 Save Changes
               </Button>
