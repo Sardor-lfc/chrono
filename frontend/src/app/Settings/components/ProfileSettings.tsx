@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSession } from 'next-auth/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -18,9 +19,12 @@ import {
   Globe,
   FileText,
   Save,
-  Loader2
+  Loader2,
+  AlertTriangle,
+  LogIn
 } from 'lucide-react';
 import { profileApi } from '@/lib/api/profile/profileApi';
+import Link from 'next/link';
 
 interface UserProfileData {
   id: string;
@@ -36,6 +40,7 @@ interface UserProfileData {
 }
 
 const ProfileSettings: React.FC = () => {
+  const { data: session, status } = useSession();
   const [userProfile, setUserProfile] = useState<UserProfileData | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -43,8 +48,12 @@ const ProfileSettings: React.FC = () => {
   const [success, setSuccess] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchProfile();
-  }, []);
+    if (status === 'authenticated' && session) {
+      fetchProfile();
+    } else if (status === 'unauthenticated') {
+      setLoading(false);
+    }
+  }, [status, session]);
 
   const fetchProfile = async () => {
     try {
@@ -117,7 +126,8 @@ const ProfileSettings: React.FC = () => {
     { value: "Australia/Sydney", label: "Australian Eastern Time (AET)" }
   ];
 
-  if (loading) {
+  // Authentication loading state
+  if (status === 'loading' || (status === 'authenticated' && loading)) {
     return (
       <div className="flex items-center justify-center h-64">
         <div className="flex items-center space-x-3">
@@ -128,15 +138,52 @@ const ProfileSettings: React.FC = () => {
     );
   }
 
-  if (error && !userProfile) {
+  // Not authenticated
+  if (status === 'unauthenticated') {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="text-center">
-          <div className="text-red-600 mb-2">{error}</div>
-          <Button onClick={fetchProfile} variant="outline">
-            Try Again
-          </Button>
-        </div>
+        <Card className="w-full max-w-md">
+          <CardHeader className="text-center">
+            <div className="mx-auto w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mb-4">
+              <AlertTriangle className="w-6 h-6 text-red-600" />
+            </div>
+            <CardTitle className="text-lg">Authentication Required</CardTitle>
+          </CardHeader>
+          <CardContent className="text-center space-y-4">
+            <p className="text-gray-600">
+              You need to be logged in to view and edit your profile settings.
+            </p>
+            <Link href="/login">
+              <Button className="w-full bg-purple-600 hover:bg-purple-700">
+                <LogIn className="w-4 h-4 mr-2" />
+                Sign In
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // Error state (when authenticated but can't fetch profile)
+  if (error && !userProfile && status === 'authenticated') {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <Card className="w-full max-w-md">
+          <CardHeader className="text-center">
+            <div className="mx-auto w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mb-4">
+              <AlertTriangle className="w-6 h-6 text-red-600" />
+            </div>
+            <CardTitle className="text-lg">Error Loading Profile</CardTitle>
+          </CardHeader>
+          <CardContent className="text-center space-y-4">
+            <p className="text-red-600 text-sm">{error}</p>
+            <Button onClick={fetchProfile} variant="outline" className="w-full">
+              <Loader2 className="w-4 h-4 mr-2" />
+              Try Again
+            </Button>
+          </CardContent>
+        </Card>
       </div>
     );
   }
