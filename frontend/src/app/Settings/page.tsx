@@ -1,6 +1,7 @@
 "use client"
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
+import { useSession } from 'next-auth/react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { 
   User, 
@@ -11,10 +12,14 @@ import {
   CreditCard, 
   Database,
   Users,
-  Palette
+  Palette,
+  Loader2,
+  AlertTriangle,
+  LogIn
 } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
-import { mockUserProfile } from './data/mockUserProfile'
 import { mockSecuritySettings } from './data/mockSecuritySettings'
 import { mockNotificationSettings } from './data/mockNotificationSettings'
 import { mockIntegrations } from './data/mockIntegrations'
@@ -31,10 +36,31 @@ import NotificationSettings from './components/NotificationSettings'
 import IntegrationsSettings from './components/IntegrationsSettings'
 import BillingSettings from './components/BillingSettings'
 import DataPrivacySettings from './components/DataPrivacySettings'
+import { profileApi } from '@/lib/api/profile/profileApi'
+
+// Type for user profile data
+interface UserProfileData {
+  id: string;
+  name: string;
+  email: string;
+  avatar?: string;
+  jobTitle?: string;
+  company?: string;
+  timezone?: string;
+  dateJoined?: string;
+  lastLogin?: string;
+  phoneNumber?: string;
+  bio?: string;
+}
 
 const SettingsPage = () => {
+  const { data: session, status } = useSession()
   const [activeTab, setActiveTab] = useState('profile')
-  const [userProfile, setUserProfile] = useState(mockUserProfile)
+  const [userProfile, setUserProfile] = useState<UserProfileData | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  
+  // Mock data states (keeping these for other tabs that haven't been updated yet)
   const [securitySettings, setSecuritySettings] = useState(mockSecuritySettings)
   const [notificationSettings, setNotificationSettings] = useState(mockNotificationSettings)
   const [integrations, setIntegrations] = useState(mockIntegrations)
@@ -42,6 +68,41 @@ const SettingsPage = () => {
   const [teamSettings, setTeamSettings] = useState(mockTeamSettings)
   const [dataPrivacySettings, setDataPrivacySettings] = useState(mockDataPrivacySettings)
   const [backupSettings, setBackupSettings] = useState(mockBackupSettings)
+
+  useEffect(() => {
+    if (status === 'authenticated' && session) {
+      fetchUserProfile()
+    } else if (status === 'unauthenticated') {
+      setLoading(false)
+    }
+  }, [status, session])
+
+  const fetchUserProfile = async () => {
+    try {
+      setLoading(true)
+      setError(null)
+      const profile = await profileApi.getProfile()
+      
+      // Transform the profile data to match the expected format
+      setUserProfile({
+        id: profile.id,
+        name: profile.name,
+        email: profile.email,
+        avatar: profile.photoId ? `/uploads/${profile.photoId}` : undefined,
+        jobTitle: profile.jobTitle,
+        company: profile.company,
+        timezone: profile.timezone || 'America/New_York',
+        dateJoined: profile.joinedDate,
+        lastLogin: new Date().toISOString(), // You can add this field to backend if needed
+        phoneNumber: profile.phoneNumber,
+        bio: profile.bio
+      })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to fetch profile')
+    } finally {
+      setLoading(false)
+    }
+  }
 
   const handleSave = () => {
     console.log('Saving settings...')
@@ -89,6 +150,78 @@ const SettingsPage = () => {
 
   const handleDeleteAccount = () => {
     console.log('Deleting account...')
+  }
+
+  // Loading state
+  if (status === 'loading' || (status === 'authenticated' && loading)) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center">
+        <div className="flex items-center space-x-3">
+          <Loader2 className="w-8 h-8 animate-spin text-purple-600" />
+          <span className="text-lg text-gray-600">Loading settings...</span>
+        </div>
+      </div>
+    )
+  }
+
+  // Not authenticated
+  if (status === 'unauthenticated') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center">
+        <Card className="w-full max-w-md">
+          <CardHeader className="text-center">
+            <div className="mx-auto w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mb-4">
+              <AlertTriangle className="w-8 h-8 text-red-600" />
+            </div>
+            <CardTitle className="text-xl">Authentication Required</CardTitle>
+          </CardHeader>
+          <CardContent className="text-center space-y-4">
+            <p className="text-gray-600">
+              You need to be logged in to access your settings.
+            </p>
+            <Button 
+              onClick={() => window.location.href = '/login'} 
+              className="w-full bg-purple-600 hover:bg-purple-700"
+            >
+              <LogIn className="w-4 h-4 mr-2" />
+              Sign In
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
+  // Error state
+  if (error && !userProfile && status === 'authenticated') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center">
+        <Card className="w-full max-w-md">
+          <CardHeader className="text-center">
+            <div className="mx-auto w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mb-4">
+              <AlertTriangle className="w-8 h-8 text-red-600" />
+            </div>
+            <CardTitle className="text-xl">Error Loading Settings</CardTitle>
+          </CardHeader>
+          <CardContent className="text-center space-y-4">
+            <p className="text-red-600">{error}</p>
+            <Button 
+              onClick={fetchUserProfile} 
+              variant="outline" 
+              className="w-full"
+            >
+              <Loader2 className="w-4 h-4 mr-2" />
+              Try Again
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
+  // Don't render if we don't have user profile data yet
+  if (!userProfile) {
+    return null
   }
 
   return (
@@ -153,8 +286,6 @@ const SettingsPage = () => {
             />
           </TabsContent>
 
-       
-
           <TabsContent value="integrations" className="space-y-6">
             <IntegrationsSettings
               integrations={integrations}
@@ -172,31 +303,15 @@ const SettingsPage = () => {
             />
           </TabsContent>
 
-          <TabsContent value="team" className="space-y-6">
-            <div className="text-center py-12">
-              <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Team Settings</h3>
-              <p className="text-gray-600">Team management features will be available here</p>
-            </div>
-          </TabsContent>
-
           <TabsContent value="data-privacy" className="space-y-6">
             <DataPrivacySettings
               dataPrivacySettings={dataPrivacySettings}
               backupSettings={backupSettings}
-              onUpdatePrivacy={(updates) => setDataPrivacySettings(prev => ({ ...prev, ...updates }))}
-              onUpdateBackup={(updates) => setBackupSettings(prev => ({ ...prev, ...updates }))}
               onExportData={handleExportData}
               onDeleteAccount={handleDeleteAccount}
+              onUpdateDataPrivacy={(updates) => setDataPrivacySettings(prev => ({ ...prev, ...updates }))}
+              onUpdateBackupSettings={(updates) => setBackupSettings(prev => ({ ...prev, ...updates }))}
             />
-          </TabsContent>
-
-          <TabsContent value="appearance" className="space-y-6">
-            <div className="text-center py-12">
-              <Palette className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Appearance Settings</h3>
-              <p className="text-gray-600">Theme and appearance customization will be available here</p>
-            </div>
           </TabsContent>
         </Tabs>
       </div>
