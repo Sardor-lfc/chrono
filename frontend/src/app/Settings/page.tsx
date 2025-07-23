@@ -136,10 +136,7 @@ const SettingsPage = () => {
           </TabsList>
 
           <TabsContent value="profile" className="space-y-6">
-            <ProfileSettings
-              userProfile={userProfile}
-              onUpdate={(updates) => setUserProfile(prev => ({ ...prev, ...updates }))}
-            />
+            <ProfileSettings />
           </TabsContent>
 
           <TabsContent value="security" className="space-y-6">
