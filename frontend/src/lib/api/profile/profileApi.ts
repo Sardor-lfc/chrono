@@ -1,3 +1,5 @@
+import { getSession } from "next-auth/react";
+
 interface UserProfile {
   id: string;
   name: string;
@@ -25,21 +27,24 @@ interface ProfileUpdateData {
 export const profileApi = {
   // Fetch user profile
   async getProfile(): Promise<UserProfile> {
-    const token = localStorage.getItem('token');
+    const session = await getSession();
     
-    if (!token) {
-      throw new Error('No authentication token found');
+    if (!session?.accessToken) {
+      throw new Error('No authentication token found. Please login first.');
     }
 
     const response = await fetch('http://localhost:8080/api/profile', {
       method: 'GET',
       headers: {
-        'Authorization': `Bearer ${token}`,
+        'Authorization': `Bearer ${session.accessToken}`,
         'Content-Type': 'application/json',
       },
     });
 
     if (!response.ok) {
+      if (response.status === 401) {
+        throw new Error('Authentication expired. Please login again.');
+      }
       throw new Error('Failed to fetch profile');
     }
 
@@ -62,22 +67,25 @@ export const profileApi = {
 
   // Update user profile
   async updateProfile(profileData: ProfileUpdateData): Promise<void> {
-    const token = localStorage.getItem('token');
+    const session = await getSession();
     
-    if (!token) {
-      throw new Error('No authentication token found');
+    if (!session?.accessToken) {
+      throw new Error('No authentication token found. Please login first.');
     }
 
     const response = await fetch('http://localhost:8080/api/profile', {
       method: 'PUT',
       headers: {
-        'Authorization': `Bearer ${token}`,
+        'Authorization': `Bearer ${session.accessToken}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(profileData),
     });
 
     if (!response.ok) {
+      if (response.status === 401) {
+        throw new Error('Authentication expired. Please login again.');
+      }
       const errorText = await response.text();
       throw new Error(errorText || 'Failed to update profile');
     }
