@@ -7,7 +7,7 @@ interface DeleteConfirmDialogProps {
   isOpen: boolean
   task: Task | null
   onClose: () => void
-  onConfirm: (taskId: number) => void
+  onConfirm: (taskId: number | string) => void
   isLoading: boolean
 }
 
