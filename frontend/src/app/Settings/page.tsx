@@ -7,12 +7,10 @@ import {
   User, 
   Shield, 
   Bell, 
-  Clock, 
   Link, 
   CreditCard, 
   Database,
   Users,
-  Palette,
   Loader2,
   AlertTriangle,
   LogIn
@@ -235,7 +233,7 @@ const SettingsPage = () => {
 
       <div className="max-w-7xl mx-auto px-6 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-9 lg:w-[900px]">
+          <TabsList className="grid w-full grid-cols-6 lg:w-[720px]">
             <TabsTrigger value="profile" className="gap-2">
               <User className="h-4 w-4" />
               Profile
@@ -248,7 +246,6 @@ const SettingsPage = () => {
               <Bell className="h-4 w-4" />
               Notifications
             </TabsTrigger>
-        
             <TabsTrigger value="integrations" className="gap-2">
               <Link className="h-4 w-4" />
               Integrations
@@ -257,15 +254,10 @@ const SettingsPage = () => {
               <CreditCard className="h-4 w-4" />
               Billing
             </TabsTrigger>
-            <TabsTrigger value="team" className="gap-2">
-              <Users className="h-4 w-4" />
-              Team
-            </TabsTrigger>
             <TabsTrigger value="data-privacy" className="gap-2">
               <Database className="h-4 w-4" />
               Data & Privacy
             </TabsTrigger>
-            
           </TabsList>
 
           <TabsContent value="profile" className="space-y-6">
@@ -309,8 +301,8 @@ const SettingsPage = () => {
               backupSettings={backupSettings}
               onExportData={handleExportData}
               onDeleteAccount={handleDeleteAccount}
-              onUpdateDataPrivacy={(updates) => setDataPrivacySettings(prev => ({ ...prev, ...updates }))}
-              onUpdateBackupSettings={(updates) => setBackupSettings(prev => ({ ...prev, ...updates }))}
+              onUpdatePrivacy={(updates) => setDataPrivacySettings(prev => ({ ...prev, ...updates }))}
+              onUpdateBackup={(updates) => setBackupSettings(prev => ({ ...prev, ...updates }))}
             />
           </TabsContent>
         </Tabs>
