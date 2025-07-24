@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState, useEffect } from 'react'
-import { useSession } from 'next-auth/react'
+import { useSession, signOut } from 'next-auth/react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { 
   User, 
@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 
 import { mockSecuritySettings } from './data/mockSecuritySettings'
 import { mockNotificationSettings } from './data/mockNotificationSettings'
@@ -35,6 +36,7 @@ import IntegrationsSettings from './components/IntegrationsSettings'
 import BillingSettings from './components/BillingSettings'
 import DataPrivacySettings from './components/DataPrivacySettings'
 import { profileApi } from '@/lib/api/profile/profileApi'
+import { deleteAccount } from '@/lib/api/auth/authApi'
 
 // Type for user profile data
 interface UserProfileData {
@@ -146,8 +148,29 @@ const SettingsPage = () => {
     console.log('Exporting user data...')
   }
 
-  const handleDeleteAccount = () => {
-    console.log('Deleting account...')
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
+
+  const handleDeleteAccount = async () => {
+    try {
+      setIsDeleting(true)
+      setDeleteError(null)
+      
+      const result = await deleteAccount()
+      
+      if (result.success) {
+        // Close dialog and sign out
+        setIsDeleteDialogOpen(false)
+        await signOut({ callbackUrl: '/login' })
+      } else {
+        setDeleteError(result.message)
+      }
+    } catch (err) {
+      setDeleteError(err instanceof Error ? err.message : 'Failed to delete account')
+    } finally {
+      setIsDeleting(false)
+    }
   }
 
   // Loading state
@@ -300,13 +323,32 @@ const SettingsPage = () => {
               dataPrivacySettings={dataPrivacySettings}
               backupSettings={backupSettings}
               onExportData={handleExportData}
-              onDeleteAccount={handleDeleteAccount}
+              onDeleteAccount={() => setIsDeleteDialogOpen(true)}
               onUpdatePrivacy={(updates) => setDataPrivacySettings(prev => ({ ...prev, ...updates }))}
               onUpdateBackup={(updates) => setBackupSettings(prev => ({ ...prev, ...updates }))}
             />
           </TabsContent>
         </Tabs>
       </div>
+
+      <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Confirm Account Deletion</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete your account? This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          {deleteError && <p className="text-red-500 text-sm">{deleteError}</p>}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsDeleteDialogOpen(false)}>Cancel</Button>
+            <Button variant="destructive" onClick={handleDeleteAccount} disabled={isDeleting}>
+              {isDeleting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+              {isDeleting ? 'Deleting...' : 'Delete Account'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
