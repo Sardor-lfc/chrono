@@ -77,6 +77,30 @@ public class ProfileController {
         }
     }
 
+    @DeleteMapping("/profile")
+    public ResponseEntity<?> deleteAccount() {
+        try {
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            String email = authentication.getName();
+            
+            Optional<User> userOpt = userRepository.findByEmail(email);
+            if (userOpt.isPresent()) {
+                User user = userOpt.get();
+                
+                // TODO: Delete all associated data (projects, tasks, activities, etc.)
+                // This should be implemented based on your data model relationships
+                // For now, we'll just delete the user record
+                
+                userRepository.delete(user);
+                return ResponseEntity.ok("Account deleted successfully");
+            } else {
+                return ResponseEntity.notFound().build();
+            }
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Error deleting account: " + e.getMessage());
+        }
+    }
+
     // DTO for profile response
     public static class ProfileResponseDto {
         private String id;

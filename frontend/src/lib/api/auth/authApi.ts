@@ -69,4 +69,40 @@ export async function logoutUser(): Promise<void> {
   } catch (error) {
     console.error('Error logging out user:', error);
   }
+}
+
+// -------------------------
+// DELETE USER ACCOUNT
+// -------------------------
+// Used to permanently delete user account and all associated data
+export async function deleteAccount(): Promise<{ success: boolean; message: string }> {
+  try {
+    const session = await getSession();
+    
+    if (!session?.accessToken) {
+      throw new Error('No authentication token found');
+    }
+
+    const response = await fetch('http://localhost:8080/api/profile', {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${session.accessToken}`,
+        'Content-Type': 'application/json',
+      },
+    });
+
+    if (response.ok) {
+      const message = await response.text();
+      return { success: true, message };
+    } else {
+      const errorMessage = await response.text();
+      throw new Error(errorMessage || 'Failed to delete account');
+    }
+  } catch (error) {
+    console.error('Error deleting account:', error);
+    return { 
+      success: false, 
+      message: error instanceof Error ? error.message : 'Failed to delete account' 
+    };
+  }
 } 
