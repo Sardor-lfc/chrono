@@ -331,24 +331,47 @@ const SettingsPage = () => {
         </Tabs>
       </div>
 
-      <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Confirm Account Deletion</DialogTitle>
-            <DialogDescription>
-              Are you sure you want to delete your account? This action cannot be undone.
-            </DialogDescription>
-          </DialogHeader>
-          {deleteError && <p className="text-red-500 text-sm">{deleteError}</p>}
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsDeleteDialogOpen(false)}>Cancel</Button>
-            <Button variant="destructive" onClick={handleDeleteAccount} disabled={isDeleting}>
-              {isDeleting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
-              {isDeleting ? 'Deleting...' : 'Delete Account'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+             <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+         <DialogContent>
+           <DialogHeader>
+             <DialogTitle className="text-red-600">⚠️ Delete Account</DialogTitle>
+             <DialogDescription className="space-y-2">
+               <p>Are you sure you want to permanently delete your account?</p>
+               <div className="bg-red-50 p-3 rounded-lg text-sm">
+                 <p className="font-semibold text-red-800">This will permanently:</p>
+                 <ul className="list-disc ml-4 mt-1 text-red-700">
+                   <li>Delete your user profile and personal data</li>
+                   <li>Remove all your projects, tasks, and activities</li>
+                   <li>Delete all time tracking records</li>
+                   <li>Remove you from all team collaborations</li>
+                 </ul>
+                 <p className="font-semibold text-red-800 mt-2">This action cannot be undone!</p>
+               </div>
+             </DialogDescription>
+           </DialogHeader>
+           {deleteError && (
+             <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+               <p className="text-red-600 text-sm font-medium">{deleteError}</p>
+             </div>
+           )}
+           <DialogFooter className="space-x-2">
+             <Button 
+               variant="outline" 
+               onClick={() => {
+                 setIsDeleteDialogOpen(false)
+                 setDeleteError(null)
+               }}
+               disabled={isDeleting}
+             >
+               Cancel
+             </Button>
+             <Button variant="destructive" onClick={handleDeleteAccount} disabled={isDeleting}>
+               {isDeleting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+               {isDeleting ? 'Deleting Account...' : 'Yes, Delete My Account'}
+             </Button>
+           </DialogFooter>
+         </DialogContent>
+       </Dialog>
     </div>
   )
 }
