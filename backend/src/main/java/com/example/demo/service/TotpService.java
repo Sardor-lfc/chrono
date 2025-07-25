@@ -1,5 +1,6 @@
 package com.example.demo.service;
 
+import org.springframework.stereotype.Service;
 import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
@@ -7,6 +8,7 @@ import java.util.Base64;
 import java.time.Instant;
 // Note: TimeBasedOneTimePasswordGenerator needs to be added as a dependency or implemented
 
+@Service
 public class TotpService {
     // private final TimeBasedOneTimePasswordGenerator totp = new TimeBasedOneTimePasswordGenerator();
 
