@@ -131,7 +131,7 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({ securitySettings, o
                   <div className="space-y-2">
                     <input
                       type="text"
-                      maxLength={6}
+                      maxLength={7}
                       value={code}
                       onChange={(e) => setCode(e.target.value)}
                       placeholder="Enter 6-digit code"
