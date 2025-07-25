@@ -10,7 +10,9 @@ public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY) 
     private Long id;
-
+    private String totpSecret;
+    private boolean twoFactorEnabled;
+    
     private String name;
     private String email;
     private String password;
