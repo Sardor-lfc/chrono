@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -23,7 +24,11 @@ public class TwoFactorAuthController {
     private UserRepository userRepository;
     
     @PostMapping("/2fa/setup")
-    public ResponseEntity<?> setup2FA(@AuthenticationPrincipal User user) throws Exception {
+    public ResponseEntity<?> setup2FA(@AuthenticationPrincipal UserDetails userDetails) throws Exception {
+        // Find the User entity by email from UserDetails
+        User user = userRepository.findByEmail(userDetails.getUsername())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        
         String secret = totpService.generateSecret();
         user.setTotpSecret(secret);
         userRepository.save(user);
@@ -32,7 +37,11 @@ public class TwoFactorAuthController {
     }
     
     @PostMapping("/2fa/verify")
-    public ResponseEntity<?> verifyCode(@AuthenticationPrincipal User user, @RequestBody Map<String, String> body) throws Exception {
+    public ResponseEntity<?> verifyCode(@AuthenticationPrincipal UserDetails userDetails, @RequestBody Map<String, String> body) throws Exception {
+        // Find the User entity by email from UserDetails
+        User user = userRepository.findByEmail(userDetails.getUsername())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        
         String code = body.get("code");
         if (totpService.verifyCode(user.getTotpSecret(), code)) {
             user.setTwoFactorEnabled(true);

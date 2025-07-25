@@ -11,7 +11,8 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY) 
     private Long id;
     private String totpSecret;
-    private boolean twoFactorEnabled;
+    @Column(nullable = true)
+    private Boolean twoFactorEnabled = false;
     
     private String name;
     private String email;
@@ -134,11 +135,11 @@ public class User {
         this.totpSecret = totpSecret;
     }
 
-    public boolean isTwoFactorEnabled() {
+    public Boolean isTwoFactorEnabled() {
         return twoFactorEnabled;
     }
 
-    public void setTwoFactorEnabled(boolean twoFactorEnabled) {
+    public void setTwoFactorEnabled(Boolean twoFactorEnabled) {
         this.twoFactorEnabled = twoFactorEnabled;
     }
 }

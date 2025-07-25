@@ -1,4 +1,6 @@
 import React from 'react'
+import { useState } from 'react'
+import { getSession } from 'next-auth/react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -16,6 +18,12 @@ import {
   XCircle
 } from 'lucide-react'
 import { SecuritySettings as SecuritySettingsType } from '../types'
+import QRCode from 'react-qr-code'
+
+interface QRData {
+  otpauthUrl: string;
+  secret: string;
+}
 
 interface SecuritySettingsProps {
   securitySettings: SecuritySettingsType
@@ -23,6 +31,53 @@ interface SecuritySettingsProps {
 }
 
 const SecuritySettings: React.FC<SecuritySettingsProps> = ({ securitySettings, onUpdate }) => {
+  const [enabled, setEnabled] = useState(false);
+  const [qrData, setQrData] = useState<QRData | null>(null);
+  const [code, setCode] = useState("");
+
+  const enable2FA = async () => {
+    try {
+      const session = await getSession();
+      const res = await fetch("http://localhost:8080/api/2fa/setup", { 
+        method: "POST",
+        headers: {
+          'Authorization': `Bearer ${session?.accessToken}`,
+          'Content-Type': 'application/json'
+        }
+      });
+      const data = await res.json();
+      setQrData(data); // contains otpauthUrl & secret
+      setEnabled(true);
+    } catch (error) {
+      console.error('Error setting up 2FA:', error);
+      alert('Error setting up 2FA. Please try again.');
+    }
+  };
+
+  const verifyCode = async () => {
+    try {
+      const session = await getSession();
+      const res = await fetch("http://localhost:8080/api/2fa/verify", {
+        method: "POST",
+        headers: { 
+          "Content-Type": "application/json",
+          'Authorization': `Bearer ${session?.accessToken}`
+        },
+        body: JSON.stringify({ code }),
+      });
+
+      if (res.ok) {
+        alert("2FA has been enabled!");
+        // Hide QR section or update UI
+      } else {
+        alert("Invalid code. Please try again.");
+      }
+    } catch (error) {
+      console.error('Error verifying 2FA code:', error);
+      alert('Error verifying code. Please try again.');
+    }
+  };
+
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-US', {
       year: 'numeric',
@@ -56,10 +111,38 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({ securitySettings, o
                   </div>
                 </div>
                 <Switch
-                  checked={securitySettings.twoFactorEnabled}
-                  onCheckedChange={(enabled) => onUpdate({ twoFactorEnabled: enabled })}
+                  checked={enabled}
+                  onCheckedChange={enable2FA}
                 />
               </div>
+
+              {enabled && qrData && (
+                <div className="mt-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                  <p className="font-medium mb-2">Setup Two-Factor Authentication</p>
+                  <p className="text-sm text-gray-600 mb-3">Scan this QR code:</p>
+                  <div className="mb-3 p-4 bg-white border rounded flex justify-center">
+                    <QRCode value={qrData.otpauthUrl} size={200} />
+                  </div>
+                  <p className="text-sm text-gray-600 mb-3">
+                    Or enter this secret manually: 
+                    <code className="ml-1 px-2 py-1 bg-gray-100 rounded text-xs">{qrData.secret}</code>
+                  </p>
+
+                  <div className="space-y-2">
+                    <input
+                      type="text"
+                      maxLength={6}
+                      value={code}
+                      onChange={(e) => setCode(e.target.value)}
+                      placeholder="Enter 6-digit code"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                    <Button onClick={verifyCode} className="w-full">
+                      Verify
+                    </Button>
+                  </div>
+                </div>
+              )}
               
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
