@@ -5,6 +5,7 @@ C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\backend\Activity
 C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\backend\SessionController.java
 C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\backend\TeamMemberDTO.java
 C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\demo\controller\LoginController.java
+C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\demo\controller\TwoFactorAuthController.java
 C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\demo\service\JwtService.java
 C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\demo\service\UserDetailsServiceImpl.java
 C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\backend\ClientEntry.java
@@ -17,6 +18,7 @@ C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\demo\model\User.
 C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\backend\ClientEntryDTO.java
 C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\demo\config\SecurityConfig.java
 C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\backend\ProjectEntry.java
+C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\demo\service\TotpService.java
 C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\backend\TeamMemberController.java
 C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\demo\config\JwtAuthenticationFilter.java
 C:\Users\admin\Desktop\chrono\backend\src\main\java\com\example\demo\repository\UserRepository.java

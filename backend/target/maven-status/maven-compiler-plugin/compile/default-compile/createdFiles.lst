@@ -4,6 +4,7 @@ com\example\demo\service\JwtService.class
 com\example\backend\ClientEntry.class
 com\example\demo\controller\RegisterController$RegisterDto.class
 com\example\demo\repository\UserRepository.class
+com\example\demo\controller\TwoFactorAuthController.class
 com\example\backend\TaskEntry.class
 com\example\demo\config\WebConfig.class
 com\example\demo\config\JwtAuthenticationFilter.class
@@ -18,10 +19,13 @@ com\example\backend\ProjectDTO.class
 com\example\backend\SessionController.class
 com\example\backend\TeamMemberController.class
 com\example\demo\controller\LoginController$LoginDto.class
+com\example\demo\controller\ProfileController$ProfileResponseDto.class
 com\example\backend\BackendApplication.class
 com\example\backend\ClientEntryDTO.class
+com\example\demo\controller\ProfileController$ProfileUpdateDto.class
 com\example\demo\model\User.class
 com\example\demo\service\UserDetailsServiceImpl.class
+com\example\demo\service\TotpService.class
 com\example\backend\ActivityEntryRepository.class
 com\example\backend\TaskEntryController.class
 com\example\backend\TeamMember.class
