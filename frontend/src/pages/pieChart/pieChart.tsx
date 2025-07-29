@@ -1,8 +1,10 @@
 "use client";
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
 import { Pie } from 'react-chartjs-2';
+import { fetchActivities } from '@/lib/api/analytics/analyticsApi';
+import { ActivityDTO } from '@/lib/api/shared/types';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
@@ -39,18 +41,55 @@ const formatHours = (minutes: number) => {
   return (minutes / 60).toFixed(1);
 };
 
-export default function PieChart({ dailyStats }: PieChartProps) {
-  // Use custom categories if available, otherwise show empty state
-  const customCategories = dailyStats?.customCategories || {};
-  const stats = dailyStats?.totalMinutes || {
-    work: 0,
-    focus: 0,
-    meetings: 0,
-    breaks: 0,
-    other: 0
-  };
+// Helper function to calculate duration between two time strings
+const calculateDuration = (startTime: string, endTime: string): number => {
+  try {
+    const start = new Date(`2000-01-01T${startTime}`);
+    const end = new Date(`2000-01-01T${endTime}`);
+    const diffMs = end.getTime() - start.getTime();
+    return Math.round(diffMs / (1000 * 60)); // Return minutes
+  } catch (error) {
+    console.error('Error calculating duration:', error);
+    return 0;
+  }
+};
 
-  // Generate colors dynamically for custom categories
+export default function PieChart({ dailyStats }: PieChartProps) {
+  const [activities, setActivities] = useState<ActivityDTO[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const loadActivities = async () => {
+      try {
+        setLoading(true);
+        const activityData = await fetchActivities();
+        setActivities(activityData);
+      } catch (err) {
+        setError('Failed to load activity data');
+        console.error('Error loading activities:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadActivities();
+  }, []);
+
+  // Group activities by category and calculate total time for each
+  const activityStats = activities.reduce((acc, activity) => {
+    const duration = calculateDuration(activity.startTime, activity.endTime);
+    const category = activity.category || 'Uncategorized';
+    
+    if (!acc[category]) {
+      acc[category] = 0;
+    }
+    acc[category] += duration;
+    
+    return acc;
+  }, {} as { [key: string]: number });
+
+  // Generate colors dynamically for activity categories
   const colors = [
     'rgb(59, 130, 246)',   // Blue-500
     'rgb(16, 185, 129)',   // Emerald-500
@@ -66,49 +105,112 @@ export default function PieChart({ dailyStats }: PieChartProps) {
     'rgb(132, 204, 22)',   // Lime-500
   ];
 
-  // Convert custom categories to chart data
-  const categoryEntries = Object.entries(customCategories);
-  const totalTracked = Object.values(customCategories).reduce((sum, val) => sum + val, 0);
-  const totalWork = stats.work;
+  // Convert activity stats to chart data
+  const activityEntries = Object.entries(activityStats);
+  const totalTracked = Object.values(activityStats).reduce((sum, val) => sum + val, 0);
 
   let chartData;
   let displayFocusTime;
   let efficiency;
 
-  // Show default view if no custom data
-  if (categoryEntries.length === 0) {
-    chartData = {
-      labels: ['Deep Focus', 'Meetings', 'Breaks', 'Other'],
-      datasets: [{
-        label: 'Time Distribution',
-        data: [stats.focus, stats.meetings, stats.breaks, stats.other],
-        backgroundColor: colors.slice(0, 4),
-        borderColor: Array(4).fill('rgb(255, 255, 255)'),
-        borderWidth: 3,
-        hoverOffset: 8
-      }]
+  if (loading) {
+    return (
+      <div className="h-10vh flex flex-col space-y-6">
+        <div className="flex-1 flex gap-6 items-center">
+          <div className="flex-1 space-y-3">
+            <div className="text-center p-8">
+              <div className="text-muted-foreground">Loading activity data...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="h-10vh flex flex-col space-y-6">
+        <div className="flex-1 flex gap-6 items-center">
+          <div className="flex-1 space-y-3">
+            <div className="text-center p-8">
+              <div className="text-red-500">{error}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Show fallback data if no activities
+  if (activityEntries.length === 0) {
+    const customCategories = dailyStats?.customCategories || {};
+    const stats = dailyStats?.totalMinutes || {
+      work: 0,
+      focus: 0,
+      meetings: 0,
+      breaks: 0,
+      other: 0
     };
-    
-    const defaultTotalTracked = stats.focus + stats.meetings + stats.breaks + stats.other;
-    displayFocusTime = stats.focus;
-    efficiency = defaultTotalTracked > 0 ? Math.round((stats.focus / defaultTotalTracked) * 100) : 0;
+
+    const categoryEntries = Object.entries(customCategories);
+    const totalWork = stats.work;
+
+    if (categoryEntries.length === 0) {
+      chartData = {
+        labels: ['Deep Focus', 'Meetings', 'Breaks', 'Other'],
+        datasets: [{
+          label: 'Time Distribution',
+          data: [stats.focus, stats.meetings, stats.breaks, stats.other],
+          backgroundColor: colors.slice(0, 4),
+          borderColor: Array(4).fill('rgb(255, 255, 255)'),
+          borderWidth: 3,
+          hoverOffset: 8
+        }]
+      };
+      
+      const defaultTotalTracked = stats.focus + stats.meetings + stats.breaks + stats.other;
+      displayFocusTime = stats.focus;
+      efficiency = defaultTotalTracked > 0 ? Math.round((stats.focus / defaultTotalTracked) * 100) : 0;
+    } else {
+      chartData = {
+        labels: categoryEntries.map(([name]) => name),
+        datasets: [{
+          label: 'Time Distribution',
+          data: categoryEntries.map(([, minutes]) => minutes),
+          backgroundColor: colors.slice(0, categoryEntries.length),
+          borderColor: Array(categoryEntries.length).fill('rgb(255, 255, 255)'),
+          borderWidth: 3,
+          hoverOffset: 8
+        }]
+      };
+
+      displayFocusTime = categoryEntries.reduce((sum, [name, minutes]) => {
+        if (name.includes('Coding') || name.includes('Study') || name.includes('Research') || name.includes('Design')) {
+          return sum + minutes;
+        }
+        return sum;
+      }, 0);
+
+      efficiency = totalTracked > 0 ? Math.round((displayFocusTime / totalTracked) * 100) : 0;
+    }
   } else {
-    // Create chart data from custom categories
+    // Create chart data from activity categories
     chartData = {
-      labels: categoryEntries.map(([name]) => name),
+      labels: activityEntries.map(([name]) => name),
       datasets: [{
-        label: 'Time Distribution',
-        data: categoryEntries.map(([, minutes]) => minutes),
-        backgroundColor: colors.slice(0, categoryEntries.length),
-        borderColor: Array(categoryEntries.length).fill('rgb(255, 255, 255)'),
+        label: 'Activity Distribution',
+        data: activityEntries.map(([, minutes]) => minutes),
+        backgroundColor: colors.slice(0, activityEntries.length),
+        borderColor: Array(activityEntries.length).fill('rgb(255, 255, 255)'),
         borderWidth: 3,
         hoverOffset: 8
       }]
     };
 
-    // Calculate focus time from custom categories (activities with "Coding", "Study", etc.)
-    displayFocusTime = categoryEntries.reduce((sum, [name, minutes]) => {
-      if (name.includes('Coding') || name.includes('Study') || name.includes('Research') || name.includes('Design')) {
+    // Calculate focus time from activity categories (activities with "Coding", "Study", etc.)
+    displayFocusTime = activityEntries.reduce((sum, [name, minutes]) => {
+      if (name.includes('Coding') || name.includes('Study') || name.includes('Research') || name.includes('Design') || 
+          name.includes('Development') || name.includes('Programming')) {
         return sum + minutes;
       }
       return sum;
@@ -118,8 +220,9 @@ export default function PieChart({ dailyStats }: PieChartProps) {
     efficiency = totalTracked > 0 ? Math.round((displayFocusTime / totalTracked) * 100) : 0;
   }
 
-
-  const currentTotalTracked = categoryEntries.length > 0 ? totalTracked : (stats.focus + stats.meetings + stats.breaks + stats.other);
+  const currentTotalTracked = activityEntries.length > 0 ? totalTracked : 
+    (dailyStats?.customCategories ? Object.values(dailyStats.customCategories).reduce((sum, val) => sum + val, 0) : 
+     (dailyStats?.totalMinutes ? dailyStats.totalMinutes.focus + dailyStats.totalMinutes.meetings + dailyStats.totalMinutes.breaks + dailyStats.totalMinutes.other : 0));
 
   return (
     <div className="h-10vh flex flex-col space-y-6">
@@ -156,8 +259,8 @@ export default function PieChart({ dailyStats }: PieChartProps) {
           <div className="mt-6 pt-4 border-t border-gray-200">
             <div className="grid grid-cols-2 gap-3">
               <div className="text-center p-3 bg-blue-50/80 rounded-xl">
-                <div className="text-lg font-bold text-blue-700">{formatDuration(totalWork)}</div>
-                <div className="text-blue-600 text-xs font-medium">Total Work</div>
+                <div className="text-lg font-bold text-blue-700">{formatDuration(currentTotalTracked)}</div>
+                <div className="text-blue-600 text-xs font-medium">Total Tracked</div>
               </div>
               <div className="text-center p-3 bg-emerald-50/80 rounded-xl">
                 <div className="text-lg font-bold text-emerald-700">{efficiency}%</div>
