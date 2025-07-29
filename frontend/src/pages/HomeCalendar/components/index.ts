@@ -12,4 +12,9 @@ export { useCalendarHandlers } from './CalendarHandlers';
 export { useCalendarNavigation } from './CalendarNavigation';
 
 // Handler Hooks
-export * from './handlers'; 
+export { useActivityHandlers } from './handlers/ActivityHandlers';
+export { useClientHandlers } from './handlers/ClientHandlers';
+export { useProjectHandlers } from './handlers/ProjectHandlers';
+export { useTaskHandlers } from './handlers/TaskHandlers';
+export { useSessionHandlers } from './handlers/SessionHandlers';
+export { usePlaceholderHandlers } from './handlers/PlaceholderHandlers'; 
