@@ -1,40 +1,281 @@
+Chrono is a full-featured app that helps teams track time, manage projects, and collaborate—built with modern tools and packed with powerful features like voice commands, real-time dashboards, and analytics.
 
-## 🚀 Running the Spring Boot Project
+🏗️ How It’s Built
+Chrono uses a modern full-stack setup:
 
-Follow these steps to run your Spring Boot backend:
+Frontend: Next.js 14 (with TypeScript, Tailwind CSS, and shadcn/ui)
 
-### ✅ Prerequisites
+Backend: Java (Spring Boot) with PostgreSQL
 
-* ☕ **Java SDK** is installed and configured (`JAVA_HOME` set)
-* 🧰 **Apache Maven** (`mvn`) is installed and accessible from the terminal
+AI Services: Python (FastAPI) + OpenAI for voice-to-text
 
----
+Auth: JWT + 2FA
 
-### 📂 Step into Your Project Directory
+CI/CD: Jenkins for automated deployment
 
-Open your terminal and run:
+🚀 What You Can Do with Chrono
+Main Features
+📅 Drag-and-drop calendar for time tracking
 
-```bash
-cd C:\Users\admin\Desktop\chrono\backend
-```
+🎯 Manage projects and team tasks easily
 
----
+✅ Track tasks, filter by status
 
-### ▶️ Run the Application
+👥 See real-time team workload and updates
 
-```bash
+📊 Get detailed reports and productivity insights
+
+🎮 Earn achievements & see team leaderboards
+
+🎤 Log time using your voice (AI-powered)
+
+👤 Manage clients with their own portal
+
+⚙️ Customize themes, shortcuts, and settings
+
+Tech Features
+🔐 Secure login with 2FA
+
+📱 Works great on all screen sizes
+
+🎨 Clean, modern UI with dark mode
+
+📈 Live data and charts
+
+🔄 Real-time sync between app parts
+
+📄 Export reports as PDFs
+
+🌐 Multi-language support
+
+🛠️ Tech Stack Overview
+Frontend
+Next.js 14, TypeScript, Tailwind CSS
+
+shadcn/ui, Chart.js, react-big-calendar
+
+Forms: react-hook-form + zod
+
+Auth: NextAuth.js
+
+DB Client: Prisma
+
+Backend
+Spring Boot 3.2.4, Java 17
+
+PostgreSQL + JPA/Hibernate
+
+Spring Security + JWT
+
+Testing: JUnit, Mockito
+
+AI Services
+FastAPI (Python 3)
+
+OpenAI for voice features
+
+AWS S3 for file storage
+
+📁 Project Folder Structure
+graphql
+Copy
+Edit
+chrono/
+├── frontend/         # Next.js frontend
+│   └── src/          # Pages, components, types, etc.
+├── backend/          # Spring Boot backend
+│   └── python/       # FastAPI for voice services
+└── Jenkinsfile       # CI/CD pipeline
+🚀 How to Run It
+What You Need Installed
+Java 17
+
+Apache Maven
+
+Node.js (v18+)
+
+Python 3.8+
+
+PostgreSQL
+
+OpenAI API Key
+
+AWS S3 credentials (for voice file storage)
+
+Setup Instructions
+Clone the project
+
+bash
+Copy
+Edit
+git clone https://github.com/Sardor-lfc/chrono.git
+cd chrono
+Set up environment variables
+
+Frontend (frontend/.env.local):
+
+env
+Copy
+Edit
+DATABASE_URL=...
+NEXTAUTH_SECRET=...
+NEXTAUTH_URL=http://localhost:3000
+Backend (backend/.env):
+
+env
+Copy
+Edit
+SPRING_DATASOURCE_URL=...
+SPRING_DATASOURCE_USERNAME=...
+SPRING_DATASOURCE_PASSWORD=...
+JWT_SECRET=...
+AI Services (backend/python/.env):
+
+env
+Copy
+Edit
+OPENAI_API_KEY=...
+AWS_ACCESS_KEY_ID=...
+AWS_SECRET_ACCESS_KEY=...
+...
+Run in Development Mode
+Backend (Spring Boot)
+
+bash
+Copy
+Edit
+cd backend
 mvn spring-boot:run
-```
+AI Services (FastAPI)
 
-This command will:
+bash
+Copy
+Edit
+cd backend/python
+pip install -r requirements.txt
+uvicorn main:app --reload --port 8000
+Frontend (Next.js)
 
-* 🛠️ Compile your project
-* 🚀 Start the Spring Boot application
+bash
+Copy
+Edit
+cd frontend
+npm install
+npm run dev
+Run in Production Mode
+Build Backend
 
----
+bash
+Copy
+Edit
+cd backend
+mvn clean package
+java -jar target/backend-0.0.1-SNAPSHOT.jar
+Build Frontend
 
-### 🌐 Access in Browser
+bash
+Copy
+Edit
+cd frontend
+npm run build
+npm start
+🧰 Configuration
+Setup Database
+Create the DB:
 
-Once started, visit:
+sql
+Copy
+Edit
+CREATE DATABASE chrono;
+Push schema:
 
-🔗 [http://localhost:8080](http://localhost:8080)
+bash
+Copy
+Edit
+cd frontend
+npx prisma db push
+Security Notes
+JWTs are used for login
+
+2FA is supported (TOTP-based)
+
+CORS is set up for local dev
+
+Sessions are stateless
+
+🧪 How to Test
+Backend tests
+
+bash
+Copy
+Edit
+cd backend
+mvn test
+Frontend tests
+
+bash
+Copy
+Edit
+cd frontend
+npm run test
+Python (AI) tests
+
+bash
+Copy
+Edit
+cd backend/python
+pytest
+🌐 API Endpoints
+Spring Boot (Port 8080)
+Login/Register: /api/auth/login, /api/auth/register
+
+2FA: /api/2fa/enable, /api/2fa/verify
+
+Projects: /api/projects
+
+Tasks: /api/tasks
+
+Activities: /api/activities
+
+Sessions: /api/sessions
+
+Clients: /api/clients
+
+Team: /api/team-members
+
+FastAPI (Port 8000)
+Transcribe voice: POST /transcribe
+
+View/delete transcriptions: GET /transcriptions, DELETE /transcriptions/{filename}
+
+Voice analytics: GET /analytics
+
+🚀 Deploying with Jenkins
+The Jenkins pipeline:
+
+Pulls code from GitHub
+
+Caches dependencies
+
+Builds and tests everything
+
+Deploys to production
+
+Monitors deployed services
+
+To use:
+
+Configure Jenkins with the Jenkinsfile
+
+Add GitHub and env secrets
+
+Run manually or hook to push events
+
+🤝 Want to Contribute?
+Fork the repo
+
+Make a feature branch
+
+Commit your changes
+
+Push and open a Pull Request
