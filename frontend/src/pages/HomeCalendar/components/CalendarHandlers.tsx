@@ -77,6 +77,26 @@ export function useCalendarHandlers(
 
   const placeholderHandlers = usePlaceholderHandlers();
 
+  // Function to load initial data from backend
+  const loadInitialData = async () => {
+    try {
+      console.log('Loading initial data from backend...');
+      
+      // Load all data in parallel
+      await Promise.all([
+        activityHandlers.fetchActivities(),
+        clientHandlers.fetchClients(),
+        projectHandlers.fetchProjects(),
+        taskHandlers.fetchTasks(),
+        sessionHandlers.fetchSessions()
+      ]);
+      
+      console.log('Initial data loaded successfully');
+    } catch (error) {
+      console.error('Error loading initial data:', error);
+    }
+  };
+
   return {
     // Activity handlers
     ...activityHandlers,
@@ -95,5 +115,8 @@ export function useCalendarHandlers(
     
     // Placeholder handlers
     ...placeholderHandlers,
+    
+    // Initial data loading
+    loadInitialData,
   };
 } 

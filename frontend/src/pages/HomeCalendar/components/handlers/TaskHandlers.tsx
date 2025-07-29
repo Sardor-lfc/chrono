@@ -13,6 +13,27 @@ export function useTaskHandlers(
   setEditingTask: React.Dispatch<React.SetStateAction<TaskEntryFormData | null>>
 ) {
   
+  // Function to fetch tasks from backend
+  const fetchTasks = async () => {
+    try {
+      const response = await fetch('http://localhost:8080/api/tasks');
+      if (response.ok) {
+        const tasksData = await response.json();
+        // Transform backend task data to frontend format
+        const transformedTasks = tasksData.map((task: any) => ({
+          id: task.id,
+          startTime: task.startTime || '09:00',
+          endTime: task.endTime || '10:00',
+          task: task.taskName || 'Unnamed Task',
+          description: task.description || ''
+        }));
+        setTaskEntries(transformedTasks);
+      }
+    } catch (error) {
+      console.error('Error fetching tasks:', error);
+    }
+  };
+  
   const handleTaskSubmit = async (data: TaskEntryFormData) => {
     try {
       console.log('Calendar handleTaskSubmit called with data:', data);
@@ -42,14 +63,12 @@ export function useTaskHandlers(
         });
 
         if (response.ok) {
-          const updatedTask = await response.json();
-          setTaskEntries(prev => prev.map(task => 
-            task.id === data.id ? updatedTask : task
-          ));
+          // Refresh data from backend after successful update
+          await fetchTasks();
           setSuccessModal({
             isOpen: true,
             title: 'Task Entry Updated Successfully',
-            data: updatedTask,
+            data: { message: 'Task entry has been updated successfully' },
           });
         }
       } else {
@@ -61,20 +80,12 @@ export function useTaskHandlers(
         });
 
         if (response.ok) {
-          const backendTask = await response.json();
-          const frontendTask = {
-            id: backendTask.id,
-            startTime: data.startTime,
-            endTime: data.endTime,
-            task: backendTask.taskName,
-            description: backendTask.description
-          };
-          
-          setTaskEntries(prev => [...prev, frontendTask]);
+          // Refresh data from backend after successful creation
+          await fetchTasks();
           setSuccessModal({
             isOpen: true,
             title: 'Task Entry Added Successfully',
-            data: frontendTask,
+            data: { message: 'Task entry has been added successfully' },
           });
         }
       }
@@ -98,7 +109,8 @@ export function useTaskHandlers(
       });
 
       if (response.ok) {
-        setTaskEntries(prev => prev.filter(task => task.id !== taskId));
+        // Refresh data from backend after successful deletion
+        await fetchTasks();
         setSuccessModal({
           isOpen: true,
           title: 'Task Entry Deleted Successfully',
@@ -114,5 +126,6 @@ export function useTaskHandlers(
     handleTaskSubmit,
     handleEditTask,
     handleDeleteTask,
+    fetchTasks, // Export for initial data loading
   };
 } 

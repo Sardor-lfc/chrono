@@ -13,6 +13,19 @@ export function useProjectHandlers(
   setEditingProject: React.Dispatch<React.SetStateAction<EntryFormData | null>>
 ) {
   
+  // Function to fetch projects from backend
+  const fetchProjects = async () => {
+    try {
+      const response = await fetch('http://localhost:8080/api/projects');
+      if (response.ok) {
+        const projectsData = await response.json();
+        setProjectEntries(projectsData);
+      }
+    } catch (error) {
+      console.error('Error fetching projects:', error);
+    }
+  };
+  
   const handleProjectSubmit = async (data: EntryFormData) => {
     try {
       console.log('Project submission started:', data);
@@ -26,14 +39,12 @@ export function useProjectHandlers(
         });
 
         if (response.ok) {
-          const updatedProject = await response.json();
-          setProjectEntries(prev => prev.map(project => 
-            project.id === data.id ? updatedProject : project
-          ));
+          // Refresh data from backend after successful update
+          await fetchProjects();
           setSuccessModal({
             isOpen: true,
             title: 'Project Entry Updated Successfully',
-            data: updatedProject,
+            data: { message: 'Project entry has been updated successfully' },
           });
         }
       } else {
@@ -45,12 +56,12 @@ export function useProjectHandlers(
         });
 
         if (response.ok) {
-          const newProject = await response.json();
-          setProjectEntries(prev => [...prev, newProject]);
+          // Refresh data from backend after successful creation
+          await fetchProjects();
           setSuccessModal({
             isOpen: true,
             title: 'Project Entry Added Successfully',
-            data: newProject,
+            data: { message: 'Project entry has been added successfully' },
           });
         }
       }
@@ -74,7 +85,8 @@ export function useProjectHandlers(
       });
 
       if (response.ok) {
-        setProjectEntries(prev => prev.filter(project => project.id !== projectId));
+        // Refresh data from backend after successful deletion
+        await fetchProjects();
         setSuccessModal({
           isOpen: true,
           title: 'Project Entry Deleted Successfully',
@@ -90,5 +102,6 @@ export function useProjectHandlers(
     handleProjectSubmit,
     handleEditProject,
     handleDeleteProject,
+    fetchProjects, // Export for initial data loading
   };
 } 

@@ -13,6 +13,19 @@ export function useSessionHandlers(
   setEditingSession: React.Dispatch<React.SetStateAction<SessionFormData | null>>
 ) {
   
+  // Function to fetch sessions from backend
+  const fetchSessions = async () => {
+    try {
+      const response = await fetch('http://localhost:8080/api/sessions');
+      if (response.ok) {
+        const sessionsData = await response.json();
+        setSessions(sessionsData);
+      }
+    } catch (error) {
+      console.error('Error fetching sessions:', error);
+    }
+  };
+  
   const handleSessionSubmit = async (data: SessionFormData) => {
     try {
       console.log('Session submission started:', data);
@@ -26,14 +39,12 @@ export function useSessionHandlers(
         });
 
         if (response.ok) {
-          const updatedSession = await response.json();
-          setSessions(prev => prev.map(session => 
-            session.id === data.id ? updatedSession : session
-          ));
+          // Refresh data from backend after successful update
+          await fetchSessions();
           setSuccessModal({
             isOpen: true,
             title: 'Session Updated Successfully',
-            data: updatedSession,
+            data: { message: 'Session has been updated successfully' },
           });
         }
       } else {
@@ -45,12 +56,12 @@ export function useSessionHandlers(
         });
 
         if (response.ok) {
-          const newSession = await response.json();
-          setSessions(prev => [...prev, newSession]);
+          // Refresh data from backend after successful creation
+          await fetchSessions();
           setSuccessModal({
             isOpen: true,
             title: 'Session Added Successfully',
-            data: newSession,
+            data: { message: 'Session has been added successfully' },
           });
         }
       }
@@ -74,7 +85,8 @@ export function useSessionHandlers(
       });
 
       if (response.ok) {
-        setSessions(prev => prev.filter(session => session.id !== sessionId));
+        // Refresh data from backend after successful deletion
+        await fetchSessions();
         setSuccessModal({
           isOpen: true,
           title: 'Session Deleted Successfully',
@@ -90,5 +102,6 @@ export function useSessionHandlers(
     handleSessionSubmit,
     handleEditSession,
     handleDeleteSession,
+    fetchSessions, // Export for initial data loading
   };
 } 
