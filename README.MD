@@ -2,9 +2,7 @@ Chrono is a full-featured app that helps teams track time, manage projects, and 
 
 🏗️ How It’s Built
 Chrono uses a modern full-stack setup:
-
 Frontend: Next.js 14 (with TypeScript, Tailwind CSS, and shadcn/ui)
-
 Backend: Java (Spring Boot) with PostgreSQL
 
 AI Services: Python (FastAPI) + OpenAI for voice-to-text
