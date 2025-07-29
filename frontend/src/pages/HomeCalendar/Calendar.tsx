@@ -60,6 +60,11 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
     handlers.handleClearSchedule
   );
 
+  // Load initial data from backend when component mounts
+  useEffect(() => {
+    handlers.loadInitialData();
+  }, []); // Empty dependency array means this runs once on mount
+
   // Memoize calendar events and daily stats
   const events = useMemo(() => 
     generateCalendarEvents(

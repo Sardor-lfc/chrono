@@ -13,6 +13,19 @@ export function useActivityHandlers(
   setEditingActivity: React.Dispatch<React.SetStateAction<ActivityFormData | null>>
 ) {
   
+  // Function to fetch activities from backend
+  const fetchActivities = async () => {
+    try {
+      const response = await fetch('http://localhost:8080/api/activities');
+      if (response.ok) {
+        const activitiesData = await response.json();
+        setActivities(activitiesData);
+      }
+    } catch (error) {
+      console.error('Error fetching activities:', error);
+    }
+  };
+  
   const handleActivitySubmit = async (data: ActivityFormData) => {
     try {
       console.log('Activity submission started:', data);
@@ -26,14 +39,12 @@ export function useActivityHandlers(
         });
 
         if (response.ok) {
-          const updatedActivity = await response.json();
-          setActivities(prev => prev.map(activity => 
-            activity.id === data.id ? updatedActivity : activity
-          ));
+          // Refresh data from backend after successful update
+          await fetchActivities();
           setSuccessModal({
             isOpen: true,
             title: 'Activity Updated Successfully',
-            data: updatedActivity,
+            data: { message: 'Activity has been updated successfully' },
           });
         }
       } else {
@@ -45,12 +56,12 @@ export function useActivityHandlers(
         });
 
         if (response.ok) {
-          const newActivity = await response.json();
-          setActivities(prev => [...prev, newActivity]);
+          // Refresh data from backend after successful creation
+          await fetchActivities();
           setSuccessModal({
             isOpen: true,
             title: 'Activity Added Successfully',
-            data: newActivity,
+            data: { message: 'Activity has been added successfully' },
           });
         }
       }
@@ -74,7 +85,8 @@ export function useActivityHandlers(
       });
 
       if (response.ok) {
-        setActivities(prev => prev.filter(activity => activity.id !== activityId));
+        // Refresh data from backend after successful deletion
+        await fetchActivities();
         setSuccessModal({
           isOpen: true,
           title: 'Activity Deleted Successfully',
@@ -90,5 +102,6 @@ export function useActivityHandlers(
     handleActivitySubmit,
     handleEditActivity,
     handleDeleteActivity,
+    fetchActivities, // Export for initial data loading
   };
 } 

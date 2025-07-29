@@ -13,6 +13,27 @@ export function useClientHandlers(
   setEditingClient: React.Dispatch<React.SetStateAction<ClientEntryFormData | null>>
 ) {
   
+  // Function to fetch clients from backend
+  const fetchClients = async () => {
+    try {
+      const response = await fetch('http://localhost:8080/api/clients');
+      if (response.ok) {
+        const clientsData = await response.json();
+        // Transform ClientEntryDTO to ClientEntryFormData
+        const transformedClients = clientsData.map((client: any) => ({
+          id: client.id,
+          startTime: client.startTime,
+          endTime: client.endTime,
+          client: client.clientName || 'Unnamed Client',
+          description: client.description || ''
+        }));
+        setClientEntries(transformedClients);
+      }
+    } catch (error) {
+      console.error('Error fetching clients:', error);
+    }
+  };
+  
   const handleClientSubmit = async (data: ClientEntryFormData) => {
     try {
       console.log('Client submission started:', data);
@@ -38,21 +59,12 @@ export function useClientHandlers(
         });
 
         if (response.ok) {
-          const updatedClientDTO = await response.json();
-          const updatedClient = {
-            id: updatedClientDTO.id,
-            startTime: updatedClientDTO.startTime,
-            endTime: updatedClientDTO.endTime,
-            client: updatedClientDTO.clientName || 'Unnamed Client',
-            description: updatedClientDTO.description || ''
-          };
-          setClientEntries(prev => prev.map(client => 
-            client.id === data.id ? updatedClient : client
-          ));
+          // Refresh data from backend after successful update
+          await fetchClients();
           setSuccessModal({
             isOpen: true,
             title: 'Client Entry Updated Successfully',
-            data: updatedClient,
+            data: { message: 'Client entry has been updated successfully' },
           });
         }
       } else {
@@ -64,19 +76,12 @@ export function useClientHandlers(
         });
 
         if (response.ok) {
-          const newClientDTO = await response.json();
-          const newClient = {
-            id: newClientDTO.id,
-            startTime: newClientDTO.startTime,
-            endTime: newClientDTO.endTime,
-            client: newClientDTO.clientName || 'Unnamed Client',
-            description: newClientDTO.description || ''
-          };
-          setClientEntries(prev => [...prev, newClient]);
+          // Refresh data from backend after successful creation
+          await fetchClients();
           setSuccessModal({
             isOpen: true,
             title: 'Client Entry Added Successfully',
-            data: newClient,
+            data: { message: 'Client entry has been added successfully' },
           });
         }
       }
@@ -100,7 +105,8 @@ export function useClientHandlers(
       });
 
       if (response.ok) {
-        setClientEntries(prev => prev.filter(client => client.id !== clientId));
+        // Refresh data from backend after successful deletion
+        await fetchClients();
         setSuccessModal({
           isOpen: true,
           title: 'Client Entry Deleted Successfully',
@@ -116,5 +122,6 @@ export function useClientHandlers(
     handleClientSubmit,
     handleEditClient,
     handleDeleteClient,
+    fetchClients, // Export for initial data loading
   };
 } 
