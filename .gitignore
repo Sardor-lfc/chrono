@@ -1,0 +1,127 @@
+# ========================
+# Root .gitignore for Chrono Project
+# ========================
+
+# ========================
+# IDE / Editor Files
+# ========================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# ========================
+# OS Files
+# ========================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ========================
+# Logs
+# ========================
+*.log
+logs/
+
+# ========================
+# Temporary files
+# ========================
+*.tmp
+*.temp
+*.bak
+*.backup
+
+# ========================
+# Environment files
+# ========================
+.env
+.env.*
+**/.env
+**/.env.*
+
+# ========================
+# Build artifacts
+# ========================
+dist/
+build/
+out/
+.cache/
+
+# ========================
+# Coverage reports
+# ========================
+coverage/
+*.lcov
+
+# ========================
+# Node.js (for frontend)
+# ========================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Yarn & PnP
+.pnp/
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# Next.js
+.next/
+out/
+
+# Typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# ========================
+# Python
+# ========================
+__pycache__/
+*.py[cod]
+*.so
+*.egg
+*.egg-info/
+pip-wheel-metadata/
+.eggs/
+*.sqlite3
+
+# Python virtual environments
+venv/
+env/
+ENV/
+
+# PyInstaller
+*.manifest
+*.spec
+
+# ========================
+# Java / Maven
+# ========================
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+*.zip
+*.tar.gz
+*.rar
+hs_err_pid*
+replay_pid*
+
+# Maven
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# ========================
+# Miscellaneous
+# ========================
+*.pem
+.vercel 

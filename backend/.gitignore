@@ -1,8 +1,90 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# ========================
+# Java / Maven Ignore
+# ========================
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+*.zip
+*.tar.gz
+*.rar
+hs_err_pid*
+replay_pid*
 
-# dependencies
-/node_modules
-/.pnp
+# Maven
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+.mvn/wrapper/maven-wrapper.properties
+
+# ========================
+# Python / Backend Ignore
+# ========================
+__pycache__/
+*.py[cod]
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+pip-wheel-metadata/
+.eggs/
+*.sqlite3
+*.log
+
+# Python virtual environments
+venv/
+.env
+.env.*
+**/.env
+**/.env.*
+
+# PyInstaller
+*.manifest
+*.spec
+
+# ========================
+# IDE / Editor Files
+# ========================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# ========================
+# OS Files
+# ========================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ========================
+# Logs
+# ========================
+*.log
+logs/
+
+# ========================
+# Temporary files
+# ========================
+*.tmp
+*.temp
+*.bak
+*.backup
+
+# ========================
+# Node.js (if any frontend in backend)
+# ========================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Yarn & PnP
+.pnp/
 .pnp.*
 .yarn/*
 !.yarn/patches
@@ -10,32 +92,23 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
-/coverage
+# Vite / Webpack / Next.js / Build
+.next/
+out/
+build/
+dist/
+.cache/
+coverage/
 
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
-.DS_Store
-*.pem
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# env files (can opt-in for committing if needed)
-.env*
-
-# vercel
-.vercel
-
-# typescript
+# Typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Miscellaneous
+*.pem
+.vercel
+
+# Lockfiles (optional to ignore one if you're not using it)
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
