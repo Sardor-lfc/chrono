@@ -42,15 +42,12 @@ const mainSidebarItems = [
   { icon: CheckSquare, label: "Tasks", href: "/Tasks" },
   { icon: Users, label: "Team", href: "/TeamDashboard" },
   { icon: BarChart3, label: "Analytics", href: "/AdvancedAnalytics" },
- 
   { icon: MicVocal, label: "Voice Entry", href: "/VoiceTimeEntry" },
 ]
 
 const bottomSidebarItems = [
   { icon: Building2, label: "Client Portal", href: "/ClientPortal" },
   { icon: Trophy, label: "Gamification", href: "/Gamification" },
-    
-
   { icon: Settings, label: "Settings", href: "/Settings" },
 ]
 
@@ -114,6 +111,22 @@ function Sidebar() {
   );
 }
 
+function RootLayoutClient({ children }: { children: React.ReactNode }) {
+  return (
+    <SessionProvider>
+      <div className="min-h-screen bg-gray-50">
+        <Header />
+        <div className="flex">
+          <Sidebar />
+          <main className="flex-1 p-6 sm:ml-[60px] ml-0">
+            {children}
+          </main>
+        </div>
+      </div>
+    </SessionProvider>
+  );
+}
+
 export default function RootLayout({
   children,
 }: {
@@ -126,20 +139,9 @@ export default function RootLayout({
         <meta name="description" content="Professional time tracking and project management dashboard" />
       </head>
       <body className={inter.className}>
-        <SessionProvider>
-          <div className="min-h-screen bg-gray-50">
-            <Header />
-
-            <div className="flex">
-              <Sidebar />
-
-              {/* Main Content - Responsive margin for different screen sizes */}
-              <main className="flex-1 p-6 sm:ml-[60px] ml-0">
-                {children}
-              </main>
-            </div>
-          </div>
-        </SessionProvider>
+        <RootLayoutClient>
+          {children}
+        </RootLayoutClient>
       </body>
     </html>
   )
