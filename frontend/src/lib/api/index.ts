@@ -45,6 +45,20 @@ export {
   getDailyActivitySummary
 } from './analytics/analyticsApi';
 
+export {
+  fetchCalendarData,
+  fetchActivities as fetchCalendarActivities,
+  fetchClients as fetchCalendarClients,
+  fetchProjects as fetchCalendarProjects,
+  fetchTasks as fetchCalendarTasks,
+  fetchSessions as fetchCalendarSessions,
+  createActivity as createCalendarActivity,
+  createClientEntry as createCalendarClientEntry,
+  createProjectEntry as createCalendarProjectEntry,
+  createTaskEntry as createCalendarTaskEntry,
+  createSession as createCalendarSession
+} from './calendar/calendarApi';
+
 // -------------------------
 // AUTHENTICATION APIs
 // -------------------------
@@ -64,6 +78,7 @@ export type {
   ProjectEntryDTO,
   ActivityDTO,
   TimeCategoryDTO,
+  TaskEntryDTO,
   SessionWithToken
 } from './shared/types';
 

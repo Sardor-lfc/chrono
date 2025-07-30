@@ -73,6 +73,17 @@ export interface SessionWithToken {
   accessToken?: string;
 }
 
+// TASK ENTRY TYPES
+export interface TaskEntryDTO {
+  id?: number;
+  task: string;
+  startTime: string;
+  endTime: string;
+  description?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 // =================================
 // SHARED TYPE DEFINITIONS
 // =================================

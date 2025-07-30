@@ -3,30 +3,47 @@
 import React from 'react';
 import { Bar } from 'react-chartjs-2';
 import ChartCard from './ChartCard';
+import { useWeeklyData } from '../hooks/useWeeklyData';
 
-import { WeeklyData } from '../types';
+export default function WeeklyProgressChart() {
+  const { weeklyData, loading, error } = useWeeklyData();
 
-interface WeeklyProgressChartProps {
-  weeklyData: WeeklyData;
-}
+  if (loading) {
+    return (
+      <ChartCard title="Weekly Progress">
+        <div className="flex items-center justify-center h-64">
+          <div className="text-gray-500">Loading weekly data...</div>
+        </div>
+      </ChartCard>
+    );
+  }
 
-export default function WeeklyProgressChart({ weeklyData }: WeeklyProgressChartProps) {
+  if (error) {
+    return (
+      <ChartCard title="Weekly Progress">
+        <div className="flex items-center justify-center h-64">
+          <div className="text-red-500">Error: {error}</div>
+        </div>
+      </ChartCard>
+    );
+  }
+
   const weeklyProgressData = {
     labels: weeklyData.labels,
     datasets: [
       {
-        label: 'Focus Time (hrs)',
-        data: weeklyData.focusTime,
+        label: 'Work Time (hrs)',
+        data: weeklyData.workTime,
         backgroundColor: 'rgba(59, 130, 246, 0.8)',
         borderColor: 'rgb(59, 130, 246)',
         borderWidth: 1,
         borderRadius: 6
       },
       {
-        label: 'Total Time (hrs)',
-        data: weeklyData.totalTime,
-        backgroundColor: 'rgba(156, 163, 175, 0.8)',
-        borderColor: 'rgb(156, 163, 175)',
+        label: 'Free Time (hrs)',
+        data: weeklyData.freeTime,
+        backgroundColor: 'rgba(34, 197, 94, 0.8)',
+        borderColor: 'rgb(34, 197, 94)',
         borderWidth: 1,
         borderRadius: 6
       }

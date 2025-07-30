@@ -4,8 +4,8 @@ import React, { useState } from 'react';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarElement, LineElement, PointElement } from 'chart.js';
 
 import { DashboardHeader, KeyMetrics, ChartsGrid, QuickActions } from './components';
-import { DailyStats, WeeklyData, PeriodType } from './types';
-import { formatDuration, calculateEfficiencyRate, calculateWeeklyFocusTotal } from './utils';
+import { DailyStats, PeriodType } from './types';
+import { formatDuration, calculateEfficiencyRate } from './utils';
 
 ChartJS.register(ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarElement, LineElement, PointElement);
 
@@ -54,17 +54,10 @@ export default function Dashboard() {
     }
   });
 
-  const [weeklyData, setWeeklyData] = useState<WeeklyData>({
-    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-    focusTime: [4.2, 3.8, 5.1, 4.5, 3.9, 2.1, 1.5],
-    totalTime: [8.5, 7.8, 8.9, 8.2, 7.5, 4.2, 3.0]
-  });
-
   // Calculate metrics
   const totalFocusToday = dailyStats.totalMinutes.focus;
   const totalWorkToday = dailyStats.totalMinutes.work;
   const efficiencyRate = calculateEfficiencyRate(totalFocusToday, totalWorkToday);
-  const weeklyFocusTotal = calculateWeeklyFocusTotal(weeklyData);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50/30 p-6">
@@ -80,13 +73,11 @@ export default function Dashboard() {
           totalFocusToday={totalFocusToday}
           totalWorkToday={totalWorkToday}
           efficiencyRate={efficiencyRate}
-          weeklyFocusTotal={weeklyFocusTotal}
         />
 
         {/* Charts grid */}
         <ChartsGrid 
           dailyStats={dailyStats}
-          weeklyData={weeklyData}
         />
 
         {/* Quick actions */}

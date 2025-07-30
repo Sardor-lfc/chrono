@@ -9,8 +9,4 @@ export const formatDuration = (minutes: number): string => {
 
 export const calculateEfficiencyRate = (focusTime: number, totalWorkTime: number): number => {
   return totalWorkTime > 0 ? Math.round((focusTime / totalWorkTime) * 100) : 0;
-};
-
-export const calculateWeeklyFocusTotal = (weeklyData: { focusTime: number[] }): number => {
-  return weeklyData.focusTime.reduce((sum, hours) => sum + hours, 0);
 }; 
