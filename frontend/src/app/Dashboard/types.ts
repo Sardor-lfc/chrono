@@ -15,8 +15,8 @@ export interface DailyStats {
 
 export interface WeeklyData {
   labels: string[];
-  focusTime: number[];
-  totalTime: number[];
+  workTime: number[];
+  freeTime: number[];
 }
 
 export type PeriodType = 'today' | 'week' | 'month'; 

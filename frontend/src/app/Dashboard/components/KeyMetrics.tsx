@@ -8,14 +8,14 @@ interface KeyMetricsProps {
   totalFocusToday: number;
   totalWorkToday: number;
   efficiencyRate: number;
-  weeklyFocusTotal: number;
+  weeklyFocusTotal?: number;
 }
 
 export default function KeyMetrics({ 
   totalFocusToday, 
   totalWorkToday, 
   efficiencyRate, 
-  weeklyFocusTotal 
+  weeklyFocusTotal = 0
 }: KeyMetricsProps) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
