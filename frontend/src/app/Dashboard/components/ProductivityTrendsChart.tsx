@@ -3,14 +3,37 @@
 import React from 'react';
 import { Line } from 'react-chartjs-2';
 import ChartCard from './ChartCard';
+import { useProductivityData } from '../hooks/useProductivityData';
 
 export default function ProductivityTrendsChart() {
-  const productivityData = {
-    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+  const { productivityData, loading, error } = useProductivityData();
+
+  if (loading) {
+    return (
+      <ChartCard title="Productivity Trends">
+        <div className="flex items-center justify-center h-64">
+          <div className="text-gray-500">Loading productivity data...</div>
+        </div>
+      </ChartCard>
+    );
+  }
+
+  if (error) {
+    return (
+      <ChartCard title="Productivity Trends">
+        <div className="flex items-center justify-center h-64">
+          <div className="text-red-500">Error: {error}</div>
+        </div>
+      </ChartCard>
+    );
+  }
+
+  const chartData = {
+    labels: productivityData.labels,
     datasets: [
       {
         label: 'Focus Hours',
-        data: [28, 32, 30, 35],
+        data: productivityData.focusHours,
         backgroundColor: 'rgba(59, 130, 246, 0.1)',
         borderColor: 'rgb(59, 130, 246)',
         borderWidth: 2,
@@ -18,8 +41,8 @@ export default function ProductivityTrendsChart() {
         tension: 0.4
       },
       {
-        label: 'Total Hours',
-        data: [45, 48, 44, 50],
+        label: 'Unfocused Hours',
+        data: productivityData.unfocusedHours,
         backgroundColor: 'rgba(16, 185, 129, 0.1)',
         borderColor: 'rgb(16, 185, 129)',
         borderWidth: 2,
@@ -32,7 +55,7 @@ export default function ProductivityTrendsChart() {
   return (
     <ChartCard title="Productivity Trends">
       <Line 
-        data={productivityData}
+        data={chartData}
         options={{
           responsive: true,
           maintainAspectRatio: false,
