@@ -1,6 +1,4 @@
-
-
-  🕐 Chrono – Time Tracking & Project Management Made Easy
+🕐 Chrono – Time Tracking & Project Management Made Easy
 
 Chrono is a full-featured app that helps teams track time, manage projects, and collaborate—built with modern tools and packed with powerful features like voice commands, real-time dashboards, and analytics.
 
