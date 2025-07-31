@@ -7,7 +7,7 @@ export const generateCalendarEvents = (
   projectEntries: EntryFormData[],
   taskEntries: TaskEntryFormData[],
   sessions: SessionFormData[],
-  useCreatedAtDate: boolean = false
+  useCreatedAtDate: boolean = true
 ): CalendarEvent[] => {
   const events: CalendarEvent[] = [];
   const today = new Date();
@@ -18,7 +18,7 @@ export const generateCalendarEvents = (
       return;
     }
     
-    // Determine the base date for this event
+    // Determine the base date for this event - always use createdAt if available
     let baseDate = today;
     if (useCreatedAtDate && activity.createdAt) {
       baseDate = new Date(activity.createdAt);
@@ -42,7 +42,7 @@ export const generateCalendarEvents = (
       return;
     }
     
-    // Determine the base date for this event
+    // Determine the base date for this event - always use createdAt if available
     let baseDate = today;
     if (useCreatedAtDate && client.createdAt) {
       baseDate = new Date(client.createdAt);
@@ -66,7 +66,7 @@ export const generateCalendarEvents = (
       return;
     }
     
-    // Determine the base date for this event
+    // Determine the base date for this event - always use createdAt if available
     let baseDate = today;
     if (useCreatedAtDate && project.createdAt) {
       baseDate = new Date(project.createdAt);
@@ -117,7 +117,7 @@ export const generateCalendarEvents = (
       return;
     }
     
-    // Determine the base date for this event
+    // Determine the base date for this event - always use createdAt if available
     let baseDate = today;
     if (useCreatedAtDate && session.createdAt) {
       baseDate = new Date(session.createdAt);
