@@ -39,12 +39,17 @@ export function useActivityHandlers(
         });
 
         if (response.ok) {
+          const updatedActivity = await response.json();
           // Refresh data from backend after successful update
           await fetchActivities();
           setSuccessModal({
             isOpen: true,
             title: 'Activity Updated Successfully',
-            data: { message: 'Activity has been updated successfully' },
+            data: { 
+              message: 'Activity has been updated successfully',
+              timestamp: updatedActivity.updatedAt,
+              id: updatedActivity.id
+            },
           });
         }
       } else {
@@ -56,12 +61,17 @@ export function useActivityHandlers(
         });
 
         if (response.ok) {
+          const savedActivity = await response.json();
           // Refresh data from backend after successful creation
           await fetchActivities();
           setSuccessModal({
             isOpen: true,
             title: 'Activity Added Successfully',
-            data: { message: 'Activity has been added successfully' },
+            data: { 
+              message: 'Activity has been added successfully',
+              timestamp: savedActivity.createdAt,
+              id: savedActivity.id
+            },
           });
         }
       }

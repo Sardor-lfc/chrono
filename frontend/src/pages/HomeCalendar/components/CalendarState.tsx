@@ -15,6 +15,7 @@ export function useCalendarState() {
   const [selectedView, setSelectedView] = useState<View>(Views.DAY);
   const [date, setDate] = useState(new Date());
   const [activeTab, setActiveTab] = useState('Activity');
+  const [useCreatedAtDate, setUseCreatedAtDate] = useState(false);
   
   // Data state
   const [activities, setActivities] = useState<ActivityFormData[]>([]);
@@ -60,6 +61,8 @@ export function useCalendarState() {
     setDate,
     activeTab,
     setActiveTab,
+    useCreatedAtDate,
+    setUseCreatedAtDate,
     
     // Data state
     activities,

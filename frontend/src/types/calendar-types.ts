@@ -20,6 +20,8 @@ export interface ActivityFormData {
   startTime: string;
   endTime: string;
   category: string;
+  createdAt?: string; // ISO date string
+  updatedAt?: string; // ISO date string
 }
 
 export interface EntryFormData {
@@ -28,6 +30,8 @@ export interface EntryFormData {
   endTime: string;
   project: string;
   description: string;
+  createdAt?: string; // ISO date string
+  updatedAt?: string; // ISO date string
 }
 
 export interface ClientEntryFormData {
@@ -36,14 +40,21 @@ export interface ClientEntryFormData {
   endTime: string;
   client: string;
   description: string;
+  createdAt?: string; // ISO date string
+  updatedAt?: string; // ISO date string
 }
 
 export interface TaskEntryFormData {
   id?: number;
-  startTime: string;
-  endTime: string;
-  task: string;
+  taskName: string;
+  hoursToSpend: number;
+  budgetHours: number;
+  project: string;
+  team: string;
+  status: string;
   description: string;
+  createdAt?: string; // ISO date string
+  updatedAt?: string; // ISO date string
 }
 
 export interface SessionFormData {
@@ -51,6 +62,8 @@ export interface SessionFormData {
   startTime: string;
   endTime: string;
   type: string;
+  createdAt?: string; // ISO date string
+  updatedAt?: string; // ISO date string
 }
 
 export interface PlannedSessionFormData {
