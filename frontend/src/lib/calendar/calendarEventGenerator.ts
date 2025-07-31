@@ -29,10 +29,15 @@ export const generateCalendarEvents = (
       `\nSaved: ${new Date(activity.createdAt).toLocaleString()}` : '';
     
     events.push({
+      id: activity.id || Math.random(),
       title: `${activity.category}\n${activity.startTime} - ${activity.endTime}${timestampInfo}`,
       start: timeStringToDate(activity.startTime, baseDate),
       end: timeStringToDate(activity.endTime, baseDate),
-      resource: { type: 'activity', data: activity }
+      resource: { 
+        type: 'activity', 
+        data: activity,
+        description: activity.category
+      }
     });
   });
 
@@ -53,10 +58,15 @@ export const generateCalendarEvents = (
       `\nSaved: ${new Date(client.createdAt).toLocaleString()}` : '';
     
     events.push({
+      id: client.id || Math.random(),
       title: `${client.client}\n${client.startTime} - ${client.endTime}${timestampInfo}`,
       start: timeStringToDate(client.startTime, baseDate),
       end: timeStringToDate(client.endTime, baseDate),
-      resource: { type: 'client', data: client }
+      resource: { 
+        type: 'client', 
+        data: client,
+        description: client.client
+      }
     });
   });
 
@@ -73,10 +83,15 @@ export const generateCalendarEvents = (
     }
     
     events.push({
+      id: project.id || Math.random(),
       title: `${project.project}\n${project.startTime} - ${project.endTime}`,
       start: timeStringToDate(project.startTime, baseDate),
       end: timeStringToDate(project.endTime, baseDate),
-      resource: { type: 'project', data: project }
+      resource: { 
+        type: 'project', 
+        data: project,
+        description: project.project
+      }
     });
   });
 
@@ -104,10 +119,15 @@ export const generateCalendarEvents = (
     taskEnd.setHours(17, 0, 0, 0); // 5 PM
     
     events.push({
+      id: task.id || Math.random(),
       title: `${task.taskName}\nTask${timestampInfo}`,
       start: taskStart,
       end: taskEnd,
-      resource: { type: 'task', data: task }
+      resource: { 
+        type: 'task', 
+        data: task,
+        description: task.taskName
+      }
     });
   });
 
@@ -124,10 +144,15 @@ export const generateCalendarEvents = (
     }
     
     events.push({
+      id: session.id || Math.random(),
       title: `${session.type}\n${session.startTime} - ${session.endTime}`,
       start: timeStringToDate(session.startTime, baseDate),
       end: timeStringToDate(session.endTime, baseDate),
-      resource: { type: 'session', data: session }
+      resource: { 
+        type: 'session', 
+        data: session,
+        description: session.type
+      }
     });
   });
 

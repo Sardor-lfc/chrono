@@ -2,7 +2,7 @@
 
 import { useEffect, useCallback, useMemo, useState } from "react";
 import "@/app/globals.css";
-import { format, startOfWeek, endOfWeek, eachDayOfInterval, isSameDay, isSameMonth, addDays, subDays, startOfMonth, endOfMonth } from "date-fns";
+import { addDays, subDays } from "date-fns";
 
 // Import types
 import { CalendarProps } from "@/types/calendar-types";
@@ -16,20 +16,32 @@ import {
   useCalendarHandlers,
   useCalendarNavigation
 } from "./components";
+import { DayView, WeekView, MonthView } from "./components/CalendarViews";
 import SuccessModal from "@/components/calendar/SuccessModal";
 import PDFReportsModal from "@/components/calendar/PDFReportsModal";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { CalendarEvent } from "@/types/calendar-types";
 
 // Import utils
 import {
   generateCalendarEvents
 } from "@/lib/calendar/calendarUtils";
 
+/**
+ * Main Calendar Component
+ * 
+ * This is the main calendar application that:
+ * - Displays calendar events in different views (Day/Week/Month)
+ * - Handles data loading from the backend
+ * - Manages user interactions (edit, delete, add new items)
+ * - Provides navigation between dates and views
+ * 
+ * The component is organized into several sections:
+ * 1. Header: Navigation and view controls
+ * 2. Productivity Tabs: Filter and add different types of data
+ * 3. Main View: Displays events based on selected view
+ * 4. Modals: Forms for adding/editing data and success messages
+ */
 const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
+  // Current view state (day, week, or month)
   const [view, setView] = useState<'day' | 'week' | 'month'>('week');
   
   // Use custom hooks for state management
@@ -65,12 +77,31 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
     () => console.log('Clear schedule')        // Placeholder
   );
 
-  // Load initial data from backend when component mounts
+  /**
+   * Load initial data from backend when component mounts
+   * This fetches all calendar data (activities, clients, projects, etc.)
+   */
   useEffect(() => {
     handlers.loadInitialData();
   }, []); // Empty dependency array means this runs once on mount
 
-  // Memoize calendar events
+  /**
+   * Periodic data refresh to ensure calendar shows latest data
+   * This automatically refreshes the data every 30 seconds
+   */
+  useEffect(() => {
+    const interval = setInterval(() => {
+      console.log('Refreshing calendar data...');
+      handlers.loadInitialData();
+    }, 30000); // Refresh every 30 seconds
+
+    return () => clearInterval(interval);
+  }, [handlers.loadInitialData]);
+
+  /**
+   * Generate calendar events from all data sources
+   * This combines activities, clients, projects, tasks, and sessions into calendar events
+   */
   const events = useMemo(() => 
     generateCalendarEvents(
       state.activities, 
@@ -83,7 +114,10 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
     [state.activities, state.clientEntries, state.projectEntries, state.taskEntries, state.sessions, state.useCreatedAtDate]
   );
   
-  // Send stats to parent component when they change
+  /**
+   * Send stats to parent component when they change
+   * This allows other parts of the application to know about calendar changes
+   */
   const handleStatsChange = useCallback((stats: any) => {
     if (onStatsChange) {
       onStatsChange(stats);
@@ -94,7 +128,10 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
     handleStatsChange({}); // Empty stats since we removed daily stats
   }, [handleStatsChange]);
 
-  // Listen for PDF reports modal open event
+  /**
+   * Listen for PDF reports modal open event
+   * This allows other components to trigger the PDF reports modal
+   */
   useEffect(() => {
     const handleOpenPDFReports = () => {
       state.setShowPDFReports(true);
@@ -106,31 +143,143 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
     };
   }, [state.setShowPDFReports]);
 
-  // Event handlers for calendar events
+  /**
+   * Refresh data when success modal is closed
+   * This ensures the calendar shows the latest data after any operation
+   */
+  useEffect(() => {
+    if (!state.successModal.isOpen) {
+      // Refresh data when modal closes to ensure latest data is displayed
+      handlers.loadInitialData();
+    }
+  }, [state.successModal.isOpen, handlers.loadInitialData]);
+
+  /**
+   * Handle edit event action
+   * This opens the appropriate form with the event data for editing
+   * @param data - The calendar event data to edit
+   */
   const handleEditEvent = (data: any) => {
-    navigation.handleEditEvent(
-      data,
-      handlers.handleEditActivity,
-      handlers.handleEditClient,
-      handlers.handleEditProject,
-      handlers.handleEditTask,
-      handlers.handleEditSession
-    );
+    console.log('Edit event triggered:', data);
+    
+    // Extract the original data from the event
+    const originalData = data.resource?.data;
+    const eventType = data.resource?.type;
+    
+    if (!originalData) {
+      console.error('No data found for editing');
+      return;
+    }
+
+    console.log('Editing event type:', eventType, 'with data:', originalData);
+
+    // Set the editing state based on event type
+    switch (eventType) {
+      case 'activity':
+        state.setEditingActivity(originalData);
+        state.setShowActivityForm(true);
+        break;
+      case 'client':
+        state.setEditingClient(originalData);
+        state.setShowClientForm(true);
+        break;
+      case 'project':
+        state.setEditingProject(originalData);
+        state.setShowProjectForm(true);
+        break;
+      case 'task':
+        state.setEditingTask(originalData);
+        state.setShowTaskForm(true);
+        break;
+      case 'session':
+        state.setEditingSession(originalData);
+        state.setShowSessionForm(true);
+        break;
+      default:
+        console.error('Unknown event type:', eventType);
+    }
   };
 
-  const handleDeleteEvent = (id: number) => {
-    navigation.handleDeleteEvent(
-      id,
-      state.activeTab,
-      handlers.handleDeleteActivity,
-      handlers.handleDeleteClient,
-      handlers.handleDeleteProject,
-      handlers.handleDeleteTask,
-      handlers.handleDeleteSession
-    );
+  /**
+   * Handle delete event action
+   * This confirms deletion and removes the event from the database
+   * @param id - The ID of the event to delete
+   */
+  const handleDeleteEvent = async (id: number) => {
+    console.log('Delete event triggered for ID:', id);
+    
+    // Find the event by ID
+    const event = events.find(e => e.id === id);
+    if (!event) {
+      console.error('Event not found for deletion');
+      return;
+    }
+
+    const eventType = event.resource?.type;
+    const originalData = event.resource?.data;
+
+    console.log('Deleting event type:', eventType, 'with data:', originalData);
+
+    if (!originalData || !originalData.id) {
+      console.error('No valid data found for deletion');
+      return;
+    }
+
+    // Confirm deletion with user
+    const confirmed = window.confirm(`Are you sure you want to delete this ${eventType}?`);
+    if (!confirmed) return;
+
+    try {
+      console.log('Proceeding with deletion of', eventType, 'with ID:', originalData.id);
+      
+      // Call the appropriate delete handler based on event type
+      switch (eventType) {
+        case 'activity':
+          await handlers.handleDeleteActivity(originalData.id);
+          break;
+        case 'client':
+          await handlers.handleDeleteClient(originalData.id);
+          break;
+        case 'project':
+          await handlers.handleDeleteProject(originalData.id);
+          break;
+        case 'task':
+          await handlers.handleDeleteTask(originalData.id);
+          break;
+        case 'session':
+          await handlers.handleDeleteSession(originalData.id);
+          break;
+        default:
+          console.error('Unknown event type for deletion:', eventType);
+          return;
+      }
+
+      console.log('Deletion successful, refreshing data...');
+      
+      // Refresh data after successful deletion
+      await handlers.loadInitialData();
+      
+      // Show success message
+      state.setSuccessModal({
+        isOpen: true,
+        title: 'Success',
+        data: { message: `${eventType} deleted successfully` }
+      });
+    } catch (error) {
+      console.error('Error deleting event:', error);
+      state.setSuccessModal({
+        isOpen: true,
+        title: 'Error',
+        data: { message: `Failed to delete ${eventType}` }
+      });
+    }
   };
 
-  // Handle menu actions from productivity tabs
+  /**
+   * Handle menu actions from productivity tabs
+   * This processes actions when users click on the three-dots menu
+   * @param action - The action that was selected from the menu
+   */
   const handleMenuAction = (action: string) => {
     switch (action) {
       case 'addActivity':
@@ -165,284 +314,77 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
     }
   };
 
-  // Handle date change from month popup
-  const handleDateChange = (newDate: Date) => {
-    state.setDate(newDate);
-  };
-
-  // Handle quick add action
-  const handleQuickAdd = () => {
-    // Show a simple dialog to choose what to add
-    const action = prompt('What would you like to add?\n1. Activity\n2. Client\n3. Project\n4. Task\n5. Session\n\nEnter the number (1-5):');
-    
-    switch (action) {
-      case '1':
-        state.setShowActivityForm(true);
-        break;
-      case '2':
-        state.setShowClientForm(true);
-        break;
-      case '3':
-        state.setShowProjectForm(true);
-        break;
-      case '4':
-        state.setShowTaskForm(true);
-        break;
-      case '5':
-        state.setShowSessionForm(true);
-        break;
-      default:
-        console.log('Invalid selection');
+  /**
+   * Handle navigation actions (Previous, Next, Today)
+   * This moves the calendar to different dates based on the current view
+   * @param action - The navigation action to perform
+   */
+  const handleNavigate = (action: 'PREV' | 'NEXT' | 'TODAY') => {
+    if (action === 'PREV') {
+      const newDate = subDays(state.date, view === 'day' ? 1 : view === 'week' ? 7 : 30);
+      state.setDate(newDate);
+    } else if (action === 'NEXT') {
+      const newDate = addDays(state.date, view === 'day' ? 1 : view === 'week' ? 7 : 30);
+      state.setDate(newDate);
+    } else if (action === 'TODAY') {
+      state.setDate(new Date());
     }
   };
 
-  // Get events for a specific date
-  const getEventsForDate = (date: Date) => {
-    return events.filter(event => isSameDay(new Date(event.start), date));
-  };
-
-  // Get color for event type
-  const getEventColor = (type: string) => {
-    switch (type) {
-      case 'activity': return 'bg-blue-500';
-      case 'client': return 'bg-green-500';
-      case 'project': return 'bg-purple-500';
-      case 'task': return 'bg-orange-500';
-      case 'session': return 'bg-red-500';
-      default: return 'bg-gray-500';
-    }
-  };
-
-  // Render day view
-  const renderDayView = () => {
-    const dayEvents = getEventsForDate(state.date);
-    
-    return (
-      <div className="flex-1 p-4">
-        <div className="mb-4">
-          <h2 className="text-lg font-semibold text-gray-900">
-            {format(state.date, "EEEE, MMMM d, yyyy")}
-          </h2>
-          <p className="text-sm text-gray-500">
-            {dayEvents.length} event{dayEvents.length !== 1 ? 's' : ''}
-          </p>
-        </div>
-        
-        <ScrollArea className="h-[calc(100vh-200px)]">
-          <div className="space-y-2">
-            {dayEvents.length === 0 ? (
-              <Card>
-                <CardContent className="p-6 text-center">
-                  <p className="text-gray-500">No events for this day</p>
-                </CardContent>
-              </Card>
-            ) : (
-              dayEvents.map((event, index) => (
-                <Card key={index} className="hover:shadow-md transition-shadow">
-                  <CardContent className="p-4">
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-2">
-                          <div className={`w-3 h-3 rounded-full ${getEventColor(event.resource?.type || 'default')}`} />
-                          <h3 className="font-medium text-gray-900">{event.title}</h3>
-                          <Badge variant="secondary" className="text-xs">
-                            {event.resource?.type || 'event'}
-                          </Badge>
-                        </div>
-                        <p className="text-sm text-gray-600 mb-2">
-                          {format(new Date(event.start), "HH:mm")} - {format(new Date(event.end), "HH:mm")}
-                        </p>
-                        {event.resource?.description && (
-                          <p className="text-sm text-gray-500">{event.resource.description}</p>
-                        )}
-                      </div>
-                      <div className="flex gap-1">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleEditEvent(event)}
-                          className="h-8 w-8 p-0"
-                        >
-                          Edit
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleDeleteEvent(event.id || 0)}
-                          className="h-8 w-8 p-0 text-red-500 hover:text-red-700"
-                        >
-                          Delete
-                        </Button>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))
-            )}
-          </div>
-        </ScrollArea>
-      </div>
-    );
-  };
-
-  // Render week view
-  const renderWeekView = () => {
-    const weekStart = startOfWeek(state.date, { weekStartsOn: 1 });
-    const weekEnd = endOfWeek(state.date, { weekStartsOn: 1 });
-    const weekDays = eachDayOfInterval({ start: weekStart, end: weekEnd });
-
-    return (
-      <div className="flex-1 p-4">
-        <div className="grid grid-cols-7 gap-2 h-full">
-          {weekDays.map((day, index) => {
-            const dayEvents = getEventsForDate(day);
-            const isToday = isSameDay(day, new Date());
-            
-            return (
-              <div key={index} className="flex flex-col">
-                <div className={`p-2 text-center border-b ${isToday ? 'bg-blue-50 border-blue-200' : 'border-gray-200'}`}>
-                  <div className="text-sm font-medium text-gray-900">
-                    {format(day, "EEE")}
-                  </div>
-                  <div className={`text-lg font-bold ${isToday ? 'text-blue-600' : 'text-gray-700'}`}>
-                    {format(day, "d")}
-                  </div>
-                </div>
-                
-                <ScrollArea className="flex-1 p-2">
-                  <div className="space-y-1">
-                    {dayEvents.slice(0, 3).map((event, eventIndex) => (
-                      <div
-                        key={eventIndex}
-                        className={`p-2 rounded text-xs text-white cursor-pointer hover:opacity-80 transition-opacity ${getEventColor(event.resource?.type || 'default')}`}
-                        onClick={() => handleEditEvent(event)}
-                      >
-                        <div className="font-medium truncate">{event.title}</div>
-                        <div className="text-xs opacity-90">
-                          {format(new Date(event.start), "HH:mm")}
-                        </div>
-                      </div>
-                    ))}
-                    {dayEvents.length > 3 && (
-                      <div className="text-xs text-gray-500 text-center py-1">
-                        +{dayEvents.length - 3} more
-                      </div>
-                    )}
-                  </div>
-                </ScrollArea>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    );
-  };
-
-  // Render month view
-  const renderMonthView = () => {
-    const monthStart = startOfMonth(state.date);
-    const monthEnd = endOfMonth(state.date);
-    const startDate = startOfWeek(monthStart, { weekStartsOn: 1 });
-    const endDate = endOfWeek(monthEnd, { weekStartsOn: 1 });
-    const monthDays = eachDayOfInterval({ start: startDate, end: endDate });
-
-    const weeks = [];
-    for (let i = 0; i < monthDays.length; i += 7) {
-      weeks.push(monthDays.slice(i, i + 7));
-    }
-
-    return (
-      <div className="flex-1 p-4">
-        <div className="grid grid-cols-7 gap-1 h-full">
-          {/* Day headers */}
-          {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => (
-            <div key={day} className="p-2 text-center text-sm font-medium text-gray-500 border-b">
-              {day}
-            </div>
-          ))}
-          
-          {/* Calendar days */}
-          {weeks.map((week, weekIndex) => (
-            week.map((day, dayIndex) => {
-              const dayEvents = getEventsForDate(day);
-              const isToday = isSameDay(day, new Date());
-              const isCurrentMonth = isSameMonth(day, state.date);
-              
-              return (
-                <div
-                  key={`${weekIndex}-${dayIndex}`}
-                  className={`min-h-[80px] p-1 border-r border-b ${
-                    isToday ? 'bg-blue-50' : ''
-                  } ${!isCurrentMonth ? 'bg-gray-50' : ''}`}
-                >
-                  <div className={`text-sm font-medium p-1 ${
-                    isToday ? 'text-blue-600' : isCurrentMonth ? 'text-gray-900' : 'text-gray-400'
-                  }`}>
-                    {format(day, "d")}
-                  </div>
-                  
-                  <div className="space-y-1">
-                    {dayEvents.slice(0, 2).map((event, eventIndex) => (
-                      <div
-                        key={eventIndex}
-                        className={`p-1 rounded text-xs text-white cursor-pointer hover:opacity-80 transition-opacity ${getEventColor(event.resource?.type || 'default')}`}
-                        onClick={() => handleEditEvent(event)}
-                      >
-                        <div className="truncate">{event.title}</div>
-                      </div>
-                    ))}
-                    {dayEvents.length > 2 && (
-                      <div className="text-xs text-gray-500 text-center">
-                        +{dayEvents.length - 2}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              );
-            })
-          ))}
-        </div>
-      </div>
-    );
+  /**
+   * Handle view change (Day/Week/Month)
+   * This switches between different calendar views
+   * @param newView - The view to switch to
+   */
+  const handleViewChange = (newView: 'day' | 'week' | 'month') => {
+    setView(newView);
   };
 
   return (
     <div className="flex flex-col h-full bg-gray-50">
-      {/* Calendar Header */}
+      
+      {/* Calendar Header - Navigation and View Controls */}
       <CalendarHeader
         date={state.date}
         selectedView={view}
-        onNavigate={(action) => {
-          if (action === 'PREV') {
-            const newDate = subDays(state.date, view === 'day' ? 1 : view === 'week' ? 7 : 30);
-            state.setDate(newDate);
-          } else if (action === 'NEXT') {
-            const newDate = addDays(state.date, view === 'day' ? 1 : view === 'week' ? 7 : 30);
-            state.setDate(newDate);
-          } else if (action === 'TODAY') {
-            state.setDate(new Date());
-          }
-        }}
-        onViewChange={(newView) => setView(newView as 'day' | 'week' | 'month')}
-        onDateChange={handleDateChange}
-        onQuickAdd={handleQuickAdd}
+        onNavigate={handleNavigate}
+        onViewChange={handleViewChange}
       />
 
-      {/* Productivity Tabs */}
+      {/* Productivity Tabs - Filter and Add Data */}
       <ProductivityTabs
         activeTab={state.activeTab}
         onTabChange={state.setActiveTab}
         onMenuAction={handleMenuAction}
       />
 
-      {/* Main calendar view */}
+      {/* Main Calendar View - Displays Events */}
       <div className="flex-1 bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-        {view === 'day' && renderDayView()}
-        {view === 'week' && renderWeekView()}
-        {view === 'month' && renderMonthView()}
+        {view === 'day' && (
+          <DayView
+            events={events}
+            currentDate={state.date}
+            onEditEvent={handleEditEvent}
+            onDeleteEvent={handleDeleteEvent}
+          />
+        )}
+        {view === 'week' && (
+          <WeekView
+            events={events}
+            currentDate={state.date}
+            onEditEvent={handleEditEvent}
+          />
+        )}
+        {view === 'month' && (
+          <MonthView
+            events={events}
+            currentDate={state.date}
+            onEditEvent={handleEditEvent}
+          />
+        )}
       </div>
 
-      {/* Success Modal */}
+      {/* Success Modal - Shows operation results */}
       <SuccessModal
         isOpen={state.successModal.isOpen}
         onClose={() => state.setSuccessModal(prev => ({ ...prev, isOpen: false }))}
@@ -450,7 +392,7 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
         data={state.successModal.data}
       />
 
-      {/* PDF Reports Modal */}
+      {/* PDF Reports Modal - For generating reports */}
       <PDFReportsModal
         isOpen={state.showPDFReports}
         onClose={() => state.setShowPDFReports(false)}
@@ -461,7 +403,7 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
         sessions={state.sessions}
       />
 
-      {/* Form Modals */}
+      {/* Form Modals - For adding and editing data */}
       <FormModals
         // Form visibility states
         showActivityForm={state.showActivityForm}
@@ -479,7 +421,7 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
         editingTask={state.editingTask}
         editingSession={state.editingSession}
         
-        // Event handlers
+        // Event handlers for closing forms
         onCloseActivityForm={() => {
           state.setShowActivityForm(false);
           state.setEditingActivity(null);
@@ -508,12 +450,32 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
         onClosePlannedSessionForm={() => console.log('Close planned session form')} // Placeholder
         onClosePlanScheduleForm={() => console.log('Close plan schedule form')}     // Placeholder
         
-        // Submit handlers
-        onActivitySubmit={handlers.handleActivitySubmit}
-        onProjectSubmit={handlers.handleProjectSubmit}
-        onClientSubmit={handlers.handleClientSubmit}
-        onTaskSubmit={handlers.handleTaskSubmit}
-        onSessionSubmit={handlers.handleSessionSubmit}
+        // Submit handlers with data refresh
+        onActivitySubmit={async (data) => {
+          await handlers.handleActivitySubmit(data);
+          // Refresh all data after successful submission
+          await handlers.loadInitialData();
+        }}
+        onProjectSubmit={async (data) => {
+          await handlers.handleProjectSubmit(data);
+          // Refresh all data after successful submission
+          await handlers.loadInitialData();
+        }}
+        onClientSubmit={async (data) => {
+          await handlers.handleClientSubmit(data);
+          // Refresh all data after successful submission
+          await handlers.loadInitialData();
+        }}
+        onTaskSubmit={async (data) => {
+          await handlers.handleTaskSubmit(data);
+          // Refresh all data after successful submission
+          await handlers.loadInitialData();
+        }}
+        onSessionSubmit={async (data) => {
+          await handlers.handleSessionSubmit(data);
+          // Refresh all data after successful submission
+          await handlers.loadInitialData();
+        }}
         onPlannedSessionSubmit={() => console.log('Planned session submit')} // Placeholder
         onPlanScheduleSubmit={() => console.log('Plan schedule submit')}     // Placeholder
       />

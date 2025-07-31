@@ -1,11 +1,10 @@
-// Calendar Components
+// Export all calendar components and hooks
 export { default as CalendarHeader } from './CalendarHeader';
 export { default as ProductivityTabs } from './ProductivityTabs';
-export { default as CustomEvent } from './CustomEvent';
 export { default as FormModals } from './FormModals';
-export { default as DataManager } from './DataManager';
+export { DayView, WeekView, MonthView } from './CalendarViews';
 
-// Calendar Hooks
+// Export hooks
 export { useCalendarState } from './CalendarState';
 export { useCalendarHandlers } from './CalendarHandlers';
 export { useCalendarNavigation } from './CalendarNavigation';
