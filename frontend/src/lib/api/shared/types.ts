@@ -16,6 +16,8 @@ export interface ClientEntryDTO {
   startTime: string;
   endTime: string;
   description: string;
+  createdAt?: string; // ISO date string
+  updatedAt?: string; // ISO date string
 }
 
 // TEAM DASHBOARD PAGE TYPES
@@ -76,12 +78,25 @@ export interface SessionWithToken {
 // TASK ENTRY TYPES
 export interface TaskEntryDTO {
   id?: number;
-  task: string;
+  taskName: string;
+  hoursToSpend: number;
+  budgetHours: number;
+  project: string;
+  team: string;
+  status: string;
+  description: string;
+  createdAt?: string; // ISO date string
+  updatedAt?: string; // ISO date string
+}
+
+// SESSION TYPES
+export interface SessionDTO {
+  id?: number;
   startTime: string;
   endTime: string;
-  description?: string;
-  createdAt?: string;
-  updatedAt?: string;
+  type: string;
+  createdAt?: string; // ISO date string
+  updatedAt?: string; // ISO date string
 }
 
 // =================================

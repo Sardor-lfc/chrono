@@ -1,4 +1,4 @@
-import { ActivityDTO, ClientEntryDTO, ProjectEntryDTO, TaskEntryDTO } from '../shared/types';
+import { ActivityDTO, ClientEntryDTO, ProjectEntryDTO, TaskEntryDTO, SessionDTO } from '../shared/types';
 
 const ACTIVITIES_API_URL = 'http://localhost:8080/api/activities';
 const CLIENTS_API_URL = 'http://localhost:8080/api/clients';
@@ -81,7 +81,7 @@ export async function fetchTasks(): Promise<TaskEntryDTO[]> {
   }
 }
 
-export async function fetchSessions(): Promise<any[]> {
+export async function fetchSessions(): Promise<SessionDTO[]> {
   try {
     const response = await fetch(SESSIONS_API_URL);
     if (!response.ok) {
@@ -129,7 +129,9 @@ export async function createClientEntry(clientData: Omit<ClientEntryDTO, 'id' | 
       throw new Error(`HTTP error! status: ${response.status}`);
     }
     
-    return await response.json();
+    const savedClient = await response.json();
+    console.log('Client entry saved with timestamp:', savedClient.createdAt);
+    return savedClient;
   } catch (error) {
     console.error('Error creating client entry:', error);
     throw error;
@@ -171,14 +173,16 @@ export async function createTaskEntry(taskData: Omit<TaskEntryDTO, 'id' | 'creat
       throw new Error(`HTTP error! status: ${response.status}`);
     }
     
-    return await response.json();
+    const savedTask = await response.json();
+    console.log('Task entry saved with timestamp:', savedTask.createdAt);
+    return savedTask;
   } catch (error) {
     console.error('Error creating task entry:', error);
     throw error;
   }
 }
 
-export async function createSession(sessionData: any): Promise<any> {
+export async function createSession(sessionData: Omit<SessionDTO, 'id' | 'createdAt' | 'updatedAt'>): Promise<SessionDTO> {
   try {
     const response = await fetch(SESSIONS_API_URL, {
       method: 'POST',
@@ -192,7 +196,9 @@ export async function createSession(sessionData: any): Promise<any> {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
     
-    return await response.json();
+    const savedSession = await response.json();
+    console.log('Session saved with timestamp:', savedSession.createdAt);
+    return savedSession;
   } catch (error) {
     console.error('Error creating session:', error);
     throw error;
