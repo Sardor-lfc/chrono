@@ -25,28 +25,16 @@ import {
   generateCalendarEvents
 } from "@/lib/calendar/calendarUtils";
 
-/**
- * Main Calendar Component
- * 
- * This is the main calendar application that:
- * - Displays calendar events in different views (Day/Week/Month)
- * - Handles data loading from the backend
- * - Manages user interactions (edit, delete, add new items)
- * - Provides navigation between dates and views
- * 
- * The component is organized into several sections:
- * 1. Header: Navigation and view controls
- * 2. Productivity Tabs: Filter and add different types of data
- * 3. Main View: Displays events based on selected view
- * 4. Modals: Forms for adding/editing data and success messages
- */
+
 const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
   // Current view state (day, week, or month)
   const [view, setView] = useState<'day' | 'week' | 'month'>('week');
   
   // Use custom hooks for state management
   const state = useCalendarState();
-  const handlers = useCalendarHandlers(
+  
+  // Memoize handlers to prevent unnecessary recreations
+  const handlers = useMemo(() => useCalendarHandlers(
     state.setActivities,
     state.setClientEntries,
     state.setProjectEntries,
@@ -63,8 +51,25 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
     state.setEditingProject,
     state.setEditingTask,
     state.setEditingSession
-  );
-  const navigation = useCalendarNavigation(
+  ), [
+    state.setActivities,
+    state.setClientEntries,
+    state.setProjectEntries,
+    state.setTaskEntries,
+    state.setSessions,
+    state.setSuccessModal,
+    state.setShowActivityForm,
+    state.setShowClientForm,
+    state.setShowProjectForm,
+    state.setShowTaskForm,
+    state.setShowSessionForm,
+    state.setEditingActivity,
+    state.setEditingClient,
+    state.setEditingProject,
+    state.setEditingTask,
+    state.setEditingSession
+  ]);
+  const navigation = useMemo(() => useCalendarNavigation(
     state.setDate,
     state.setShowActivityForm,
     state.setShowClientForm,
@@ -75,7 +80,14 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
     () => console.log('Plan schedule form'),   // Placeholder
     () => console.log('Refresh schedule'),     // Placeholder
     () => console.log('Clear schedule')        // Placeholder
-  );
+  ), [
+    state.setDate,
+    state.setShowActivityForm,
+    state.setShowClientForm,
+    state.setShowProjectForm,
+    state.setShowTaskForm,
+    state.setShowSessionForm
+  ]);
 
   /**
    * Load initial data from backend when component mounts
@@ -85,18 +97,11 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
     handlers.loadInitialData();
   }, []); // Empty dependency array means this runs once on mount
 
-  /**
-   * Periodic data refresh to ensure calendar shows latest data
-   * This automatically refreshes the data every 30 seconds
-   */
-  useEffect(() => {
-    const interval = setInterval(() => {
-      console.log('Refreshing calendar data...');
-      handlers.loadInitialData();
-    }, 30000); // Refresh every 30 seconds
-
-    return () => clearInterval(interval);
-  }, [handlers.loadInitialData]);
+  // Remove the periodic refresh that was causing the infinite loop
+  // The data will be refreshed when:
+  // 1. User performs actions (add/edit/delete)
+  // 2. Success modal closes
+  // 3. Component mounts
 
   /**
    * Generate calendar events from all data sources
@@ -124,9 +129,10 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
     }
   }, [onStatsChange]);
 
+  // Only run this effect once on mount, not on every render
   useEffect(() => {
     handleStatsChange({}); // Empty stats since we removed daily stats
-  }, [handleStatsChange]);
+  }, []); // Empty dependency array to run only once
 
   /**
    * Listen for PDF reports modal open event
@@ -150,9 +156,14 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
   useEffect(() => {
     if (!state.successModal.isOpen) {
       // Refresh data when modal closes to ensure latest data is displayed
-      handlers.loadInitialData();
+      // Only refresh if the modal was previously open (to avoid initial load)
+      const timeoutId = setTimeout(() => {
+        handlers.loadInitialData();
+      }, 100); // Small delay to ensure modal is fully closed
+      
+      return () => clearTimeout(timeoutId);
     }
-  }, [state.successModal.isOpen, handlers.loadInitialData]);
+  }, [state.successModal.isOpen]); // Remove handlers.loadInitialData from dependencies
 
   /**
    * Handle edit event action
