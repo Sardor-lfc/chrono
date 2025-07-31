@@ -72,9 +72,10 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
       state.clientEntries, 
       state.projectEntries, 
       state.taskEntries, 
-      state.sessions
+      state.sessions,
+      state.useCreatedAtDate
     ),
-    [state.activities, state.clientEntries, state.projectEntries, state.taskEntries, state.sessions]
+    [state.activities, state.clientEntries, state.projectEntries, state.taskEntries, state.sessions, state.useCreatedAtDate]
   );
   
   const dailyStats = useMemo(() => 
@@ -111,6 +112,11 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
     };
   }, [state.setShowPDFReports]);
 
+  // Handle display mode toggle
+  const handleToggleDisplayMode = useCallback(() => {
+    state.setUseCreatedAtDate(prev => !prev);
+  }, [state.setUseCreatedAtDate]);
+
   // Event handlers for calendar events
   const handleEditEvent = (data: any) => {
     navigation.handleEditEvent(
@@ -136,16 +142,30 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
   };
 
   return (
-    <div className="h-full flex flex-col bg-slate-50">
-      {/* Header with navigation and view controls */}
-      <CalendarHeader 
+    <div className="flex flex-col h-full bg-gradient-to-br from-slate-50 to-slate-100">
+      {/* Calendar Header */}
+      <CalendarHeader
         date={state.date}
         selectedView={state.selectedView}
-        onNavigate={navigation.handleNavigate}
+        useCreatedAtDate={state.useCreatedAtDate}
+        onNavigate={(action) => {
+          if (action === 'PREV') {
+            const newDate = new Date(state.date);
+            newDate.setDate(newDate.getDate() - 1);
+            state.setDate(newDate);
+          } else if (action === 'NEXT') {
+            const newDate = new Date(state.date);
+            newDate.setDate(newDate.getDate() + 1);
+            state.setDate(newDate);
+          } else if (action === 'TODAY') {
+            state.setDate(new Date());
+          }
+        }}
         onViewChange={state.setSelectedView}
+        onToggleDisplayMode={handleToggleDisplayMode}
       />
 
-      {/* Productivity tabs with popup menus */}
+      {/* Productivity Tabs */}
       <ProductivityTabs
         activeTab={state.activeTab}
         showTabPopup={state.showTabPopup}

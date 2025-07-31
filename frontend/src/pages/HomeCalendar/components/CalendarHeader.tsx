@@ -9,8 +9,10 @@ import { View, Views } from "react-big-calendar";
 interface CalendarHeaderProps {
   date: Date;
   selectedView: View;
+  useCreatedAtDate: boolean;
   onNavigate: (action: 'PREV' | 'NEXT' | 'TODAY') => void;
   onViewChange: (view: View) => void;
+  onToggleDisplayMode: () => void;
 }
 
 const views = [
@@ -24,8 +26,10 @@ const views = [
 export default function CalendarHeader({ 
   date, 
   selectedView, 
+  useCreatedAtDate,
   onNavigate, 
-  onViewChange 
+  onViewChange,
+  onToggleDisplayMode
 }: CalendarHeaderProps) {
   return (
     <div className="bg-white/80 backdrop-blur-sm border-b border-slate-200/60 px-4 py-3">
@@ -55,6 +59,22 @@ export default function CalendarHeader({
               {format(date, "EEEE, MMMM d, yyyy")}
             </h1>
           </div>
+        </div>
+
+        {/* Display Mode Toggle */}
+        <div className="flex items-center gap-4">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onToggleDisplayMode}
+            className={`text-sm font-medium transition-all duration-300 ${
+              useCreatedAtDate 
+                ? 'bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100' 
+                : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+            }`}
+          >
+            {useCreatedAtDate ? '📅 Saved Date' : '⏰ Scheduled Time'}
+          </Button>
         </div>
 
         {/* View Controls */}
