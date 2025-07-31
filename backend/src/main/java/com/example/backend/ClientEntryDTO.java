@@ -1,5 +1,6 @@
 package com.example.backend;
 
+import java.time.LocalDateTime;
 
 public class ClientEntryDTO {
     private Long id;
@@ -12,6 +13,8 @@ public class ClientEntryDTO {
     private String startTime;
     private String endTime;
     private String description;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 
     // Getters and setters
     public Long getId() {
@@ -92,5 +95,21 @@ public class ClientEntryDTO {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
     }
 }

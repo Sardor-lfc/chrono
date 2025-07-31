@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -33,6 +34,8 @@ public class TaskEntryController {
         dto.setTeam(entity.getTeam());
         dto.setStatus(entity.getStatus());
         dto.setDescription(entity.getDescription());
+        dto.setCreatedAt(entity.getCreatedAt());
+        dto.setUpdatedAt(entity.getUpdatedAt());
         return dto;
     }
 
@@ -47,6 +50,8 @@ public class TaskEntryController {
         entity.setTeam(dto.getTeam());
         entity.setStatus(dto.getStatus());
         entity.setDescription(dto.getDescription());
+        entity.setCreatedAt(dto.getCreatedAt());
+        entity.setUpdatedAt(dto.getUpdatedAt());
         return entity;
     }
 
@@ -69,12 +74,13 @@ public class TaskEntryController {
         // Convert DTO to Entity and save to database
         TaskEntry entity = convertToEntity(entry);
         entity.setId(null); // Let the database generate the ID
+        // Timestamps will be set automatically in the constructor
         TaskEntry savedEntity = taskEntryRepository.save(entity);
         
         // Convert back to DTO for response
         TaskEntryDTO savedDTO = convertToDTO(savedEntity);
         
-        logger.info("Task entry saved with ID: {}", savedDTO.getId());
+        logger.info("Task entry saved with ID: {} at: {}", savedDTO.getId(), savedDTO.getCreatedAt());
         return ResponseEntity.ok(savedDTO);
     }
 
@@ -101,12 +107,18 @@ public class TaskEntryController {
         Optional<TaskEntry> existingEntry = taskEntryRepository.findById(id);
         
         if (existingEntry.isPresent()) {
+            TaskEntry existingEntity = existingEntry.get();
             TaskEntry entity = convertToEntity(updatedEntry);
             entity.setId(id); // Ensure the ID is set for update
+            // Preserve createdAt timestamp
+            entity.setCreatedAt(existingEntity.getCreatedAt());
+            // Set updatedAt timestamp
+            entity.setUpdatedAt(LocalDateTime.now());
+            
             TaskEntry savedEntity = taskEntryRepository.save(entity);
             TaskEntryDTO savedDTO = convertToDTO(savedEntity);
             
-            logger.info("Task entry updated: {}", savedDTO.getTaskName());
+            logger.info("Task entry updated: {} at: {}", savedDTO.getTaskName(), savedDTO.getUpdatedAt());
             return ResponseEntity.ok(savedDTO);
         } else {
             logger.info("Task entry not found with ID: {}", id);
