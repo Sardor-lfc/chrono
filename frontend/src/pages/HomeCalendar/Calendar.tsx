@@ -112,11 +112,6 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
     };
   }, [state.setShowPDFReports]);
 
-  // Handle display mode toggle
-  const handleToggleDisplayMode = useCallback(() => {
-    state.setUseCreatedAtDate(prev => !prev);
-  }, [state.setUseCreatedAtDate]);
-
   // Event handlers for calendar events
   const handleEditEvent = (data: any) => {
     navigation.handleEditEvent(
@@ -147,7 +142,6 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
       <CalendarHeader
         date={state.date}
         selectedView={state.selectedView}
-        useCreatedAtDate={state.useCreatedAtDate}
         onNavigate={(action) => {
           if (action === 'PREV') {
             const newDate = new Date(state.date);
@@ -162,7 +156,6 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
           }
         }}
         onViewChange={state.setSelectedView}
-        onToggleDisplayMode={handleToggleDisplayMode}
       />
 
       {/* Productivity Tabs */}
