@@ -27,10 +27,21 @@ const SuccessModal: React.FC<SuccessModalProps> = ({ isOpen, onClose, title, dat
         </div>
         
         <div className="mb-6">
-          <p className="text-gray-600">Operation completed successfully!</p>
+          <p className="text-gray-600">{data?.message || 'Operation completed successfully!'}</p>
           {data && (
-            <div className="mt-3 text-sm text-gray-500">
-              <pre className="whitespace-pre-wrap">{JSON.stringify(data, null, 2)}</pre>
+            <div className="mt-3 text-sm text-gray-500 space-y-2">
+              {data.timestamp && (
+                <div className="flex items-center gap-2">
+                  <span className="font-medium">Saved at:</span>
+                  <span>{new Date(data.timestamp).toLocaleString()}</span>
+                </div>
+              )}
+              {data.id && (
+                <div className="flex items-center gap-2">
+                  <span className="font-medium">ID:</span>
+                  <span>{data.id}</span>
+                </div>
+              )}
             </div>
           )}
         </div>
