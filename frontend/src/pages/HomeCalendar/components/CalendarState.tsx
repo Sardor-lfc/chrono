@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from 'react';
-import { View, Views } from "react-big-calendar";
 import {
   ActivityFormData,
   EntryFormData,
@@ -12,7 +11,7 @@ import {
 
 export function useCalendarState() {
   // Calendar state
-  const [selectedView, setSelectedView] = useState<View>(Views.DAY);
+  const [selectedView, setSelectedView] = useState<'day' | 'week' | 'month'>('week');
   const [date, setDate] = useState(new Date());
   const [activeTab, setActiveTab] = useState('Activity');
   const [useCreatedAtDate, setUseCreatedAtDate] = useState(true); // Always use createdAt date
@@ -30,9 +29,6 @@ export function useCalendarState() {
   const [showClientForm, setShowClientForm] = useState(false);
   const [showTaskForm, setShowTaskForm] = useState(false);
   const [showSessionForm, setShowSessionForm] = useState(false);
-  const [showPlannedSessionForm, setShowPlannedSessionForm] = useState(false);
-  const [showPlanScheduleForm, setShowPlanScheduleForm] = useState(false);
-  const [showTabPopup, setShowTabPopup] = useState(false);
   
   // Editing state
   const [editingActivity, setEditingActivity] = useState<ActivityFormData | null>(null);
@@ -62,7 +58,6 @@ export function useCalendarState() {
     activeTab,
     setActiveTab,
     useCreatedAtDate,
-    setUseCreatedAtDate,
     
     // Data state
     activities,
@@ -87,12 +82,6 @@ export function useCalendarState() {
     setShowTaskForm,
     showSessionForm,
     setShowSessionForm,
-    showPlannedSessionForm,
-    setShowPlannedSessionForm,
-    showPlanScheduleForm,
-    setShowPlanScheduleForm,
-    showTabPopup,
-    setShowTabPopup,
     
     // Editing state
     editingActivity,

@@ -47,7 +47,7 @@ Chrono uses a modern full-stack setup:
   Frontend
 
 -  Next.js 14 ,  TypeScript ,  Tailwind CSS 
--  shadcn/ui ,  Chart.js ,  react-big-calendar 
+-  shadcn/ui ,  Chart.js 
 -  Forms : `react-hook-form` + `zod`
 -  Auth : NextAuth.js
 -  DB Client : Prisma

@@ -8,14 +8,13 @@ import {
   Users,
   FolderKanban,
   CheckSquare,
-  Video
+  Video,
+  Plus
 } from "lucide-react";
 
 interface ProductivityTabsProps {
   activeTab: string;
-  showTabPopup: boolean;
   onTabChange: (tabId: string) => void;
-  onPopupToggle: (isVisible: boolean) => void;
   onMenuAction: (action: string) => void;
 }
 
@@ -31,30 +30,30 @@ const getTabMenuItems = (activeTab: string) => {
   switch(activeTab) {
     case 'Activity':
       return [
-        { label: 'Add Activity', icon: 'Plus', action: 'addActivity' }
+        { label: 'Add Activity', icon: Plus, action: 'addActivity' }
       ];
     case 'Clients':
       return [
-        { label: 'Add Client Meeting', icon: 'Plus', action: 'addClient' },
-        { label: 'New Client Call', icon: 'Video', action: 'addClient' }
+        { label: 'Add Client Meeting', icon: Plus, action: 'addClient' },
+        { label: 'New Client Call', icon: Video, action: 'addClient' }
       ];
     case 'Projects':
       return [
-        { label: 'Add Project Task', icon: 'Plus', action: 'addProject' },
-        { label: 'Project Review', icon: 'CheckSquare', action: 'addProject' }
+        { label: 'Add Project Task', icon: Plus, action: 'addProject' },
+        { label: 'Project Review', icon: CheckSquare, action: 'addProject' }
       ];
     case 'Tasks':
       return [
-        { label: 'Add Task', icon: 'Plus', action: 'addTask' },
-        { label: 'Quick Task', icon: 'Clock', action: 'addTask' }
+        { label: 'Add Task', icon: Plus, action: 'addTask' },
+        { label: 'Quick Task', icon: Plus, action: 'addTask' }
       ];
     case 'Sessions':
       return [
-        { label: 'Add Session', icon: 'Plus', action: 'addSession' },
-        { label: 'Add Planned Session', icon: 'Plus', action: 'addPlannedSession' },
-        { label: 'Add Plan Schedule', icon: 'Plus', action: 'addPlanSchedule' },
-        { label: 'Refresh Schedule', icon: 'ChevronRight', action: 'refreshSchedule' },
-        { label: 'Clear Schedule', icon: 'X', action: 'clearSchedule' }
+        { label: 'Add Session', icon: Plus, action: 'addSession' },
+        { label: 'Add Planned Session', icon: Plus, action: 'addPlannedSession' },
+        { label: 'Add Plan Schedule', icon: Plus, action: 'addPlanSchedule' },
+        { label: 'Refresh Schedule', icon: Plus, action: 'refreshSchedule' },
+        { label: 'Clear Schedule', icon: Plus, action: 'clearSchedule' }
       ];
     default:
       return [];
@@ -74,11 +73,48 @@ const getTabColor = (color: string, isActive: boolean) => {
 
 export default function ProductivityTabs({
   activeTab,
-  showTabPopup,
   onTabChange,
-  onPopupToggle,
   onMenuAction
 }: ProductivityTabsProps) {
+  const [showPopup, setShowPopup] = React.useState(false);
+  const [activePopupTab, setActivePopupTab] = React.useState<string | null>(null);
+
+  const handleTabClick = (tabId: string) => {
+    onTabChange(tabId);
+    setActivePopupTab(null);
+    setShowPopup(false);
+  };
+
+  const handleMenuClick = (tabId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (activePopupTab === tabId && showPopup) {
+      setShowPopup(false);
+      setActivePopupTab(null);
+    } else {
+      setActivePopupTab(tabId);
+      setShowPopup(true);
+    }
+  };
+
+  const handleMenuAction = (action: string) => {
+    setShowPopup(false);
+    setActivePopupTab(null);
+    onMenuAction(action);
+  };
+
+  // Close popup when clicking outside
+  React.useEffect(() => {
+    const handleClickOutside = () => {
+      setShowPopup(false);
+      setActivePopupTab(null);
+    };
+
+    if (showPopup) {
+      document.addEventListener('click', handleClickOutside);
+      return () => document.removeEventListener('click', handleClickOutside);
+    }
+  }, [showPopup]);
+
   return (
     <div className="px-4 py-2">
       <div className="w-full">
@@ -87,12 +123,12 @@ export default function ProductivityTabs({
             {productivityTabs.map((tab) => {
               const IconComponent = tab.icon;
               const isActive = activeTab === tab.id;
-              const isPopupVisible = showTabPopup && isActive;
+              const isPopupVisible = showPopup && activePopupTab === tab.id;
 
               return (
                 <div key={tab.id} className="relative flex items-center">
                   <button
-                    onClick={() => onTabChange(tab.id)}
+                    onClick={() => handleTabClick(tab.id)}
                     className={`flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-xl transition-all duration-300
                       ${isActive 
                         ? `${getTabColor(tab.color, true)} shadow-lg shadow-current/20` 
@@ -110,11 +146,7 @@ export default function ProductivityTabs({
                       variant="ghost"
                       size="sm"
                       className="h-8 w-8 p-0 hover:bg-slate-100 rounded-full"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onTabChange(tab.id);
-                        onPopupToggle(isPopupVisible ? false : true);
-                      }}
+                      onClick={(e) => handleMenuClick(tab.id, e)}
                     >
                       <MoreVertical className="h-4 w-4 text-slate-500" />
                     </Button>
@@ -125,19 +157,19 @@ export default function ProductivityTabs({
                         className="absolute left-full top-1/2 -translate-y-1/2 ml-2 bg-white border border-slate-200 rounded-xl shadow-xl z-50 min-w-[200px]"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        {getTabMenuItems(tab.id).map((item) => (
-                          <button 
-                            key={item.label}
-                            className="w-full px-4 py-3 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-3 transition-colors border-b border-slate-50 last:border-b-0 first:rounded-t-xl last:rounded-b-xl"
-                            onClick={() => {
-                              onPopupToggle(false);
-                              onMenuAction(item.action);
-                            }}
-                          >
-                            <span className="text-slate-400">{item.icon}</span>
-                            {item.label}
-                          </button>
-                        ))}
+                        {getTabMenuItems(tab.id).map((item) => {
+                          const ItemIcon = item.icon;
+                          return (
+                            <button 
+                              key={item.label}
+                              className="w-full px-4 py-3 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-3 transition-colors border-b border-slate-50 last:border-b-0 first:rounded-t-xl last:rounded-b-xl"
+                              onClick={() => handleMenuAction(item.action)}
+                            >
+                              <ItemIcon className="h-4 w-4 text-slate-400" />
+                              {item.label}
+                            </button>
+                          );
+                        })}
                       </div>
                     )}
                   </div>
