@@ -1,10 +1,12 @@
 export interface CalendarEvent {
+  id?: number;
   title: string;
   start: Date;
   end: Date;
   resource?: {
     type: 'activity' | 'client' | 'project' | 'task' | 'session';
     data: any;
+    description?: string;
   };
 }
 
