@@ -69,12 +69,18 @@ public class ActivityController {
         // Convert DTO to Entity and save to database
         ActivityEntry entity = convertToEntity(activity);
         entity.setId(null); // Let database generate ID
+        
+        // Ensure timestamps are set
+        LocalDateTime now = LocalDateTime.now();
+        entity.setCreatedAt(now);
+        entity.setUpdatedAt(now);
+        
         ActivityEntry savedEntity = activityEntryRepository.save(entity);
         
         // Convert saved Entity back to DTO for response
         ActivityDTO savedDTO = convertToDTO(savedEntity);
         
-        logger.info("Activity saved with ID: {}", savedDTO.getId());
+        logger.info("Activity saved with ID: {} at {}", savedDTO.getId(), savedDTO.getCreatedAt());
         return ResponseEntity.ok(savedDTO);
     }
 
@@ -117,13 +123,17 @@ public class ActivityController {
             // Convert DTO to Entity for database
             ActivityEntry entity = convertToEntity(updatedActivity);
             entity.setId(id); // Ensure ID is preserved
+            
+            // Preserve original creation timestamp
+            entity.setCreatedAt(existingEntry.get().getCreatedAt());
             entity.setUpdatedAt(LocalDateTime.now());
+            
             ActivityEntry savedEntity = activityEntryRepository.save(entity);
             
             // Convert saved Entity back to DTO for response
             ActivityDTO savedDTO = convertToDTO(savedEntity);
             
-            logger.info("Activity updated: {}", savedDTO.getCategory());
+            logger.info("Activity updated: {} at {}", savedDTO.getCategory(), savedDTO.getUpdatedAt());
             return ResponseEntity.ok(savedDTO);
         } else {
             logger.info("Activity not found with ID: {}", id);

@@ -1,6 +1,7 @@
 package com.example.backend;
 
 import jakarta.persistence.*;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "client_entries")
@@ -37,12 +38,21 @@ public class ClientEntry {
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
+
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
     // No-argument constructor (required by JPA)
     public ClientEntry() {
+        this.createdAt = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now();
     }
 
     // All-arguments constructor
     public ClientEntry(String clientName, Integer maxHours, Double hourlyRate, String projects, String team, String status, String startTime, String endTime, String description) {
+        this();
         this.clientName = clientName;
         this.maxHours = maxHours;
         this.hourlyRate = hourlyRate;
@@ -133,5 +143,21 @@ public class ClientEntry {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
     }
 } 

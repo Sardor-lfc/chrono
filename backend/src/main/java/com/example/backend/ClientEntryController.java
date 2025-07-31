@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -35,6 +36,8 @@ public class ClientEntryController {
         dto.setStartTime(entity.getStartTime());
         dto.setEndTime(entity.getEndTime());
         dto.setDescription(entity.getDescription());
+        dto.setCreatedAt(entity.getCreatedAt());
+        dto.setUpdatedAt(entity.getUpdatedAt());
         return dto;
     }
 
@@ -51,6 +54,12 @@ public class ClientEntryController {
         entity.setStartTime(dto.getStartTime());
         entity.setEndTime(dto.getEndTime());
         entity.setDescription(dto.getDescription());
+        if (dto.getCreatedAt() != null) {
+            entity.setCreatedAt(dto.getCreatedAt());
+        }
+        if (dto.getUpdatedAt() != null) {
+            entity.setUpdatedAt(dto.getUpdatedAt());
+        }
         return entity;
     }
 
@@ -66,12 +75,18 @@ public class ClientEntryController {
         // Convert DTO to Entity and save to database
         ClientEntry entity = convertToEntity(entry);
         entity.setId(null); // Let the database generate the ID
+        
+        // Ensure timestamps are set
+        LocalDateTime now = LocalDateTime.now();
+        entity.setCreatedAt(now);
+        entity.setUpdatedAt(now);
+        
         ClientEntry savedEntity = clientEntryRepository.save(entity);
         
         // Convert back to DTO for response
         ClientEntryDTO savedDTO = convertToDTO(savedEntity);
         
-        logger.info("Client entry saved with ID: {}", savedDTO.getId());
+        logger.info("Client entry saved with ID: {} at {}", savedDTO.getId(), savedDTO.getCreatedAt());
         return ResponseEntity.ok(savedDTO);
     }
 
@@ -95,10 +110,15 @@ public class ClientEntryController {
         if (existingEntry.isPresent()) {
             ClientEntry entity = convertToEntity(updatedEntry);
             entity.setId(id); // Ensure the ID is set for update
+            
+            // Preserve original creation timestamp
+            entity.setCreatedAt(existingEntry.get().getCreatedAt());
+            entity.setUpdatedAt(LocalDateTime.now());
+            
             ClientEntry savedEntity = clientEntryRepository.save(entity);
             ClientEntryDTO savedDTO = convertToDTO(savedEntity);
             
-            logger.info("Client entry updated: {}", savedDTO.getClientName());
+            logger.info("Client entry updated: {} at {}", savedDTO.getClientName(), savedDTO.getUpdatedAt());
             return ResponseEntity.ok(savedDTO);
         } else {
             logger.info("Client entry not found with ID: {}", id);

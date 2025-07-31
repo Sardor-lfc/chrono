@@ -1,9 +1,9 @@
 package com.example.backend;
 
-import java.util.ArrayList;
+import java.time.LocalDateTime;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicLong;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -20,9 +20,8 @@ import org.springframework.web.bind.annotation.RestController;
 @CrossOrigin(origins = "http://localhost:3000") // your React frontend origin
 public class SessionController {
 
-    // In-memory storage for sessions
-    private final List<Session> sessions = new ArrayList<>();
-    private final AtomicLong idGenerator = new AtomicLong(1);
+    @Autowired
+    private SessionRepository sessionRepository;
 
     @PostMapping
     public ResponseEntity<Session> createSession(@RequestBody Session session) {
@@ -31,16 +30,20 @@ public class SessionController {
         System.out.println("End: " + session.getEndTime());
         System.out.println("Type: " + session.getType());
         
-        // Generate ID and save session
-        session.setId(idGenerator.getAndIncrement());
-        sessions.add(session);
+        // Set timestamps
+        session.setCreatedAt(LocalDateTime.now());
+        session.setUpdatedAt(LocalDateTime.now());
         
-        System.out.println("Session saved with ID: " + session.getId());
-        return ResponseEntity.ok(session);
+        // Save session to database
+        Session savedSession = sessionRepository.save(session);
+        
+        System.out.println("Session saved with ID: " + savedSession.getId() + " at: " + savedSession.getCreatedAt());
+        return ResponseEntity.ok(savedSession);
     }
 
     @GetMapping
     public ResponseEntity<List<Session>> getAllSessions() {
+        List<Session> sessions = sessionRepository.findAll();
         System.out.println("Fetching all sessions. Count: " + sessions.size());
         return ResponseEntity.ok(sessions);
     }
@@ -49,27 +52,27 @@ public class SessionController {
     public ResponseEntity<Session> updateSession(@PathVariable Long id, @RequestBody Session updatedSession) {
         System.out.println("Updating session with ID: " + id);
         
-        for (int i = 0; i < sessions.size(); i++) {
-            Session session = sessions.get(i);
-            if (session.getId().equals(id)) {
+        return sessionRepository.findById(id)
+            .map(existingSession -> {
+                // Preserve createdAt timestamp
+                updatedSession.setCreatedAt(existingSession.getCreatedAt());
+                // Set updatedAt timestamp
+                updatedSession.setUpdatedAt(LocalDateTime.now());
                 updatedSession.setId(id);
-                sessions.set(i, updatedSession);
-                System.out.println("Session updated: " + updatedSession.getType());
-                return ResponseEntity.ok(updatedSession);
-            }
-        }
-        
-        System.out.println("Session not found with ID: " + id);
-        return ResponseEntity.notFound().build();
+                
+                Session savedSession = sessionRepository.save(updatedSession);
+                System.out.println("Session updated: " + savedSession.getType() + " at: " + savedSession.getUpdatedAt());
+                return ResponseEntity.ok(savedSession);
+            })
+            .orElse(ResponseEntity.notFound().build());
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteSession(@PathVariable Long id) {
         System.out.println("Deleting session with ID: " + id);
         
-        boolean removed = sessions.removeIf(session -> session.getId().equals(id));
-        
-        if (removed) {
+        if (sessionRepository.existsById(id)) {
+            sessionRepository.deleteById(id);
             System.out.println("Session deleted successfully");
             return ResponseEntity.ok("Session deleted successfully");
         } else {
