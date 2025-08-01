@@ -9,18 +9,29 @@ import SettingsContent from './components/SettingsContent'
 import DeleteAccountDialogs from './components/DeleteAccountDialogs'
 
 const SettingsPage = () => {
-  const { status } = useSession()
+  const { status, data: session } = useSession()
+
+  console.log('SettingsPage - status:', status)
+  console.log('SettingsPage - session:', session)
+
+  // Simple test to see if the page is rendering
+  console.log('SettingsPage - rendering page')
 
   return (
-    <SettingsProvider>
-      <SettingsLoadingStates status={status} />
-      {status === 'authenticated' && (
-        <>
-          <SettingsContent />
-          <DeleteAccountDialogs />
-        </>
-      )}
-    </SettingsProvider>
+    <div>
+      <div style={{ padding: '20px', background: 'red', color: 'white' }}>
+        Settings Page is Loading - Status: {status}
+      </div>
+      <SettingsProvider>
+        <SettingsLoadingStates status={status} />
+        {status === 'authenticated' && (
+          <>
+            <SettingsContent />
+            <DeleteAccountDialogs />
+          </>
+        )}
+      </SettingsProvider>
+    </div>
   )
 }
 
