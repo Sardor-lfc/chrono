@@ -19,9 +19,7 @@ const SettingsPage = () => {
 
   return (
     <div>
-      <div style={{ padding: '20px', background: 'red', color: 'white' }}>
-        Settings Page is Loading - Status: {status}
-      </div>
+    
       <SettingsProvider>
         <SettingsLoadingStates status={status} />
         {status === 'authenticated' && (
