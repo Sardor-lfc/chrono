@@ -14,7 +14,7 @@ import {
 import { useSettings } from './SettingsProvider'
 import SettingsHeader from './SettingsHeader'
 import ProfileSettings from './ProfileSettings'
-import SecuritySettings from './SecuritySettings'
+import SecuritySettings from './SecuritySettings/index'
 import NotificationSettings from './NotificationSettings'
 import IntegrationsSettings from './IntegrationsSettings'
 import BillingSettings from './BillingSettings'

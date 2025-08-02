@@ -11,6 +11,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -28,6 +29,9 @@ public class LoginController {
     
     @Autowired
     private JwtService jwtService;
+    
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @PostMapping("/auth/login")
     public ResponseEntity<?> login(@RequestBody LoginDto dto) {
@@ -60,6 +64,46 @@ public class LoginController {
         }
     }
 
+    @PostMapping("/auth/change-password")
+    public ResponseEntity<?> changePassword(@RequestBody ChangePasswordDto dto, 
+                                         @RequestHeader("Authorization") String authHeader) {
+        try {
+            // Extract token from Authorization header
+            String token = authHeader.substring(7); // Remove "Bearer " prefix
+            
+            // Validate token and get user email
+            String userEmail = jwtService.extractUsername(token);
+            if (userEmail == null) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid token");
+            }
+            
+            // Find user by email
+            User user = userRepo.findByEmail(userEmail).orElse(null);
+            if (user == null) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
+            }
+            
+            // Verify current password
+            if (!passwordEncoder.matches(dto.getCurrentPassword(), user.getPassword())) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Current password is incorrect");
+            }
+            
+            // Validate new password
+            if (dto.getNewPassword() == null || dto.getNewPassword().length() < 8) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("New password must be at least 8 characters long");
+            }
+            
+            // Update password
+            user.setPassword(passwordEncoder.encode(dto.getNewPassword()));
+            userRepo.save(user);
+            
+            return ResponseEntity.ok(Map.of("message", "Password updated successfully"));
+            
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to update password");
+        }
+    }
+
     // DTO class for login
     public static class LoginDto {
         private String email;
@@ -80,6 +124,29 @@ public class LoginController {
 
         public void setPassword(String password) {
             this.password = password;
+        }
+    }
+
+    // DTO class for password change
+    public static class ChangePasswordDto {
+        private String currentPassword;
+        private String newPassword;
+
+        // Getters and setters
+        public String getCurrentPassword() {
+            return currentPassword;
+        }
+
+        public void setCurrentPassword(String currentPassword) {
+            this.currentPassword = currentPassword;
+        }
+
+        public String getNewPassword() {
+            return newPassword;
+        }
+
+        public void setNewPassword(String newPassword) {
+            this.newPassword = newPassword;
         }
     }
 }
