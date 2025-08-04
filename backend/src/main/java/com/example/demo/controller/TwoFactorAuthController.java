@@ -23,6 +23,22 @@ public class TwoFactorAuthController {
     @Autowired
     private UserRepository userRepository;
     
+    @GetMapping("/2fa/status")
+    public ResponseEntity<?> get2FAStatus(@AuthenticationPrincipal UserDetails userDetails) {
+        try {
+            User user = userRepository.findByEmail(userDetails.getUsername())
+                    .orElseThrow(() -> new RuntimeException("User not found"));
+            
+            return ResponseEntity.ok(Map.of(
+                "twoFactorEnabled", user.isTwoFactorEnabled() != null ? user.isTwoFactorEnabled() : false,
+                "hasSecret", user.getTotpSecret() != null && !user.getTotpSecret().isEmpty()
+            ));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "Failed to check 2FA status"));
+        }
+    }
+
     @PostMapping("/2fa/setup")
     public ResponseEntity<?> setup2FA(@AuthenticationPrincipal UserDetails userDetails) throws Exception {
         // Find the User entity by email from UserDetails
@@ -50,5 +66,24 @@ public class TwoFactorAuthController {
             return ResponseEntity.ok("2FA enabled");
         }
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid code");
+    }
+
+    @PostMapping("/2fa/disable")
+    public ResponseEntity<?> disable2FA(@AuthenticationPrincipal UserDetails userDetails) {
+        try {
+            User user = userRepository.findByEmail(userDetails.getUsername())
+                    .orElseThrow(() -> new RuntimeException("User not found"));
+            
+            System.out.println("Disabling 2FA for user: " + user.getEmail());
+            user.setTwoFactorEnabled(false);
+            user.setTotpSecret(null);
+            userRepository.save(user);
+            System.out.println("2FA disabled and saved to database for: " + user.getEmail());
+            
+            return ResponseEntity.ok(Map.of("message", "2FA disabled successfully"));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "Failed to disable 2FA"));
+        }
     }
 }

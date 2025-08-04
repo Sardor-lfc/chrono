@@ -52,7 +52,11 @@ public class LoginController {
             
             UserDetails userDetails = (UserDetails) authentication.getPrincipal();
             
-            if (user.isTwoFactorEnabled() != null && user.isTwoFactorEnabled()) {
+            boolean has2FA = user.isTwoFactorEnabled() != null && user.isTwoFactorEnabled();
+            System.out.println("User " + user.getEmail() + " 2FA status: " + has2FA);
+            
+            if (has2FA) {
+                System.out.println("Redirecting to 2FA verification for: " + user.getEmail());
                 return ResponseEntity.ok(Map.of(
                     "requiresTwoFactor", true,
                     "email", user.getEmail(),
@@ -60,6 +64,7 @@ public class LoginController {
                 ));
             }
             
+            System.out.println("Direct login (no 2FA) for: " + user.getEmail());
             String token = jwtService.generateToken(userDetails);
             
             return ResponseEntity.ok(Map.of(
