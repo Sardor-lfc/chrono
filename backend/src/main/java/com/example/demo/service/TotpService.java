@@ -45,31 +45,11 @@ public class TotpService {
 
     public boolean verifyCode(String secret, String code) {
         try {
-            System.out.println("=== TOTP Verification Debug ===");
-            System.out.println("Input code: '" + code + "' (length: " + code.length() + ")");
-            System.out.println("Secret: '" + secret + "' (length: " + secret.length() + ")");
-            System.out.println("Current time: " + System.currentTimeMillis() / 1000);
-            
-            // Try with different time periods to account for clock drift
             DefaultCodeVerifier verifier = (DefaultCodeVerifier) codeVerifier;
-            verifier.setAllowedTimePeriodDiscrepancy(2); // Allow +/- 2 time periods (60 seconds)
+            verifier.setAllowedTimePeriodDiscrepancy(2);
             
-            boolean result = codeVerifier.isValidCode(secret, code);
-            System.out.println("TOTP verification result: " + result);
-            
-            if (!result) {
-                // Generate current expected code for debugging
-                TimeProvider timeProvider = new SystemTimeProvider();
-                CodeGenerator codeGenerator = new DefaultCodeGenerator(HashingAlgorithm.SHA1, 6);
-                String expectedCode = codeGenerator.generate(secret, Math.floorDiv(timeProvider.getTime(), 30));
-                System.out.println("Expected code at current time: " + expectedCode);
-            }
-            
-            System.out.println("=== End Debug ===");
-            return result;
+            return codeVerifier.isValidCode(secret, code);
         } catch (Exception e) {
-            System.out.println("Exception during TOTP verification: " + e.getMessage());
-            e.printStackTrace();
             return false;
         }
     }

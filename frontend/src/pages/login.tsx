@@ -47,6 +47,12 @@ export default function LoginPage() {
         setTimeout(() => {
           window.location.href = "/Home";
         }, 1000);
+      } else if (result?.error?.startsWith("2FA_REQUIRED:")) {
+        const userEmail = result.error.split(":")[1];
+        setMessage("2FA required. Redirecting to verification...");
+        setTimeout(() => {
+          router.push(`/verify-2fa?email=${encodeURIComponent(userEmail)}`);
+        }, 1000);
       } else {
         setMessage("Invalid email or password");
       }

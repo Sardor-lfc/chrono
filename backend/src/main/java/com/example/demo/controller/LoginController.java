@@ -3,6 +3,7 @@ package com.example.demo.controller;
 import com.example.demo.model.User;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.service.JwtService;
+import com.example.demo.service.TotpService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +16,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import java.util.ArrayList;
 
 @RestController
 @RequestMapping("/api")
@@ -32,35 +34,79 @@ public class LoginController {
     
     @Autowired
     private PasswordEncoder passwordEncoder;
+    
+    @Autowired
+    private TotpService totpService;
 
     @PostMapping("/auth/login")
     public ResponseEntity<?> login(@RequestBody LoginDto dto) {
         try {
-            // Check if user exists first
             User user = userRepo.findByEmail(dto.getEmail()).orElse(null);
             if (user == null) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("User not found");
             }
             
-            // Authenticate user
             Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(dto.getEmail(), dto.getPassword())
             );
             
             UserDetails userDetails = (UserDetails) authentication.getPrincipal();
             
-            // Generate JWT token
+            if (user.isTwoFactorEnabled() != null && user.isTwoFactorEnabled()) {
+                return ResponseEntity.ok(Map.of(
+                    "requiresTwoFactor", true,
+                    "email", user.getEmail(),
+                    "message", "2FA verification required"
+                ));
+            }
+            
             String token = jwtService.generateToken(userDetails);
             
             return ResponseEntity.ok(Map.of(
                 "id", user.getId(),
                 "email", user.getEmail(),
                 "name", user.getName(),
-                "accessToken", token
+                "accessToken", token,
+                "requiresTwoFactor", false
             ));
             
         } catch (AuthenticationException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid email or password");
+        }
+    }
+
+    @PostMapping("/auth/verify-2fa")
+    public ResponseEntity<?> verifyTwoFactorLogin(@RequestBody TwoFactorLoginDto dto) {
+        try {
+            User user = userRepo.findByEmail(dto.getEmail()).orElse(null);
+            if (user == null) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("User not found");
+            }
+            
+            if (user.isTwoFactorEnabled() == null || !user.isTwoFactorEnabled()) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("2FA not enabled for this user");
+            }
+            
+            if (totpService.verifyCode(user.getTotpSecret(), dto.getCode())) {
+                UserDetails userDetails = new org.springframework.security.core.userdetails.User(
+                    user.getEmail(), 
+                    user.getPassword(), 
+                    new ArrayList<>()
+                );
+                String token = jwtService.generateToken(userDetails);
+                
+                return ResponseEntity.ok(Map.of(
+                    "id", user.getId(),
+                    "email", user.getEmail(),
+                    "name", user.getName(),
+                    "accessToken", token
+                ));
+            } else {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid 2FA code");
+            }
+            
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("2FA verification failed");
         }
     }
 
@@ -147,6 +193,29 @@ public class LoginController {
 
         public void setNewPassword(String newPassword) {
             this.newPassword = newPassword;
+        }
+    }
+
+    // DTO class for 2FA login verification
+    public static class TwoFactorLoginDto {
+        private String email;
+        private String code;
+
+        // Getters and setters
+        public String getEmail() {
+            return email;
+        }
+
+        public void setEmail(String email) {
+            this.email = email;
+        }
+
+        public String getCode() {
+            return code;
+        }
+
+        public void setCode(String code) {
+            this.code = code;
         }
     }
 }
