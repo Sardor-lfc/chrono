@@ -54,6 +54,8 @@ const TwoFactorAuthSection: React.FC<TwoFactorAuthSectionProps> = ({ onUpdate })
   const verifyCode = async () => {
     try {
       const session = await getSession();
+      console.log('Verifying code:', code);
+      
       const res = await fetch("http://localhost:8080/api/2fa/verify", {
         method: "POST",
         headers: { 
@@ -63,11 +65,17 @@ const TwoFactorAuthSection: React.FC<TwoFactorAuthSectionProps> = ({ onUpdate })
         body: JSON.stringify({ code }),
       });
 
+      const responseText = await res.text();
+      console.log('Response status:', res.status);
+      console.log('Response body:', responseText);
+
       if (res.ok) {
         alert("2FA has been enabled!");
         // Hide QR section or update UI
+        setQrData(null);
+        setCode("");
       } else {
-        alert("Invalid code. Please try again.");
+        alert(`Invalid code. Please try again. Server response: ${responseText}`);
       }
     } catch (error) {
       console.error('Error verifying 2FA code:', error);
@@ -117,9 +125,13 @@ const TwoFactorAuthSection: React.FC<TwoFactorAuthSectionProps> = ({ onUpdate })
                 <div className="space-y-2">
                   <input
                     type="text"
-                    maxLength={7}
+                    maxLength={6}
                     value={code}
-                    onChange={(e) => setCode(e.target.value)}
+                    onChange={(e) => {
+                      // Remove any non-digit characters and limit to 6 digits
+                      const cleanCode = e.target.value.replace(/\D/g, '').slice(0, 6);
+                      setCode(cleanCode);
+                    }}
                     placeholder="Enter 6-digit code"
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
