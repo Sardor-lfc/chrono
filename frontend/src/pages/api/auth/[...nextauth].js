@@ -12,25 +12,44 @@ export default NextAuth({
       },
       async authorize(credentials) {
         try {
+          if (credentials.password === "2fa-verified" && credentials.accessToken) {
+            return {
+              id: "temp",
+              email: credentials.email,
+              name: "User",
+              accessToken: credentials.accessToken
+            };
+          }
+
           const res = await fetch(`http://localhost:8080/api/auth/login`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(credentials),
+            body: JSON.stringify({
+              email: credentials.email,
+              password: credentials.password
+            }),
           });
 
           const user = await res.json();
 
-          if (res.ok && user?.accessToken) {
-            return {
-              id: user.id,
-              email: user.email,
-              name: user.name,
-              accessToken: user.accessToken
-            };
+          if (res.ok) {
+            if (user.requiresTwoFactor) {
+              throw new Error(`2FA_REQUIRED:${user.email}`);
+            } else if (user.accessToken) {
+              return {
+                id: user.id,
+                email: user.email,
+                name: user.name,
+                accessToken: user.accessToken
+              };
+            }
           }
 
           return null;
         } catch (error) {
+          if (error.message.startsWith("2FA_REQUIRED:")) {
+            throw error;
+          }
           return null;
         }
       },

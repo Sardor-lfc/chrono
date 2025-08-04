@@ -43,13 +43,8 @@ public class TwoFactorAuthController {
                 .orElseThrow(() -> new RuntimeException("User not found"));
         
         String code = body.get("code");
-        System.out.println("Received code: " + code);
-        System.out.println("User secret: " + user.getTotpSecret());
         
-        boolean isValid = totpService.verifyCode(user.getTotpSecret(), code);
-        System.out.println("Code validation result: " + isValid);
-        
-        if (isValid) {
+        if (totpService.verifyCode(user.getTotpSecret(), code)) {
             user.setTwoFactorEnabled(true);
             userRepository.save(user);
             return ResponseEntity.ok("2FA enabled");
