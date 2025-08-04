@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { getSession } from 'next-auth/react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -23,13 +23,58 @@ const TwoFactorAuthSection: React.FC<TwoFactorAuthSectionProps> = ({ onUpdate })
   const [enabled, setEnabled] = useState(false);
   const [qrData, setQrData] = useState<QRData | null>(null);
   const [code, setCode] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    checkTwoFactorStatus();
+  }, []);
+
+  const checkTwoFactorStatus = async () => {
+    try {
+      const session = await getSession();
+      const res = await fetch("http://localhost:8080/api/2fa/status", {
+        method: "GET",
+        headers: {
+          'Authorization': `Bearer ${session?.accessToken}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        setEnabled(data.twoFactorEnabled || false);
+      }
+    } catch (error) {
+      console.error('Error checking 2FA status:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const toggle2FA = async () => {
     if (enabled) {
-      // Turn off 2FA
-      setEnabled(false);
-      setQrData(null);
-      setCode("");
+      try {
+        const session = await getSession();
+        const res = await fetch("http://localhost:8080/api/2fa/disable", {
+          method: "POST",
+          headers: {
+            'Authorization': `Bearer ${session?.accessToken}`,
+            'Content-Type': 'application/json'
+          }
+        });
+
+        if (res.ok) {
+          setEnabled(false);
+          setQrData(null);
+          setCode("");
+          alert("2FA has been disabled!");
+        } else {
+          alert("Failed to disable 2FA. Please try again.");
+        }
+      } catch (error) {
+        console.error('Error disabling 2FA:', error);
+        alert('Error disabling 2FA. Please try again.');
+      }
     } else {
       // Turn on 2FA
       try {
@@ -107,6 +152,7 @@ const TwoFactorAuthSection: React.FC<TwoFactorAuthSectionProps> = ({ onUpdate })
               <Switch
                 checked={enabled}
                 onCheckedChange={toggle2FA}
+                disabled={loading}
               />
             </div>
 
