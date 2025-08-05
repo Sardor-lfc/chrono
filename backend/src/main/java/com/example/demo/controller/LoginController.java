@@ -4,6 +4,9 @@ import com.example.demo.model.User;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.service.JwtService;
 import com.example.demo.service.TotpService;
+import com.example.demo.service.SessionService;
+import com.example.demo.service.SessionInfoFactory;
+import com.example.demo.dto.SessionInfo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 import java.util.ArrayList;
+import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
 @RequestMapping("/api")
@@ -37,9 +41,15 @@ public class LoginController {
     
     @Autowired
     private TotpService totpService;
+    
+    @Autowired
+    private SessionService sessionService;
+    
+    @Autowired
+    private SessionInfoFactory sessionInfoFactory;
 
     @PostMapping("/auth/login")
-    public ResponseEntity<?> login(@RequestBody LoginDto dto) {
+    public ResponseEntity<?> login(@RequestBody LoginDto dto, HttpServletRequest request) {
         try {
             User user = userRepo.findByEmail(dto.getEmail()).orElse(null);
             if (user == null) {
@@ -67,11 +77,21 @@ public class LoginController {
             System.out.println("Direct login (no 2FA) for: " + user.getEmail());
             String token = jwtService.generateToken(userDetails);
             
+            SessionInfo sessionInfo = createSessionInfo(dto, request);
+            String sessionId = sessionService.createOrUpdateSession(
+                user.getId(), 
+                sessionInfo.getDevice(), 
+                sessionInfo.getBrowser(), 
+                sessionInfo.getIpAddress(), 
+                sessionInfo.getLocation()
+            );
+            
             return ResponseEntity.ok(Map.of(
                 "id", user.getId(),
                 "email", user.getEmail(),
                 "name", user.getName(),
                 "accessToken", token,
+                "sessionId", sessionId,
                 "requiresTwoFactor", false
             ));
             
@@ -155,10 +175,28 @@ public class LoginController {
         }
     }
 
+    private SessionInfo createSessionInfo(LoginDto dto, HttpServletRequest request) {
+        if (hasClientProvidedSessionInfo(dto)) {
+            return sessionInfoFactory.createFromLoginData(
+                dto.getDevice(), dto.getBrowser(), dto.getIpAddress(), dto.getLocation()
+            );
+        }
+        return sessionInfoFactory.createFromRequest(request);
+    }
+    
+    private boolean hasClientProvidedSessionInfo(LoginDto dto) {
+        return dto.getDevice() != null || dto.getBrowser() != null || 
+               dto.getIpAddress() != null || dto.getLocation() != null;
+    }
+
     // DTO class for login
     public static class LoginDto {
         private String email;
         private String password;
+        private String device;
+        private String browser;
+        private String ipAddress;
+        private String location;
 
         // Getters and setters
         public String getEmail() {
@@ -175,6 +213,38 @@ public class LoginController {
 
         public void setPassword(String password) {
             this.password = password;
+        }
+
+        public String getDevice() {
+            return device;
+        }
+
+        public void setDevice(String device) {
+            this.device = device;
+        }
+
+        public String getBrowser() {
+            return browser;
+        }
+
+        public void setBrowser(String browser) {
+            this.browser = browser;
+        }
+
+        public String getIpAddress() {
+            return ipAddress;
+        }
+
+        public void setIpAddress(String ipAddress) {
+            this.ipAddress = ipAddress;
+        }
+
+        public String getLocation() {
+            return location;
+        }
+
+        public void setLocation(String location) {
+            this.location = location;
         }
     }
 
