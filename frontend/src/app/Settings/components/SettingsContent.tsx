@@ -19,7 +19,7 @@ import NotificationSettings from './NotificationSettings'
 import IntegrationsSettings from './IntegrationsSettings'
 import BillingSettings from './BillingSettings/BillingSettings'
 import DataPrivacySettings from './DataPrivacySettings'
-import { subscriptionPlans } from '../data/mockBillingInfo'
+import { subscriptionPlans } from '../data/billingData'
 
 const SettingsContent: React.FC = () => {
   const {
@@ -43,7 +43,6 @@ const SettingsContent: React.FC = () => {
     handleConnectIntegration,
     handleDisconnectIntegration,
     handlePlanChange,
-    handleUpdatePayment,
     handleExportData,
   } = useSettings()
 
@@ -120,7 +119,6 @@ const SettingsContent: React.FC = () => {
               billingInfo={billingInfo}
               subscriptionPlans={subscriptionPlans}
               onPlanChange={handlePlanChange}
-              onUpdatePayment={handleUpdatePayment}
             />
           </TabsContent>
 

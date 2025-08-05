@@ -10,7 +10,7 @@ import { fetchTeamMembers } from '@/lib/api/team/teamApi'
 import { mockSecuritySettings } from '../data/mockSecuritySettings'
 import { mockNotificationSettings } from '../data/mockNotificationSettings'
 import { mockIntegrations } from '../data/mockIntegrations'
-import { mockBillingInfo, subscriptionPlans } from '../data/mockBillingInfo'
+import { initialBillingInfo, subscriptionPlans } from '../data/billingData'
 import { mockTeamSettings } from '../data/mockTeamSettings'
 import { mockDataPrivacySettings } from '../data/mockDataPrivacy'
 import { mockBackupSettings } from '../data/mockBackupSettings'
@@ -91,7 +91,6 @@ interface SettingsContextType {
   handleConnectIntegration: (integrationId: string) => void;
   handleDisconnectIntegration: (integrationId: string) => void;
   handlePlanChange: (planId: string) => void;
-  handleUpdatePayment: () => void;
   handleExportData: () => void;
   handleDeleteAccount: () => void;
   stopDeletion: () => void;
@@ -124,7 +123,7 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
   const [securitySettings, setSecuritySettings] = useState<SecuritySettings>(mockSecuritySettings)
   const [notificationSettings, setNotificationSettings] = useState<NotificationSettings>(mockNotificationSettings)
   const [integrations, setIntegrations] = useState<Integration[]>(mockIntegrations)
-  const [billingInfo, setBillingInfo] = useState<BillingInfo>(mockBillingInfo)
+  const [billingInfo, setBillingInfo] = useState<BillingInfo>(initialBillingInfo)
   const [teamSettings, setTeamSettings] = useState<TeamSettings>(mockTeamSettings)
   const [dataPrivacySettings, setDataPrivacySettings] = useState<DataPrivacySettings>(mockDataPrivacySettings)
   const [backupSettings, setBackupSettings] = useState<BackupSettings>(mockBackupSettings)
@@ -271,10 +270,6 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
     console.log('Changing plan to:', planId)
   }
 
-  const handleUpdatePayment = () => {
-    console.log('Updating payment method...')
-  }
-
   const handleExportData = () => {
     console.log('Exporting user data...')
   }
@@ -392,7 +387,6 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
     handleConnectIntegration,
     handleDisconnectIntegration,
     handlePlanChange,
-    handleUpdatePayment,
     handleExportData,
     handleDeleteAccount,
     stopDeletion,

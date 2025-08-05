@@ -10,15 +10,13 @@ interface BillingSettingsProps {
   billingInfo: BillingInfo
   subscriptionPlans: SubscriptionPlan[]
   onPlanChange: (planId: string) => void
-  onUpdatePayment: () => void
 }
 
  
 const BillingSettings: React.FC<BillingSettingsProps> = ({ 
   billingInfo, 
   subscriptionPlans,
-  onPlanChange,
-  onUpdatePayment
+  onPlanChange
 }) => {
   return (
     <div className="space-y-6">
@@ -37,7 +35,6 @@ const BillingSettings: React.FC<BillingSettingsProps> = ({
       {/* Payment Method Section */}
       <PaymentMethod 
         billingInfo={billingInfo}
-        onUpdatePayment={onUpdatePayment}
       />
       
       {/* Billing History Section */}
