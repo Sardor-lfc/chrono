@@ -17,7 +17,7 @@ import ProfileSettings from './ProfileSettings'
 import SecuritySettings from './SecuritySettings/index'
 import NotificationSettings from './NotificationSettings'
 import IntegrationsSettings from './IntegrationsSettings'
-import BillingSettings from './BillingSettings'
+import BillingSettings from './BillingSettings/BillingSettings'
 import DataPrivacySettings from './DataPrivacySettings'
 import { subscriptionPlans } from '../data/mockBillingInfo'
 

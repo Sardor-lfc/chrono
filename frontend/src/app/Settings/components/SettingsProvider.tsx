@@ -4,6 +4,8 @@ import React, { createContext, useContext, useState, useEffect } from 'react'
 import { useSession, signOut } from 'next-auth/react'
 import { profileApi } from '@/lib/api/profile/profileApi'
 import { deleteAccount } from '@/lib/api/auth/authApi'
+import { fetchProjects } from '@/lib/api/projects/projectsApi'
+import { fetchTeamMembers } from '@/lib/api/team/teamApi'
 
 import { mockSecuritySettings } from '../data/mockSecuritySettings'
 import { mockNotificationSettings } from '../data/mockNotificationSettings'
@@ -45,6 +47,11 @@ interface SettingsContextType {
   loading: boolean;
   error: string | null;
   fetchUserProfile: () => Promise<void>;
+  
+  // Usage stats
+  refreshProjectCount: () => Promise<void>;
+  refreshTeamMemberCount: () => Promise<void>;
+  refreshUsageStats: () => Promise<void>;
   
   // Active tab
   activeTab: string;
@@ -131,9 +138,62 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
   const [countdownInterval, setCountdownInterval] = useState<NodeJS.Timeout | null>(null)
   const [deletionCancelled, setDeletionCancelled] = useState(false)
 
+  // Define functions first
+  const fetchProjectCount = async () => {
+    try {
+      console.log('Fetching project count...')
+      const projects = await fetchProjects()
+      const projectCount = projects.length
+      
+      // Update billing info with actual project count
+      setBillingInfo(prev => ({
+        ...prev,
+        usageStats: {
+          ...prev.usageStats,
+          projectsUsed: projectCount
+        }
+      }))
+      
+      console.log('Project count updated:', projectCount)
+    } catch (err) {
+      console.error('Error fetching project count:', err)
+      // Keep the mock data if API call fails
+    }
+  }
+
+  const fetchTeamMemberCount = async () => {
+    try {
+      console.log('Fetching team member count...')
+      const teamMembers = await fetchTeamMembers()
+      const teamMemberCount = teamMembers.length
+      
+      // Update billing info with actual team member count
+      setBillingInfo(prev => ({
+        ...prev,
+        usageStats: {
+          ...prev.usageStats,
+          teamMembersUsed: teamMemberCount
+        }
+      }))
+      
+      console.log('Team member count updated:', teamMemberCount)
+    } catch (err) {
+      console.error('Error fetching team member count:', err)
+      // Keep the mock data if API call fails
+    }
+  }
+
+  const refreshUsageStats = async () => {
+    await Promise.all([
+      fetchProjectCount(),
+      fetchTeamMemberCount()
+    ])
+  }
+
   useEffect(() => {
     if (status === 'authenticated' && session) {
       fetchUserProfile()
+      refreshUsageStats()
     } else if (status === 'unauthenticated') {
       setLoading(false)
     }
@@ -288,6 +348,11 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
     loading,
     error,
     fetchUserProfile,
+    
+    // Usage stats
+    refreshProjectCount: fetchProjectCount,
+    refreshTeamMemberCount: fetchTeamMemberCount,
+    refreshUsageStats,
     
     // Active tab
     activeTab,
