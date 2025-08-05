@@ -11,22 +11,15 @@ import java.util.Optional;
 @Repository
 public interface PaymentMethodRepository extends JpaRepository<PaymentMethod, Long> {
     
-    // Find all active payment methods for a user
-    @Query("SELECT pm FROM PaymentMethod pm WHERE pm.userId = :userId AND pm.isActive = true ORDER BY pm.isPrimary DESC, pm.createdAt ASC")
-    List<PaymentMethod> findActivePaymentMethodsByUserId(@Param("userId") String userId);
-    
-    // Find all payment methods for a user (including inactive)
+    // Find all payment methods for a user (ordered by primary first, then by creation date)
     List<PaymentMethod> findByUserIdOrderByIsPrimaryDescCreatedAtAsc(String userId);
     
-    // Find active payment methods for a user
-    List<PaymentMethod> findByUserIdAndIsActiveTrue(String userId);
-    
-    // Count active payment methods for a user
-    Long countByUserIdAndIsActiveTrue(String userId);
+    // Count total payment methods for a user
+    Long countByUserId(String userId);
     
     // Find primary payment method for a user
-    Optional<PaymentMethod> findByUserIdAndIsPrimaryTrueAndIsActiveTrue(String userId);
+    Optional<PaymentMethod> findByUserIdAndIsPrimaryTrue(String userId);
     
     // Check if user has any payment methods
-    boolean existsByUserIdAndIsActiveTrue(String userId);
+    boolean existsByUserId(String userId);
 }

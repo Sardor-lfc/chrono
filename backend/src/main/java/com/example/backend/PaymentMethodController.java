@@ -20,7 +20,7 @@ public class PaymentMethodController {
     @GetMapping
     public ResponseEntity<List<PaymentMethodDTO>> getAllPaymentMethods(@RequestParam(defaultValue = "user1") String userId) {
         try {
-            List<PaymentMethod> paymentMethods = paymentMethodRepository.findActivePaymentMethodsByUserId(userId);
+            List<PaymentMethod> paymentMethods = paymentMethodRepository.findByUserIdOrderByIsPrimaryDescCreatedAtAsc(userId);
             List<PaymentMethodDTO> paymentMethodDTOs = paymentMethods.stream()
                     .map(PaymentMethodDTO::fromEntity)
                     .collect(Collectors.toList());
@@ -35,7 +35,7 @@ public class PaymentMethodController {
     public ResponseEntity<PaymentMethodDTO> getPaymentMethodById(@PathVariable Long id) {
         try {
             Optional<PaymentMethod> paymentMethod = paymentMethodRepository.findById(id);
-            if (paymentMethod.isPresent() && paymentMethod.get().getIsActive()) {
+            if (paymentMethod.isPresent()) {
                 return ResponseEntity.ok(PaymentMethodDTO.fromEntity(paymentMethod.get()));
             } else {
                 return ResponseEntity.notFound().build();
@@ -99,15 +99,13 @@ public class PaymentMethodController {
         }
     }
     
-    // Delete payment method (soft delete)
+    // Delete payment method (hard delete)
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletePaymentMethod(@PathVariable Long id) {
         try {
             Optional<PaymentMethod> paymentMethod = paymentMethodRepository.findById(id);
-            if (paymentMethod.isPresent() && paymentMethod.get().getIsActive()) {
-                PaymentMethod method = paymentMethod.get();
-                method.setIsActive(false); // Soft delete
-                paymentMethodRepository.save(method);
+            if (paymentMethod.isPresent()) {
+                paymentMethodRepository.deleteById(id); // Hard delete - permanently remove from database
                 return ResponseEntity.noContent().build();
             } else {
                 return ResponseEntity.notFound().build();
@@ -122,12 +120,12 @@ public class PaymentMethodController {
     public ResponseEntity<PaymentMethodDTO> setPrimaryPaymentMethod(@PathVariable Long id) {
         try {
             Optional<PaymentMethod> paymentMethod = paymentMethodRepository.findById(id);
-            if (paymentMethod.isPresent() && paymentMethod.get().getIsActive()) {
+            if (paymentMethod.isPresent()) {
                 PaymentMethod method = paymentMethod.get();
                 String userId = method.getUserId();
                 
                 // Remove primary status from all other payment methods for this user
-                List<PaymentMethod> userPaymentMethods = paymentMethodRepository.findByUserIdAndIsActiveTrue(userId);
+                List<PaymentMethod> userPaymentMethods = paymentMethodRepository.findByUserIdOrderByIsPrimaryDescCreatedAtAsc(userId);
                 for (PaymentMethod pm : userPaymentMethods) {
                     pm.setIsPrimary(false);
                     paymentMethodRepository.save(pm);
@@ -150,8 +148,8 @@ public class PaymentMethodController {
     @GetMapping("/stats")
     public ResponseEntity<PaymentMethodStatsDTO> getPaymentMethodStats(@RequestParam(defaultValue = "user1") String userId) {
         try {
-            Long totalCount = paymentMethodRepository.countByUserIdAndIsActiveTrue(userId);
-            Optional<PaymentMethod> primaryMethod = paymentMethodRepository.findByUserIdAndIsPrimaryTrueAndIsActiveTrue(userId);
+            Long totalCount = paymentMethodRepository.countByUserId(userId);
+            Optional<PaymentMethod> primaryMethod = paymentMethodRepository.findByUserIdAndIsPrimaryTrue(userId);
             
             PaymentMethodStatsDTO stats = new PaymentMethodStatsDTO();
             stats.setTotalPaymentMethods(totalCount.intValue());
