@@ -10,18 +10,6 @@ interface AvailablePlansProps {
   onPlanChange: (planId: string) => void
 }
 
-/**
- * AvailablePlans Component
- * 
- * This component displays all available subscription plans that users can choose from.
- * It shows:
- * - Plan name, price, and billing period
- * - List of features included in each plan
- * - "Most Popular" badge for recommended plans
- * - Select/Current Plan buttons
- * 
- * Used by: BillingSettings main component
- */
 const AvailablePlans: React.FC<AvailablePlansProps> = ({ 
   subscriptionPlans, 
   onPlanChange 
