@@ -1,7 +1,7 @@
 import React from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { CreditCard } from 'lucide-react'
+import { CreditCard, Plus } from 'lucide-react'
 import { BillingInfo } from '../../types'
 
 interface PaymentMethodProps {
@@ -17,10 +17,16 @@ const PaymentMethod: React.FC<PaymentMethodProps> = ({
   return (
     <Card className="shadow-lg border-0">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <CreditCard className="h-5 w-5" />
-          Payment Method
-        </CardTitle>
+        <div className="flex items-center justify-between">
+          <CardTitle className="flex items-center gap-2">
+            <CreditCard className="h-5 w-5" />
+            Payment Method
+          </CardTitle>
+          <Button variant="outline" size="sm" onClick={onUpdatePayment}>
+            <Plus className="h-4 w-4 mr-2" />
+            Add Card
+          </Button>
+        </div>
       </CardHeader>
       <CardContent>
         {billingInfo.paymentMethod ? (
