@@ -15,18 +15,7 @@ interface BillingHistoryProps {
   billingInfo: BillingInfo
 }
 
-/**
- * BillingHistory Component
- * 
- * This component displays the user's billing and invoice history.
- * It shows:
- * - List of past invoices
- * - Invoice dates, descriptions, amounts
- * - Payment status with colored badges
- * - Download links for invoices
- * 
- * Used by: BillingSettings main component
- */
+ 
 const BillingHistory: React.FC<BillingHistoryProps> = ({ billingInfo }) => {
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-US', {
