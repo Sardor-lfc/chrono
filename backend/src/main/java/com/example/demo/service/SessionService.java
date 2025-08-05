@@ -1,0 +1,72 @@
+package com.example.demo.service;
+
+import com.example.demo.model.UserSession;
+import com.example.demo.repository.UserSessionRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+@Service
+public class SessionService {
+    
+    @Autowired
+    private UserSessionRepository sessionRepository;
+    
+    public String createOrUpdateSession(Long userId, String device, String browser, 
+                                       String ipAddress, String location) {
+        // Check if session already exists for this device/browser combination
+        Optional<UserSession> existingSession = sessionRepository
+                .findByUserIdAndDeviceAndBrowserAndRevokedFalse(userId, device, browser);
+        
+        if (existingSession.isPresent()) {
+            // Update existing session
+            UserSession session = existingSession.get();
+            session.setLastActiveAt(LocalDateTime.now());
+            session.setIpAddress(ipAddress);
+            session.setLocation(location);
+            sessionRepository.save(session);
+            return session.getSessionId();
+        } else {
+            // Create new session
+            String sessionId = UUID.randomUUID().toString();
+            UserSession newSession = new UserSession(sessionId, userId, device, browser, ipAddress, location);
+            sessionRepository.save(newSession);
+            return sessionId;
+        }
+    }
+    
+    public List<UserSession> getActiveSessions(Long userId) {
+        return sessionRepository.findByUserIdAndRevokedFalse(userId);
+    }
+    
+    public void updateLastActive(String sessionId) {
+        sessionRepository.updateLastActive(sessionId, LocalDateTime.now());
+    }
+    
+    public boolean revokeSession(String sessionId) {
+        Optional<UserSession> session = sessionRepository.findBySessionIdAndRevokedFalse(sessionId);
+        if (session.isPresent()) {
+            sessionRepository.revokeSession(sessionId);
+            return true;
+        }
+        return false;
+    }
+    
+    public void revokeAllOtherSessions(Long userId, String currentSessionId) {
+        sessionRepository.revokeAllOtherSessions(userId, currentSessionId);
+    }
+    
+    public boolean isSessionValid(String sessionId) {
+        return sessionRepository.findBySessionIdAndRevokedFalse(sessionId).isPresent();
+    }
+    
+    public void cleanupOldSessions() {
+        // Remove sessions older than 30 days
+        LocalDateTime cutoffDate = LocalDateTime.now().minusDays(30);
+        sessionRepository.cleanupOldSessions(cutoffDate);
+    }
+}
