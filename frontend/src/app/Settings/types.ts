@@ -115,7 +115,6 @@ export interface BillingInfo {
     storageLimit: number
   }
   invoiceHistory: Invoice[]
-  paymentMethod?: PaymentMethod
 }
 
 export interface Invoice {
@@ -127,13 +126,7 @@ export interface Invoice {
   downloadUrl?: string
 }
 
-export interface PaymentMethod {
-  id: string
-  type: 'card' | 'paypal' | 'bank'
-  last4?: string
-  brand?: string
-  expiryDate?: string
-}
+
 
 export interface TeamSettings {
   isAdmin: boolean
