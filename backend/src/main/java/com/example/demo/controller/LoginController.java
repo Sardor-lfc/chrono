@@ -164,11 +164,21 @@ public class LoginController {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("New password must be at least 8 characters long");
             }
             
-            // Update password
+            // Update password and timestamp
             user.setPassword(passwordEncoder.encode(dto.getNewPassword()));
+            java.time.OffsetDateTime changedAt;
+            try {
+                changedAt = dto.getChangedAt() != null ? java.time.OffsetDateTime.parse(dto.getChangedAt()) : java.time.OffsetDateTime.now();
+            } catch (Exception parseEx) {
+                changedAt = java.time.OffsetDateTime.now();
+            }
+            user.setPasswordLastChanged(changedAt);
             userRepo.save(user);
             
-            return ResponseEntity.ok(Map.of("message", "Password updated successfully"));
+            return ResponseEntity.ok(Map.of(
+                "message", "Password updated successfully",
+                "passwordLastChanged", user.getPasswordLastChanged().toString()
+            ));
             
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to update password");
@@ -252,6 +262,7 @@ public class LoginController {
     public static class ChangePasswordDto {
         private String currentPassword;
         private String newPassword;
+        private String changedAt; // ISO timestamp from client (optional)
 
         // Getters and setters
         public String getCurrentPassword() {
@@ -268,6 +279,14 @@ public class LoginController {
 
         public void setNewPassword(String newPassword) {
             this.newPassword = newPassword;
+        }
+
+        public String getChangedAt() {
+            return changedAt;
+        }
+
+        public void setChangedAt(String changedAt) {
+            this.changedAt = changedAt;
         }
     }
 

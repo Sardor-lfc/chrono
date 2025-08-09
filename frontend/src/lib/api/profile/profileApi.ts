@@ -11,6 +11,7 @@ interface UserProfile {
   phoneNumber?: string;
   timezone?: string;
   bio?: string;
+  passwordLastChanged?: string;
 }
 
 interface ProfileUpdateData {
@@ -62,6 +63,7 @@ export const profileApi = {
       phoneNumber: data.phoneNumber,
       timezone: data.timezone || 'America/New_York',
       bio: data.bio,
+      passwordLastChanged: data.passwordLastChanged,
     };
   },
 

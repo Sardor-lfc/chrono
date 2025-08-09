@@ -14,9 +14,10 @@ import {
 interface ChangePasswordDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  onPasswordChanged?: (isoTimestamp: string) => void
 }
 
-const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({ open, onOpenChange }) => {
+const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({ open, onOpenChange, onPasswordChanged }) => {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -59,7 +60,8 @@ const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({ open, onOpe
         },
         body: JSON.stringify({
           currentPassword,
-          newPassword
+          newPassword,
+          changedAt: new Date().toISOString()
         })
       });
 
@@ -73,6 +75,16 @@ const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({ open, onOpe
           errorMessage = response.statusText || errorMessage;
         }
         throw new Error(errorMessage);
+      }
+
+      // Notify parent with returned timestamp if available
+      try {
+        const data = await response.json();
+        if (data?.passwordLastChanged && onPasswordChanged) {
+          onPasswordChanged(data.passwordLastChanged);
+        }
+      } catch (_) {
+        // ignore JSON parse error if no body
       }
 
       // Success - close dialog and logout
