@@ -7,7 +7,7 @@ import { deleteAccount } from '@/lib/api/auth/authApi'
 import { fetchProjects } from '@/lib/api/projects/projectsApi'
 import { fetchTeamMembers } from '@/lib/api/team/teamApi'
 
-import { mockSecuritySettings } from '../data/mockSecuritySettings'
+ 
 import { mockNotificationSettings } from '../data/mockNotificationSettings'
 import { mockIntegrations } from '../data/mockIntegrations'
 import { initialBillingInfo, subscriptionPlans } from '../data/billingData'
@@ -119,8 +119,18 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
   const [error, setError] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState('profile')
   
+  // Local default security settings (replaces deleted mock file)
+  const defaultSecuritySettings: SecuritySettings = {
+    twoFactorEnabled: false,
+    passwordLastChanged: new Date().toISOString(),
+    activeSessions: [],
+    loginAlerts: false,
+    deviceTrust: false,
+    sessionTimeout: 30,
+  }
+
   // Mock data states
-  const [securitySettings, setSecuritySettings] = useState<SecuritySettings>(mockSecuritySettings)
+  const [securitySettings, setSecuritySettings] = useState<SecuritySettings>(defaultSecuritySettings)
   const [notificationSettings, setNotificationSettings] = useState<NotificationSettings>(mockNotificationSettings)
   const [integrations, setIntegrations] = useState<Integration[]>(mockIntegrations)
   const [billingInfo, setBillingInfo] = useState<BillingInfo>(initialBillingInfo)
@@ -220,6 +230,14 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
         phoneNumber: profile.phoneNumber,
         bio: profile.bio
       })
+
+      // Propagate passwordLastChanged into security settings if available
+      if (profile.passwordLastChanged) {
+        setSecuritySettings(prev => ({
+          ...prev,
+          passwordLastChanged: profile.passwordLastChanged as string,
+        }))
+      }
     } catch (err) {
       console.error('Error fetching profile:', err)
       setError(err instanceof Error ? err.message : 'Failed to fetch profile')

@@ -26,12 +26,13 @@ const PasswordSection: React.FC<PasswordSectionProps> = ({ securitySettings, onU
   const [showChangePasswordDialog, setShowChangePasswordDialog] = useState(false);
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
+    return new Date(dateString).toLocaleString('en-US', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
+      second: '2-digit'
     })
   }
 
@@ -104,6 +105,7 @@ const PasswordSection: React.FC<PasswordSectionProps> = ({ securitySettings, onU
       <ChangePasswordDialog 
         open={showChangePasswordDialog}
         onOpenChange={setShowChangePasswordDialog}
+        onPasswordChanged={(iso) => onUpdate({ passwordLastChanged: iso })}
       />
     </Card>
   )

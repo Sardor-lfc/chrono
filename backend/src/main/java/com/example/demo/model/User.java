@@ -2,6 +2,7 @@ package com.example.demo.model;
 
 import jakarta.persistence.*;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 
 @Entity
 @Table(name = "users")
@@ -28,6 +29,9 @@ public class User {
     
     @Column(columnDefinition = "TEXT")
     private String bio;
+
+    // Track when the user last changed their password
+    private OffsetDateTime passwordLastChanged;
 
     // Constructors
     public User() {}
@@ -141,5 +145,13 @@ public class User {
 
     public void setTwoFactorEnabled(Boolean twoFactorEnabled) {
         this.twoFactorEnabled = twoFactorEnabled;
+    }
+
+    public OffsetDateTime getPasswordLastChanged() {
+        return passwordLastChanged;
+    }
+
+    public void setPasswordLastChanged(OffsetDateTime passwordLastChanged) {
+        this.passwordLastChanged = passwordLastChanged;
     }
 }

@@ -38,6 +38,10 @@ public class ProfileController {
                 profile.setPhoneNumber(user.getPhoneNumber());
                 profile.setTimezone(user.getTimezone());
                 profile.setBio(user.getBio());
+                // include passwordLastChanged as ISO string if present
+                if (user.getPasswordLastChanged() != null) {
+                    profile.setPasswordLastChanged(user.getPasswordLastChanged().toString());
+                }
                 
                 return ResponseEntity.ok(profile);
             } else {
@@ -113,6 +117,7 @@ public class ProfileController {
         private String phoneNumber;
         private String timezone;
         private String bio;
+        private String passwordLastChanged;
 
         // Getters and setters
         public String getId() { return id; }
@@ -144,6 +149,9 @@ public class ProfileController {
         
         public String getBio() { return bio; }
         public void setBio(String bio) { this.bio = bio; }
+
+        public String getPasswordLastChanged() { return passwordLastChanged; }
+        public void setPasswordLastChanged(String passwordLastChanged) { this.passwordLastChanged = passwordLastChanged; }
     }
 
     // DTO for profile updates
