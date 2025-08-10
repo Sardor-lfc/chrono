@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { useSession, signOut } from "next-auth/react"
+import { useEffect } from "react"
 import { 
   Bell, 
   Menu, 
@@ -33,6 +34,28 @@ const mainSidebarItems = [
 
 export default function Header() {
   const { data: session, status } = useSession()
+
+  // If frontend starts first and backend is down, sign out stale sessions
+  useEffect(() => {
+    const verifyBackendAndSession = async () => {
+      if (status !== "authenticated") return
+
+      try {
+        const headers: HeadersInit = {}
+        const accessToken = (session as any)?.accessToken as string | undefined
+        if (accessToken) headers["Authorization"] = `Bearer ${accessToken}`
+
+        const response = await fetch("http://localhost:8080/api/profile", { headers })
+        if (!response.ok) {
+          await signOut({ callbackUrl: "/login" })
+        }
+      } catch (_) {
+        await signOut({ callbackUrl: "/login" })
+      }
+    }
+
+    verifyBackendAndSession()
+  }, [status, session])
 
   const handleLogout = () => {
     signOut({ callbackUrl: "/" })
