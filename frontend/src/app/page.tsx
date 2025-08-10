@@ -1,6 +1,6 @@
 'use client'
 
-import { useSession } from "next-auth/react"
+import { useSession, signOut } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import { useEffect } from "react"
 import { Button } from "@/components/ui/button"
@@ -12,10 +12,27 @@ export default function HomePage() {
   const router = useRouter()
 
   useEffect(() => {
-    if (session) {
-      router.push('/Home')
+    const verifyAndRedirect = async () => {
+      if (status !== "authenticated") return
+
+      try {
+        const headers: HeadersInit = {}
+        const accessToken = (session as any)?.accessToken as string | undefined
+        if (accessToken) headers["Authorization"] = `Bearer ${accessToken}`
+
+        const response = await fetch("http://localhost:8080/api/profile", { headers })
+        if (response.ok) {
+          router.push('/Home')
+        } else {
+          await signOut({ callbackUrl: '/login' })
+        }
+      } catch (_) {
+        await signOut({ callbackUrl: '/login' })
+      }
     }
-  }, [session, router])
+
+    verifyAndRedirect()
+  }, [status, session, router])
 
   if (status === "loading") {
     return (
