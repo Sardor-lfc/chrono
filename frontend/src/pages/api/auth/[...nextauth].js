@@ -40,7 +40,8 @@ export default NextAuth({
                 id: user.id,
                 email: user.email,
                 name: user.name,
-                accessToken: user.accessToken
+                accessToken: user.accessToken,
+                sessionId: user.sessionId
               };
             }
           }
@@ -63,6 +64,7 @@ export default NextAuth({
         token.id = user.id;
         token.email = user.email;
         token.name = user.name;
+        token.sessionId = user.sessionId;
       }
       return token;
     },
@@ -71,6 +73,7 @@ export default NextAuth({
       session.user.id = token.id;
       session.user.email = token.email;
       session.user.name = token.name;
+      session.sessionId = token.sessionId;
       return session;
     },
     async redirect({ url, baseUrl }) {
