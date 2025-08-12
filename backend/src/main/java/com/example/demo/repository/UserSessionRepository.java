@@ -17,8 +17,13 @@ public interface UserSessionRepository extends JpaRepository<UserSession, Long> 
     List<UserSession> findByUserIdAndRevokedFalse(Long userId);
     
     Optional<UserSession> findBySessionIdAndRevokedFalse(String sessionId);
-    
-    Optional<UserSession> findByUserIdAndDeviceAndBrowserAndRevokedFalse(Long userId, String device, String browser);
+
+    // Prefer a deterministic single result to avoid NonUniqueResultException when duplicates exist
+    Optional<UserSession> findTopByUserIdAndDeviceAndBrowserAndRevokedFalseOrderByLastActiveAtDesc(
+            Long userId, String device, String browser);
+
+    // Fetch all matching active sessions for duplicate cleanup
+    List<UserSession> findAllByUserIdAndDeviceAndBrowserAndRevokedFalse(Long userId, String device, String browser);
     
     @Modifying
     @Transactional

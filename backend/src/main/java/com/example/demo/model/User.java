@@ -5,7 +5,9 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 
 @Entity
-@Table(name = "users")
+@Table(name = "users", uniqueConstraints = {
+    @UniqueConstraint(columnNames = "email")
+})
 public class User {
 
     @Id
@@ -16,7 +18,10 @@ public class User {
     private Boolean twoFactorEnabled = false;
     
     private String name;
+    
+    @Column(unique = true, nullable = false)
     private String email;
+    
     private String password;
     
     // New fields

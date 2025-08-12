@@ -18,10 +18,10 @@ public class SessionService {
     
     public String createOrUpdateSession(Long userId, String device, String browser, 
                                        String ipAddress, String location) {
-        // Check if session already exists for this device/browser combination
+        // Prefer the most recent matching session to avoid NonUniqueResultException
         Optional<UserSession> existingSession = sessionRepository
-                .findByUserIdAndDeviceAndBrowserAndRevokedFalse(userId, device, browser);
-        
+                .findTopByUserIdAndDeviceAndBrowserAndRevokedFalseOrderByLastActiveAtDesc(userId, device, browser);
+
         if (existingSession.isPresent()) {
             // Update existing session
             UserSession session = existingSession.get();
@@ -29,14 +29,24 @@ public class SessionService {
             session.setIpAddress(ipAddress);
             session.setLocation(location);
             sessionRepository.save(session);
+
+            // Clean up any other duplicate active sessions for this device/browser
+            List<UserSession> duplicates = sessionRepository
+                    .findAllByUserIdAndDeviceAndBrowserAndRevokedFalse(userId, device, browser);
+            for (UserSession duplicate : duplicates) {
+                if (!duplicate.getSessionId().equals(session.getSessionId())) {
+                    duplicate.setRevoked(true);
+                    sessionRepository.save(duplicate);
+                }
+            }
             return session.getSessionId();
-        } else {
-            // Create new session
-            String sessionId = UUID.randomUUID().toString();
-            UserSession newSession = new UserSession(sessionId, userId, device, browser, ipAddress, location);
-            sessionRepository.save(newSession);
-            return sessionId;
         }
+
+        // Create new session
+        String sessionId = UUID.randomUUID().toString();
+        UserSession newSession = new UserSession(sessionId, userId, device, browser, ipAddress, location);
+        sessionRepository.save(newSession);
+        return sessionId;
     }
     
     public List<UserSession> getActiveSessions(Long userId) {

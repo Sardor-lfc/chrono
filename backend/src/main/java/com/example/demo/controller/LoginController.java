@@ -51,15 +51,28 @@ public class LoginController {
     @PostMapping("/auth/login")
     public ResponseEntity<?> login(@RequestBody LoginDto dto, HttpServletRequest request) {
         try {
+            System.out.println("=== LOGIN ATTEMPT ===");
+            System.out.println("Email: " + dto.getEmail());
+            System.out.println("Password length: " + (dto.getPassword() != null ? dto.getPassword().length() : "null"));
+            
             User user = userRepo.findByEmail(dto.getEmail()).orElse(null);
             if (user == null) {
+                System.out.println("❌ User not found in database for email: " + dto.getEmail());
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("User not found");
             }
+            
+            System.out.println("✅ User found: " + user.getEmail() + ", ID: " + user.getId());
+            System.out.println("Stored password hash: " + user.getPassword().substring(0, 10) + "...");
+            
+            // Test password matching directly
+            boolean passwordMatches = passwordEncoder.matches(dto.getPassword(), user.getPassword());
+            System.out.println("Password matches: " + passwordMatches);
             
             Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(dto.getEmail(), dto.getPassword())
             );
             
+            System.out.println("✅ Authentication successful");
             UserDetails userDetails = (UserDetails) authentication.getPrincipal();
             
             boolean has2FA = user.isTwoFactorEnabled() != null && user.isTwoFactorEnabled();
@@ -96,7 +109,13 @@ public class LoginController {
             ));
             
         } catch (AuthenticationException e) {
+            System.out.println("❌ Authentication failed: " + e.getClass().getSimpleName() + " - " + e.getMessage());
+            e.printStackTrace();
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid email or password");
+        } catch (Exception e) {
+            System.out.println("❌ Unexpected error during login: " + e.getMessage());
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Login failed");
         }
     }
 
