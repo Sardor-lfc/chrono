@@ -84,10 +84,7 @@ const SettingsHeader: React.FC<SettingsHeaderProps> = ({
                 <Upload className="h-4 w-4" />
                 Import
               </Button>
-              <Button size="sm" onClick={onSave} className="gap-2 bg-purple-600 hover:bg-purple-700">
-                <Save className="h-4 w-4" />
-                Save Changes
-              </Button>
+              
             </div>
           </div>
         </div>
