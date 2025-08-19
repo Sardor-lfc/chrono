@@ -1,6 +1,5 @@
 import NextAuth from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-import GoogleProvider from "next-auth/providers/google";
 
 export const authOptions = {
   secret: process.env.NEXTAUTH_SECRET || "your-secret-key-here-should-be-32-characters-long",
@@ -56,18 +55,6 @@ export const authOptions = {
         }
       },
     }),
-    GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-      authorization: {
-        params: {
-          scope: "openid email profile https://www.googleapis.com/auth/calendar.readonly",
-          access_type: "offline",
-          prompt: "consent",
-          response_type: "code",
-        },
-      },
-    }),
   ],
   session: { strategy: "jwt" },
   callbacks: {
@@ -79,37 +66,7 @@ export const authOptions = {
         token.name = user.name;
         token.sessionId = user.sessionId;
       }
-      // Merge Google tokens into JWT without overwriting app tokens
-      if (account && account.provider === "google") {
-        const expiresInMs = account.expires_in ? account.expires_in * 1000 : undefined;
-        if (account.access_token) {
-          token.googleAccessToken = account.access_token;
-          // Preserve existing app accessToken from credentials
-          if (!token.accessToken) token.accessToken = account.access_token;
-        }
-        if (account.refresh_token) {
-          token.googleRefreshToken = account.refresh_token;
-          token.refreshToken = account.refresh_token;
-        }
-        if (account.expires_at || expiresInMs) {
-          token.googleAccessTokenExpires = account.expires_at
-            ? account.expires_at * 1000
-            : Date.now() + (expiresInMs || 0);
-          token.accessTokenExpires = token.googleAccessTokenExpires;
-        }
-        return token;
-      }
 
-      // Refresh Google access token if expiring/expired
-      const needsRefresh = token.googleAccessToken && token.googleAccessTokenExpires && Date.now() > token.googleAccessTokenExpires - 60 * 1000;
-      if (needsRefresh && token.googleRefreshToken) {
-        const refreshed = await refreshGoogleAccessToken(token);
-        token.googleAccessToken = refreshed.googleAccessToken || token.googleAccessToken;
-        token.googleAccessTokenExpires = refreshed.googleAccessTokenExpires || token.googleAccessTokenExpires;
-        token.accessToken = token.googleAccessToken;
-        token.accessTokenExpires = token.googleAccessTokenExpires;
-        token.refreshToken = token.googleRefreshToken;
-      }
       return token;
     },
     async session({ session, token }) {
@@ -118,16 +75,9 @@ export const authOptions = {
       session.user.email = token.email;
       session.user.name = token.name;
       session.sessionId = token.sessionId;
-      session.googleAccessToken = token.googleAccessToken;
       return session;
     },
     async redirect({ url, baseUrl }) {
-      try {
-        const u = new URL(url, baseUrl)
-        const isGoogleCb = u.pathname.startsWith('/api/auth/callback/google')
-        const next = u.searchParams.get('callbackUrl') || `${baseUrl}/Settings?showGoogleCalendar=1`
-        if (isGoogleCb) return next
-      } catch {}
       if (url.startsWith('/')) return `${baseUrl}${url}`
       try {
         const parsed = new URL(url)
@@ -138,30 +88,4 @@ export const authOptions = {
   },
 };
 
-export default NextAuth(authOptions); 
-
-async function refreshGoogleAccessToken(token) {
-  try {
-    const params = new URLSearchParams({
-      client_id: process.env.GOOGLE_CLIENT_ID,
-      client_secret: process.env.GOOGLE_CLIENT_SECRET,
-      grant_type: "refresh_token",
-      refresh_token: token.googleRefreshToken,
-    });
-    const resp = await fetch("https://oauth2.googleapis.com/token", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: params,
-    });
-    const refreshed = await resp.json();
-    if (!resp.ok) throw refreshed;
-    return {
-      googleAccessToken: refreshed.access_token,
-      googleAccessTokenExpires: refreshed.expires_in
-        ? Date.now() + refreshed.expires_in * 1000
-        : undefined,
-    };
-  } catch (error) {
-    return {};
-  }
-}
+export default NextAuth(authOptions);

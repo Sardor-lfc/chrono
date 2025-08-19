@@ -16,16 +16,6 @@ import { Integration } from '../types'
 
 export const mockIntegrations: Integration[] = [
   {
-    id: 'google-calendar',
-    name: 'Google Calendar',
-    description: 'Sync your time entries with Google Calendar events',
-    icon: <Calendar className="h-5 w-5" />,
-    connected: true,
-    lastSync: '2024-01-20T10:30:00Z',
-    status: 'active',
-    category: 'calendar'
-  },
-  {
     id: 'slack',
     name: 'Slack',
     description: 'Get time tracking reminders and updates in Slack',
