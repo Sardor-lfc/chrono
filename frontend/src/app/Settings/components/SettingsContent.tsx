@@ -6,7 +6,6 @@ import {
   User, 
   Shield, 
   Bell, 
-  Link, 
   CreditCard, 
   Database
 } from 'lucide-react'
@@ -16,7 +15,7 @@ import SettingsHeader from './SettingsHeader'
 import ProfileSettings from './ProfileSettings'
 import SecuritySettings from './SecuritySettings/index'
 import NotificationSettings from './NotificationSettings'
-import IntegrationsSettings from './IntegrationsSettings'
+
 import BillingSettings from './BillingSettings/BillingSettings'
 import DataPrivacySettings from './DataPrivacySettings'
 import { subscriptionPlans } from '../data/billingData'
@@ -30,7 +29,6 @@ const SettingsContent: React.FC = () => {
     setSecuritySettings,
     notificationSettings,
     setNotificationSettings,
-    integrations,
     billingInfo,
     dataPrivacySettings,
     setDataPrivacySettings,
@@ -40,8 +38,6 @@ const SettingsContent: React.FC = () => {
     handleSave,
     handleExport,
     handleImport,
-    handleConnectIntegration,
-    handleDisconnectIntegration,
     handlePlanChange,
     handleExportData,
   } = useSettings()
@@ -61,7 +57,7 @@ const SettingsContent: React.FC = () => {
 
       <div className="max-w-7xl mx-auto px-6 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-6 lg:w-[720px]">
+          <TabsList className="grid w-full grid-cols-5 lg:w-[600px]">
             <TabsTrigger value="profile" className="gap-2">
               <User className="h-4 w-4" />
               Profile
@@ -74,10 +70,7 @@ const SettingsContent: React.FC = () => {
               <Bell className="h-4 w-4" />
               Notifications
             </TabsTrigger>
-            <TabsTrigger value="integrations" className="gap-2">
-              <Link className="h-4 w-4" />
-              Integrations
-            </TabsTrigger>
+
             <TabsTrigger value="billing" className="gap-2">
               <CreditCard className="h-4 w-4" />
               Billing
@@ -106,13 +99,7 @@ const SettingsContent: React.FC = () => {
             />
           </TabsContent>
 
-          <TabsContent value="integrations" className="space-y-6">
-            <IntegrationsSettings
-              integrations={integrations}
-              onConnect={handleConnectIntegration}
-              onDisconnect={handleDisconnectIntegration}
-            />
-          </TabsContent>
+
 
           <TabsContent value="billing" className="space-y-6">
             <BillingSettings

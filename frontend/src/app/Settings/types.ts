@@ -71,16 +71,7 @@ export interface TimeTrackingPreferences {
   roundingInterval: number
 }
 
-export interface Integration {
-  id: string
-  name: string
-  description: string
-  icon: ReactNode
-  connected: boolean
-  lastSync?: string
-  status: 'active' | 'inactive' | 'error'
-  category: 'calendar' | 'productivity' | 'communication' | 'project-management'
-}
+
 
 export interface DataPrivacySettings {
   dataRetention: number

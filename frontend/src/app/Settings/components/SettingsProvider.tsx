@@ -9,7 +9,7 @@ import { fetchTeamMembers } from '@/lib/api/team/teamApi'
 
  
 import { mockNotificationSettings } from '../data/mockNotificationSettings'
-import { mockIntegrations } from '../data/mockIntegrations'
+
 import { initialBillingInfo, subscriptionPlans } from '../data/billingData'
 import { mockTeamSettings } from '../data/mockTeamSettings'
 import { mockDataPrivacySettings } from '../data/mockDataPrivacy'
@@ -21,7 +21,6 @@ import {
   NotificationSettings, 
   DataPrivacySettings, 
   BackupSettings,
-  Integration,
   BillingInfo,
   TeamSettings 
 } from '../types'
@@ -62,8 +61,7 @@ interface SettingsContextType {
   setSecuritySettings: React.Dispatch<React.SetStateAction<SecuritySettings>>;
   notificationSettings: NotificationSettings;
   setNotificationSettings: React.Dispatch<React.SetStateAction<NotificationSettings>>;
-  integrations: Integration[];
-  setIntegrations: React.Dispatch<React.SetStateAction<Integration[]>>;
+
   billingInfo: BillingInfo;
   setBillingInfo: React.Dispatch<React.SetStateAction<BillingInfo>>;
   teamSettings: TeamSettings;
@@ -88,8 +86,7 @@ interface SettingsContextType {
   handleSave: () => void;
   handleExport: () => void;
   handleImport: () => void;
-  handleConnectIntegration: (integrationId: string) => void;
-  handleDisconnectIntegration: (integrationId: string) => void;
+
   handlePlanChange: (planId: string) => void;
   handleExportData: () => void;
   handleDeleteAccount: () => void;
@@ -132,7 +129,7 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
   // Mock data states
   const [securitySettings, setSecuritySettings] = useState<SecuritySettings>(defaultSecuritySettings)
   const [notificationSettings, setNotificationSettings] = useState<NotificationSettings>(mockNotificationSettings)
-  const [integrations, setIntegrations] = useState<Integration[]>(mockIntegrations)
+
   const [billingInfo, setBillingInfo] = useState<BillingInfo>(initialBillingInfo)
   const [teamSettings, setTeamSettings] = useState<TeamSettings>(mockTeamSettings)
   const [dataPrivacySettings, setDataPrivacySettings] = useState<DataPrivacySettings>(mockDataPrivacySettings)
@@ -264,25 +261,7 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
     console.log('Importing settings...')
   }
 
-  const handleConnectIntegration = (integrationId: string) => {
-    setIntegrations(prev => 
-      prev.map(integration => 
-        integration.id === integrationId 
-          ? { ...integration, connected: true, status: 'active' as const }
-          : integration
-      )
-    )
-  }
 
-  const handleDisconnectIntegration = (integrationId: string) => {
-    setIntegrations(prev => 
-      prev.map(integration => 
-        integration.id === integrationId 
-          ? { ...integration, connected: false, status: 'inactive' as const }
-          : integration
-      )
-    )
-  }
 
   const handlePlanChange = (planId: string) => {
     console.log('Changing plan to:', planId)
@@ -376,8 +355,7 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
     setSecuritySettings,
     notificationSettings,
     setNotificationSettings,
-    integrations,
-    setIntegrations,
+
     billingInfo,
     setBillingInfo,
     teamSettings,
@@ -402,8 +380,7 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
     handleSave,
     handleExport,
     handleImport,
-    handleConnectIntegration,
-    handleDisconnectIntegration,
+
     handlePlanChange,
     handleExportData,
     handleDeleteAccount,
