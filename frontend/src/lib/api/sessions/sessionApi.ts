@@ -1,6 +1,6 @@
 import { getSession } from 'next-auth/react';
 
-const BASE_URL = 'http://localhost:8080/api/user-sessions';
+const BASE_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/user-sessions`;
 
 export interface SessionData {
   id: string;

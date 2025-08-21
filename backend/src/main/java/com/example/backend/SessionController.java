@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/sessions")
-@CrossOrigin(origins = "http://localhost:3000") // your React frontend origin
+@CrossOrigin(origins = "${FRONTEND_URL:http://localhost:3000}") // your React frontend origin
 public class SessionController {
 
     @Autowired

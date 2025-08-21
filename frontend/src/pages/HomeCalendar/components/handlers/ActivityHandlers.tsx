@@ -16,7 +16,7 @@ export function useActivityHandlers(
   // Function to fetch activities from backend
   const fetchActivities = async () => {
     try {
-      const response = await fetch('http://localhost:8080/api/activities');
+      const response = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/activities');
       if (response.ok) {
         const activitiesData = await response.json();
         setActivities(activitiesData);
@@ -32,7 +32,7 @@ export function useActivityHandlers(
       
       if (data.id) {
         // Update existing activity
-        const response = await fetch(`http://localhost:8080/api/activities/${data.id}`, {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/activities/${data.id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(data),
@@ -54,7 +54,7 @@ export function useActivityHandlers(
         }
       } else {
         // Create new activity
-        const response = await fetch('http://localhost:8080/api/activities', {
+        const response = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/activities', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(data),
@@ -90,7 +90,7 @@ export function useActivityHandlers(
 
   const handleDeleteActivity = async (activityId: number) => {
     try {
-      const response = await fetch(`http://localhost:8080/api/activities/${activityId}`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/activities/${activityId}`, {
         method: 'DELETE',
       });
 

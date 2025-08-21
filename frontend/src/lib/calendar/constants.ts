@@ -20,7 +20,7 @@ let projectNames: string[] = ["Loading projects..."];
 
 const fetchProjectNames = async () => {
   try {
-    const response = await fetch('http://localhost:8080/api/projects');
+    const response = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/projects');
     if (response.ok) {
       const projects = await response.json();
       const names = [...new Set(projects.map((project: any) => project.name))].filter(Boolean) as string[];
@@ -43,7 +43,7 @@ let clientNames: string[] = ["Loading clients..."];
 
 const fetchClientNames = async () => {
   try {
-    const response = await fetch('http://localhost:8080/api/clients');
+    const response = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/clients');
     if (response.ok) {
       const clients = await response.json();
       const names = [...new Set(clients.map((client: any) => client.clientName))].filter(Boolean) as string[];
@@ -72,7 +72,7 @@ let taskNames: string[] = ["Loading tasks..."];
 
 const fetchTaskNames = async () => {
   try {
-    const response = await fetch('http://localhost:8080/api/tasks');
+    const response = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/tasks');
     if (response.ok) {
       const tasks = await response.json();
       const names = [...new Set(tasks.map((task: any) => task.taskName))].filter(Boolean) as string[];

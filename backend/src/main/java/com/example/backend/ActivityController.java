@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/activities")
-@CrossOrigin(origins = "http://localhost:3000") // allow requests from Next.js dev server
+@CrossOrigin(origins = "${FRONTEND_URL:http://localhost:3000}") // allow requests from Next.js dev server
 public class ActivityController {
 
     private static final Logger logger = LoggerFactory.getLogger(ActivityController.class);

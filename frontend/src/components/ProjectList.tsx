@@ -12,7 +12,7 @@ const ProjectList = () => {
     const fetchProjects = async () => {
       try {
         setLoading(true);
-        const res = await fetch('http://localhost:8080/api/projects');
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/projects`);
         
         if (!res.ok) {
           throw new Error(`Failed to fetch projects: ${res.status}`);

@@ -13,7 +13,7 @@ export default function ProfilePage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    fetchWithAuth("http://localhost:8080/api/profile")
+    fetchWithAuth(`${process.env.NEXT_PUBLIC_API_URL}/api/profile`)
       .then((data: UserProfile) => setProfile(data))
       .catch((err) => {
         console.error(err);

@@ -16,7 +16,7 @@ export function useTaskHandlers(
   // Function to fetch tasks from backend
   const fetchTasks = async () => {
     try {
-      const response = await fetch('http://localhost:8080/api/tasks');
+      const response = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/tasks');
       if (response.ok) {
         const tasksData = await response.json();
         // Transform backend task data to frontend format
@@ -56,7 +56,7 @@ export function useTaskHandlers(
       
       if (data.id) {
         // Update existing task
-        const response = await fetch(`http://localhost:8080/api/tasks/${data.id}`, {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/tasks/${data.id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(data),
@@ -73,7 +73,7 @@ export function useTaskHandlers(
         }
       } else {
         // Create new task
-        const response = await fetch('http://localhost:8080/api/tasks', {
+        const response = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/tasks', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(backendData),
@@ -104,7 +104,7 @@ export function useTaskHandlers(
 
   const handleDeleteTask = async (taskId: number) => {
     try {
-      const response = await fetch(`http://localhost:8080/api/tasks/${taskId}`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/tasks/${taskId}`, {
         method: 'DELETE',
       });
 

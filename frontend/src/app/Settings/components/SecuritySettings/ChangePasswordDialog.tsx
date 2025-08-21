@@ -52,7 +52,7 @@ const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({ open, onOpe
       const session = await getSession();
       
       // Update password in Spring Boot
-      const response = await fetch("http://localhost:8080/api/auth/change-password", {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/change-password`, {
         method: "POST",
         headers: {
           'Authorization': `Bearer ${session?.accessToken}`,

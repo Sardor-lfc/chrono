@@ -32,7 +32,7 @@ const TwoFactorAuthSection: React.FC<TwoFactorAuthSectionProps> = ({ onUpdate })
   const checkTwoFactorStatus = async () => {
     try {
       const session = await getSession();
-      const res = await fetch("http://localhost:8080/api/2fa/status", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/2fa/status`, {
         method: "GET",
         headers: {
           'Authorization': `Bearer ${session?.accessToken}`,
@@ -55,7 +55,7 @@ const TwoFactorAuthSection: React.FC<TwoFactorAuthSectionProps> = ({ onUpdate })
     if (enabled) {
       try {
         const session = await getSession();
-        const res = await fetch("http://localhost:8080/api/2fa/disable", {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/2fa/disable`, {
           method: "POST",
           headers: {
             'Authorization': `Bearer ${session?.accessToken}`,
@@ -79,7 +79,7 @@ const TwoFactorAuthSection: React.FC<TwoFactorAuthSectionProps> = ({ onUpdate })
       // Turn on 2FA
       try {
         const session = await getSession();
-        const res = await fetch("http://localhost:8080/api/2fa/setup", { 
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/2fa/setup`, { 
           method: "POST",
           headers: {
             'Authorization': `Bearer ${session?.accessToken}`,
@@ -101,7 +101,7 @@ const TwoFactorAuthSection: React.FC<TwoFactorAuthSectionProps> = ({ onUpdate })
       const session = await getSession();
       console.log('Verifying code:', code);
       
-      const res = await fetch("http://localhost:8080/api/2fa/verify", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/2fa/verify`, {
         method: "POST",
         headers: { 
           "Content-Type": "application/json",

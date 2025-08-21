@@ -68,7 +68,7 @@ export const useTasks = () => {
   // Fetch manual tasks from backend
   const fetchManualTasks = async (): Promise<Task[]> => {
     try {
-      const response = await fetch('http://localhost:8080/api/tasks')
+      const response = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/tasks')
       if (response.ok) {
         const data = await response.json()
         return data.map((task: any) => ({
@@ -157,7 +157,7 @@ export const useTasks = () => {
   const createTask = async (data: TaskFormData) => {
     setIsLoading(true)
     try {
-      const response = await fetch('http://localhost:8080/api/tasks', {
+      const response = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/tasks', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -189,7 +189,7 @@ export const useTasks = () => {
     
     setIsLoading(true)
     try {
-      const response = await fetch(`http://localhost:8080/api/tasks/${dialogState.selectedTask.id}`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/tasks/${dialogState.selectedTask.id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -231,7 +231,7 @@ export const useTasks = () => {
     }
 
     try {
-      const response = await fetch(`http://localhost:8080/api/tasks/${taskId}/status?status=${newStatus}`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/tasks/${taskId}/status?status=${newStatus}`, {
         method: 'PATCH',
       })
 
@@ -265,7 +265,7 @@ export const useTasks = () => {
         }
       } else {
         // For manual tasks, delete from the main backend
-        const response = await fetch(`http://localhost:8080/api/tasks/${taskId}`, {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/tasks/${taskId}`, {
           method: 'DELETE',
         })
 

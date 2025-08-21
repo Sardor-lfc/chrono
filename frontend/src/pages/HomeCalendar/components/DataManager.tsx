@@ -54,11 +54,11 @@ export default function DataManager({
     const fetchData = async () => {
       try {
         const [projectsRes, activitiesRes, clientsRes, tasksRes, sessionsRes] = await Promise.all([
-          fetch('http://localhost:8080/api/projects'),
-          fetch('http://localhost:8080/api/activities'),
-          fetch('http://localhost:8080/api/clients'),
-          fetch('http://localhost:8080/api/tasks'),
-          fetch('http://localhost:8080/api/sessions')
+          fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/projects`),
+          fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/activities`),
+          fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/clients`),
+          fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/tasks`),
+          fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/sessions`)
         ]);
 
         if (projectsRes.ok) setProjectEntries(await projectsRes.json());

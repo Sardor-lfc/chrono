@@ -1,14 +1,9 @@
-// =================================
-// ANALYTICS PAGE API FUNCTIONS
-// =================================
-// This file contains all API functions used in the Analytics page
-// Import this file in: src/app/Analytics/ and src/app/AdvancedAnalytics/
+
 
 import { ActivityDTO, TimeCategoryDTO } from '../shared/types';
 
 // Backend API endpoint for activities
-const ACTIVITIES_API_URL = 'http://localhost:8080/api/activities';
-
+const ACTIVITIES_API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/activities`;
 // -------------------------
 // FETCH ALL ACTIVITIES
 // -------------------------

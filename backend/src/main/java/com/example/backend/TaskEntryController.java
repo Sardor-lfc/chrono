@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/tasks")
-@CrossOrigin(origins = "http://localhost:3000")
+@CrossOrigin(origins = "${FRONTEND_URL:http://localhost:3000}")
 public class TaskEntryController {
 
     private static final Logger logger = LoggerFactory.getLogger(TaskEntryController.class);

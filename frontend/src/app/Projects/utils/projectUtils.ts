@@ -3,7 +3,7 @@
 import { ProjectEntry, CreateProjectData } from '@/types/ProjectEntry';
 
 // API Base URL - Change this if backend URL changes
-const API_BASE_URL = 'http://localhost:8080/api/projects';
+const API_BASE_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/projects`;
 
 /**
  * API Functions - Handle all communication with the backend

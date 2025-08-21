@@ -7,7 +7,7 @@
 import { ProjectEntryDTO } from '../shared/types';
 
 // Backend API endpoint for projects
-const PROJECTS_API_URL = 'http://localhost:8080/api/projects';
+const PROJECTS_API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/projects`;
 
 // -------------------------
 // FETCH ALL PROJECTS

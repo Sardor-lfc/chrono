@@ -1,10 +1,10 @@
 import { ActivityDTO, ClientEntryDTO, ProjectEntryDTO, TaskEntryDTO, SessionDTO } from '../shared/types';
 
-const ACTIVITIES_API_URL = 'http://localhost:8080/api/activities';
-const CLIENTS_API_URL = 'http://localhost:8080/api/clients';
-const PROJECTS_API_URL = 'http://localhost:8080/api/projects';
-const TASKS_API_URL = 'http://localhost:8080/api/tasks';
-const SESSIONS_API_URL = 'http://localhost:8080/api/sessions';
+const ACTIVITIES_API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/activities`;
+const CLIENTS_API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/clients`;
+const PROJECTS_API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/projects`;
+const TASKS_API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/tasks`;
+const SESSIONS_API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/sessions`;
 
 export async function fetchCalendarData() {
   try {

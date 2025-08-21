@@ -7,7 +7,7 @@
 import { ClientEntryDTO } from '../shared/types';
 
 // Backend API endpoint for clients
-const API_BASE_URL = 'http://localhost:8080/api/clients';
+const API_BASE_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/clients`;
 
 // -------------------------
 // FETCH ALL CLIENTS

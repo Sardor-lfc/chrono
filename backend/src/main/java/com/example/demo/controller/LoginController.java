@@ -57,11 +57,11 @@ public class LoginController {
             
             User user = userRepo.findByEmail(dto.getEmail()).orElse(null);
             if (user == null) {
-                System.out.println("❌ User not found in database for email: " + dto.getEmail());
+                System.out.println("User not found in database for email: " + dto.getEmail());
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("User not found");
             }
             
-            System.out.println("✅ User found: " + user.getEmail() + ", ID: " + user.getId());
+            System.out.println("User found: " + user.getEmail() + ", ID: " + user.getId());
             System.out.println("Stored password hash: " + user.getPassword().substring(0, 10) + "...");
             
             // Test password matching directly
@@ -72,7 +72,7 @@ public class LoginController {
                 new UsernamePasswordAuthenticationToken(dto.getEmail(), dto.getPassword())
             );
             
-            System.out.println("✅ Authentication successful");
+            System.out.println("Authentication successful");
             UserDetails userDetails = (UserDetails) authentication.getPrincipal();
             
             boolean has2FA = user.isTwoFactorEnabled() != null && user.isTwoFactorEnabled();
@@ -109,11 +109,11 @@ public class LoginController {
             ));
             
         } catch (AuthenticationException e) {
-            System.out.println("❌ Authentication failed: " + e.getClass().getSimpleName() + " - " + e.getMessage());
+            System.out.println("Authentication failed: " + e.getClass().getSimpleName() + " - " + e.getMessage());
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid email or password");
         } catch (Exception e) {
-            System.out.println("❌ Unexpected error during login: " + e.getMessage());
+            System.out.println("Unexpected error during login: " + e.getMessage());
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Login failed");
         }

@@ -16,7 +16,7 @@ export function useProjectHandlers(
   // Function to fetch projects from backend
   const fetchProjects = async () => {
     try {
-      const response = await fetch('http://localhost:8080/api/projects');
+      const response = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/projects');
       if (response.ok) {
         const projectsData = await response.json();
         setProjectEntries(projectsData);
@@ -32,7 +32,7 @@ export function useProjectHandlers(
       
       if (data.id) {
         // Update existing project
-        const response = await fetch(`http://localhost:8080/api/projects/${data.id}`, {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/projects/${data.id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(data),
@@ -49,7 +49,7 @@ export function useProjectHandlers(
         }
       } else {
         // Create new project
-        const response = await fetch('http://localhost:8080/api/projects', {
+        const response = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/projects', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(data),
@@ -80,7 +80,7 @@ export function useProjectHandlers(
 
   const handleDeleteProject = async (projectId: number) => {
     try {
-      const response = await fetch(`http://localhost:8080/api/projects/${projectId}`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/projects/${projectId}`, {
         method: 'DELETE',
       });
 

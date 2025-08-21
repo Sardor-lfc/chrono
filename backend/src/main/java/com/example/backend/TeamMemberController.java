@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/team-members")
-@CrossOrigin(origins = "http://localhost:3000")
+@CrossOrigin(origins = "${FRONTEND_URL:http://localhost:3000}")
 public class TeamMemberController {
 
     private static final Logger logger = LoggerFactory.getLogger(TeamMemberController.class);

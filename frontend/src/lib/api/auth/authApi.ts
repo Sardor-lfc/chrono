@@ -1,8 +1,3 @@
-// =================================
-// AUTHENTICATION API FUNCTIONS
-// =================================
-// This file contains all authentication-related API functions
-// Import this file in: pages/login.tsx, pages/register.tsx, and anywhere auth is needed
 
 import { getSession } from "next-auth/react";
 import { SessionWithToken } from '../shared/types';
@@ -83,7 +78,7 @@ export async function deleteAccount(): Promise<{ success: boolean; message: stri
       throw new Error('No authentication token found');
     }
 
-    const response = await fetch('http://localhost:8080/api/profile', {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/profile`, {
       method: 'DELETE',
       headers: {
         'Authorization': `Bearer ${session.accessToken}`,

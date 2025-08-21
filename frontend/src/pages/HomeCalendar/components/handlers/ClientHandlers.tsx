@@ -16,7 +16,7 @@ export function useClientHandlers(
   // Function to fetch clients from backend
   const fetchClients = async () => {
     try {
-      const response = await fetch('http://localhost:8080/api/clients');
+      const response = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/clients');
       if (response.ok) {
         const clientsData = await response.json();
         // Transform ClientEntryDTO to ClientEntryFormData
@@ -52,7 +52,7 @@ export function useClientHandlers(
       
       if (data.id) {
         // Update existing client
-        const response = await fetch(`http://localhost:8080/api/clients/${data.id}`, {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/clients/${data.id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(backendData),
@@ -69,7 +69,7 @@ export function useClientHandlers(
         }
       } else {
         // Create new client
-        const response = await fetch('http://localhost:8080/api/clients', {
+        const response = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/clients', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(backendData),
@@ -100,7 +100,7 @@ export function useClientHandlers(
 
   const handleDeleteClient = async (clientId: number) => {
     try {
-      const response = await fetch(`http://localhost:8080/api/clients/${clientId}`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/clients/${clientId}`, {
         method: 'DELETE',
       });
 

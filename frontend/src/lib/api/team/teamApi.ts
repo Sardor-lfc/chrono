@@ -7,7 +7,7 @@
 import { TeamMemberDTO } from '../shared/types';
 
 // Backend API endpoint for team members
-const TEAM_MEMBERS_API_URL = 'http://localhost:8080/api/team-members';
+const TEAM_MEMBERS_API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/team-members`;
 
 // -------------------------
 // FETCH ALL TEAM MEMBERS

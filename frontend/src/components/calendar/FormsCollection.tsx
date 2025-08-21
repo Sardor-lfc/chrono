@@ -309,7 +309,7 @@ export const ClientEntryForm = ({
   useEffect(() => {
     const fetchClients = async () => {
       try {
-        const response = await fetch('http://localhost:8080/api/clients');
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/clients`);
         if (response.ok) {
           const clients = await response.json();
           const clientNames = [...new Set(clients.map((client: any) => client.clientName))].filter(Boolean) as string[];
