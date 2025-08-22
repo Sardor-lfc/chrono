@@ -19,7 +19,6 @@ import InvoicesTab from './components/InvoicesTab'
 import ActiveClientsTab from './components/ActiveClientsTab'
 import ArchivedClientsTab from './components/ArchivedClientsTab'
 import CommentSystemModal from './components/CommentSystemModal'
-import MessagesModal from './components/MessagesModal'
 import EditClientForm from './components/EditClientForm'
 import ConfirmationDialog from './components/ConfirmationDialog'
 import SuccessModal from '@/components/calendar/SuccessModal'
@@ -37,7 +36,7 @@ const ClientPortalPage = () => {
     setActiveTab,
     showCommentSystem,
     commentContext,
-    showMessagesModal,
+
     clients,
     loading,
     error,
@@ -60,7 +59,7 @@ const ClientPortalPage = () => {
     handleOpenCommentSystem,
     handleCloseCommentSystem,
     handleOpenMessages,
-    handleCloseMessages,
+
     getTeamNameHelper,
     getProjectNamesHelper,
     formatDateHelper,
@@ -77,7 +76,7 @@ const ClientPortalPage = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
-      <PortalHeader onOpenMessages={handleOpenMessages} />
+      <PortalHeader />
 
       <div className="max-w-7xl mx-auto px-6 py-8">
         <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-6">
@@ -229,10 +228,7 @@ const ClientPortalPage = () => {
         commentContext={commentContext}
       />
 
-      <MessagesModal
-        isOpen={showMessagesModal}
-        onClose={handleCloseMessages}
-      />
+
     </div>
   )
 }

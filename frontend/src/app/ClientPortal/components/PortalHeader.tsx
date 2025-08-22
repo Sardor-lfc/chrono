@@ -2,12 +2,14 @@ import React from 'react'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { MessageCircle } from 'lucide-react'
+import { useMessages } from '@/contexts/MessagesContext'
 
 interface PortalHeaderProps {
-  onOpenMessages: () => void
+  // Removed onOpenMessages since we're using global context now
 }
 
-const PortalHeader: React.FC<PortalHeaderProps> = ({ onOpenMessages }) => {
+const PortalHeader: React.FC<PortalHeaderProps> = () => {
+  const { openMessages } = useMessages()
   return (
     <div className="bg-white border-b shadow-sm">
       <div className="max-w-7xl mx-auto px-6 py-4">
@@ -22,7 +24,7 @@ const PortalHeader: React.FC<PortalHeaderProps> = ({ onOpenMessages }) => {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <Button variant="outline" className="gap-2" onClick={onOpenMessages}>
+            <Button variant="outline" className="gap-2" onClick={openMessages}>
               <MessageCircle className="h-4 w-4" />
               Messages
             </Button>

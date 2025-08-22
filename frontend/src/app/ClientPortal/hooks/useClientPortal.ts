@@ -14,10 +14,9 @@ import { createSuccessData, createDeleteSuccessData, createStatusSuccessData, ha
 export const useClientPortal = () => {
   const [activeTab, setActiveTab] = useState<TabType>('projects')
   
-  // Comment System and Messages state
+  // Comment System state
   const [showCommentSystem, setShowCommentSystem] = useState(false)
   const [commentContext, setCommentContext] = useState<CommentContext | null>(null)
-  const [showMessagesModal, setShowMessagesModal] = useState(false)
 
   // Client management hooks
   const { clients, loading, error, addClient, editClient, removeClient, toggleClientStatus } = useClients()
@@ -126,13 +125,7 @@ export const useClientPortal = () => {
     setCommentContext(null)
   }
 
-  const handleOpenMessages = () => {
-    setShowMessagesModal(true)
-  }
 
-  const handleCloseMessages = () => {
-    setShowMessagesModal(false)
-  }
 
   // Filter clients based on current tab
   const getFilteredClientsForTab = () => {
@@ -150,7 +143,7 @@ export const useClientPortal = () => {
     setActiveTab,
     showCommentSystem,
     commentContext,
-    showMessagesModal,
+
     clients,
     loading,
     error,
@@ -177,8 +170,7 @@ export const useClientPortal = () => {
     handleProjectSelectWrapper,
     handleOpenCommentSystem,
     handleCloseCommentSystem,
-    handleOpenMessages,
-    handleCloseMessages,
+
     getFilteredClientsForTab,
     
     // Helper functions

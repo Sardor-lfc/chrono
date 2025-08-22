@@ -15,7 +15,8 @@ import {
   Clock,
   FolderKanban,
   Mail,
-  UserSquare2
+  UserSquare2,
+  MessageCircle
 } from "lucide-react"
 import {
   Sheet,
@@ -23,6 +24,8 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { useMessages } from "@/contexts/MessagesContext"
+import { getTotalUnreadCount } from "@/app/ClientPortal/data/mockMessagesData"
 
 const mainSidebarItems = [
   { icon: Home, label: "Home", href: "/Home" },
@@ -34,6 +37,8 @@ const mainSidebarItems = [
 
 export default function Header() {
   const { data: session, status } = useSession()
+  const { openMessages } = useMessages()
+  const unreadCount = getTotalUnreadCount()
 
   // If frontend starts first and backend is down, sign out stale sessions
   useEffect(() => {
@@ -92,6 +97,20 @@ export default function Header() {
       </div>
 
       <div className="flex items-center gap-4">
+        <Button 
+          variant="ghost" 
+          size="icon"
+          onClick={openMessages}
+          className="relative"
+        >
+          <MessageCircle className="h-5 w-5" />
+          {/* Show unread count badge only if there are unread messages */}
+          {unreadCount > 0 && (
+            <span className="absolute -top-1 -right-1 h-4 w-4 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
+              {unreadCount}
+            </span>
+          )}
+        </Button>
         <Button variant="ghost" size="icon">
           <Bell className="h-5 w-5" />
         </Button>
