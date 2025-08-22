@@ -34,7 +34,7 @@ export const profileApi = {
       throw new Error('No authentication token found. Please login first.');
     }
 
-    const response = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/profile', {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/profile`, {
       method: 'GET',
       headers: {
         'Authorization': `Bearer ${session.accessToken}`,
@@ -75,7 +75,7 @@ export const profileApi = {
       throw new Error('No authentication token found. Please login first.');
     }
 
-    const response = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/profile', {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/profile`, {
       method: 'PUT',
       headers: {
         'Authorization': `Bearer ${session.accessToken}`,
