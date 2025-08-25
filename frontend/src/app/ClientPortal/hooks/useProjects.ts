@@ -4,7 +4,7 @@ import { ProjectEntry } from '@/types/ProjectEntry'
 import { fetchProjects } from '@/lib/api/projects/projectsApi'
 import { mapProjectEntriesToProjects } from '../utils/projectMapper'
 
-export const useProjects = () => {
+export const useClientProjects = () => {
   const [projects, setProjects] = useState<Project[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)

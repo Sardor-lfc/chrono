@@ -26,10 +26,10 @@ import SuccessModal from '@/components/calendar/SuccessModal'
 import { useClientPortal } from './hooks/useClientPortal'
 import { timesheets, invoices } from './data/mockData'
 import { TabType } from './types'
-import { useProjects } from './hooks/useProjects'
+import { useClientProjects } from './hooks/useProjects'
 
 const ClientPortalPage = () => {
-  const { projects, loading: projectsLoading, error: projectsError } = useProjects()
+  const { projects, loading: projectsLoading, error: projectsError } = useClientProjects()
   
   const {
     activeTab,

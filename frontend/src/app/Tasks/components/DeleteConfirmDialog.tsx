@@ -1,6 +1,5 @@
 import React from 'react'
-import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import ConfirmDialog from '@/components/ui/confirm-dialog'
 import { Task } from '../types'
 
 interface DeleteConfirmDialogProps {
@@ -25,28 +24,15 @@ export const DeleteConfirmDialog: React.FC<DeleteConfirmDialogProps> = ({
   }
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
-          <DialogTitle>Delete Task</DialogTitle>
-          <DialogDescription>
-            Are you sure you want to delete "{task?.taskName}"? This action cannot be undone.
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button type="button" variant="outline" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            onClick={handleConfirm}
-            disabled={isLoading}
-          >
-            {isLoading ? 'Deleting...' : 'Delete Task'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      open={isOpen}
+      onOpenChange={onClose}
+      onConfirm={handleConfirm}
+      title="Delete Task"
+      description={`Are you sure you want to delete "${task?.taskName}"? This action cannot be undone.`}
+      confirmText="Delete Task"
+      variant="danger"
+      isLoading={isLoading}
+    />
   )
 } 

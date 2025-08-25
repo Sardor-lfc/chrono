@@ -4,7 +4,7 @@ import { TabType, CommentContext } from '../types'
 // Import client management hooks
 import { useClients } from './useClients'
 import { useClientFilters } from './useClientFilters'
-import { useProjects } from './useProjects'
+import { useClientProjects } from './useProjects'
 import { useModals } from './useModals'
 
 // Import client management utilities
@@ -25,7 +25,7 @@ export const useClientPortal = () => {
     activeClients, archivedClients, filteredClients,
     activeCount, archivedCount 
   } = useClientFilters(clients)
-  const { projects: clientProjects } = useProjects()
+  const { projects: clientProjects } = useClientProjects()
   const { 
     successModal, showSuccess, hideSuccess,
     confirmDialog, showConfirm, hideConfirm,

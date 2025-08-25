@@ -1,7 +1,7 @@
 "use client";
 
 import React from 'react';
-import PieChart from '../../../pages/pieChart/pieChart';
+import PieChart from '@/components/charts/PieChart';
 import ChartCard from './ChartCard';
 
 import { DailyStats } from '../types';

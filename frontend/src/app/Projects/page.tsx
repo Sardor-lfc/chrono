@@ -8,7 +8,7 @@ import { Plus } from 'lucide-react';
 import ProjectFilters from './components/ProjectFilters';
 import ProjectTable from './components/ProjectTable';
 import ProjectForm from './components/ProjectForm';
-import ConfirmDialog from './components/ConfirmDialog';
+import ConfirmDialog from '@/components/ui/confirm-dialog';
 
 import { useProjects } from './hooks/useProjects';
 

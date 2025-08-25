@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import React from 'react';
@@ -16,6 +14,9 @@ interface ConfirmDialogProps {
   confirmText?: string;
   cancelText?: string;
   variant?: 'danger' | 'warning' | 'info';
+  isLoading?: boolean;
+  itemName?: string;
+  itemType?: string;
 }
 
 const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
@@ -26,7 +27,10 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   description = "Are you sure you want to proceed?",
   confirmText = "Confirm",
   cancelText = "Cancel",
-  variant = 'warning'
+  variant = 'warning',
+  isLoading = false,
+  itemName,
+  itemType = "item"
 }) => {
   const getIcon = () => {
     switch (variant) {
@@ -55,6 +59,10 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
     onOpenChange(false);
   };
 
+  const finalDescription = itemName 
+    ? `${description.replace(/\{itemName\}/g, itemName).replace(/\{itemType\}/g, itemType)}`
+    : description;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
@@ -64,7 +72,7 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             <DialogTitle>{title}</DialogTitle>
           </div>
           <DialogDescription>
-            {description}
+            {finalDescription}
           </DialogDescription>
         </DialogHeader>
         
@@ -73,14 +81,16 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             variant="outline"
             onClick={() => onOpenChange(false)}
             className="mr-2"
+            disabled={isLoading}
           >
             {cancelText}
           </Button>
           <Button
             onClick={handleConfirm}
             className={getButtonStyle()}
+            disabled={isLoading}
           >
-            {confirmText}
+            {isLoading ? 'Processing...' : confirmText}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -88,4 +98,4 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   );
 };
 
-export default ConfirmDialog; 
+export default ConfirmDialog;
