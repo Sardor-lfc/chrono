@@ -25,7 +25,6 @@ import {
 } from "@/components/ui/sheet"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { useMessages } from "@/contexts/MessagesContext"
-import { getTotalUnreadCount } from "@/app/ClientPortal/data/mockMessagesData"
 
 const mainSidebarItems = [
   { icon: Home, label: "Home", href: "/Home" },
@@ -37,8 +36,7 @@ const mainSidebarItems = [
 
 export default function Header() {
   const { data: session, status } = useSession()
-  const { openMessages } = useMessages()
-  const unreadCount = getTotalUnreadCount()
+  const { openMessages, unreadCount } = useMessages()
 
   // If frontend starts first and backend is down, sign out stale sessions
   useEffect(() => {

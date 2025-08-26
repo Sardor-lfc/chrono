@@ -9,33 +9,41 @@ import { Badge } from '@/components/ui/badge'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { MessageCircle, Send, Search, Plus, ArrowLeft, MoreVertical } from 'lucide-react'
 
-// Import mock data and types from ClientPortal
-import { 
-  mockConversations, 
-  Message, 
-  Conversation, 
-  addMessageToConversation, 
-  AvailableUser, 
-  mockAvailableUsers,
-  createNewConversation 
-} from '@/app/ClientPortal/data/mockMessagesData'
+// Import types from local types file
+import {
+  Message,
+  Conversation,
+  AvailableUser
+} from './GlobalMessagesModal/types'
+
+// Import custom hooks
+import { useTeamMembers } from './GlobalMessagesModal/useTeamMembers'
 
 // Import the Messages context
 import { useMessages } from '@/contexts/MessagesContext'
 
 const GlobalMessagesModal: React.FC = () => {
-  const { showMessagesModal, closeMessages } = useMessages()
+  const {
+    showMessagesModal,
+    closeMessages,
+    conversations,
+    createNewConversation,
+    addMessageToConversation
+  } = useMessages()
   const [selectedConversation, setSelectedConversation] = useState<Conversation | null>(null)
   const [newMessage, setNewMessage] = useState('')
   const [searchTerm, setSearchTerm] = useState('')
   const [showNewConversationModal, setShowNewConversationModal] = useState(false)
   const [userSearchTerm, setUserSearchTerm] = useState('')
 
-  const filteredConversations = mockConversations.filter(conv =>
+  // Use the custom hooks
+  const { teamMembers, loading: teamLoading, error: teamError } = useTeamMembers()
+
+  const filteredConversations = conversations.filter(conv =>
     conv.name.toLowerCase().includes(searchTerm.toLowerCase())
   )
 
-  const filteredAvailableUsers = mockAvailableUsers.filter(user =>
+  const filteredAvailableUsers = teamMembers.filter(user =>
     user.name.toLowerCase().includes(userSearchTerm.toLowerCase()) ||
     user.email.toLowerCase().includes(userSearchTerm.toLowerCase()) ||
     user.role.toLowerCase().includes(userSearchTerm.toLowerCase())
@@ -65,8 +73,14 @@ const GlobalMessagesModal: React.FC = () => {
   }
 
   const handleStartNewConversation = (user: AvailableUser) => {
-    const newConversation = createNewConversation(user)
-    setSelectedConversation(newConversation)
+    // Check if conversation already exists
+    const existingConversation = conversations.find(conv => conv.id === user.id)
+    if (existingConversation) {
+      setSelectedConversation(existingConversation)
+    } else {
+      const newConversation = createNewConversation(user)
+      setSelectedConversation(newConversation)
+    }
     setShowNewConversationModal(false)
     setUserSearchTerm('')
   }
@@ -106,18 +120,20 @@ const GlobalMessagesModal: React.FC = () => {
                 />
               </div>
               
-              <Button 
+              <Button
                 className="w-full gap-2 mb-4"
                 onClick={() => setShowNewConversationModal(true)}
+                disabled={teamLoading}
               >
                 <Plus className="h-4 w-4" />
-                New Conversation
+                {teamLoading ? 'Loading...' : 'New Conversation'}
               </Button>
             </div>
 
             <ScrollArea className="flex-1">
               <div className="space-y-1 p-2">
-                {filteredConversations.map((conversation) => (
+                {filteredConversations.length > 0 ? (
+                  filteredConversations.map((conversation) => (
                   <div
                     key={conversation.id}
                     onClick={() => setSelectedConversation(conversation)}
@@ -153,7 +169,17 @@ const GlobalMessagesModal: React.FC = () => {
                       </div>
                     </div>
                   </div>
-                ))}
+                ))
+                ) : searchTerm ? (
+                  <div className="text-center py-8">
+                    <p className="text-gray-500">No conversations found matching "{searchTerm}"</p>
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <p className="text-gray-500">No conversations yet</p>
+                    <p className="text-sm text-gray-400">Start a new conversation to get started</p>
+                  </div>
+                )}
               </div>
             </ScrollArea>
           </div>
@@ -286,43 +312,64 @@ const GlobalMessagesModal: React.FC = () => {
             
             <ScrollArea className="h-80">
               <div className="space-y-2">
-                {filteredAvailableUsers.map((user) => (
-                  <div
-                    key={user.id}
-                    onClick={() => handleStartNewConversation(user)}
-                    className="p-3 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors border"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="relative">
-                        <Avatar className="h-10 w-10">
-                          <AvatarImage src={user.avatar} />
-                          <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
-                        </Avatar>
-                        {user.isOnline && (
-                          <div className="absolute -bottom-1 -right-1 h-3 w-3 bg-green-500 border-2 border-white rounded-full" />
-                        )}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between">
-                          <h4 className="font-medium text-sm truncate">{user.name}</h4>
-                          <span className="text-xs text-gray-500">
-                            {user.isOnline ? 'Online' : 'Offline'}
-                          </span>
+                {teamLoading ? (
+                  <div className="text-center py-8">
+                    <p className="text-gray-500">Loading team members...</p>
+                  </div>
+                ) : teamError ? (
+                  <div className="text-center py-8">
+                    <p className="text-red-500">{teamError}</p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="mt-2"
+                      onClick={() => window.location.reload()}
+                    >
+                      Retry
+                    </Button>
+                  </div>
+                ) : filteredAvailableUsers.length > 0 ? (
+                  filteredAvailableUsers.map((user) => (
+                    <div
+                      key={user.id}
+                      onClick={() => handleStartNewConversation(user)}
+                      className="p-3 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors border"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="relative">
+                          <Avatar className="h-10 w-10">
+                            <AvatarImage src={user.avatar} />
+                            <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                          </Avatar>
+                          {user.isOnline && (
+                            <div className="absolute -bottom-1 -right-1 h-3 w-3 bg-green-500 border-2 border-white rounded-full" />
+                          )}
                         </div>
-                        <p className="text-sm text-gray-600 truncate">{user.role}</p>
-                        <p className="text-xs text-gray-500 truncate">{user.email}</p>
-                        {user.department && (
-                          <Badge variant="secondary" className="mt-1 text-xs">
-                            {user.department}
-                          </Badge>
-                        )}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between">
+                            <h4 className="font-medium text-sm truncate">{user.name}</h4>
+                            <span className="text-xs text-gray-500">
+                              {user.isOnline ? 'Online' : 'Offline'}
+                            </span>
+                          </div>
+                          <p className="text-sm text-gray-600 truncate">{user.role}</p>
+                          <p className="text-xs text-gray-500 truncate">{user.email}</p>
+                          {user.department && (
+                            <Badge variant="secondary" className="mt-1 text-xs">
+                              {user.department}
+                            </Badge>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
-                {filteredAvailableUsers.length === 0 && (
+                  ))
+                ) : userSearchTerm ? (
                   <div className="text-center py-8">
-                    <p className="text-gray-500">No users found</p>
+                    <p className="text-gray-500">No users found matching "{userSearchTerm}"</p>
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <p className="text-gray-500">No team members available</p>
                   </div>
                 )}
               </div>
