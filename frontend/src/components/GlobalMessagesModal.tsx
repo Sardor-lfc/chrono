@@ -10,7 +10,15 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { MessageCircle, Send, Search, Plus, ArrowLeft, MoreVertical } from 'lucide-react'
 
 // Import mock data and types from ClientPortal
-import { mockConversations, Message, Conversation, addMessageToConversation } from '@/app/ClientPortal/data/mockMessagesData'
+import { 
+  mockConversations, 
+  Message, 
+  Conversation, 
+  addMessageToConversation, 
+  AvailableUser, 
+  mockAvailableUsers,
+  createNewConversation 
+} from '@/app/ClientPortal/data/mockMessagesData'
 
 // Import the Messages context
 import { useMessages } from '@/contexts/MessagesContext'
@@ -20,9 +28,17 @@ const GlobalMessagesModal: React.FC = () => {
   const [selectedConversation, setSelectedConversation] = useState<Conversation | null>(null)
   const [newMessage, setNewMessage] = useState('')
   const [searchTerm, setSearchTerm] = useState('')
+  const [showNewConversationModal, setShowNewConversationModal] = useState(false)
+  const [userSearchTerm, setUserSearchTerm] = useState('')
 
   const filteredConversations = mockConversations.filter(conv =>
     conv.name.toLowerCase().includes(searchTerm.toLowerCase())
+  )
+
+  const filteredAvailableUsers = mockAvailableUsers.filter(user =>
+    user.name.toLowerCase().includes(userSearchTerm.toLowerCase()) ||
+    user.email.toLowerCase().includes(userSearchTerm.toLowerCase()) ||
+    user.role.toLowerCase().includes(userSearchTerm.toLowerCase())
   )
 
   const handleSendMessage = () => {
@@ -48,17 +64,28 @@ const GlobalMessagesModal: React.FC = () => {
     }
   }
 
+  const handleStartNewConversation = (user: AvailableUser) => {
+    const newConversation = createNewConversation(user)
+    setSelectedConversation(newConversation)
+    setShowNewConversationModal(false)
+    setUserSearchTerm('')
+  }
+
   const handleClose = () => {
     setSelectedConversation(null) // Reset selected conversation
     setSearchTerm('') // Reset search
     setNewMessage('') // Reset message input
+    setShowNewConversationModal(false) // Close new conversation modal
+    setUserSearchTerm('') // Reset user search
     closeMessages()
   }
 
   return (
-    <Dialog open={showMessagesModal} onOpenChange={handleClose}>
-      <DialogContent className="max-w-4xl h-[600px] p-0">
-        <div className="flex h-full">
+    <>
+      {/* Main Messages Modal */}
+      <Dialog open={showMessagesModal && !showNewConversationModal} onOpenChange={handleClose}>
+        <DialogContent className="max-w-4xl h-[600px] p-0">
+          <div className="flex h-full">
           {/* Conversations List */}
           <div className="w-1/3 border-r bg-gray-50 flex flex-col">
             <DialogHeader className="p-4 border-b bg-white">
@@ -79,7 +106,10 @@ const GlobalMessagesModal: React.FC = () => {
                 />
               </div>
               
-              <Button className="w-full gap-2 mb-4">
+              <Button 
+                className="w-full gap-2 mb-4"
+                onClick={() => setShowNewConversationModal(true)}
+              >
                 <Plus className="h-4 w-4" />
                 New Conversation
               </Button>
@@ -160,49 +190,59 @@ const GlobalMessagesModal: React.FC = () => {
                 </div>
 
                 {/* Messages */}
-                <ScrollArea className="flex-1 p-4">
-                  <div className="space-y-4">
-                    {selectedConversation.messages.map((message) => (
-                      <div
-                        key={message.id}
-                        className={`flex ${
-                          message.senderId === 'me' ? 'justify-end' : 'justify-start'
-                        }`}
-                      >
-                        <div
-                          className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
-                            message.senderId === 'me'
-                              ? 'bg-blue-600 text-white'
-                              : 'bg-gray-200 text-gray-900'
-                          }`}
-                        >
-                          <p className="text-sm">{message.content}</p>
-                          <p
-                            className={`text-xs mt-1 ${
-                              message.senderId === 'me' ? 'text-blue-100' : 'text-gray-500'
-                            }`}
-                          >
-                            {message.timestamp}
-                          </p>
-                        </div>
+                <div className="flex-1 flex flex-col min-h-0">
+                  <ScrollArea className="flex-1">
+                    <div className="px-4 pt-4 pb-4 min-h-[400px] flex flex-col justify-end">
+                      <div className="space-y-4 flex-1">
+                        {selectedConversation.messages.length > 0 ? (
+                          selectedConversation.messages.map((message) => (
+                            <div
+                              key={message.id}
+                              className={`flex ${
+                                message.senderId === 'me' ? 'justify-end' : 'justify-start'
+                              }`}
+                            >
+                              <div
+                                className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
+                                  message.senderId === 'me'
+                                    ? 'bg-blue-600 text-white'
+                                    : 'bg-gray-200 text-gray-900'
+                                }`}
+                              >
+                                <p className="text-sm">{message.content}</p>
+                                <p
+                                  className={`text-xs mt-1 ${
+                                    message.senderId === 'me' ? 'text-blue-100' : 'text-gray-500'
+                                  }`}
+                                >
+                                  {message.timestamp}
+                                </p>
+                              </div>
+                            </div>
+                          ))
+                        ) : (
+                          <div className="flex items-center justify-center h-full text-gray-500">
+                            <p>No messages yet. Start the conversation!</p>
+                          </div>
+                        )}
                       </div>
-                    ))}
-                  </div>
-                </ScrollArea>
+                    </div>
+                  </ScrollArea>
 
-                {/* Message Input */}
-                <div className="p-4 border-t bg-white">
-                  <div className="flex gap-2">
-                    <Input
-                      placeholder="Type a message..."
-                      value={newMessage}
-                      onChange={(e) => setNewMessage(e.target.value)}
-                      onKeyPress={handleKeyPress}
-                      className="flex-1"
-                    />
-                    <Button onClick={handleSendMessage} disabled={!newMessage.trim()}>
-                      <Send className="h-4 w-4" />
-                    </Button>
+                  {/* Message Input */}
+                  <div className="px-4 py-3 border-t bg-white mb-7">
+                    <div className="flex gap-2">
+                      <Input
+                        placeholder="Type a message..."
+                        value={newMessage}
+                        onChange={(e) => setNewMessage(e.target.value)}
+                        onKeyPress={handleKeyPress}
+                        className="flex-1"
+                      />
+                      <Button onClick={handleSendMessage} disabled={!newMessage.trim()}>
+                        <Send className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </div>
                 </div>
               </>
@@ -220,8 +260,77 @@ const GlobalMessagesModal: React.FC = () => {
             )}
           </div>
         </div>
-      </DialogContent>
-    </Dialog>
+        </DialogContent>
+      </Dialog>
+
+      {/* New Conversation Modal */}
+      <Dialog open={showNewConversationModal} onOpenChange={() => setShowNewConversationModal(false)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Plus className="h-5 w-5" />
+              Start New Conversation
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+              <Input
+                placeholder="Search users..."
+                value={userSearchTerm}
+                onChange={(e) => setUserSearchTerm(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+            
+            <ScrollArea className="h-80">
+              <div className="space-y-2">
+                {filteredAvailableUsers.map((user) => (
+                  <div
+                    key={user.id}
+                    onClick={() => handleStartNewConversation(user)}
+                    className="p-3 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors border"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="relative">
+                        <Avatar className="h-10 w-10">
+                          <AvatarImage src={user.avatar} />
+                          <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        {user.isOnline && (
+                          <div className="absolute -bottom-1 -right-1 h-3 w-3 bg-green-500 border-2 border-white rounded-full" />
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between">
+                          <h4 className="font-medium text-sm truncate">{user.name}</h4>
+                          <span className="text-xs text-gray-500">
+                            {user.isOnline ? 'Online' : 'Offline'}
+                          </span>
+                        </div>
+                        <p className="text-sm text-gray-600 truncate">{user.role}</p>
+                        <p className="text-xs text-gray-500 truncate">{user.email}</p>
+                        {user.department && (
+                          <Badge variant="secondary" className="mt-1 text-xs">
+                            {user.department}
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                {filteredAvailableUsers.length === 0 && (
+                  <div className="text-center py-8">
+                    <p className="text-gray-500">No users found</p>
+                  </div>
+                )}
+              </div>
+            </ScrollArea>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   )
 }
 

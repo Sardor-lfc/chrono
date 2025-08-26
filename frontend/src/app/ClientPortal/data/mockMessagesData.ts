@@ -236,6 +236,117 @@ export const markConversationAsRead = (conversationId: string): void => {
   }
 }
 
+// Interface for available users
+export interface AvailableUser {
+  id: string
+  name: string
+  avatar?: string
+  email: string
+  role: string
+  isOnline: boolean
+  department?: string
+}
+
+// Mock data for available users in the system
+export const mockAvailableUsers: AvailableUser[] = [
+  {
+    id: 'user-6',
+    name: 'Alex Thompson',
+    avatar: '/api/placeholder/40/40',
+    email: 'alex.thompson@company.com',
+    role: 'Frontend Developer',
+    isOnline: true,
+    department: 'Engineering'
+  },
+  {
+    id: 'user-7',
+    name: 'Lisa Chen',
+    avatar: '/api/placeholder/40/40',
+    email: 'lisa.chen@company.com',
+    role: 'UX Designer',
+    isOnline: false,
+    department: 'Design'
+  },
+  {
+    id: 'user-8',
+    name: 'Robert Johnson',
+    avatar: '/api/placeholder/40/40',
+    email: 'robert.johnson@company.com',
+    role: 'Project Manager',
+    isOnline: true,
+    department: 'Management'
+  },
+  {
+    id: 'user-9',
+    name: 'Maria Garcia',
+    avatar: '/api/placeholder/40/40',
+    email: 'maria.garcia@company.com',
+    role: 'Backend Developer',
+    isOnline: true,
+    department: 'Engineering'
+  },
+  {
+    id: 'user-10',
+    name: 'James Wilson',
+    avatar: '/api/placeholder/40/40',
+    email: 'james.wilson@company.com',
+    role: 'DevOps Engineer',
+    isOnline: false,
+    department: 'Engineering'
+  },
+  {
+    id: 'user-11',
+    name: 'Sophie Martin',
+    avatar: '/api/placeholder/40/40',
+    email: 'sophie.martin@company.com',
+    role: 'Marketing Specialist',
+    isOnline: true,
+    department: 'Marketing'
+  },
+  {
+    id: 'user-12',
+    name: 'Daniel Lee',
+    avatar: '/api/placeholder/40/40',
+    email: 'daniel.lee@company.com',
+    role: 'Quality Assurance',
+    isOnline: false,
+    department: 'Engineering'
+  },
+  {
+    id: 'user-13',
+    name: 'Rachel Brown',
+    avatar: '/api/placeholder/40/40',
+    email: 'rachel.brown@company.com',
+    role: 'Business Analyst',
+    isOnline: true,
+    department: 'Business'
+  }
+]
+
+// Helper function to get users not in current conversations
+export const getAvailableUsersForNewConversation = (): AvailableUser[] => {
+  const existingConversationIds = mockConversations.map(conv => conv.id)
+  return mockAvailableUsers.filter(user => !existingConversationIds.includes(user.id))
+}
+
+// Helper function to create a new conversation with a user
+export const createNewConversation = (user: AvailableUser): Conversation => {
+  const newConversation: Conversation = {
+    id: user.id,
+    name: user.name,
+    avatar: user.avatar,
+    lastMessage: '',
+    lastMessageTime: 'now',
+    unreadCount: 0,
+    isOnline: user.isOnline,
+    messages: []
+  }
+  
+  // Add to mock conversations array
+  mockConversations.unshift(newConversation)
+  return newConversation
+}
+
 // Helper function to add a new message to a conversation
 export const addMessageToConversation = (conversationId: string, message: Omit<Message, 'id'>): void => {
   const conversation = mockConversations.find(conv => conv.id === conversationId)
