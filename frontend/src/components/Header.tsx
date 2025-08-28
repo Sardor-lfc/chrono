@@ -88,7 +88,7 @@ export default function Header() {
             </nav>
           </SheetContent>
         </Sheet>
-        <Link href="/Home" className="flex items-center gap-2">
+        <Link href="/" className="flex items-center gap-2">
            
           <span className="text-xl font-bold">Chrono</span>
         </Link>
@@ -139,9 +139,7 @@ export default function Header() {
         ) : (
           // Show login/register when not logged in
           <div className="flex items-center gap-3">
-            <Avatar>
-              <AvatarFallback>U</AvatarFallback>
-            </Avatar>
+          
             <Link href="/login">
               <Button 
                 variant="ghost" 
