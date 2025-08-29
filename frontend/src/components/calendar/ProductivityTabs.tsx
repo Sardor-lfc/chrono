@@ -12,19 +12,7 @@ import {
   Plus
 } from "lucide-react";
 
-/**
- * Productivity Tabs Component
- * 
- * This component displays the productivity tabs at the top of the calendar.
- * Each tab represents a different type of data (Activities, Clients, Projects, etc.)
- * Users can click on tabs to filter the calendar view and access the three-dots menu
- * to add new items of that type.
- * 
- * Props:
- * - activeTab: Which tab is currently selected
- * - onTabChange: Function called when user clicks a tab
- * - onMenuAction: Function called when user selects an action from the menu
- */
+
 interface ProductivityTabsProps {
   activeTab: string;
   onTabChange: (tabId: string) => void;
