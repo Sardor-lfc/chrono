@@ -462,8 +462,13 @@ export const TaskEntryForm = ({ onClose, onSubmit, editingTask }: {
   const [formData, setFormData] = useState<TaskEntryFormData>({
     startTime: editingTask?.startTime || '',
     endTime: editingTask?.endTime || '',
-    task: editingTask?.task || '',
-    description: editingTask?.description || ''
+    taskName: editingTask?.taskName || '',
+    description: editingTask?.description || '',
+    hoursToSpend: editingTask?.hoursToSpend || 0,
+    budgetHours: editingTask?.budgetHours || 0,
+    project: editingTask?.project || '',
+    team: editingTask?.team || '',
+    status: editingTask?.status || ''
   });
 
   const handleTaskSubmit = async (data: TaskEntryFormData) => {
@@ -472,9 +477,9 @@ export const TaskEntryForm = ({ onClose, onSubmit, editingTask }: {
       console.log('Form data validation:', {
         startTime: data.startTime,
         endTime: data.endTime,
-        task: data.task,
+        taskName: data.taskName,
         description: data.description,
-        hasTask: !!data.task,
+        hasTask: !!data.taskName,
         hasDescription: !!data.description
       });
       onSubmit(data); // Let parent handle backend calls
@@ -494,8 +499,8 @@ export const TaskEntryForm = ({ onClose, onSubmit, editingTask }: {
       return;
     }
     
-    if (!formData.task && !formData.description) {
-      console.error('Must provide either a task or description');
+    if (!formData.taskName && !formData.description) {
+      console.error('Must provide either a task name or description');
       return;
     }
     
@@ -559,8 +564,8 @@ export const TaskEntryForm = ({ onClose, onSubmit, editingTask }: {
 
               <select
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
-                value={formData.task}
-                onChange={(e) => setFormData({ ...formData, task: e.target.value })}
+                value={formData.taskName}
+                onChange={(e) => setFormData({ ...formData, taskName: e.target.value })}
               >
                 <option value="">Select a task</option>
                 {TASKS.map((task) => (
@@ -576,11 +581,86 @@ export const TaskEntryForm = ({ onClose, onSubmit, editingTask }: {
                 type="text"
                 placeholder="Custom task name (optional)"
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
-                value={formData.task}
-                onChange={(e) => setFormData({ ...formData, task: e.target.value })}
+                value={formData.taskName}
+                onChange={(e) => setFormData({ ...formData, taskName: e.target.value })}
               />
             </div>
             
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-gray-700">Hours to Spend</label>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.5"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                  value={formData.hoursToSpend}
+                  onChange={(e) => setFormData({ ...formData, hoursToSpend: parseFloat(e.target.value) || 0 })}
+                  required
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-gray-700">Budget Hours</label>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.5"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                  value={formData.budgetHours}
+                  onChange={(e) => setFormData({ ...formData, budgetHours: parseFloat(e.target.value) || 0 })}
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-gray-700">Project</label>
+                <select
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                  value={formData.project}
+                  onChange={(e) => setFormData({ ...formData, project: e.target.value })}
+                  required
+                >
+                  <option value="">Select a project</option>
+                  {PROJECTS.map((project) => (
+                    <option key={project} value={project}>
+                      {project}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-gray-700">Team</label>
+                <input
+                  type="text"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                  value={formData.team}
+                  onChange={(e) => setFormData({ ...formData, team: e.target.value })}
+                  placeholder="Team name..."
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700">Status</label>
+              <select
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                value={formData.status}
+                onChange={(e) => setFormData({ ...formData, status: e.target.value })}
+                required
+              >
+                <option value="">Select status</option>
+                <option value="pending">Pending</option>
+                <option value="in_progress">In Progress</option>
+                <option value="completed">Completed</option>
+                <option value="on_hold">On Hold</option>
+              </select>
+            </div>
+
             <div className="space-y-2">
               <label className="text-sm font-medium text-gray-700">Description</label>
               <textarea
@@ -589,6 +669,7 @@ export const TaskEntryForm = ({ onClose, onSubmit, editingTask }: {
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 rows={4}
                 placeholder="Describe the task details..."
+                required
               />
             </div>
             

@@ -48,6 +48,8 @@ export interface ClientEntryFormData {
 
 export interface TaskEntryFormData {
   id?: number;
+  startTime: string;       // add this
+  endTime: string;         // add this
   taskName: string;
   hoursToSpend: number;
   budgetHours: number;
@@ -55,9 +57,10 @@ export interface TaskEntryFormData {
   team: string;
   status: string;
   description: string;
-  createdAt?: string; // ISO date string
-  updatedAt?: string; // ISO date string
+  createdAt?: string;
+  updatedAt?: string;
 }
+
 
 export interface SessionFormData {
   id?: number;
