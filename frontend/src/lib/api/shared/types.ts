@@ -1,8 +1,3 @@
-// =================================
-// SHARED TYPES FOR ALL API MODULES
-// =================================
-// This file contains all the common TypeScript interfaces
-// used across different pages and API modules
 
 // CLIENT PAGE TYPES
 export interface ClientEntryDTO {
@@ -85,9 +80,12 @@ export interface TaskEntryDTO {
   team: string;
   status: string;
   description: string;
-  createdAt?: string; // ISO date string
-  updatedAt?: string; // ISO date string
+  startTime: string; // add this
+  endTime: string;   // add this
+  createdAt?: string; 
+  updatedAt?: string; 
 }
+
 
 // SESSION TYPES
 export interface SessionDTO {
