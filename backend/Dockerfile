@@ -1,28 +1,40 @@
-# Use an official Java runtime as a parent image
-FROM eclipse-temurin:17-jdk-alpine
+# ---------- Build Stage ----------
+    FROM eclipse-temurin:17-jdk-alpine AS build
 
-# Set working directory
-WORKDIR /app
-
-# Copy Maven wrapper and project files
-COPY .mvn/ .mvn
-COPY mvnw pom.xml ./
-COPY src ./src
-
-# Make mvnw executable
-RUN chmod +x ./mvnw
-
-# Build the project
-RUN ./mvnw clean package -DskipTests
-
-# Expose port
-EXPOSE 8080
-
-# Set environment variables with defaults (will be overridden by Render)
-ENV SERVER_PORT=8080
-ENV DDL_AUTO=update
-ENV HIBERNATE_DIALECT=org.hibernate.dialect.PostgreSQLDialect
-ENV JWT_EXPIRATION=86400000
-
-# Run the app
-CMD java -jar target/backend-*.jar
+    # Set working directory inside container
+    WORKDIR /app
+    
+    # Copy Maven wrapper and config files first (for better layer caching)
+    COPY .mvn/ .mvn
+    COPY mvnw pom.xml ./
+    
+    # Make Maven wrapper executable
+    RUN chmod +x mvnw
+    
+    # Download dependencies (helps with caching)
+    RUN ./mvnw dependency:go-offline
+    
+    # Copy source code
+    COPY src ./src
+    
+    # Build the project without tests
+    RUN ./mvnw clean package -DskipTests
+    
+    # ---------- Run Stage ----------
+    FROM eclipse-temurin:17-jdk-alpine
+    
+    # Set working directory
+    WORKDIR /app
+    
+    # Copy only the built jar from the build stage
+    COPY --from=build /app/target/*.jar app.jar
+    
+    # Expose application port
+    EXPOSE 8080
+    
+    # Set environment variables (these will be overridden by Render dashboard)
+    ENV SERVER_PORT=8080
+    
+    # Run the Spring Boot application
+    ENTRYPOINT ["java", "-jar", "app.jar"]
+    
