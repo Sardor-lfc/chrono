@@ -58,7 +58,7 @@ const ClientPortalPage = () => {
     handleProjectSelectWrapper,
     handleOpenCommentSystem,
     handleCloseCommentSystem,
-    handleOpenMessages,
+    
 
     getTeamNameHelper,
     getProjectNamesHelper,
