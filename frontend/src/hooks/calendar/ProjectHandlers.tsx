@@ -104,4 +104,4 @@ export function useProjectHandlers(
     handleDeleteProject,
     fetchProjects, // Export for initial data loading
   };
-} 
+}

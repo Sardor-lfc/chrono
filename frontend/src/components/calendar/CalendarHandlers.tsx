@@ -14,7 +14,7 @@ import {
   useTaskHandlers,
   useSessionHandlers,
   usePlaceholderHandlers
-} from "./handlers";
+} from "@/hooks/calendar";
 
 export function useCalendarHandlers(
   setActivities: React.Dispatch<React.SetStateAction<ActivityFormData[]>>,

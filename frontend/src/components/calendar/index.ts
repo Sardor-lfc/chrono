@@ -10,9 +10,9 @@ export { useCalendarHandlers } from './CalendarHandlers';
 export { useCalendarNavigation } from './CalendarNavigation';
 
 // Handler Hooks
-export { useActivityHandlers } from './handlers/ActivityHandlers';
-export { useClientHandlers } from './handlers/ClientHandlers';
-export { useProjectHandlers } from './handlers/ProjectHandlers';
-export { useTaskHandlers } from './handlers/TaskHandlers';
-export { useSessionHandlers } from './handlers/SessionHandlers';
-export { usePlaceholderHandlers } from './handlers/PlaceholderHandlers'; 
+export { useActivityHandlers } from '@/hooks/calendar/ActivityHandlers';
+export { useClientHandlers } from '@/hooks/calendar/ClientHandlers';
+export { useProjectHandlers } from '@/hooks/calendar/ProjectHandlers';
+export { useTaskHandlers } from '@/hooks/calendar/TaskHandlers';
+export { useSessionHandlers } from '@/hooks/calendar/SessionHandlers';
+export { usePlaceholderHandlers } from '@/hooks/calendar/PlaceholderHandlers'; 

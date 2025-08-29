@@ -15,8 +15,8 @@ import {
   useCalendarState,
   useCalendarHandlers,
   useCalendarNavigation
-} from "./components";
-import { DayView, WeekView, MonthView } from "./components/CalendarViews";
+} from "@/components/calendar";
+import { DayView, WeekView, MonthView } from "@/components/calendar/CalendarViews";
 import SuccessModal from "@/components/calendar/SuccessModal";
 import PDFReportsModal from "@/components/calendar/PDFReportsModal";
 
@@ -249,7 +249,7 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
           await handlers.handleDeleteActivity(originalData.id);
           break;
         case 'client':
-          await handlers.handleDeleteClient(originalData.id);
+          await handlers.deleteClient(originalData.id);
           break;
         case 'project':
           await handlers.handleDeleteProject(originalData.id);
