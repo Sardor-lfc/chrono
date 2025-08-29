@@ -31,11 +31,12 @@ function mapBackendDataToCalendarFormat(data: any) {
 
   const tasks: TaskEntryFormData[] = data.tasks.map((task: TaskEntryDTO) => ({
     id: task.id,
-    startTime: task.startTime,
-    endTime: task.endTime,
-    task: task.task,
+    startTime: task.startTime || '', // add fallback if needed
+    endTime: task.endTime || '',     // add fallback if needed
+    task: task.taskName,             // ✅ correct property
     description: task.description || ''
   }));
+  
 
   const sessions: SessionFormData[] = data.sessions.map((session: any) => ({
     id: session.id,
