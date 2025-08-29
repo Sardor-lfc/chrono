@@ -16,7 +16,7 @@ export function useSessionHandlers(
   // Function to fetch sessions from backend
   const fetchSessions = async () => {
     try {
-      const response = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/sessions');
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/sessions`);
       if (response.ok) {
         const sessionsData = await response.json();
         setSessions(sessionsData);
@@ -49,7 +49,7 @@ export function useSessionHandlers(
         }
       } else {
         // Create new session
-        const response = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/sessions', {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/sessions`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(data),

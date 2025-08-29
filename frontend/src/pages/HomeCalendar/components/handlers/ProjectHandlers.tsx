@@ -16,7 +16,7 @@ export function useProjectHandlers(
   // Function to fetch projects from backend
   const fetchProjects = async () => {
     try {
-      const response = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/projects');
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/projects`);
       if (response.ok) {
         const projectsData = await response.json();
         setProjectEntries(projectsData);
@@ -49,7 +49,7 @@ export function useProjectHandlers(
         }
       } else {
         // Create new project
-        const response = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/projects', {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/projects`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(data),

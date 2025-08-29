@@ -16,7 +16,7 @@ export function useClientHandlers(
   // Function to fetch clients from backend
   const fetchClients = async () => {
     try {
-      const response = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/clients');
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/clients`);
       if (response.ok) {
         const clientsData = await response.json();
         // Transform ClientEntryDTO to ClientEntryFormData
@@ -69,7 +69,7 @@ export function useClientHandlers(
         }
       } else {
         // Create new client
-        const response = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/clients', {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/clients`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(backendData),

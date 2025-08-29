@@ -68,7 +68,7 @@ export const useTasks = () => {
   // Fetch manual tasks from backend
   const fetchManualTasks = async (): Promise<Task[]> => {
     try {
-      const response = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/tasks')
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/tasks`)
       if (response.ok) {
         const data = await response.json()
         return data.map((task: any) => ({
@@ -157,7 +157,7 @@ export const useTasks = () => {
   const createTask = async (data: TaskFormData) => {
     setIsLoading(true)
     try {
-      const response = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/tasks', {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/tasks`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

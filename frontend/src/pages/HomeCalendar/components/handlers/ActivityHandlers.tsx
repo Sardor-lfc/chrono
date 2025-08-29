@@ -16,7 +16,7 @@ export function useActivityHandlers(
   // Function to fetch activities from backend
   const fetchActivities = async () => {
     try {
-      const response = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/activities');
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/activities`);
       if (response.ok) {
         const activitiesData = await response.json();
         setActivities(activitiesData);
@@ -54,7 +54,7 @@ export function useActivityHandlers(
         }
       } else {
         // Create new activity
-        const response = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/activities', {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/activities`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(data),

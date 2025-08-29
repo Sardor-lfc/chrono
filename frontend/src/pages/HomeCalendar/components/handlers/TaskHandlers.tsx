@@ -16,7 +16,7 @@ export function useTaskHandlers(
   // Function to fetch tasks from backend
   const fetchTasks = async () => {
     try {
-      const response = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/tasks');
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/tasks`);
       if (response.ok) {
         const tasksData = await response.json();
         // Transform backend task data to frontend format
@@ -78,7 +78,7 @@ export function useTaskHandlers(
         }
       } else {
         // Create new task
-        const response = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/tasks', {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/tasks`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(backendData),
