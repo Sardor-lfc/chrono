@@ -24,7 +24,12 @@ export function useTaskHandlers(
           id: task.id,
           startTime: task.startTime || '09:00',
           endTime: task.endTime || '10:00',
-          task: task.taskName || 'Unnamed Task',
+          taskName: task.taskName || 'Unnamed Task',
+          hoursToSpend: task.hoursToSpend || 0,
+          budgetHours: task.budgetHours || 0,
+          project: task.project || '',
+          team: task.team || '',
+          status: task.status || '',
           description: task.description || ''
         }));
         setTaskEntries(transformedTasks);
@@ -45,13 +50,13 @@ export function useTaskHandlers(
       };
       
       const backendData = {
-        taskName: data.task,
+        taskName: data.taskName,
         description: data.description,
         hoursToSpend: calculateHours(data.startTime, data.endTime),
         budgetHours: calculateHours(data.startTime, data.endTime),
-        project: "Default Project",
-        team: "Default Team",
-        status: "In Progress"
+        project: data.project || "Default Project",
+        team: data.team || "Default Team",
+        status: data.status || "In Progress"
       };
       
       if (data.id) {
