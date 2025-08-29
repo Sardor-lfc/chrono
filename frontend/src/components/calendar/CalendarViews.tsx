@@ -8,28 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { CalendarEvent } from "@/types/calendar-types";
 
-/**
- * Calendar View Components
- * 
- * This file contains separate components for each calendar view:
- * - DayView: Shows all events for a single day
- * - WeekView: Shows events for each day of the week
- * - MonthView: Shows events in a monthly grid layout
- * 
- * Each component receives:
- * - events: Array of calendar events to display
- * - currentDate: The date to display
- * - onEditEvent: Function called when user clicks edit
- * - onDeleteEvent: Function called when user clicks delete
- */
 
-/**
- * Day View Component
- * 
- * Displays all events for a single day in a list format.
- * Shows event details including time, title, and type.
- * Provides edit and delete buttons for each event.
- */
 export function DayView({ 
   events, 
   currentDate, 
