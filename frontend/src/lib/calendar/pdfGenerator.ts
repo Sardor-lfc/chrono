@@ -174,7 +174,7 @@ export const generateDailyReport = (dayData: DayData): void => {
     const taskData = dayData.taskEntries.map(task => [
       task.startTime,
       task.endTime,
-      task.task,
+      task.taskName,
       task.description,
       formatDuration(calculateDuration(task.startTime, task.endTime))
     ]);

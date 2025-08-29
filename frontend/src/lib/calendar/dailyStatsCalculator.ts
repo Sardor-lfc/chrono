@@ -73,14 +73,14 @@ export const calculateDailyStats = (
   });
 
   taskEntries.forEach((task) => {
-    if (!task.startTime || !task.endTime || !task.task) {
+    if (!task.startTime || !task.endTime || !task.taskName) {
       return;
     }
-    
+
     const duration = calculateDuration(task.startTime, task.endTime);
-    const categoryKey = `Task: ${task.task}`;
-    
-    taskStats[task.task] = (taskStats[task.task] || 0) + duration;
+    const categoryKey = `Task: ${task.taskName}`;
+
+    taskStats[task.taskName] = (taskStats[task.taskName] || 0) + duration;
     customCategories[categoryKey] = (customCategories[categoryKey] || 0) + duration;
     totalMinutes.work += duration;
   });

@@ -31,9 +31,14 @@ function mapBackendDataToCalendarFormat(data: any) {
 
   const tasks: TaskEntryFormData[] = data.tasks.map((task: TaskEntryDTO) => ({
     id: task.id,
-    startTime: task.startTime || '', 
-    endTime: task.endTime || '',     
-    task: task.taskName,             
+    startTime: task.startTime || '',
+    endTime: task.endTime || '',
+    taskName: task.taskName,
+    hoursToSpend: task.hoursToSpend || 0,
+    budgetHours: task.budgetHours || 0,
+    project: task.project || '',
+    team: task.team || '',
+    status: task.status || '',
     description: task.description || ''
   }));
   
