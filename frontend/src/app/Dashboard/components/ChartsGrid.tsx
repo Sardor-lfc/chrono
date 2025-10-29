@@ -12,7 +12,7 @@ interface ChartsGridProps {
   dailyStats: DailyStats;
 }
 
-export default function ChartsGrid({ dailyStats }: ChartsGridProps) {
+const ChartsGrid = React.memo<ChartsGridProps>(function ChartsGrid({ dailyStats }) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <TimeDistributionChart dailyStats={dailyStats} />
@@ -21,4 +21,6 @@ export default function ChartsGrid({ dailyStats }: ChartsGridProps) {
       <ProductivityTrendsChart />
     </div>
   );
-} 
+})
+
+export default ChartsGrid 

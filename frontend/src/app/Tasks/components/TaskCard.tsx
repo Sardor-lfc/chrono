@@ -1,3 +1,5 @@
+"use client"
+
 import React, { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -12,11 +14,11 @@ interface TaskCardProps {
 }
 
 // Simple custom tooltip component that definitely works
-const TruncatedText: React.FC<{ 
+const TruncatedText = React.memo<{
   text: string
   className?: string
-  maxLength?: number 
-}> = ({ text, className, maxLength = 50 }) => {
+  maxLength?: number
+}>(({ text, className, maxLength = 50 }) => {
   const [showTooltip, setShowTooltip] = useState(false)
   const isTruncated = text.length > maxLength
   const displayText = isTruncated ? `${text.slice(0, maxLength)}...` : text
@@ -44,9 +46,9 @@ const TruncatedText: React.FC<{
       )}
     </div>
   )
-}
+})
 
-export const TaskCard: React.FC<TaskCardProps> = ({
+export const TaskCard = React.memo<TaskCardProps>(({
   task,
   onStatusChange,
   onEdit,
@@ -283,4 +285,4 @@ export const TaskCard: React.FC<TaskCardProps> = ({
       </div>
     </div>
   )
-} 
+}) 

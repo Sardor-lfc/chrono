@@ -5,7 +5,7 @@ import { Line } from 'react-chartjs-2';
 import ChartCard from './ChartCard';
 import { useProductivityData } from '../hooks/useProductivityData';
 
-export default function ProductivityTrendsChart() {
+const ProductivityTrendsChart = React.memo(function ProductivityTrendsChart() {
   const { productivityData, loading, error } = useProductivityData();
 
   if (loading) {
@@ -104,4 +104,6 @@ export default function ProductivityTrendsChart() {
       />
     </ChartCard>
   );
-} 
+})
+
+export default ProductivityTrendsChart 

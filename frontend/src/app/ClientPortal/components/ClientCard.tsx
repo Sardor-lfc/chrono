@@ -27,7 +27,7 @@ interface ClientCardProps {
   getStatusBadgeVariant: (status: ClientStatus) => "default" | "secondary"
 }
 
-export default function ClientCard({
+const ClientCard = React.memo(function ClientCard({
   client,
   onEdit,
   onDelete,
@@ -136,4 +136,6 @@ export default function ClientCard({
       </div>
     </div>
   )
-} 
+})
+
+export default ClientCard 

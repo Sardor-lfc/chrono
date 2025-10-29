@@ -5,7 +5,7 @@ import { Bar } from 'react-chartjs-2';
 import ChartCard from './ChartCard';
 import { useWeeklyData } from '../hooks/useWeeklyData';
 
-export default function WeeklyProgressChart() {
+const WeeklyProgressChart = React.memo(function WeeklyProgressChart() {
   const { weeklyData, loading, error } = useWeeklyData();
 
   if (loading) {
@@ -96,4 +96,6 @@ export default function WeeklyProgressChart() {
       />
     </ChartCard>
   );
-} 
+})
+
+export default WeeklyProgressChart 

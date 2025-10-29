@@ -11,7 +11,7 @@ interface ClientDistributionChartProps {
   dailyStats?: DailyStats; // Made optional since we're using client data instead
 }
 
-export default function ClientDistributionChart({ dailyStats }: ClientDistributionChartProps) {
+const ClientDistributionChart = React.memo<ClientDistributionChartProps>(function ClientDistributionChart({ dailyStats }) {
   const [clients, setClients] = useState<ClientEntryDTO[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -41,7 +41,7 @@ export default function ClientDistributionChart({ dailyStats }: ClientDistributi
   }, []);
 
 
-  const chartData = useFallback && dailyStats ? {
+  const chartData = React.useMemo(() => useFallback && dailyStats ? {
     labels: Object.keys(dailyStats.clientStats),
     datasets: [{
       label: 'Hours by Client',
@@ -89,7 +89,7 @@ export default function ClientDistributionChart({ dailyStats }: ClientDistributi
       borderWidth: 1,
       borderRadius: 6
     }]
-  };
+  }, [useFallback, dailyStats, clients]);
 
   if (loading) {
     return (
@@ -167,4 +167,6 @@ export default function ClientDistributionChart({ dailyStats }: ClientDistributi
       />
     </ChartCard>
   );
-} 
+})
+
+export default ClientDistributionChart 

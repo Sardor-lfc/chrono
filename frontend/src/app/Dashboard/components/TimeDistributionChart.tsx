@@ -10,10 +10,12 @@ interface TimeDistributionChartProps {
   dailyStats: DailyStats;
 }
 
-export default function TimeDistributionChart({ dailyStats }: TimeDistributionChartProps) {
+const TimeDistributionChart = React.memo<TimeDistributionChartProps>(function TimeDistributionChart({ dailyStats }) {
   return (
     <ChartCard title="Time Distribution">
       <PieChart dailyStats={dailyStats} />
     </ChartCard>
   );
-} 
+})
+
+export default TimeDistributionChart 
