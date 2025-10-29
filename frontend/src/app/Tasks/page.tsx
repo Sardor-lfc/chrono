@@ -1,13 +1,14 @@
 'use client'
 
 import React from 'react'
+import ProtectedRoute from '@/components/auth/ProtectedRoute'
 import { useTasks } from './hooks/useTasks'
-import { 
-  TaskHeader, 
-  TaskForm, 
-  TaskFilters, 
-  TaskList, 
-  DeleteConfirmDialog 
+import {
+  TaskHeader,
+  TaskForm,
+  TaskFilters,
+  TaskList,
+  DeleteConfirmDialog
 } from './components'
 import { Button } from '@/components/ui/button'
 import { RefreshCw } from 'lucide-react'
@@ -46,7 +47,8 @@ function Tasks() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <ProtectedRoute>
+      <div className="container mx-auto px-4 py-8">
       {/* Header */}
       <div className="flex justify-between items-center mb-6">
         <TaskHeader onAddTask={openCreateDialog} />
@@ -114,6 +116,7 @@ function Tasks() {
         isLoading={isLoading}
       />
     </div>
+    </ProtectedRoute>
   )
 }
 
