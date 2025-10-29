@@ -14,7 +14,7 @@ interface TeamMemberCardProps {
   onTeamMemberUpdated?: () => void
 }
 
-const TeamMemberCard: React.FC<TeamMemberCardProps> = ({ member, onTeamMemberUpdated }) => {
+const TeamMemberCard = React.memo<TeamMemberCardProps>(({ member, onTeamMemberUpdated }) => {
   const formatDate = (dateString: string) => {
     if (!dateString) return 'Unknown'
     return new Date(dateString).toLocaleDateString('en-US', {
@@ -116,6 +116,6 @@ const TeamMemberCard: React.FC<TeamMemberCardProps> = ({ member, onTeamMemberUpd
       </div>
     </div>
   )
-}
+})
 
 export default TeamMemberCard 
