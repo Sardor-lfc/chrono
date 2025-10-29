@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarElement, LineElement, PointElement } from 'chart.js';
+import ProtectedRoute from '@/components/auth/ProtectedRoute';
 
 import { DashboardHeader, KeyMetrics, ChartsGrid, QuickActions } from './components';
 import { DailyStats, PeriodType } from './types';
@@ -60,7 +61,8 @@ export default function Dashboard() {
   const efficiencyRate = calculateEfficiencyRate(totalFocusToday, totalWorkToday);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50/30 p-6">
+    <ProtectedRoute>
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50/30 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header with period selector */}
         <DashboardHeader 
@@ -83,6 +85,7 @@ export default function Dashboard() {
         {/* Quick actions */}
         <QuickActions />
       </div>
-    </div>
+      </div>
+    </ProtectedRoute>
   );
 } 

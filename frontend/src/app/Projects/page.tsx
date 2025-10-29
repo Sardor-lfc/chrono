@@ -4,6 +4,7 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Plus } from 'lucide-react';
+import ProtectedRoute from '@/components/auth/ProtectedRoute';
 
 import ProjectFilters from './components/ProjectFilters';
 import ProjectTable from './components/ProjectTable';
@@ -85,7 +86,8 @@ const Projects = () => {
   }
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
+    <ProtectedRoute>
+      <div className="p-6 max-w-7xl mx-auto">
       <div className="flex justify-between items-center mb-6">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Projects</h1>
@@ -181,6 +183,7 @@ const Projects = () => {
         variant="danger"
       />
     </div>
+    </ProtectedRoute>
   );
 };
 
