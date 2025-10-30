@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/tooltip"
 import { SessionProvider } from "next-auth/react"
 import { MessagesProvider } from "@/contexts/MessagesContext"
+import { DataProvider } from "@/contexts/DataProvider"
 import GlobalMessagesModal from "@/components/GlobalMessagesModal"
 
 const inter = Inter({ subsets: ['latin'] });
@@ -116,19 +117,21 @@ function Sidebar() {
 function RootLayoutClient({ children }: { children: React.ReactNode }) {
   return (
     <SessionProvider>
-      <MessagesProvider>
-        <div className="min-h-screen bg-gray-50">
-          <Header />
-          <div className="flex">
-            <Sidebar />
-            <main className="flex-1 p-6 sm:ml-[60px] ml-0">
-              {children}
-            </main>
+      <DataProvider>
+        <MessagesProvider>
+          <div className="min-h-screen bg-gray-50">
+            <Header />
+            <div className="flex">
+              <Sidebar />
+              <main className="flex-1 p-6 sm:ml-[60px] ml-0">
+                {children}
+              </main>
+            </div>
+            {/* Global Messages Modal */}
+            <GlobalMessagesModal />
           </div>
-          {/* Global Messages Modal */}
-          <GlobalMessagesModal />
-        </div>
-      </MessagesProvider>
+        </MessagesProvider>
+      </DataProvider>
     </SessionProvider>
   );
 }

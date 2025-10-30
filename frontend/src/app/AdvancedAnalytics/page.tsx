@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react'
 import { fetchTimeCategories, TimeCategoryDTO } from '@/lib/api'
 import { ProjectEntry } from '@/types/ProjectEntry'
-import { projectApi } from '@/app/Projects/utils/projectUtils'
+import { useData } from '@/contexts/DataProvider'
 
 import PageHeader from './components/PageHeader'
 import MetricsOverview from './components/MetricsOverview'
@@ -28,26 +28,28 @@ const AdvancedAnalytics = () => {
   const [timeRange, setTimeRange] = useState('week')
   const [timeCategories, setTimeCategories] = useState<TimeCategoryDTO[]>([])
   const [isLoading, setIsLoading] = useState(true)
-  
-  const [projects, setProjects] = useState<ProjectEntry[]>([])
-  const [projectsLoading, setProjectsLoading] = useState(true)
-  const [projectsError, setProjectsError] = useState<string | null>(null)
-  useEffect(() => {
-    const fetchProjects = async () => {
-      try {
-        setProjectsLoading(true)
-        setProjectsError(null)
-        const projectData = await projectApi.getProjects()
-        setProjects(projectData)
-      } catch (err) {
-        setProjectsError(err instanceof Error ? err.message : 'Failed to fetch projects')
-      } finally {
-        setProjectsLoading(false)
-      }
-    }
 
-    fetchProjects()
-  }, [])
+  // Use shared data context instead of fetching directly
+  const { projects: projectDTOs, projectsLoading, projectsError } = useData()
+  const [projects, setProjects] = useState<ProjectEntry[]>([])
+
+  // Convert DTOs to local project format when they change
+  useEffect(() => {
+    const convertedProjects: ProjectEntry[] = projectDTOs.map(dto => ({
+      id: dto.id,
+      name: dto.name,
+      budgetHours: dto.budgetHours,
+      client: dto.client,
+      tasks: dto.tasks || [],
+      hourlyRate: dto.hourlyRate || 0,
+      team: dto.team || '',
+      status: dto.status,
+      timeSpent: dto.timeSpent || 0,
+      createdAt: dto.createdAt,
+      updatedAt: dto.updatedAt
+    }))
+    setProjects(convertedProjects)
+  }, [projectDTOs])
 
   useEffect(() => {
     const loadTimeCategories = async () => {

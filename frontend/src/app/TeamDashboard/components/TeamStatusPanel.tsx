@@ -1,10 +1,10 @@
 "use client"
 
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Users, Loader2 } from 'lucide-react'
 import { TeamMember } from '../types'
-import { fetchTeamMembers, TeamMemberDTO } from '@/lib/api'
+import { useData } from '@/contexts/DataProvider'
 import TeamMemberCard from './TeamMemberCard'
 import AddTeamMemberForm from './AddTeamMemberForm'
 
@@ -12,55 +12,18 @@ interface TeamStatusPanelProps {
   teamMembers?: TeamMember[]
 }
 
-const TeamStatusPanel: React.FC<TeamStatusPanelProps> = ({ teamMembers: propTeamMembers = [] }) => {
-  const [teamMembers, setTeamMembers] = useState<TeamMember[]>(propTeamMembers)
-  const [loading, setLoading] = useState(false)
+const TeamStatusPanel: React.FC<TeamStatusPanelProps> = ({ teamMembers = [] }) => {
   const [error, setError] = useState<string | null>(null)
 
-  // Convert API DTO to UI type
-  const convertDTOToTeamMember = (dto: TeamMemberDTO): TeamMember => ({
-    id: dto.id || 0,
-    name: dto.firstName, // Use firstName as the name since DTO doesn't have a separate name field
-    firstName: dto.firstName,
-    email: dto.email,
-    teamOfWork: dto.teamOfWork,
-    dateAdded: dto.dateAdded || new Date().toISOString(),
-    status: (dto.status as 'active' | 'break' | 'offline') || 'active',
-    currentTask: dto.currentTask || 'Getting started',
-    hoursToday: dto.hoursToday || 0,
-    workload: dto.workload || 0,
-    lastSeen: dto.lastSeen ? new Date(dto.lastSeen).toLocaleString() : undefined,
-    avatar: dto.avatar || '/api/placeholder/32/32'
-  })
-
-  const loadTeamMembers = async () => {
-    setLoading(true)
-    setError(null)
-    
-    try {
-      const dtos = await fetchTeamMembers()
-      const convertedMembers = dtos.map(convertDTOToTeamMember)
-      setTeamMembers(convertedMembers)
-    } catch (err) {
-      console.error('Error loading team members:', err)
-      setError('Failed to load team members')
-      // Fallback to prop data if API fails
-      setTeamMembers(propTeamMembers)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    loadTeamMembers()
-  }, [])
+  // Use shared data context for refresh functionality
+  const { refreshTeamMembers, teamMembersLoading: loading } = useData()
 
   const handleTeamMemberAdded = () => {
-    loadTeamMembers()
+    refreshTeamMembers()
   }
 
   const handleTeamMemberUpdated = () => {
-    loadTeamMembers()
+    refreshTeamMembers()
   }
 
   return (

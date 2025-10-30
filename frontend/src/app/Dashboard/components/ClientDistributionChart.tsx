@@ -3,42 +3,27 @@
 import React, { useEffect, useState } from 'react';
 import { Bar } from 'react-chartjs-2';
 import ChartCard from './ChartCard';
-import { fetchClients } from '@/lib/api/clients/clientsApi';
+import { useData } from '@/contexts/DataProvider';
 import { ClientEntryDTO } from '@/lib/api/shared/types';
 import { DailyStats } from '../types';
 
 interface ClientDistributionChartProps {
-  dailyStats?: DailyStats; // Made optional since we're using client data instead
+  dailyStats?: DailyStats;
 }
 
 const ClientDistributionChart = React.memo<ClientDistributionChartProps>(function ClientDistributionChart({ dailyStats }) {
-  const [clients, setClients] = useState<ClientEntryDTO[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [useFallback, setUseFallback] = useState(false);
 
-  useEffect(() => {
-    const loadClients = async () => {
-      try {
-        setLoading(true);
-        const clientData = await fetchClients();
-        if (clientData && clientData.length > 0) {
-          setClients(clientData);
-          setUseFallback(false);
-        } else {
-          setUseFallback(true);
-        }
-      } catch (err) {
-        console.error('Error loading clients:', err);
-        setError('Failed to load client data');
-        setUseFallback(true);
-      } finally {
-        setLoading(false);
-      }
-    };
+  // Use shared data context instead of fetching directly
+  const { clients, clientsLoading: loading, clientsError } = useData();
 
-    loadClients();
-  }, []);
+  useEffect(() => {
+    if (clients && clients.length > 0) {
+      setUseFallback(false);
+    } else if (!loading) {
+      setUseFallback(true);
+    }
+  }, [clients, loading]);
 
 
   const chartData = React.useMemo(() => useFallback && dailyStats ? {
@@ -101,11 +86,11 @@ const ClientDistributionChart = React.memo<ClientDistributionChartProps>(functio
     );
   }
 
-  if (error && !useFallback) {
+  if (clientsError && !useFallback) {
     return (
       <ChartCard title="Client Distribution">
         <div className="flex items-center justify-center h-64">
-          <div className="text-red-500">{error}</div>
+          <div className="text-red-500">{clientsError}</div>
         </div>
       </ChartCard>
     );

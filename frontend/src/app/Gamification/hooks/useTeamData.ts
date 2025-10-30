@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { fetchTeamMembers } from '@/lib/api/team/teamApi'
+import { useData } from '@/contexts/DataProvider'
 import { TeamMember as TeamDashboardMember } from '@/app/TeamDashboard/types'
 import { mapTeamMembersToGamification, addCurrentUserToTeam } from '../utils/teamMapper'
 
@@ -17,23 +17,19 @@ interface TeamMember {
 
 export const useTeamData = () => {
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
 
-  const fetchTeamData = async () => {
-    try {
-      setLoading(true)
-      setError(null)
-      
-      const teamData = await fetchTeamMembers()
-      
+  // Use shared data context instead of fetching directly
+  const { teamMembers: teamData, teamMembersLoading: loading, teamMembersError: error } = useData()
+
+  useEffect(() => {
+    if (teamData && teamData.length > 0) {
       const convertedMembers = teamData.map(member => ({
         ...member,
         name: member.firstName
       })) as TeamDashboardMember[]
-      
+
       const gamificationMembers = mapTeamMembersToGamification(convertedMembers)
-      
+
       const finalMembers = addCurrentUserToTeam(gamificationMembers, {
         score: 2847,
         badges: ['early-bird', 'focus-master'],
@@ -41,24 +37,15 @@ export const useTeamData = () => {
         weeklyHours: 35,
         trend: 'stable'
       })
-      
-      setTeamMembers(finalMembers)
-    } catch (err) {
-      console.error('Error fetching team data:', err)
-      setError(err instanceof Error ? err.message : 'Failed to fetch team data')
-    } finally {
-      setLoading(false)
-    }
-  }
 
-  useEffect(() => {
-    fetchTeamData()
-  }, [])
+      setTeamMembers(finalMembers)
+    }
+  }, [teamData])
 
   return {
     teamMembers,
     loading,
     error,
-    refreshTeamData: fetchTeamData
+    refreshTeamData: () => {} // No longer needed as data is managed by context
   }
 } 

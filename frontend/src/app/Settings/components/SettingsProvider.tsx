@@ -4,8 +4,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react'
 import { useSession, signOut } from 'next-auth/react'
 import { profileApi } from '@/lib/api/profile/profileApi'
 import { deleteAccount } from '@/lib/api/auth/authApi'
-import { fetchProjects } from '@/lib/api/projects/projectsApi'
-import { fetchTeamMembers } from '@/lib/api/team/teamApi'
+import { useData } from '@/contexts/DataProvider'
 
  
 import { mockNotificationSettings } from '../data/mockNotificationSettings'
@@ -109,14 +108,17 @@ interface SettingsProviderProps {
 
 export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) => {
   const { data: session, status } = useSession()
-  
+
+  // Use shared data context for projects and team members
+  const { projects, teamMembers } = useData()
+
   // User profile state
   const [userProfile, setUserProfile] = useState<UserProfileData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState('profile')
-  
-  // Local default security settings (replaces deleted mock file)
+
+  // Local default security settings
   const defaultSecuritySettings: SecuritySettings = {
     twoFactorEnabled: false,
     passwordLastChanged: new Date().toISOString(),
@@ -134,7 +136,7 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
   const [teamSettings, setTeamSettings] = useState<TeamSettings>(mockTeamSettings)
   const [dataPrivacySettings, setDataPrivacySettings] = useState<DataPrivacySettings>(mockDataPrivacySettings)
   const [backupSettings, setBackupSettings] = useState<BackupSettings>(mockBackupSettings)
-  
+
   // Delete account states
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
@@ -144,62 +146,33 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
   const [countdownInterval, setCountdownInterval] = useState<NodeJS.Timeout | null>(null)
   const [deletionCancelled, setDeletionCancelled] = useState(false)
 
-  // Define functions first
+  // Update usage stats when data from context changes
+  useEffect(() => {
+    setBillingInfo(prev => ({
+      ...prev,
+      usageStats: {
+        ...prev.usageStats,
+        projectsUsed: projects.length,
+        teamMembersUsed: teamMembers.length
+      }
+    }))
+  }, [projects, teamMembers])
+
   const fetchProjectCount = async () => {
-    try {
-      console.log('Fetching project count...')
-      const projects = await fetchProjects()
-      const projectCount = projects.length
-      
-      // Update billing info with actual project count
-      setBillingInfo(prev => ({
-        ...prev,
-        usageStats: {
-          ...prev.usageStats,
-          projectsUsed: projectCount
-        }
-      }))
-      
-      console.log('Project count updated:', projectCount)
-    } catch (err) {
-      console.error('Error fetching project count:', err)
-      // Keep the mock data if API call fails
-    }
+    // Now handled by useEffect above
   }
 
   const fetchTeamMemberCount = async () => {
-    try {
-      console.log('Fetching team member count...')
-      const teamMembers = await fetchTeamMembers()
-      const teamMemberCount = teamMembers.length
-      
-      // Update billing info with actual team member count
-      setBillingInfo(prev => ({
-        ...prev,
-        usageStats: {
-          ...prev.usageStats,
-          teamMembersUsed: teamMemberCount
-        }
-      }))
-      
-      console.log('Team member count updated:', teamMemberCount)
-    } catch (err) {
-      console.error('Error fetching team member count:', err)
-      // Keep the mock data if API call fails
-    }
+    // Now handled by useEffect above
   }
 
   const refreshUsageStats = async () => {
-    await Promise.all([
-      fetchProjectCount(),
-      fetchTeamMemberCount()
-    ])
+    // Data is auto-refreshed from context
   }
 
   useEffect(() => {
     if (status === 'authenticated' && session) {
       fetchUserProfile()
-      refreshUsageStats()
     } else if (status === 'unauthenticated') {
       setLoading(false)
     }
