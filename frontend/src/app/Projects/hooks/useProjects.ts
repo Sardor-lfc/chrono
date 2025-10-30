@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { ProjectEntry, CreateProjectData } from '@/types/ProjectEntry';
 import { projectApi, formatters, PROJECT_CONSTANTS } from '../utils/projectUtils';
 
@@ -23,7 +23,7 @@ export const useProjects = () => {
   const [isConfirmDialogOpen, setIsConfirmDialogOpen] = useState(false);
   const [projectToDelete, setProjectToDelete] = useState<number | null>(null);
 
-  const fetchProjects = async () => {
+  const fetchProjects = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -34,34 +34,39 @@ export const useProjects = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const fetchClients = async () => {
+  const fetchClients = useCallback(async () => {
     try {
       const data = await projectApi.getClients();
       setClients(data);
     } catch (err) {
       console.error('Failed to fetch clients:', err);
     }
-  };
+  }, []);
 
-  const applyFilters = () => {
+  const applyFilters = useCallback(() => {
     let filtered = [...projects];
-    
+
     if (statusFilter !== 'all') {
-      filtered = filtered.filter(project => 
+      filtered = filtered.filter(project =>
         project.status?.toLowerCase() === statusFilter.toLowerCase()
       );
     }
-    
+
     if (clientFilter !== 'all') {
       filtered = filtered.filter(project => project.client === clientFilter);
     }
-    
-    setFilteredProjects(filtered);
-  };
 
-  const handleCreateProject = async (e: React.FormEvent) => {
+    setFilteredProjects(filtered);
+  }, [projects, statusFilter, clientFilter]);
+
+  const resetForm = useCallback(() => {
+    setFormData(PROJECT_CONSTANTS.DEFAULT_PROJECT);
+    setTaskInput('');
+  }, []);
+
+  const handleCreateProject = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
     try {
       const newProject = await projectApi.createProject(formData);
@@ -72,12 +77,12 @@ export const useProjects = () => {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create project');
     }
-  };
+  }, [formData, fetchClients, resetForm]);
 
-  const handleEditProject = async (e: React.FormEvent) => {
+  const handleEditProject = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingProject) return;
-    
+
     try {
       const updatedData = { ...editingProject, ...formData };
       const updatedProject = await projectApi.updateProject(editingProject.id!, updatedData);
@@ -88,16 +93,16 @@ export const useProjects = () => {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update project');
     }
-  };
+  }, [editingProject, formData, resetForm]);
 
-  const handleDeleteProject = (id: number) => {
+  const handleDeleteProject = useCallback((id: number) => {
     setProjectToDelete(id);
     setIsConfirmDialogOpen(true);
-  };
+  }, []);
 
-  const confirmDeleteProject = async () => {
+  const confirmDeleteProject = useCallback(async () => {
     if (!projectToDelete) return;
-    
+
     try {
       await projectApi.deleteProject(projectToDelete);
       setProjects(prev => prev.filter(p => p.id !== projectToDelete));
@@ -107,28 +112,23 @@ export const useProjects = () => {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to delete project');
     }
-  };
+  }, [projectToDelete, fetchClients]);
 
-  const handleStatusToggle = async (project: ProjectEntry) => {
+  const handleStatusToggle = useCallback(async (project: ProjectEntry) => {
     const newStatus = project.status === 'in-progress' ? 'completed' : 'in-progress';
-    
+
     try {
-      const updatedProject = await projectApi.updateProject(project.id!, { 
-        ...project, 
-        status: newStatus 
+      const updatedProject = await projectApi.updateProject(project.id!, {
+        ...project,
+        status: newStatus
       });
       setProjects(prev => prev.map(p => p.id === project.id ? updatedProject : p));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update status');
     }
-  };
+  }, []);
 
-  const resetForm = () => {
-    setFormData(PROJECT_CONSTANTS.DEFAULT_PROJECT);
-    setTaskInput('');
-  };
-
-  const openEditDialog = (project: ProjectEntry) => {
+  const openEditDialog = useCallback((project: ProjectEntry) => {
     setEditingProject(project);
     setFormData({
       name: project.name,
@@ -139,9 +139,9 @@ export const useProjects = () => {
       team: project.team
     });
     setIsEditDialogOpen(true);
-  };
+  }, []);
 
-  const addTask = () => {
+  const addTask = useCallback(() => {
     if (taskInput.trim() && !formData.tasks.includes(taskInput.trim())) {
       setFormData(prev => ({
         ...prev,
@@ -149,23 +149,23 @@ export const useProjects = () => {
       }));
       setTaskInput('');
     }
-  };
+  }, [taskInput, formData.tasks]);
 
-  const removeTask = (taskToRemove: string) => {
+  const removeTask = useCallback((taskToRemove: string) => {
     setFormData(prev => ({
       ...prev,
       tasks: prev.tasks.filter(task => task !== taskToRemove)
     }));
-  };
+  }, []);
 
   useEffect(() => {
     fetchProjects();
     fetchClients();
-  }, []);
+  }, [fetchProjects, fetchClients]);
 
   useEffect(() => {
     applyFilters();
-  }, [projects, statusFilter, clientFilter]);
+  }, [applyFilters]);
 
   return {
     projects,

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Task, TaskFormData, TaskFilters, TaskDialogState, VoiceTranscription } from '../types'
 
 export const useTasks = () => {
@@ -23,7 +23,7 @@ export const useTasks = () => {
   })
 
   // Convert voice transcription to Task format
-  const convertVoiceToTask = (transcription: VoiceTranscription): Task => {
+  const convertVoiceToTask = useCallback((transcription: VoiceTranscription): Task => {
     // Extract task information from transcription text
     // This is a simple implementation - you can enhance it with better parsing
     const text = transcription.text.toLowerCase()
@@ -63,10 +63,10 @@ export const useTasks = () => {
       timestamp: transcription.timestamp,
       originalTranscription: transcription.text
     }
-  }
+  }, [])
 
   // Fetch manual tasks from backend
-  const fetchManualTasks = async (): Promise<Task[]> => {
+  const fetchManualTasks = useCallback(async (): Promise<Task[]> => {
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/tasks`)
       if (response.ok) {
@@ -80,10 +80,10 @@ export const useTasks = () => {
       console.error('Error fetching manual tasks:', error)
     }
     return []
-  }
+  }, [])
 
   // Fetch voice transcriptions from backend
-  const fetchVoiceTranscriptions = async (): Promise<Task[]> => {
+  const fetchVoiceTranscriptions = useCallback(async (): Promise<Task[]> => {
     try {
       const response = await fetch('http://localhost:8000/transcriptions')
       if (response.ok) {
@@ -98,10 +98,10 @@ export const useTasks = () => {
       console.error('Error fetching voice transcriptions:', error)
     }
     return []
-  }
+  }, [convertVoiceToTask])
 
   // Fetch all tasks (both manual and voice)
-  const fetchTasks = async () => {
+  const fetchTasks = useCallback(async () => {
     setIsLoading(true)
     try {
       const [manualTasks, voiceTasks] = await Promise.all([
@@ -127,7 +127,7 @@ export const useTasks = () => {
     } finally {
       setIsLoading(false)
     }
-  }
+  }, [fetchManualTasks, fetchVoiceTranscriptions])
 
   // Filter tasks based on current filters
   useEffect(() => {
@@ -148,13 +148,15 @@ export const useTasks = () => {
     setFilteredTasks(filtered)
   }, [tasks, filters])
 
-  // Load tasks on mount
-  useEffect(() => {
-    fetchTasks()
+  // Create new task
+  const closeCreateDialog = useCallback(() => {
+    setDialogState(prev => ({
+      ...prev,
+      isCreateOpen: false
+    }))
   }, [])
 
-  // Create new task
-  const createTask = async (data: TaskFormData) => {
+  const createTask = useCallback(async (data: TaskFormData) => {
     setIsLoading(true)
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/tasks`, {
@@ -181,10 +183,18 @@ export const useTasks = () => {
       setIsLoading(false)
     }
     return false
-  }
+  }, [closeCreateDialog])
+
+  const closeEditDialog = useCallback(() => {
+    setDialogState(prev => ({
+      ...prev,
+      isEditOpen: false,
+      selectedTask: null
+    }))
+  }, [])
 
   // Update task (only for manual tasks)
-  const updateTask = async (data: TaskFormData) => {
+  const updateTask = useCallback(async (data: TaskFormData) => {
     if (!dialogState.selectedTask || dialogState.selectedTask.source === 'voice') return false
     
     setIsLoading(true)
@@ -215,10 +225,10 @@ export const useTasks = () => {
       setIsLoading(false)
     }
     return false
-  }
+  }, [dialogState.selectedTask, closeEditDialog])
 
   // Update task status
-  const updateTaskStatus = async (taskId: number | string, newStatus: 'In Progress' | 'Completed') => {
+  const updateTaskStatus = useCallback(async (taskId: number | string, newStatus: 'In Progress' | 'Completed') => {
     const task = tasks.find(t => t.id === taskId)
     if (!task) return
     
@@ -243,10 +253,18 @@ export const useTasks = () => {
     } catch (error) {
       console.error('Error updating task status:', error)
     }
-  }
+  }, [tasks])
+
+  const closeDeleteDialog = useCallback(() => {
+    setDialogState(prev => ({
+      ...prev,
+      isDeleteOpen: false,
+      selectedTask: null
+    }))
+  }, [])
 
   // Delete task
-  const deleteTask = async (taskId: number | string) => {
+  const deleteTask = useCallback(async (taskId: number | string) => {
     const task = tasks.find(t => t.id === taskId)
     if (!task) return
 
@@ -279,62 +297,44 @@ export const useTasks = () => {
     } finally {
       setIsLoading(false)
     }
-  }
+  }, [tasks, closeDeleteDialog])
 
   // Dialog management functions
-  const openCreateDialog = () => {
+  const openCreateDialog = useCallback(() => {
     setDialogState(prev => ({
       ...prev,
       isCreateOpen: true
     }))
-  }
+  }, [])
 
-  const closeCreateDialog = () => {
-    setDialogState(prev => ({
-      ...prev,
-      isCreateOpen: false
-    }))
-  }
-
-  const openEditDialog = (task: Task) => {
+  const openEditDialog = useCallback((task: Task) => {
     setDialogState(prev => ({
       ...prev,
       isEditOpen: true,
       selectedTask: task
     }))
-  }
+  }, [])
 
-  const closeEditDialog = () => {
-    setDialogState(prev => ({
-      ...prev,
-      isEditOpen: false,
-      selectedTask: null
-    }))
-  }
-
-  const openDeleteDialog = (task: Task) => {
+  const openDeleteDialog = useCallback((task: Task) => {
     setDialogState(prev => ({
       ...prev,
       isDeleteOpen: true,
       selectedTask: task
     }))
-  }
-
-  const closeDeleteDialog = () => {
-    setDialogState(prev => ({
-      ...prev,
-      isDeleteOpen: false,
-      selectedTask: null
-    }))
-  }
+  }, [])
 
   // Filter management
-  const updateFilters = (newFilters: Partial<TaskFilters>) => {
+  const updateFilters = useCallback((newFilters: Partial<TaskFilters>) => {
     setFilters(prev => ({
       ...prev,
       ...newFilters
     }))
-  }
+  }, [])
+
+  // Load tasks on mount
+  useEffect(() => {
+    fetchTasks()
+  }, [fetchTasks])
 
   return {
     // Data

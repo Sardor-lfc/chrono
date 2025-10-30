@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Client, CreateClientData, Project, ClientStatus } from '@/types/Client'
 import { fetchClients, createClient, updateClient, deleteClient } from '@/lib/api'
 import { mapClientEntryToClient, mapCreateClientToClientEntry } from '../utils/clientMapper'
@@ -8,7 +8,7 @@ export const useClients = () => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  const loadClients = async () => {
+  const loadClients = useCallback(async () => {
     try {
       setLoading(true)
       setError(null)
@@ -20,17 +20,17 @@ export const useClients = () => {
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
 
-  const addClient = async (clientData: CreateClientData): Promise<Client> => {
+  const addClient = useCallback(async (clientData: CreateClientData): Promise<Client> => {
     setLoading(true)
     setError(null)
-    
+
     try {
       const clientEntryData = mapCreateClientToClientEntry(clientData)
       const createdClientEntry = await createClient(clientEntryData)
       const newClient = mapClientEntryToClient(createdClientEntry)
-      
+
       setClients(prev => [...prev, newClient])
       return newClient
     } catch (err) {
@@ -39,17 +39,17 @@ export const useClients = () => {
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
 
-  const editClient = async (clientId: string, clientData: CreateClientData): Promise<Client> => {
+  const editClient = useCallback(async (clientId: string, clientData: CreateClientData): Promise<Client> => {
     setLoading(true)
     setError(null)
-    
+
     try {
       const clientEntryData = mapCreateClientToClientEntry(clientData)
       const updatedClientEntry = await updateClient(parseInt(clientId), clientEntryData)
       const updatedClient = mapClientEntryToClient(updatedClientEntry)
-      
+
       setClients(prev => prev.map(c => c.id === clientId ? updatedClient : c))
       return updatedClient
     } catch (err) {
@@ -58,12 +58,12 @@ export const useClients = () => {
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
 
-  const removeClient = async (clientId: string): Promise<void> => {
+  const removeClient = useCallback(async (clientId: string): Promise<void> => {
     setLoading(true)
     setError(null)
-    
+
     try {
       await deleteClient(parseInt(clientId))
       setClients(prev => prev.filter(c => c.id !== clientId))
@@ -73,11 +73,11 @@ export const useClients = () => {
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
 
-  const toggleClientStatus = async (client: Client): Promise<Client> => {
+  const toggleClientStatus = useCallback(async (client: Client): Promise<Client> => {
     const newStatus: ClientStatus = client.status === 'active' ? 'archived' : 'active'
-    
+
     const clientData: CreateClientData = {
       name: client.name,
       hours: client.hours,
@@ -85,17 +85,17 @@ export const useClients = () => {
       projects: client.projects,
       team: client.team
     }
-    
+
     const updatedClient = await editClient(client.id, clientData)
     updatedClient.status = newStatus
-    
+
     setClients(prev => prev.map(c => c.id === client.id ? updatedClient : c))
     return updatedClient
-  }
+  }, [editClient])
 
   useEffect(() => {
     loadClients()
-  }, [])
+  }, [loadClients])
 
   return {
     clients,

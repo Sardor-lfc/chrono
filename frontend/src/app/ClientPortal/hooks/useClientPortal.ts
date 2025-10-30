@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useCallback } from 'react'
 import { TabType, CommentContext } from '../types'
 
 // Import client management hooks
@@ -36,48 +36,34 @@ export const useClientPortal = () => {
   // Empty teams array (can be populated later)
   const availableTeams: any[] = []
 
-  // Helper functions for client management
-  const getTeamNameHelper = (teamId: string) => getTeamName(teamId, availableTeams)
-  const getProjectNamesHelper = (projectIds: string[]) => getProjectNames(projectIds, clientProjects)
-  const formatDateHelper = (dateString: string) => formatDate(dateString)
-  const getStatusBadgeVariantHelper = (status: any) => getStatusBadgeVariant(status)
+  // Helper functions for client management - wrapped with useCallback
+  const getTeamNameHelper = useCallback((teamId: string) => {
+    return getTeamName(teamId, availableTeams)
+  }, [availableTeams])
+
+  const getProjectNamesHelper = useCallback((projectIds: string[]) => {
+    return getProjectNames(projectIds, clientProjects)
+  }, [clientProjects])
+
+  const formatDateHelper = useCallback((dateString: string) => {
+    return formatDate(dateString)
+  }, [])
+
+  const getStatusBadgeVariantHelper = useCallback((status: any) => {
+    return getStatusBadgeVariant(status)
+  }, [])
 
   // Client management event handlers
-  const handleAddClient = async (clientData: any) => {
+  const handleAddClient = useCallback(async (clientData: any) => {
     try {
       const newClient = await addClient(clientData)
       showSuccess('Client Added Successfully', createSuccessData(newClient))
     } catch (err) {
       // Error is handled in the hook
     }
-  }
+  }, [addClient, showSuccess])
 
-  const handleUpdateClient = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!showEditDialog) return
-    
-    try {
-      const updatedClient = await editClient(clients.find(c => c.name === editFormData.name)?.id || '', editFormData)
-      closeEditDialog()
-      showSuccess('Client Updated Successfully', createSuccessData(updatedClient))
-    } catch (err) {
-      // Error is handled in the hook
-    }
-  }
-
-  const handleDeleteClient = (clientId: string) => {
-    const client = clients.find(c => c.id === clientId)
-    if (!client) return
-    
-    showConfirm(
-      'Delete Client',
-      'Are you sure you want to delete this client? This action cannot be undone.',
-      client.name,
-      () => confirmDeleteClient(clientId, client)
-    )
-  }
-
-  const confirmDeleteClient = async (clientId: string, client: any) => {
+  const confirmDeleteClient = useCallback(async (clientId: string, client: any) => {
     try {
       await removeClient(clientId)
       hideConfirm()
@@ -85,13 +71,38 @@ export const useClientPortal = () => {
     } catch (err) {
       // Error is handled in the hook
     }
-  }
+  }, [removeClient, hideConfirm, showSuccess])
 
-  const handleToggleStatus = async (client: any) => {
+  const handleDeleteClient = useCallback((clientId: string) => {
+    const client = clients.find(c => c.id === clientId)
+    if (!client) return
+
+    showConfirm(
+      'Delete Client',
+      'Are you sure you want to delete this client? This action cannot be undone.',
+      client.name,
+      () => confirmDeleteClient(clientId, client)
+    )
+  }, [clients, showConfirm, confirmDeleteClient])
+
+  const handleUpdateClient = useCallback(async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!showEditDialog) return
+
+    try {
+      const updatedClient = await editClient(clients.find(c => c.name === editFormData.name)?.id || '', editFormData)
+      closeEditDialog()
+      showSuccess('Client Updated Successfully', createSuccessData(updatedClient))
+    } catch (err) {
+      // Error is handled in the hook
+    }
+  }, [showEditDialog, clients, editFormData, editClient, closeEditDialog, showSuccess])
+
+  const handleToggleStatus = useCallback(async (client: any) => {
     try {
       const updatedClient = await toggleClientStatus(client)
       const newStatus = client.status === 'active' ? 'archived' : 'active'
-      
+
       // Switch to the appropriate tab after status change
       if (newStatus === 'archived') {
         setClientActiveTab('archived')
@@ -100,7 +111,7 @@ export const useClientPortal = () => {
         setClientActiveTab('active')
         setActiveTab('client-active')
       }
-      
+
       showSuccess(
         `Client ${newStatus === 'active' ? 'Restored' : 'Archived'} Successfully`,
         createStatusSuccessData(client, newStatus)
@@ -108,34 +119,32 @@ export const useClientPortal = () => {
     } catch (err) {
       // Error is handled in the hook
     }
-  }
+  }, [toggleClientStatus, showSuccess])
 
-  const handleProjectSelectWrapper = (projectId: string) => {
+  const handleProjectSelectWrapper = useCallback((projectId: string) => {
     handleProjectSelect(projectId, editFormData.projects, setEditFormData)
-  }
+  }, [editFormData.projects])
 
   // Comment System and Messages handlers
-  const handleOpenCommentSystem = (type: 'timesheet' | 'invoice' | 'project', id: string) => {
+  const handleOpenCommentSystem = useCallback((type: 'timesheet' | 'invoice' | 'project', id: string) => {
     setCommentContext({ type, id })
     setShowCommentSystem(true)
-  }
+  }, [])
 
-  const handleCloseCommentSystem = () => {
+  const handleCloseCommentSystem = useCallback(() => {
     setShowCommentSystem(false)
     setCommentContext(null)
-  }
-
-
+  }, [])
 
   // Filter clients based on current tab
-  const getFilteredClientsForTab = () => {
+  const getFilteredClientsForTab = useCallback(() => {
     if (activeTab === 'client-active') {
       return activeClients
     } else if (activeTab === 'client-archived') {
       return archivedClients
     }
     return []
-  }
+  }, [activeTab, activeClients, archivedClients])
 
   return {
     // State
