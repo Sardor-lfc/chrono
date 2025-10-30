@@ -1,6 +1,6 @@
 "use client";
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Bar } from 'react-chartjs-2';
 import ChartCard from './ChartCard';
 import { useWeeklyData } from '../hooks/useWeeklyData';
@@ -8,27 +8,9 @@ import { useWeeklyData } from '../hooks/useWeeklyData';
 const WeeklyProgressChart = React.memo(function WeeklyProgressChart() {
   const { weeklyData, loading, error } = useWeeklyData();
 
-  if (loading) {
-    return (
-      <ChartCard title="Weekly Progress">
-        <div className="flex items-center justify-center h-64">
-          <div className="text-gray-500">Loading weekly data...</div>
-        </div>
-      </ChartCard>
-    );
-  }
-
-  if (error) {
-    return (
-      <ChartCard title="Weekly Progress">
-        <div className="flex items-center justify-center h-64">
-          <div className="text-red-500">Error: {error}</div>
-        </div>
-      </ChartCard>
-    );
-  }
-
-  const weeklyProgressData = {
+  // Memoize chart data BEFORE any conditional returns
+  // This must be called on every render to follow React's Rules of Hooks
+  const weeklyProgressData = useMemo(() => ({
     labels: weeklyData.labels,
     datasets: [
       {
@@ -48,7 +30,28 @@ const WeeklyProgressChart = React.memo(function WeeklyProgressChart() {
         borderRadius: 6
       }
     ]
-  };
+  }), [weeklyData.labels, weeklyData.workTime, weeklyData.freeTime]);
+
+  // Now we can do conditional returns after all hooks
+  if (loading) {
+    return (
+      <ChartCard title="Weekly Progress">
+        <div className="flex items-center justify-center h-64">
+          <div className="text-gray-500">Loading weekly data...</div>
+        </div>
+      </ChartCard>
+    );
+  }
+
+  if (error) {
+    return (
+      <ChartCard title="Weekly Progress">
+        <div className="flex items-center justify-center h-64">
+          <div className="text-red-500">Error: {error}</div>
+        </div>
+      </ChartCard>
+    );
+  }
 
   return (
     <ChartCard title="Weekly Progress">

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
 import { Pie } from 'react-chartjs-2';
 import { fetchActivities } from '@/lib/api/analytics/analyticsApi';
@@ -76,21 +76,24 @@ export default function PieChart({ dailyStats }: PieChartProps) {
     loadActivities();
   }, []);
 
-  // Group activities by category and calculate total time for each
-  const activityStats = activities.reduce((acc, activity) => {
-    const duration = calculateDuration(activity.startTime, activity.endTime);
-    const category = activity.category || 'Uncategorized';
-    
-    if (!acc[category]) {
-      acc[category] = 0;
-    }
-    acc[category] += duration;
-    
-    return acc;
-  }, {} as { [key: string]: number });
+  // ALL HOOKS MUST BE CALLED BEFORE ANY CONDITIONAL RETURNS
+  // Memoize activity stats calculation to prevent recalculation on every render
+  const activityStats = useMemo(() => {
+    return activities.reduce((acc, activity) => {
+      const duration = calculateDuration(activity.startTime, activity.endTime);
+      const category = activity.category || 'Uncategorized';
 
-  // Generate colors dynamically for activity categories
-  const colors = [
+      if (!acc[category]) {
+        acc[category] = 0;
+      }
+      acc[category] += duration;
+
+      return acc;
+    }, {} as { [key: string]: number });
+  }, [activities]);
+
+  // Memoize colors array (this is a constant but good practice)
+  const colors = useMemo(() => [
     'rgb(59, 130, 246)',   // Blue-500
     'rgb(16, 185, 129)',   // Emerald-500
     'rgb(245, 158, 11)',   // Amber-500
@@ -103,16 +106,112 @@ export default function PieChart({ dailyStats }: PieChartProps) {
     'rgb(14, 165, 233)',   // Sky-500
     'rgb(99, 102, 241)',   // Indigo-500
     'rgb(132, 204, 22)',   // Lime-500
-  ];
+  ], []);
 
-  // Convert activity stats to chart data
-  const activityEntries = Object.entries(activityStats);
-  const totalTracked = Object.values(activityStats).reduce((sum, val) => sum + val, 0);
+  // Memoize activity entries and total tracked time
+  const activityEntries = useMemo(() => Object.entries(activityStats), [activityStats]);
+  const totalTracked = useMemo(() => Object.values(activityStats).reduce((sum, val) => sum + val, 0), [activityStats]);
 
-  let chartData;
-  let displayFocusTime;
-  let efficiency;
+  // Memoize chart data to prevent expensive recalculations
+  const { chartData, displayFocusTime, efficiency } = useMemo(() => {
+    let data;
+    let focusTime;
+    let efficiencyRate;
 
+    // Show fallback data if no activities
+    if (activityEntries.length === 0) {
+      const customCategories = dailyStats?.customCategories || {};
+      const stats = dailyStats?.totalMinutes || {
+        work: 0,
+        focus: 0,
+        meetings: 0,
+        breaks: 0,
+        other: 0
+      };
+
+      const categoryEntries = Object.entries(customCategories);
+      const totalWork = stats.work;
+
+      if (categoryEntries.length === 0) {
+        data = {
+          labels: ['Deep Focus', 'Meetings', 'Breaks', 'Other'],
+          datasets: [{
+            label: 'Time Distribution',
+            data: [stats.focus, stats.meetings, stats.breaks, stats.other],
+            backgroundColor: colors.slice(0, 4),
+            borderColor: Array(4).fill('rgb(255, 255, 255)'),
+            borderWidth: 3,
+            hoverOffset: 8
+          }]
+        };
+
+        const defaultTotalTracked = stats.focus + stats.meetings + stats.breaks + stats.other;
+        focusTime = stats.focus;
+        efficiencyRate = defaultTotalTracked > 0 ? Math.round((stats.focus / defaultTotalTracked) * 100) : 0;
+      } else {
+        data = {
+          labels: categoryEntries.map(([name]) => name),
+          datasets: [{
+            label: 'Time Distribution',
+            data: categoryEntries.map(([, minutes]) => minutes),
+            backgroundColor: colors.slice(0, categoryEntries.length),
+            borderColor: Array(categoryEntries.length).fill('rgb(255, 255, 255)'),
+            borderWidth: 3,
+            hoverOffset: 8
+          }]
+        };
+
+        focusTime = categoryEntries.reduce((sum, [name, minutes]) => {
+          if (name.includes('Coding') || name.includes('Study') || name.includes('Research') || name.includes('Design')) {
+            return sum + minutes;
+          }
+          return sum;
+        }, 0);
+
+        efficiencyRate = totalTracked > 0 ? Math.round((focusTime / totalTracked) * 100) : 0;
+      }
+    } else {
+      // Create chart data from activity categories
+      data = {
+        labels: activityEntries.map(([name]) => name),
+        datasets: [{
+          label: 'Activity Distribution',
+          data: activityEntries.map(([, minutes]) => minutes),
+          backgroundColor: colors.slice(0, activityEntries.length),
+          borderColor: Array(activityEntries.length).fill('rgb(255, 255, 255)'),
+          borderWidth: 3,
+          hoverOffset: 8
+        }]
+      };
+
+      // Calculate focus time from activity categories (activities with "Coding", "Study", etc.)
+      focusTime = activityEntries.reduce((sum, [name, minutes]) => {
+        if (name.includes('Coding') || name.includes('Study') || name.includes('Research') || name.includes('Design') ||
+            name.includes('Development') || name.includes('Programming')) {
+          return sum + minutes;
+        }
+        return sum;
+      }, 0);
+
+      // Calculate efficiency percentage
+      efficiencyRate = totalTracked > 0 ? Math.round((focusTime / totalTracked) * 100) : 0;
+    }
+
+    return {
+      chartData: data,
+      displayFocusTime: focusTime,
+      efficiency: efficiencyRate
+    };
+  }, [activityEntries, totalTracked, dailyStats, colors]);
+
+  // Memoize currentTotalTracked calculation
+  const currentTotalTracked = useMemo(() => {
+    return activityEntries.length > 0 ? totalTracked :
+      (dailyStats?.customCategories ? Object.values(dailyStats.customCategories).reduce((sum, val) => sum + val, 0) :
+       (dailyStats?.totalMinutes ? dailyStats.totalMinutes.focus + dailyStats.totalMinutes.meetings + dailyStats.totalMinutes.breaks + dailyStats.totalMinutes.other : 0));
+  }, [activityEntries.length, totalTracked, dailyStats]);
+
+  // NOW we can do conditional returns after all hooks are called
   if (loading) {
     return (
       <div className="h-10vh flex flex-col space-y-6">
@@ -140,89 +239,6 @@ export default function PieChart({ dailyStats }: PieChartProps) {
       </div>
     );
   }
-
-  // Show fallback data if no activities
-  if (activityEntries.length === 0) {
-    const customCategories = dailyStats?.customCategories || {};
-    const stats = dailyStats?.totalMinutes || {
-      work: 0,
-      focus: 0,
-      meetings: 0,
-      breaks: 0,
-      other: 0
-    };
-
-    const categoryEntries = Object.entries(customCategories);
-    const totalWork = stats.work;
-
-    if (categoryEntries.length === 0) {
-      chartData = {
-        labels: ['Deep Focus', 'Meetings', 'Breaks', 'Other'],
-        datasets: [{
-          label: 'Time Distribution',
-          data: [stats.focus, stats.meetings, stats.breaks, stats.other],
-          backgroundColor: colors.slice(0, 4),
-          borderColor: Array(4).fill('rgb(255, 255, 255)'),
-          borderWidth: 3,
-          hoverOffset: 8
-        }]
-      };
-      
-      const defaultTotalTracked = stats.focus + stats.meetings + stats.breaks + stats.other;
-      displayFocusTime = stats.focus;
-      efficiency = defaultTotalTracked > 0 ? Math.round((stats.focus / defaultTotalTracked) * 100) : 0;
-    } else {
-      chartData = {
-        labels: categoryEntries.map(([name]) => name),
-        datasets: [{
-          label: 'Time Distribution',
-          data: categoryEntries.map(([, minutes]) => minutes),
-          backgroundColor: colors.slice(0, categoryEntries.length),
-          borderColor: Array(categoryEntries.length).fill('rgb(255, 255, 255)'),
-          borderWidth: 3,
-          hoverOffset: 8
-        }]
-      };
-
-      displayFocusTime = categoryEntries.reduce((sum, [name, minutes]) => {
-        if (name.includes('Coding') || name.includes('Study') || name.includes('Research') || name.includes('Design')) {
-          return sum + minutes;
-        }
-        return sum;
-      }, 0);
-
-      efficiency = totalTracked > 0 ? Math.round((displayFocusTime / totalTracked) * 100) : 0;
-    }
-  } else {
-    // Create chart data from activity categories
-    chartData = {
-      labels: activityEntries.map(([name]) => name),
-      datasets: [{
-        label: 'Activity Distribution',
-        data: activityEntries.map(([, minutes]) => minutes),
-        backgroundColor: colors.slice(0, activityEntries.length),
-        borderColor: Array(activityEntries.length).fill('rgb(255, 255, 255)'),
-        borderWidth: 3,
-        hoverOffset: 8
-      }]
-    };
-
-    // Calculate focus time from activity categories (activities with "Coding", "Study", etc.)
-    displayFocusTime = activityEntries.reduce((sum, [name, minutes]) => {
-      if (name.includes('Coding') || name.includes('Study') || name.includes('Research') || name.includes('Design') || 
-          name.includes('Development') || name.includes('Programming')) {
-        return sum + minutes;
-      }
-      return sum;
-    }, 0);
-
-    // Calculate efficiency percentage
-    efficiency = totalTracked > 0 ? Math.round((displayFocusTime / totalTracked) * 100) : 0;
-  }
-
-  const currentTotalTracked = activityEntries.length > 0 ? totalTracked : 
-    (dailyStats?.customCategories ? Object.values(dailyStats.customCategories).reduce((sum, val) => sum + val, 0) : 
-     (dailyStats?.totalMinutes ? dailyStats.totalMinutes.focus + dailyStats.totalMinutes.meetings + dailyStats.totalMinutes.breaks + dailyStats.totalMinutes.other : 0));
 
   return (
     <div className="h-10vh flex flex-col space-y-6">
