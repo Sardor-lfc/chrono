@@ -1,8 +1,3 @@
-// =================================
-// PROJECTS PAGE API FUNCTIONS
-// =================================
-// This file contains all API functions used in the Projects page
-// Import this file in: src/app/Projects/
 
 import { ProjectEntryDTO } from '../shared/types';
 
@@ -15,7 +10,7 @@ const PROJECTS_API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/projects`;
 // Used to display all projects in the Projects page table
 export async function fetchProjects(): Promise<ProjectEntryDTO[]> {
   try {
-    const response = await fetch(PROJECTS_API_URL);
+    const response = await fetch(`${PROJECTS_API_URL}?paginated=false`);
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }

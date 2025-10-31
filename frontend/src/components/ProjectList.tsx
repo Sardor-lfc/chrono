@@ -12,12 +12,12 @@ const ProjectList = () => {
     const fetchProjects = async () => {
       try {
         setLoading(true);
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/projects`);
-        
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/projects?paginated=false`);
+
         if (!res.ok) {
           throw new Error(`Failed to fetch projects: ${res.status}`);
         }
-        
+
         const data = await res.json();
         setProjects(data);
         setError(null);

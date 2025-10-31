@@ -14,7 +14,7 @@ export const projectApi = {
    * @returns Promise<ProjectEntry[]>
    */
   async getProjects(): Promise<ProjectEntry[]> {
-    const response = await fetch(API_BASE_URL);
+    const response = await fetch(`${API_BASE_URL}?paginated=false`);
     if (!response.ok) {
       throw new Error(`Failed to fetch projects: ${response.status}`);
     }

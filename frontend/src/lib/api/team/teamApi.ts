@@ -1,8 +1,4 @@
-// =================================
-// TEAM DASHBOARD PAGE API FUNCTIONS
-// =================================
-// This file contains all API functions used in the Team Dashboard page
-// Import this file in: src/app/TeamDashboard/
+
 
 import { TeamMemberDTO } from '../shared/types';
 
@@ -15,7 +11,7 @@ const TEAM_MEMBERS_API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/team-member
 // Used to display all team members in the Team Dashboard
 export async function fetchTeamMembers(): Promise<TeamMemberDTO[]> {
   try {
-    const response = await fetch(TEAM_MEMBERS_API_URL);
+    const response = await fetch(`${TEAM_MEMBERS_API_URL}?paginated=false`);
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }

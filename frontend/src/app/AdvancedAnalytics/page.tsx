@@ -45,6 +45,8 @@ const AdvancedAnalytics = () => {
       team: dto.team || '',
       status: dto.status,
       timeSpent: dto.timeSpent || 0,
+      lastActivity: dto.lastActivity || '',
+      budgetUsed: dto.budgetUsed || 0,
       createdAt: dto.createdAt,
       updatedAt: dto.updatedAt
     }))

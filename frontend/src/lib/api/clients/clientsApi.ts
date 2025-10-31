@@ -15,7 +15,7 @@ const API_BASE_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/clients`;
 // Used to display all clients in the Clients page
 export async function fetchClients(): Promise<ClientEntryDTO[]> {
   try {
-    const response = await fetch(API_BASE_URL);
+    const response = await fetch(`${API_BASE_URL}?paginated=false`);
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }

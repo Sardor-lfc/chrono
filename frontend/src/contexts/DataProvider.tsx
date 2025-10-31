@@ -1,7 +1,8 @@
 "use client"
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react'
-import { fetchClients, fetchProjects, fetchTeamMembers } from '@/lib/api'
+import React, { createContext, useContext, useCallback } from 'react'
+import useSWR from 'swr'
+import { API_KEYS, fetcher } from '@/lib/swr-config'
 import { ClientEntryDTO, ProjectEntryDTO, TeamMemberDTO } from '@/lib/api/shared/types'
 
 interface DataContextType {
@@ -42,94 +43,76 @@ interface DataProviderProps {
 }
 
 export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
-  // Clients state
-  const [clients, setClients] = useState<ClientEntryDTO[]>([])
-  const [clientsLoading, setClientsLoading] = useState(false)
-  const [clientsError, setClientsError] = useState<string | null>(null)
+  // Use SWR hooks for automatic caching and deduplication
+  // These hooks will only fetch once and cache the result
+  // Multiple components can use the same data without refetching
 
-  // Projects state
-  const [projects, setProjects] = useState<ProjectEntryDTO[]>([])
-  const [projectsLoading, setProjectsLoading] = useState(false)
-  const [projectsError, setProjectsError] = useState<string | null>(null)
+  const {
+    data: clients = [],
+    error: clientsError,
+    isLoading: clientsLoading,
+    mutate: mutateClients,
+  } = useSWR<ClientEntryDTO[]>(API_KEYS.CLIENTS, fetcher, {
+    dedupingInterval: 60000, // Cache for 60 seconds
+    revalidateOnFocus: false, // Don't refetch on tab focus
+  })
 
-  // Team Members state
-  const [teamMembers, setTeamMembers] = useState<TeamMemberDTO[]>([])
-  const [teamMembersLoading, setTeamMembersLoading] = useState(false)
-  const [teamMembersError, setTeamMembersError] = useState<string | null>(null)
+  const {
+    data: projects = [],
+    error: projectsError,
+    isLoading: projectsLoading,
+    mutate: mutateProjects,
+  } = useSWR<ProjectEntryDTO[]>(API_KEYS.PROJECTS, fetcher, {
+    dedupingInterval: 60000,
+    revalidateOnFocus: false,
+  })
 
-  // Fetch clients
+  const {
+    data: teamMembers = [],
+    error: teamMembersError,
+    isLoading: teamMembersLoading,
+    mutate: mutateTeamMembers,
+  } = useSWR<TeamMemberDTO[]>(API_KEYS.TEAM_MEMBERS, fetcher, {
+    dedupingInterval: 60000,
+    revalidateOnFocus: false,
+  })
+
+  // Refresh functions now use SWR's mutate for cache invalidation
   const refreshClients = useCallback(async () => {
-    try {
-      setClientsLoading(true)
-      setClientsError(null)
-      const data = await fetchClients()
-      setClients(data)
-    } catch (err) {
-      console.error('Error fetching clients:', err)
-      setClientsError(err instanceof Error ? err.message : 'Failed to fetch clients')
-    } finally {
-      setClientsLoading(false)
-    }
-  }, [])
+    await mutateClients()
+  }, [mutateClients])
 
-  // Fetch projects
   const refreshProjects = useCallback(async () => {
-    try {
-      setProjectsLoading(true)
-      setProjectsError(null)
-      const data = await fetchProjects()
-      setProjects(data)
-    } catch (err) {
-      console.error('Error fetching projects:', err)
-      setProjectsError(err instanceof Error ? err.message : 'Failed to fetch projects')
-    } finally {
-      setProjectsLoading(false)
-    }
-  }, [])
+    await mutateProjects()
+  }, [mutateProjects])
 
-  // Fetch team members
   const refreshTeamMembers = useCallback(async () => {
-    try {
-      setTeamMembersLoading(true)
-      setTeamMembersError(null)
-      const data = await fetchTeamMembers()
-      setTeamMembers(data)
-    } catch (err) {
-      console.error('Error fetching team members:', err)
-      setTeamMembersError(err instanceof Error ? err.message : 'Failed to fetch team members')
-    } finally {
-      setTeamMembersLoading(false)
-    }
-  }, [])
+    await mutateTeamMembers()
+  }, [mutateTeamMembers])
 
-  // Refresh all data at once
+  // Refresh all data by invalidating all caches
   const refreshAll = useCallback(async () => {
     await Promise.all([
-      refreshClients(),
-      refreshProjects(),
-      refreshTeamMembers()
+      mutateClients(),
+      mutateProjects(),
+      mutateTeamMembers()
     ])
-  }, [refreshClients, refreshProjects, refreshTeamMembers])
-
-  // Initial data load
-  useEffect(() => {
-    refreshAll()
-  }, [])
+  }, [mutateClients, mutateProjects, mutateTeamMembers])
 
   const value: DataContextType = {
     clients,
     clientsLoading,
-    clientsError,
+    clientsError: clientsError?.message || null,
     refreshClients,
 
     projects,
     projectsLoading,
-    projectsError,
+    projectsError: projectsError?.message || null,
     refreshProjects,
 
     teamMembers,
     teamMembersLoading,
-    teamMembersError,
+    teamMembersError: teamMembersError?.message || null,
     refreshTeamMembers,
 
     refreshAll

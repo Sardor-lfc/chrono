@@ -16,10 +16,16 @@ export function useProjectHandlers(
   // Function to fetch projects from backend
   const fetchProjects = async () => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/projects`);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/projects?paginated=false`);
       if (response.ok) {
         const projectsData = await response.json();
-        setProjectEntries(projectsData);
+        // Ensure projectsData is an array
+        if (Array.isArray(projectsData)) {
+          setProjectEntries(projectsData);
+        } else {
+          console.warn('Projects response is not an array:', projectsData);
+          setProjectEntries([]);
+        }
       }
     } catch (error) {
       console.error('Error fetching projects:', error);

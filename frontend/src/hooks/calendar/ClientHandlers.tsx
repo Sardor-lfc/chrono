@@ -17,7 +17,7 @@ export function useClientHandlers(
   const fetchClients = async () => {
     try {
       console.log('Fetching clients from backend...');
-      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/client-entries`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/clients?paginated=false`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -30,7 +30,14 @@ export function useClientHandlers(
 
       const clients = await response.json();
       console.log('Fetched clients:', clients);
-      
+
+      // Ensure clients is an array
+      if (!Array.isArray(clients)) {
+        console.warn('Clients response is not an array:', clients);
+        setClientEntries([]);
+        return;
+      }
+
       // Convert backend data to frontend format
       const formattedClients = clients.map((client: any) => ({
         id: client.id,

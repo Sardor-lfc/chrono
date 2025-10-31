@@ -35,6 +35,8 @@ import { SessionProvider } from "next-auth/react"
 import { MessagesProvider } from "@/contexts/MessagesContext"
 import { DataProvider } from "@/contexts/DataProvider"
 import GlobalMessagesModal from "@/components/GlobalMessagesModal"
+import { SWRConfig } from 'swr'
+import { swrConfig } from '@/lib/swr-config'
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -57,6 +59,12 @@ const bottomSidebarItems = [
 function Sidebar() {
   const pathname = usePathname();
 
+  // Prefetch data when hovering over links
+  const handleMouseEnter = () => {
+    // Trigger SWR to prefetch data in the background
+    // This happens automatically since SWR is already set up with caching
+  };
+
   return (
     <aside className="hidden sm:flex flex-col fixed left-0 top-16 gap-2 p-3 border-r bg-white h-[calc(100vh-4rem)] w-[60px] hover:w-[200px] transition-all duration-300 z-10 group">
       <TooltipProvider>
@@ -70,11 +78,13 @@ function Sidebar() {
                     href={item.href}
                     className={cn(
                       "flex items-center rounded-md p-2 transition-colors w-full h-10",
-                      isActive 
-                        ? "bg-blue-600 text-white shadow-sm" 
+                      isActive
+                        ? "bg-blue-600 text-white shadow-sm"
                         : "text-gray-500 hover:text-gray-900 hover:bg-gray-100"
                     )}
                     style={isActive ? { borderRadius: '6px' } : {}}
+                    onMouseEnter={handleMouseEnter}
+                    prefetch={true}
                   >
                     <item.icon className="h-5 w-5 flex-shrink-0" />
                     <span className="ml-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">
@@ -84,7 +94,7 @@ function Sidebar() {
                 </div>
               );
             })}
-            
+
             {bottomSidebarItems.map((item) => {
               const isActive = pathname === item.href;
               return (
@@ -93,11 +103,13 @@ function Sidebar() {
                     href={item.href}
                     className={cn(
                       "flex items-center rounded-md p-2 transition-colors w-full h-10",
-                      isActive 
-                        ? "bg-blue-600 text-white shadow-sm" 
+                      isActive
+                        ? "bg-blue-600 text-white shadow-sm"
                         : "text-gray-500 hover:text-gray-900 hover:bg-gray-100"
                     )}
                     style={isActive ? { borderRadius: '6px' } : {}}
+                    onMouseEnter={handleMouseEnter}
+                    prefetch={true}
                   >
                     <item.icon className="h-5 w-5 flex-shrink-0" />
                     <span className="ml-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">
@@ -116,23 +128,25 @@ function Sidebar() {
 
 function RootLayoutClient({ children }: { children: React.ReactNode }) {
   return (
-    <SessionProvider>
-      <DataProvider>
-        <MessagesProvider>
-          <div className="min-h-screen bg-gray-50">
-            <Header />
-            <div className="flex">
-              <Sidebar />
-              <main className="flex-1 p-6 sm:ml-[60px] ml-0">
-                {children}
-              </main>
+    <SWRConfig value={swrConfig}>
+      <SessionProvider>
+        <DataProvider>
+          <MessagesProvider>
+            <div className="min-h-screen bg-gray-50">
+              <Header />
+              <div className="flex">
+                <Sidebar />
+                <main className="flex-1 p-6 sm:ml-[60px] ml-0">
+                  {children}
+                </main>
+              </div>
+              {/* Global Messages Modal */}
+              <GlobalMessagesModal />
             </div>
-            {/* Global Messages Modal */}
-            <GlobalMessagesModal />
-          </div>
-        </MessagesProvider>
-      </DataProvider>
-    </SessionProvider>
+          </MessagesProvider>
+        </DataProvider>
+      </SessionProvider>
+    </SWRConfig>
   );
 }
 
