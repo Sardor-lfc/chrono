@@ -2,11 +2,17 @@ package com.example.backend;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -91,14 +97,41 @@ public class ClientEntryController {
     }
 
     @GetMapping
-    public ResponseEntity<List<ClientEntryDTO>> getAllClientEntries() {
-        List<ClientEntry> entities = clientEntryRepository.findAll();
-        List<ClientEntryDTO> dtos = entities.stream()
+    public ResponseEntity<?> getAllClientEntries(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "50") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(required = false) Boolean paginated) {
+
+        // Support both paginated and non-paginated (for backward compatibility)
+        if (paginated != null && !paginated) {
+            List<ClientEntry> entities = clientEntryRepository.findAll();
+            List<ClientEntryDTO> dtos = entities.stream()
+                    .map(this::convertToDTO)
+                    .collect(Collectors.toList());
+
+            logger.info("Fetching all client entries (non-paginated). Count: {}", dtos.size());
+            return ResponseEntity.ok(dtos);
+        }
+
+        // Paginated response
+        Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy).descending());
+        Page<ClientEntry> pageResult = clientEntryRepository.findAll(pageable);
+
+        List<ClientEntryDTO> dtos = pageResult.getContent().stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
-        
-        logger.info("Fetching all client entries. Count: {}", dtos.size());
-        return ResponseEntity.ok(dtos);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("content", dtos);
+        response.put("currentPage", pageResult.getNumber());
+        response.put("totalItems", pageResult.getTotalElements());
+        response.put("totalPages", pageResult.getTotalPages());
+
+        logger.info("Fetching client entries page {} of {}. Items: {}",
+                    pageResult.getNumber(), pageResult.getTotalPages(), dtos.size());
+
+        return ResponseEntity.ok(response);
     }
 
     @PutMapping("/{id}")

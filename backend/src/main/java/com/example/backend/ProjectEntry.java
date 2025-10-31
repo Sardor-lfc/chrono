@@ -3,7 +3,11 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "project_entries")
+@Table(name = "project_entries", indexes = {
+    @Index(name = "idx_project_status", columnList = "status"),
+    @Index(name = "idx_project_client", columnList = "client"),
+    @Index(name = "idx_project_created_at", columnList = "created_at")
+})
 public class ProjectEntry {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

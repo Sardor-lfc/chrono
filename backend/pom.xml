@@ -106,6 +106,12 @@
         <artifactId>totp</artifactId>
         <version>1.7.1</version>
     </dependency>
+
+    <!-- Spring Cache for performance -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-cache</artifactId>
+    </dependency>
   </dependencies>
   <build>
     <plugins>

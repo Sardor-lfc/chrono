@@ -1,5 +1,11 @@
 package com.example.backend;
 
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -15,7 +21,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Arrays;
 import java.util.ArrayList;
@@ -88,6 +96,7 @@ public class ProjectEntryController {
     }
 
     @PostMapping
+    @CacheEvict(value = {"projects", "distinctClients"}, allEntries = true)
     public ResponseEntity<ProjectDTO> createProjectEntry(@RequestBody ProjectDTO entryDTO) {
         logger.info("Received project entry:");
         logger.info("Name: {}", entryDTO.getName());
@@ -111,31 +120,56 @@ public class ProjectEntryController {
     }
 
     @GetMapping
-    public ResponseEntity<List<ProjectDTO>> getAllProjectEntries(
+    public ResponseEntity<?> getAllProjectEntries(
             @RequestParam(required = false) String status,
-            @RequestParam(required = false) String client) {
-        
-        // Use repository method for database-level filtering
-        List<ProjectEntry> entities = projectEntryRepository.findProjectsWithFilters(status, client);
-        
-        // Convert all entities to DTOs for frontend
-        List<ProjectDTO> dtos = entities.stream()
+            @RequestParam(required = false) String client,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "50") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(required = false) Boolean paginated) {
+
+        // Support non-paginated for backward compatibility
+        if (paginated != null && !paginated) {
+            List<ProjectEntry> entities = projectEntryRepository.findProjectsWithFilters(status, client);
+            List<ProjectDTO> dtos = entities.stream()
+                    .map(this::convertToDTO)
+                    .collect(Collectors.toList());
+
+            logger.info("Fetching filtered project entries (non-paginated). Count: {}", dtos.size());
+            return ResponseEntity.ok(dtos);
+        }
+
+        // Paginated response
+        Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy).descending());
+        Page<ProjectEntry> pageResult = projectEntryRepository.findAll(pageable);
+
+        List<ProjectDTO> dtos = pageResult.getContent().stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
-        
-        logger.info("Fetching filtered project entries. Count: {}", dtos.size());
-        return ResponseEntity.ok(dtos);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("content", dtos);
+        response.put("currentPage", pageResult.getNumber());
+        response.put("totalItems", pageResult.getTotalElements());
+        response.put("totalPages", pageResult.getTotalPages());
+
+        logger.info("Fetching project entries page {} of {}. Items: {}",
+                    pageResult.getNumber(), pageResult.getTotalPages(), dtos.size());
+
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/clients")
+    @Cacheable(value = "distinctClients")
     public ResponseEntity<List<String>> getAllClients() {
         List<String> clients = projectEntryRepository.findDistinctClients();
-        
+
         logger.info("Fetching unique clients. Count: {}", clients.size());
         return ResponseEntity.ok(clients);
     }
 
     @PutMapping("/{id}")
+    @CacheEvict(value = {"projects", "distinctClients"}, allEntries = true)
     public ResponseEntity<ProjectDTO> updateProjectEntry(@PathVariable Long id, @RequestBody ProjectDTO updatedEntryDTO) {
         logger.info("Updating project entry with ID: {}", id);
         
@@ -161,6 +195,7 @@ public class ProjectEntryController {
     }
 
     @DeleteMapping("/{id}")
+    @CacheEvict(value = {"projects", "distinctClients"}, allEntries = true)
     public ResponseEntity<String> deleteProjectEntry(@PathVariable Long id) {
         logger.info("Deleting project entry with ID: {}", id);
         

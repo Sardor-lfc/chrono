@@ -2,11 +2,17 @@ package com.example.backend;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -93,16 +99,42 @@ public class TeamMemberController {
     }
 
     @GetMapping
-    public ResponseEntity<List<TeamMemberDTO>> getAllTeamMembers() {
+    public ResponseEntity<?> getAllTeamMembers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "50") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(required = false) Boolean paginated) {
         try {
-            List<TeamMember> entities = teamMemberRepository.findAll();
-            List<TeamMemberDTO> dtos = entities.stream()
+            // Support non-paginated for backward compatibility
+            if (paginated != null && !paginated) {
+                List<TeamMember> entities = teamMemberRepository.findAll();
+                List<TeamMemberDTO> dtos = entities.stream()
+                        .map(this::convertToDTO)
+                        .collect(Collectors.toList());
+
+                logger.info("Fetching all team members (non-paginated). Count: {}", dtos.size());
+                return ResponseEntity.ok(dtos);
+            }
+
+            // Paginated response
+            Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy).descending());
+            Page<TeamMember> pageResult = teamMemberRepository.findAll(pageable);
+
+            List<TeamMemberDTO> dtos = pageResult.getContent().stream()
                     .map(this::convertToDTO)
                     .collect(Collectors.toList());
-            
-            logger.info("Fetching all team members. Count: {}", dtos.size());
-            return ResponseEntity.ok(dtos);
-            
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("content", dtos);
+            response.put("currentPage", pageResult.getNumber());
+            response.put("totalItems", pageResult.getTotalElements());
+            response.put("totalPages", pageResult.getTotalPages());
+
+            logger.info("Fetching team members page {} of {}. Items: {}",
+                        pageResult.getNumber(), pageResult.getTotalPages(), dtos.size());
+
+            return ResponseEntity.ok(response);
+
         } catch (Exception e) {
             logger.error("Error fetching team members: {}", e.getMessage());
             return ResponseEntity.badRequest().build();
