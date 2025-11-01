@@ -127,16 +127,22 @@ function Sidebar() {
 }
 
 function RootLayoutClient({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const isLandingPage = pathname === '/';
+
   return (
     <SWRConfig value={swrConfig}>
       <SessionProvider>
         <DataProvider>
           <MessagesProvider>
             <div className="min-h-screen bg-gray-50">
-              <Header />
+              {!isLandingPage && <Header />}
               <div className="flex">
-                <Sidebar />
-                <main className="flex-1 p-6 sm:ml-[60px] ml-0">
+                {!isLandingPage && <Sidebar />}
+                <main className={cn(
+                  "flex-1",
+                  !isLandingPage && "p-6 sm:ml-[60px] ml-0"
+                )}>
                   {children}
                 </main>
               </div>
