@@ -1,69 +1,10 @@
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Headphones, Clock, FileText, Mic, Database, Zap } from 'lucide-react'
+import { useVoiceAnalytics } from '../hooks/useVoiceAnalytics'
 
-interface VoiceAnalyticsType {
-  commandsThisWeek: number
-  totalCommands: number
-  webmFiles: number
-  txtFiles: number
-  averageAccuracy: number
-  avgProcessingTime: string
-  timeSaved: string
-  totalSize: number
-}
-
-interface VoiceAnalyticsProps {
-  onAnalyticsUpdate?: (analytics: VoiceAnalyticsType) => void
-}
-
-const VoiceAnalytics: React.FC<VoiceAnalyticsProps> = ({ onAnalyticsUpdate }) => {
-  const [analytics, setAnalytics] = useState<VoiceAnalyticsType>({
-    commandsThisWeek: 0,
-    totalCommands: 0,
-    webmFiles: 0,
-    txtFiles: 0,
-    averageAccuracy: 0,
-    avgProcessingTime: '0s',
-    timeSaved: '0h',
-    totalSize: 0
-  });
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const fetchAnalytics = async () => {
-      try {
-        setLoading(true);
-        const response = await fetch("http://localhost:8000/analytics");
-        
-        if (!response.ok) {
-          throw new Error(`Server error: ${response.status}`);
-        }
-        
-        const data = await response.json();
-        if (data.error) {
-          throw new Error(data.error);
-        }
-        
-        setAnalytics(data.analytics);
-        setError(null);
-        
-        // Call the callback if provided
-        if (onAnalyticsUpdate) {
-          onAnalyticsUpdate(data.analytics);
-        }
-        
-      } catch (err) {
-        console.error('Failed to fetch analytics:', err);
-        setError(err instanceof Error ? err.message : 'Failed to fetch analytics');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchAnalytics();
-  }, [onAnalyticsUpdate]);
+const VoiceAnalytics: React.FC = () => {
+  const { analytics, loading, error } = useVoiceAnalytics();
 
   if (loading) {
     return (

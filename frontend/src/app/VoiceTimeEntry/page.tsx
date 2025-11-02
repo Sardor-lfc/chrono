@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useState } from 'react';
 import VoiceHeader from './components/VoiceHeader';
 import VoiceRecordingInterface from './components/VoiceRecordingInterface';
 import CommandExamples from './components/CommandExamples';
@@ -8,200 +8,37 @@ import VoiceCommandHistory from './components/VoiceCommandHistory';
 import VoiceAnalytics from './components/VoiceAnalytics';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-
-// Mock data for components that don't use real data yet
+import { useVoiceRecording } from './hooks/useVoiceRecording';
+import { useTranscriptions } from './hooks/useTranscriptions';
+import { DeleteDialogState } from './types';
 
 const VoiceTimeEntryPage = () => {
-  // Recording state
-  const [isRecording, setIsRecording] = useState(false);
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [currentTranscript, setCurrentTranscript] = useState('');
-  const [recordingDuration, setRecordingDuration] = useState('00:00');
-  const [error, setError] = useState<string | null>(null);
-  const [savedTranscriptions, setSavedTranscriptions] = useState<any[]>([]);
-  const [deletingItems, setDeletingItems] = useState<Set<string>>(new Set());
-  const [loadingSaved, setLoadingSaved] = useState(false);
-  const [deleteDialog, setDeleteDialog] = useState<{
-    open: boolean
-    transcription?: any
-  }>({ open: false });
+  const {
+    transcriptions,
+    loading: loadingSaved,
+    deletingItems,
+    refreshTranscriptions,
+    deleteTranscription,
+  } = useTranscriptions();
 
-  // Recording refs
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const audioChunksRef = useRef<Blob[]>([]);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
-  const secondsRef = useRef<number>(0);
+  // Use custom hooks for cleaner state management
+  const {
+    isRecording,
+    isProcessing,
+    currentTranscript,
+    recordingDuration,
+    error,
+    startRecording,
+    stopRecording,
+    toggleRecording,
+    clearError,
+  } = useVoiceRecording(refreshTranscriptions);
 
-  // Fetch saved transcriptions on component mount
-  useEffect(() => {
-    const fetchSavedTranscriptions = async () => {
-      setLoadingSaved(true);
-      try {
-        const response = await fetch("http://localhost:8000/transcriptions");
-        if (response.ok) {
-          const data = await response.json();
-          if (data.transcriptions) {
-            setSavedTranscriptions(data.transcriptions);
-          }
-        } else {
-          console.error("Failed to fetch transcriptions:", response.status);
-        }
-      } catch (err) {
-        console.error("Failed to fetch transcriptions:", err);
-      } finally {
-        setLoadingSaved(false);
-      }
-    };
+  const [deleteDialog, setDeleteDialog] = useState<DeleteDialogState>({ open: false });
 
-    fetchSavedTranscriptions();
-  }, []);
-
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) {
-        clearInterval(timerRef.current);
-      }
-    };
-  }, []);
-
-  // Function to refresh saved transcriptions
-  const refreshSavedTranscriptions = async () => {
-    try {
-      const response = await fetch("http://localhost:8000/transcriptions");
-      if (response.ok) {
-        const data = await response.json();
-        if (data.transcriptions) {
-          setSavedTranscriptions(data.transcriptions);
-        }
-      }
-    } catch (err) {
-      console.error("Failed to refresh transcriptions:", err);
-    }
-  };
-
-  // Delete transcription function with confirmation dialog
-  const deleteTranscription = async (filename: string) => {
-    setDeletingItems(prev => new Set([...prev, filename]));
-
-    try {
-      const response = await fetch(`http://localhost:8000/transcriptions/${filename}`, {
-        method: 'DELETE'
-      });
-      
-      if (response.ok) {
-        setSavedTranscriptions(prev => 
-          prev.filter(t => t.filename !== filename)
-        );
-        console.log(`Deleted transcription: ${filename}`);
-      } else {
-        console.error("Failed to delete transcription:", response.status);
-        setError(`Failed to delete transcription: ${response.status}`);
-      }
-    } catch (err) {
-      console.error("Failed to delete transcription:", err);
-      setError("Failed to delete transcription");
-    } finally {
-      setDeletingItems(prev => {
-        const newSet = new Set(prev);
-        newSet.delete(filename);
-        return newSet;
-      });
-    }
-  };
-
-  // Timer logic
-  const updateDuration = () => {
-    secondsRef.current += 1;
-    const minutes = Math.floor(secondsRef.current / 60).toString().padStart(2, '0');
-    const seconds = (secondsRef.current % 60).toString().padStart(2, '0');
-    setRecordingDuration(`${minutes}:${seconds}`);
-  };
-
-  const startRecording = async () => {
-    try {
-      setError(null);
-      setCurrentTranscript('');
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mediaRecorder = new MediaRecorder(stream);
-
-      mediaRecorder.ondataavailable = (event) => {
-        audioChunksRef.current.push(event.data);
-      };
-
-      mediaRecorder.onstop = async () => {
-        if (timerRef.current) {
-          clearInterval(timerRef.current);
-        }
-        setRecordingDuration('00:00');
-        secondsRef.current = 0;
-
-        stream.getTracks().forEach(track => track.stop());
-
-        const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
-        audioChunksRef.current = [];
-
-        const formData = new FormData();
-        formData.append('file', blob, 'recording.webm');
-
-        setIsProcessing(true);
-        try {
-          const response = await fetch('http://localhost:8000/transcribe', {
-            method: 'POST',
-            body: formData,
-          });
-
-          if (!response.ok) {
-            throw new Error(`Server error: ${response.status}`);
-          }
-
-          const data = await response.json();
-          if (data.error) {
-            throw new Error(data.error);
-          }
-          
-          setCurrentTranscript(data.transcription);
-          setError(null);
-          refreshSavedTranscriptions();
-
-        } catch (error) {
-          console.error('Transcription failed:', error);
-          setError(error instanceof Error ? error.message : 'Failed to transcribe audio');
-        } finally {
-          setIsProcessing(false);
-        }
-      };
-
-      mediaRecorder.start();
-      mediaRecorderRef.current = mediaRecorder;
-      timerRef.current = setInterval(updateDuration, 1000);
-      setIsRecording(true);
-    } catch (error) {
-      console.error('Failed to start recording:', error);
-      setError('Failed to access microphone. Please check permissions.');
-    }
-  };
-
-  const stopRecording = () => {
-    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
-      mediaRecorderRef.current.stop();
-    }
-    
-    // Clear timer and reset state immediately
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-    
-    setIsRecording(false);
-  };
-
-  const toggleRecording = () => {
-    if (isRecording) {
-      stopRecording();
-    } else {
-      startRecording();
-    }
+  // Handler to clear transcript and start fresh
+  const handleNewRecording = () => {
+    clearError();
   };
 
   return (
@@ -242,13 +79,14 @@ const VoiceTimeEntryPage = () => {
           onToggleRecording={toggleRecording}
           onStartRecording={startRecording}
           onStopRecording={stopRecording}
+          onNewRecording={handleNewRecording}
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <CommandExamples />
 
-          <VoiceCommandHistory 
-            transcriptions={savedTranscriptions}
+          <VoiceCommandHistory
+            transcriptions={transcriptions}
             loadingSaved={loadingSaved}
             deletingItems={deletingItems}
             onDeleteTranscription={(transcription) => setDeleteDialog({ open: true, transcription })}

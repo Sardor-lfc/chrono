@@ -12,6 +12,7 @@ interface VoiceRecordingInterfaceProps {
   currentTranscript?: string
   onStartRecording?: () => void
   onStopRecording?: () => void
+  onNewRecording?: () => void
 }
 
 const VoiceRecordingInterface: React.FC<VoiceRecordingInterfaceProps> = ({
@@ -21,27 +22,20 @@ const VoiceRecordingInterface: React.FC<VoiceRecordingInterfaceProps> = ({
   isProcessing = false,
   currentTranscript = '',
   onStartRecording,
-  onStopRecording
+  onStopRecording,
+  onNewRecording
 }) => {
   const handleButtonClick = () => {
-    console.log('Button clicked! isRecording:', isRecording, 'isProcessing:', isProcessing);
-    
     if (isRecording) {
-      console.log('Attempting to stop recording...');
       if (onStopRecording) {
-        console.log('Calling onStopRecording');
         onStopRecording();
       } else {
-        console.log('Calling onToggleRecording');
         onToggleRecording();
       }
     } else {
-      console.log('Attempting to start recording...');
       if (onStartRecording) {
-        console.log('Calling onStartRecording');
         onStartRecording();
       } else {
-        console.log('Calling onToggleRecording');
         onToggleRecording();
       }
     }
@@ -182,8 +176,11 @@ const VoiceRecordingInterface: React.FC<VoiceRecordingInterfaceProps> = ({
                       </Badge>
                       
                       <div className="flex gap-3">
-                       
-                        <Button size="sm" variant="outline" onClick={() => window.location.reload()}>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={onNewRecording}
+                        >
                           <RotateCcw className="h-3 w-3 mr-1" />
                           New Recording
                         </Button>

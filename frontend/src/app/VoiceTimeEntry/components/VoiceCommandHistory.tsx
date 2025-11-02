@@ -2,12 +2,14 @@ import React from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Clock } from 'lucide-react'
+import { Transcription } from '../types'
+import { copyToClipboard, downloadTextFile, formatFileSize } from '../utils'
 
 interface VoiceCommandHistoryProps {
-  transcriptions: any[]
+  transcriptions: Transcription[]
   loadingSaved: boolean
   deletingItems: Set<string>
-  onDeleteTranscription: (transcription: any) => void
+  onDeleteTranscription: (transcription: Transcription) => void
 }
 
 const VoiceCommandHistory: React.FC<VoiceCommandHistoryProps> = ({ 
@@ -47,7 +49,7 @@ const VoiceCommandHistory: React.FC<VoiceCommandHistoryProps> = ({
                     </span>
                   </div>
                   <Badge variant="outline" className="text-xs">
-                    {Math.round(transcription.size / 1024)} KB
+                    {formatFileSize(transcription.size)}
                   </Badge>
                 </div>
                 
@@ -56,23 +58,13 @@ const VoiceCommandHistory: React.FC<VoiceCommandHistoryProps> = ({
                   
                   <div className="flex items-center justify-end space-x-2">
                     <button
-                      onClick={() => {
-                        navigator.clipboard.writeText(transcription.text);
-                      }}
+                      onClick={() => copyToClipboard(transcription.text)}
                       className="px-3 py-1 text-xs text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-md transition-colors"
                     >
                       Copy
                     </button>
                     <button
-                      onClick={() => {
-                        const blob = new Blob([transcription.text], { type: 'text/plain' });
-                        const url = URL.createObjectURL(blob);
-                        const a = document.createElement('a');
-                        a.href = url;
-                        a.download = `${transcription.filename}.txt`;
-                        a.click();
-                        URL.revokeObjectURL(url);
-                      }}
+                      onClick={() => downloadTextFile(transcription.text, transcription.filename)}
                       className="px-3 py-1 text-xs text-green-600 hover:text-green-800 hover:bg-green-50 rounded-md transition-colors"
                     >
                       Download
