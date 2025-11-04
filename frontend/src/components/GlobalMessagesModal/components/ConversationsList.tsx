@@ -6,6 +6,7 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { MessageCircle, Search, Plus } from 'lucide-react'
 import { Conversation } from '../types'
 import ConversationItem from './ConversationItem'
+import { PLACEHOLDER_MESSAGES, UI_TEXT } from '../constants'
 
 interface ConversationsListProps {
   conversations: Conversation[]
@@ -17,6 +18,9 @@ interface ConversationsListProps {
   teamLoading: boolean
 }
 
+/**
+ * Displays list of conversations with search
+ */
 const ConversationsList: React.FC<ConversationsListProps> = ({
   conversations,
   selectedConversation,
@@ -26,6 +30,7 @@ const ConversationsList: React.FC<ConversationsListProps> = ({
   onNewConversation,
   teamLoading
 }) => {
+  // Filter conversations by search term
   const filteredConversations = conversations.filter(conv =>
     conv.name.toLowerCase().includes(searchTerm.toLowerCase())
   )
@@ -43,7 +48,7 @@ const ConversationsList: React.FC<ConversationsListProps> = ({
         <div className="relative mb-4">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
           <Input
-            placeholder="Search conversations..."
+            placeholder={PLACEHOLDER_MESSAGES.SEARCH_CONVERSATIONS}
             value={searchTerm}
             onChange={(e) => onSearchChange(e.target.value)}
             className="pl-10"
@@ -56,7 +61,7 @@ const ConversationsList: React.FC<ConversationsListProps> = ({
           disabled={teamLoading}
         >
           <Plus className="h-4 w-4" />
-          {teamLoading ? 'Loading...' : 'New Conversation'}
+          {teamLoading ? 'Loading...' : UI_TEXT.NEW_MESSAGE}
         </Button>
       </div>
 
@@ -77,7 +82,7 @@ const ConversationsList: React.FC<ConversationsListProps> = ({
             </div>
           ) : (
             <div className="text-center py-8">
-              <p className="text-gray-500">No conversations yet</p>
+              <p className="text-gray-500">{PLACEHOLDER_MESSAGES.NO_CONVERSATIONS}</p>
               <p className="text-sm text-gray-400">Start a new conversation to get started</p>
             </div>
           )}

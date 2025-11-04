@@ -14,6 +14,9 @@ interface ChatAreaProps {
   onBack?: () => void
 }
 
+/**
+ * Main chat area showing messages and input
+ */
 const ChatArea: React.FC<ChatAreaProps> = ({
   selectedConversation,
   newMessage,
@@ -21,6 +24,7 @@ const ChatArea: React.FC<ChatAreaProps> = ({
   onSendMessage,
   onBack
 }) => {
+  // Show empty state if no conversation selected
   if (!selectedConversation) {
     return <EmptyState />
   }
@@ -32,7 +36,7 @@ const ChatArea: React.FC<ChatAreaProps> = ({
         onBack={onBack}
       />
 
-      {/* Messages */}
+      {/* Messages area */}
       <div className="flex-1 flex flex-col min-h-0">
         <ScrollArea className="flex-1">
           <div className="px-4 pt-4 pb-4 min-h-[400px] flex flex-col justify-end">

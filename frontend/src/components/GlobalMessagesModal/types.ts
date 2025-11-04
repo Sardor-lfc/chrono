@@ -1,4 +1,6 @@
-// Message types for the messaging system
+// Types for messaging system
+
+// Single message in a conversation
 export interface Message {
   id: string
   senderId: string
@@ -9,6 +11,7 @@ export interface Message {
   isRead: boolean
 }
 
+// Conversation with user and messages
 export interface Conversation {
   id: string
   name: string
@@ -20,6 +23,7 @@ export interface Conversation {
   messages: Message[]
 }
 
+// User available for starting conversations
 export interface AvailableUser {
   id: string
   name: string

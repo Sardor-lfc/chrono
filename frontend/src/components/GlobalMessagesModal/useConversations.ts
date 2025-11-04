@@ -1,46 +1,52 @@
 import { useState, useEffect } from 'react'
 import { Conversation, Message, AvailableUser } from './types'
+import {
+  loadConversationsFromStorage,
+  saveConversationsToStorage,
+  generateMessageId,
+  calculateTotalUnread,
+  markMessagesAsRead
+} from './utils'
+import { UI_TEXT } from './constants'
 
-const CONVERSATIONS_STORAGE_KEY = 'chrono_conversations'
-
+/**
+ * Manages conversations state and localStorage persistence
+ */
 export const useConversations = () => {
   const [conversations, setConversations] = useState<Conversation[]>([])
   const [loading, setLoading] = useState(true)
 
-  // Load conversations from localStorage on mount
+  // Load conversations on mount
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(CONVERSATIONS_STORAGE_KEY)
-      if (stored) {
-        const parsedConversations = JSON.parse(stored)
-        setConversations(parsedConversations)
-      }
-    } catch (error) {
-      console.error('Error loading conversations from localStorage:', error)
-    } finally {
-      setLoading(false)
-    }
+    const loaded = loadConversationsFromStorage()
+    setConversations(loaded)
+    setLoading(false)
   }, [])
 
-  // Save conversations to localStorage whenever they change
+  // Save conversations when they change
   useEffect(() => {
     if (!loading) {
-      try {
-        localStorage.setItem(CONVERSATIONS_STORAGE_KEY, JSON.stringify(conversations))
-      } catch (error) {
-        console.error('Error saving conversations to localStorage:', error)
-      }
+      saveConversationsToStorage(conversations)
     }
   }, [conversations, loading])
 
+  /**
+   * Gets conversation by ID
+   */
   const getConversationById = (id: string): Conversation | undefined => {
     return conversations.find(conv => conv.id === id)
   }
 
+  /**
+   * Calculates total unread messages
+   */
   const getTotalUnreadCount = (): number => {
-    return conversations.reduce((total, conv) => total + conv.unreadCount, 0)
+    return calculateTotalUnread(conversations)
   }
 
+  /**
+   * Marks all messages in conversation as read
+   */
   const markConversationAsRead = (conversationId: string): void => {
     setConversations(prev =>
       prev.map(conv => {
@@ -48,7 +54,7 @@ export const useConversations = () => {
           return {
             ...conv,
             unreadCount: 0,
-            messages: conv.messages.map(msg => ({ ...msg, isRead: true }))
+            messages: markMessagesAsRead(conv.messages)
           }
         }
         return conv
@@ -56,13 +62,16 @@ export const useConversations = () => {
     )
   }
 
+  /**
+   * Creates new conversation from user
+   */
   const createNewConversation = (user: AvailableUser): Conversation => {
     const newConversation: Conversation = {
       id: user.id,
       name: user.name,
       avatar: user.avatar,
       lastMessage: '',
-      lastMessageTime: 'now',
+      lastMessageTime: UI_TEXT.NOW,
       unreadCount: 0,
       isOnline: user.isOnline,
       messages: []
@@ -72,10 +81,13 @@ export const useConversations = () => {
     return newConversation
   }
 
+  /**
+   * Adds message to conversation
+   */
   const addMessageToConversation = (conversationId: string, message: Omit<Message, 'id'>): void => {
     const newMessage: Message = {
       ...message,
-      id: Date.now().toString()
+      id: generateMessageId()
     }
 
     setConversations(prev =>
@@ -85,7 +97,7 @@ export const useConversations = () => {
             ...conv,
             messages: [...conv.messages, newMessage],
             lastMessage: message.content,
-            lastMessageTime: 'now'
+            lastMessageTime: UI_TEXT.NOW
           }
         }
         return conv
@@ -93,6 +105,9 @@ export const useConversations = () => {
     )
   }
 
+  /**
+   * Deletes conversation by ID
+   */
   const deleteConversation = (conversationId: string): void => {
     setConversations(prev => prev.filter(conv => conv.id !== conversationId))
   }
