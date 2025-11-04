@@ -6,13 +6,13 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { 
-  User, 
-  Mail, 
-  Building, 
-  Briefcase, 
-  Phone, 
-  Clock, 
+import {
+  User,
+  Mail,
+  Building,
+  Briefcase,
+  Phone,
+  Clock,
   Calendar,
   Edit3,
   Camera,
@@ -25,6 +25,8 @@ import {
 } from 'lucide-react';
 import { profileApi } from '@/lib/api/profile/profileApi';
 import Link from 'next/link';
+import { TIMEZONE_OPTIONS, DEFAULT_TIMEZONE, SUCCESS_MESSAGES, ERROR_MESSAGES } from '../constants';
+import { formatDate, getInitials, getErrorMessage, logError } from '../utils';
 
 interface UserProfileData {
   id: string;
@@ -47,6 +49,7 @@ const ProfileSettings: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
+  // Fetch profile when user logs in
   useEffect(() => {
     if (status === 'authenticated' && session) {
       fetchProfile();
@@ -55,6 +58,7 @@ const ProfileSettings: React.FC = () => {
     }
   }, [status, session]);
 
+  // Loads user profile from API
   const fetchProfile = async () => {
     try {
       setLoading(true);
@@ -62,12 +66,15 @@ const ProfileSettings: React.FC = () => {
       const profile = await profileApi.getProfile();
       setUserProfile(profile);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to fetch profile');
+      const errorMessage = getErrorMessage(err);
+      setError(errorMessage);
+      logError('ProfileSettings.fetchProfile', err);
     } finally {
       setLoading(false);
     }
   };
 
+  // Updates single profile field
   const handleUpdate = (field: string, value: string) => {
     if (userProfile) {
       setUserProfile({
@@ -77,6 +84,7 @@ const ProfileSettings: React.FC = () => {
     }
   };
 
+  // Saves profile changes to server
   const handleSave = async () => {
     if (!userProfile) return;
 
@@ -96,35 +104,18 @@ const ProfileSettings: React.FC = () => {
         bio: userProfile.bio,
       });
 
-      setSuccess('Profile updated successfully!');
+      setSuccess(SUCCESS_MESSAGES.PROFILE_UPDATED);
+
+      // Clear success message after 3 seconds
       setTimeout(() => setSuccess(null), 3000);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update profile');
+      const errorMessage = getErrorMessage(err);
+      setError(errorMessage);
+      logError('ProfileSettings.handleSave', err);
     } finally {
       setSaving(false);
     }
   };
-
-  const formatDate = (dateString?: string) => {
-    if (!dateString) return 'Not set';
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    });
-  };
-
-  const timezones = [
-    { value: "America/New_York", label: "Eastern Time (ET)" },
-    { value: "America/Chicago", label: "Central Time (CT)" },
-    { value: "America/Denver", label: "Mountain Time (MT)" },
-    { value: "America/Los_Angeles", label: "Pacific Time (PT)" },
-    { value: "Europe/London", label: "Greenwich Mean Time (GMT)" },
-    { value: "Europe/Paris", label: "Central European Time (CET)" },
-    { value: "Europe/Berlin", label: "Central European Time (CET)" },
-    { value: "Asia/Tokyo", label: "Japan Standard Time (JST)" },
-    { value: "Australia/Sydney", label: "Australian Eastern Time (AET)" }
-  ];
 
   // Authentication loading state
   if (status === 'loading' || (status === 'authenticated' && loading)) {
@@ -217,12 +208,12 @@ const ProfileSettings: React.FC = () => {
           <div className="flex items-center gap-6">
             <div className="relative">
               <Avatar className="h-20 w-20">
-                <AvatarImage 
-                  src={userProfile.photoId ? `/uploads/${userProfile.photoId}` : ''} 
-                  alt={userProfile.name} 
+                <AvatarImage
+                  src={userProfile.photoId ? `/uploads/${userProfile.photoId}` : ''}
+                  alt={userProfile.name}
                 />
                 <AvatarFallback className="text-lg">
-                  {userProfile.name.split(' ').map(n => n[0]).join('')}
+                  {getInitials(userProfile.name)}
                 </AvatarFallback>
               </Avatar>
               <Button
@@ -244,7 +235,7 @@ const ProfileSettings: React.FC = () => {
                 </Badge>
                 <Badge variant="outline" className="text-xs">
                   <Globe className="h-3 w-3 mr-1" />
-                  {userProfile.timezone || 'America/New_York'}
+                  {userProfile.timezone || DEFAULT_TIMEZONE}
                 </Badge>
               </div>
             </div>
@@ -337,11 +328,11 @@ const ProfileSettings: React.FC = () => {
                 <Globe className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                 <select
                   id="timezone"
-                  value={userProfile.timezone || 'America/New_York'}
+                  value={userProfile.timezone || DEFAULT_TIMEZONE}
                   onChange={(e) => handleUpdate('timezone', e.target.value)}
                   className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  {timezones.map((tz) => (
+                  {TIMEZONE_OPTIONS.map((tz) => (
                     <option key={tz.value} value={tz.value}>
                       {tz.label}
                     </option>

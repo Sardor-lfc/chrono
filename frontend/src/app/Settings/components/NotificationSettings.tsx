@@ -4,41 +4,38 @@ import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 import { Bell, Mail, Smartphone, MessageSquare, Clock } from 'lucide-react'
 import { NotificationSettings as NotificationSettingsType } from '../types'
+import { NOTIFICATION_FREQUENCIES } from '../constants'
+import {
+  updateEmailNotification,
+  updatePushNotification,
+  updateInAppNotification
+} from '../utils'
 
 interface NotificationSettingsProps {
   notificationSettings: NotificationSettingsType
   onUpdate: (settings: Partial<NotificationSettingsType>) => void
 }
 
-const NotificationSettings: React.FC<NotificationSettingsProps> = ({ 
-  notificationSettings, 
-  onUpdate 
+const NotificationSettings: React.FC<NotificationSettingsProps> = ({
+  notificationSettings,
+  onUpdate
 }) => {
-  const updateEmailNotifications = (key: string, value: boolean) => {
-    onUpdate({
-      emailNotifications: {
-        ...notificationSettings.emailNotifications,
-        [key]: value
-      }
-    })
+  // Handles email notification changes
+  const handleEmailChange = (key: string, value: boolean) => {
+    const update = updateEmailNotification(notificationSettings, key, value)
+    onUpdate(update)
   }
 
-  const updatePushNotifications = (key: string, value: boolean) => {
-    onUpdate({
-      pushNotifications: {
-        ...notificationSettings.pushNotifications,
-        [key]: value
-      }
-    })
+  // Handles push notification changes
+  const handlePushChange = (key: string, value: boolean) => {
+    const update = updatePushNotification(notificationSettings, key, value)
+    onUpdate(update)
   }
 
-  const updateInAppNotifications = (key: string, value: boolean) => {
-    onUpdate({
-      inAppNotifications: {
-        ...notificationSettings.inAppNotifications,
-        [key]: value
-      }
-    })
+  // Handles in-app notification changes
+  const handleInAppChange = (key: string, value: boolean) => {
+    const update = updateInAppNotification(notificationSettings, key, value)
+    onUpdate(update)
   }
 
   return (
@@ -62,10 +59,11 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({
               onChange={(e) => onUpdate({ frequency: e.target.value as any })}
               className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
-              <option value="immediate">Immediate</option>
-              <option value="daily">Daily Digest</option>
-              <option value="weekly">Weekly Summary</option>
-              <option value="never">Never</option>
+              {NOTIFICATION_FREQUENCIES.map((freq) => (
+                <option key={freq.value} value={freq.value}>
+                  {freq.label}
+                </option>
+              ))}
             </select>
           </div>
         </CardContent>
@@ -86,7 +84,7 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({
             </div>
             <Switch
               checked={notificationSettings.emailNotifications.projectUpdates}
-              onCheckedChange={(value) => updateEmailNotifications('projectUpdates', value)}
+              onCheckedChange={(value) => handleEmailChange('projectUpdates', value)}
             />
           </div>
           
@@ -97,7 +95,7 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({
             </div>
             <Switch
               checked={notificationSettings.emailNotifications.timeReminders}
-              onCheckedChange={(value) => updateEmailNotifications('timeReminders', value)}
+              onCheckedChange={(value) => handleEmailChange('timeReminders', value)}
             />
           </div>
           
@@ -108,7 +106,7 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({
             </div>
             <Switch
               checked={notificationSettings.emailNotifications.teamInvitations}
-              onCheckedChange={(value) => updateEmailNotifications('teamInvitations', value)}
+              onCheckedChange={(value) => handleEmailChange('teamInvitations', value)}
             />
           </div>
           
@@ -119,7 +117,7 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({
             </div>
             <Switch
               checked={notificationSettings.emailNotifications.weeklyReports}
-              onCheckedChange={(value) => updateEmailNotifications('weeklyReports', value)}
+              onCheckedChange={(value) => handleEmailChange('weeklyReports', value)}
             />
           </div>
           
@@ -130,7 +128,7 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({
             </div>
             <Switch
               checked={notificationSettings.emailNotifications.security}
-              onCheckedChange={(value) => updateEmailNotifications('security', value)}
+              onCheckedChange={(value) => handleEmailChange('security', value)}
             />
           </div>
         </CardContent>
@@ -151,7 +149,7 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({
             </div>
             <Switch
               checked={notificationSettings.pushNotifications.timerAlerts}
-              onCheckedChange={(value) => updatePushNotifications('timerAlerts', value)}
+              onCheckedChange={(value) => handlePushChange('timerAlerts', value)}
             />
           </div>
           
@@ -162,7 +160,7 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({
             </div>
             <Switch
               checked={notificationSettings.pushNotifications.breakReminders}
-              onCheckedChange={(value) => updatePushNotifications('breakReminders', value)}
+              onCheckedChange={(value) => handlePushChange('breakReminders', value)}
             />
           </div>
           
@@ -173,7 +171,7 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({
             </div>
             <Switch
               checked={notificationSettings.pushNotifications.taskDeadlines}
-              onCheckedChange={(value) => updatePushNotifications('taskDeadlines', value)}
+              onCheckedChange={(value) => handlePushChange('taskDeadlines', value)}
             />
           </div>
           
@@ -184,7 +182,7 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({
             </div>
             <Switch
               checked={notificationSettings.pushNotifications.teamMessages}
-              onCheckedChange={(value) => updatePushNotifications('teamMessages', value)}
+              onCheckedChange={(value) => handlePushChange('teamMessages', value)}
             />
           </div>
         </CardContent>
@@ -205,7 +203,7 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({
             </div>
             <Switch
               checked={notificationSettings.inAppNotifications.mentions}
-              onCheckedChange={(value) => updateInAppNotifications('mentions', value)}
+              onCheckedChange={(value) => handleInAppChange('mentions', value)}
             />
           </div>
           
@@ -216,7 +214,7 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({
             </div>
             <Switch
               checked={notificationSettings.inAppNotifications.comments}
-              onCheckedChange={(value) => updateInAppNotifications('comments', value)}
+              onCheckedChange={(value) => handleInAppChange('comments', value)}
             />
           </div>
           
@@ -227,7 +225,7 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({
             </div>
             <Switch
               checked={notificationSettings.inAppNotifications.approvals}
-              onCheckedChange={(value) => updateInAppNotifications('approvals', value)}
+              onCheckedChange={(value) => handleInAppChange('approvals', value)}
             />
           </div>
           
@@ -238,7 +236,7 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({
             </div>
             <Switch
               checked={notificationSettings.inAppNotifications.milestones}
-              onCheckedChange={(value) => updateInAppNotifications('milestones', value)}
+              onCheckedChange={(value) => handleInAppChange('milestones', value)}
             />
           </div>
         </CardContent>

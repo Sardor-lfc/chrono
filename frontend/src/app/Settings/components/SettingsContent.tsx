@@ -2,11 +2,11 @@
 
 import React from 'react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { 
-  User, 
-  Shield, 
-  Bell, 
-  CreditCard, 
+import {
+  User,
+  Shield,
+  Bell,
+  CreditCard,
   Database
 } from 'lucide-react'
 
@@ -20,7 +20,12 @@ import BillingSettings from './BillingSettings/BillingSettings'
 import DataPrivacySettings from './DataPrivacySettings'
 import { subscriptionPlans } from '../data/billingData'
 
+/**
+ * Settings tabbed interface
+ * Contains Profile, Security, Notifications, Billing, and Privacy tabs
+ */
 const SettingsContent: React.FC = () => {
+  // Get settings state from provider
   const {
     activeTab,
     setActiveTab,
@@ -42,6 +47,7 @@ const SettingsContent: React.FC = () => {
     handleExportData,
   } = useSettings()
 
+  // Wait for profile to load
   if (!userProfile) {
     return null
   }
