@@ -2,6 +2,7 @@ import React from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Send } from 'lucide-react'
+import { PLACEHOLDER_MESSAGES } from '../constants'
 
 interface MessageInputProps {
   value: string
@@ -10,12 +11,16 @@ interface MessageInputProps {
   disabled?: boolean
 }
 
+/**
+ * Input field for typing and sending messages
+ */
 const MessageInput: React.FC<MessageInputProps> = ({
   value,
   onChange,
   onSend,
   disabled = false
 }) => {
+  // Send message on Enter key press
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault()
@@ -27,7 +32,7 @@ const MessageInput: React.FC<MessageInputProps> = ({
     <div className="px-4 py-3 border-t bg-white mb-7">
       <div className="flex gap-2">
         <Input
-          placeholder="Type a message..."
+          placeholder={PLACEHOLDER_MESSAGES.TYPE_MESSAGE}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onKeyPress={handleKeyPress}

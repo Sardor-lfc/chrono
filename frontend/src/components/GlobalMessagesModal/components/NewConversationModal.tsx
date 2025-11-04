@@ -7,6 +7,8 @@ import { Badge } from '@/components/ui/badge'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Search, Plus } from 'lucide-react'
 import { AvailableUser } from '../types'
+import { getInitials } from '../utils'
+import { AVATAR_SIZES, ONLINE_INDICATOR_SIZE, UI_TEXT } from '../constants'
 
 interface NewConversationModalProps {
   isOpen: boolean
@@ -19,6 +21,9 @@ interface NewConversationModalProps {
   teamError: string | null
 }
 
+/**
+ * Modal for starting new conversation with team members
+ */
 const NewConversationModal: React.FC<NewConversationModalProps> = ({
   isOpen,
   onClose,
@@ -77,19 +82,19 @@ const NewConversationModal: React.FC<NewConversationModalProps> = ({
                   >
                     <div className="flex items-center gap-3">
                       <div className="relative">
-                        <Avatar className="h-10 w-10">
+                        <Avatar className={AVATAR_SIZES.MEDIUM}>
                           <AvatarImage src={user.avatar} />
-                          <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                          <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
                         </Avatar>
                         {user.isOnline && (
-                          <div className="absolute -bottom-1 -right-1 h-3 w-3 bg-green-500 border-2 border-white rounded-full" />
+                          <div className={`absolute -bottom-1 -right-1 ${ONLINE_INDICATOR_SIZE} bg-green-500 border-2 border-white rounded-full`} />
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between">
                           <h4 className="font-medium text-sm truncate">{user.name}</h4>
                           <span className="text-xs text-gray-500">
-                            {user.isOnline ? 'Online' : 'Offline'}
+                            {user.isOnline ? UI_TEXT.ONLINE : UI_TEXT.OFFLINE}
                           </span>
                         </div>
                         <p className="text-sm text-gray-600 truncate">{user.role}</p>

@@ -1,4 +1,4 @@
-// Export all components for easier imports
+// Central export for all messaging components
 export { default as ConversationItem } from './ConversationItem'
 export { default as MessageItem } from './MessageItem'
 export { default as ChatHeader } from './ChatHeader'
