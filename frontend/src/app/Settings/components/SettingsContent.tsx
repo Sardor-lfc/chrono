@@ -45,6 +45,7 @@ const SettingsContent: React.FC = () => {
     handleImport,
     handlePlanChange,
     handleExportData,
+    saveStatus,
   } = useSettings()
 
   // Wait for profile to load
@@ -54,6 +55,19 @@ const SettingsContent: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+      {/* Save status notification */}
+      {saveStatus && (
+        <div className="fixed top-4 right-4 z-50 animate-in slide-in-from-top">
+          <div className={`px-4 py-3 rounded-lg shadow-lg ${
+            saveStatus.type === 'success'
+              ? 'bg-green-500 text-white'
+              : 'bg-red-500 text-white'
+          }`}>
+            <p className="font-medium">{saveStatus.message}</p>
+          </div>
+        </div>
+      )}
+
       <SettingsHeader
         userProfile={userProfile}
         onSave={handleSave}

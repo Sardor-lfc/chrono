@@ -5,10 +5,9 @@ import { useSession, signOut } from 'next-auth/react'
 import { profileApi } from '@/lib/api/profile/profileApi'
 import { deleteAccount } from '@/lib/api/auth/authApi'
 import { useData } from '@/contexts/DataProvider'
+import { settingsApi } from '@/lib/api/settings/settingsApi'
 
- 
 import { mockNotificationSettings } from '../data/mockNotificationSettings'
-
 import { initialBillingInfo, subscriptionPlans } from '../data/billingData'
 import { mockTeamSettings } from '../data/mockTeamSettings'
 import { mockDataPrivacySettings } from '../data/mockDataPrivacy'
@@ -45,17 +44,17 @@ interface SettingsContextType {
   loading: boolean;
   error: string | null;
   fetchUserProfile: () => Promise<void>;
-  
+
   // Usage stats
   refreshProjectCount: () => Promise<void>;
   refreshTeamMemberCount: () => Promise<void>;
   refreshUsageStats: () => Promise<void>;
-  
+
   // Active tab
   activeTab: string;
   setActiveTab: (tab: string) => void;
-  
-  // Mock data states
+
+  // Settings states
   securitySettings: SecuritySettings;
   setSecuritySettings: React.Dispatch<React.SetStateAction<SecuritySettings>>;
   notificationSettings: NotificationSettings;
@@ -69,7 +68,10 @@ interface SettingsContextType {
   setDataPrivacySettings: React.Dispatch<React.SetStateAction<DataPrivacySettings>>;
   backupSettings: BackupSettings;
   setBackupSettings: React.Dispatch<React.SetStateAction<BackupSettings>>;
-  
+
+  // Save status
+  saveStatus: {type: 'success' | 'error', message: string} | null;
+
   // Delete account states
   isDeleteDialogOpen: boolean;
   setIsDeleteDialogOpen: (open: boolean) => void;
@@ -80,7 +82,7 @@ interface SettingsContextType {
   countdown: number;
   deletionCancelled: boolean;
   setDeletionCancelled: (cancelled: boolean) => void;
-  
+
   // Handlers
   handleSave: () => void;
   handleExport: () => void;
@@ -128,7 +130,7 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
     sessionTimeout: 30,
   }
 
-  // Mock data states
+  // Settings states
   const [securitySettings, setSecuritySettings] = useState<SecuritySettings>(defaultSecuritySettings)
   const [notificationSettings, setNotificationSettings] = useState<NotificationSettings>(mockNotificationSettings)
 
@@ -136,6 +138,9 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
   const [teamSettings, setTeamSettings] = useState<TeamSettings>(mockTeamSettings)
   const [dataPrivacySettings, setDataPrivacySettings] = useState<DataPrivacySettings>(mockDataPrivacySettings)
   const [backupSettings, setBackupSettings] = useState<BackupSettings>(mockBackupSettings)
+
+  // Feedback state for save operations
+  const [saveStatus, setSaveStatus] = useState<{type: 'success' | 'error', message: string} | null>(null)
 
   // Delete account states
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
@@ -173,6 +178,7 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
   useEffect(() => {
     if (status === 'authenticated' && session) {
       fetchUserProfile()
+      fetchAllSettings()
     } else if (status === 'unauthenticated') {
       setLoading(false)
     }
@@ -183,10 +189,10 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
       setLoading(true)
       setError(null)
       console.log('Fetching user profile...')
-      
+
       const profile = await profileApi.getProfile()
       console.log('Profile fetched successfully:', profile)
-      
+
       setUserProfile({
         id: profile.id,
         name: profile.name,
@@ -211,15 +217,137 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
     } catch (err) {
       console.error('Error fetching profile:', err)
       setError(err instanceof Error ? err.message : 'Failed to fetch profile')
-      
+
       // Always use fallback mock data for development
       console.log('Using fallback mock data...')
-    
+
       setError(null) // Clear error since we have fallback data
     } finally {
       setLoading(false)
     }
   }
+
+  // Fetch all settings from backend
+  const fetchAllSettings = async () => {
+    try {
+      console.log('Fetching user settings...')
+
+      // Fetch all settings in parallel
+      const [notifications, backup, privacy, team] = await Promise.all([
+        settingsApi.getNotificationSettings().catch(err => {
+          console.warn('Failed to fetch notification settings:', err)
+          return mockNotificationSettings
+        }),
+        settingsApi.getBackupSettings().catch(err => {
+          console.warn('Failed to fetch backup settings:', err)
+          return mockBackupSettings
+        }),
+        settingsApi.getDataPrivacySettings().catch(err => {
+          console.warn('Failed to fetch privacy settings:', err)
+          return mockDataPrivacySettings
+        }),
+        settingsApi.getTeamSettings().catch(err => {
+          console.warn('Failed to fetch team settings:', err)
+          return mockTeamSettings
+        }),
+      ])
+
+      setNotificationSettings(notifications)
+      setBackupSettings(backup)
+      setDataPrivacySettings(privacy)
+
+      // Merge team settings with mock data for invitations and teamSize
+      setTeamSettings(prev => ({
+        ...prev,
+        ...team,
+      }))
+
+      console.log('Settings fetched successfully')
+    } catch (err) {
+      console.error('Error fetching settings:', err)
+    }
+  }
+
+  // Auto-save notification settings when they change
+  useEffect(() => {
+    if (status === 'authenticated' && userProfile) {
+      const saveNotificationSettings = async () => {
+        try {
+          await settingsApi.updateNotificationSettings(notificationSettings)
+          setSaveStatus({type: 'success', message: 'Notification settings saved'})
+          setTimeout(() => setSaveStatus(null), 3000)
+        } catch (err) {
+          console.error('Failed to save notification settings:', err)
+          setSaveStatus({type: 'error', message: 'Failed to save notification settings'})
+          setTimeout(() => setSaveStatus(null), 3000)
+        }
+      }
+
+      // Debounce saves to avoid too many requests
+      const timeoutId = setTimeout(saveNotificationSettings, 500)
+      return () => clearTimeout(timeoutId)
+    }
+  }, [notificationSettings, status, userProfile])
+
+  // Auto-save backup settings when they change
+  useEffect(() => {
+    if (status === 'authenticated' && userProfile) {
+      const saveBackupSettings = async () => {
+        try {
+          await settingsApi.updateBackupSettings(backupSettings)
+          setSaveStatus({type: 'success', message: 'Backup settings saved'})
+          setTimeout(() => setSaveStatus(null), 3000)
+        } catch (err) {
+          console.error('Failed to save backup settings:', err)
+          setSaveStatus({type: 'error', message: 'Failed to save backup settings'})
+          setTimeout(() => setSaveStatus(null), 3000)
+        }
+      }
+
+      const timeoutId = setTimeout(saveBackupSettings, 500)
+      return () => clearTimeout(timeoutId)
+    }
+  }, [backupSettings, status, userProfile])
+
+  // Auto-save privacy settings when they change
+  useEffect(() => {
+    if (status === 'authenticated' && userProfile) {
+      const savePrivacySettings = async () => {
+        try {
+          await settingsApi.updateDataPrivacySettings(dataPrivacySettings)
+          setSaveStatus({type: 'success', message: 'Privacy settings saved'})
+          setTimeout(() => setSaveStatus(null), 3000)
+        } catch (err) {
+          console.error('Failed to save privacy settings:', err)
+          setSaveStatus({type: 'error', message: 'Failed to save privacy settings'})
+          setTimeout(() => setSaveStatus(null), 3000)
+        }
+      }
+
+      const timeoutId = setTimeout(savePrivacySettings, 500)
+      return () => clearTimeout(timeoutId)
+    }
+  }, [dataPrivacySettings, status, userProfile])
+
+  // Auto-save team settings when they change
+  useEffect(() => {
+    if (status === 'authenticated' && userProfile) {
+      const saveTeamSettings = async () => {
+        try {
+          await settingsApi.updateTeamSettings(teamSettings)
+          setSaveStatus({type: 'success', message: 'Team settings saved'})
+          setTimeout(() => setSaveStatus(null), 3000)
+        } catch (err) {
+          console.error('Failed to save team settings:', err)
+          setSaveStatus({type: 'error', message: 'Failed to save team settings'})
+          setTimeout(() => setSaveStatus(null), 3000)
+        }
+      }
+
+      const timeoutId = setTimeout(saveTeamSettings, 500)
+      return () => clearTimeout(timeoutId)
+    }
+  }, [teamSettings, status, userProfile])
 
   // Event handlers
   const handleSave = () => {
@@ -313,17 +441,17 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
     loading,
     error,
     fetchUserProfile,
-    
+
     // Usage stats
     refreshProjectCount: fetchProjectCount,
     refreshTeamMemberCount: fetchTeamMemberCount,
     refreshUsageStats,
-    
+
     // Active tab
     activeTab,
     setActiveTab,
-    
-    // Mock data states
+
+    // Settings states
     securitySettings,
     setSecuritySettings,
     notificationSettings,
@@ -337,7 +465,10 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
     setDataPrivacySettings,
     backupSettings,
     setBackupSettings,
-    
+
+    // Save status
+    saveStatus,
+
     // Delete account states
     isDeleteDialogOpen,
     setIsDeleteDialogOpen,
@@ -348,7 +479,7 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
     countdown,
     deletionCancelled,
     setDeletionCancelled,
-    
+
     // Handlers
     handleSave,
     handleExport,
