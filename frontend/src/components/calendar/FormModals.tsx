@@ -1,5 +1,7 @@
 "use client";
 
+
+
 import React from 'react';
 import {
   ActivityForm,
@@ -57,7 +59,7 @@ interface FormModalsProps {
 }
 
 export default function FormModals({
-  // Form visibility states
+  // Form visibility states - tells us which forms to show
   showActivityForm,
   showProjectForm,
   showClientForm,
@@ -65,15 +67,15 @@ export default function FormModals({
   showSessionForm,
   showPlannedSessionForm,
   showPlanScheduleForm,
-  
-  // Editing states
+
+  // Editing states - contains data when editing existing items
   editingActivity,
   editingClient,
   editingProject,
   editingTask,
   editingSession,
-  
-  // Event handlers
+
+  // Close handlers - called when user closes a form
   onCloseActivityForm,
   onCloseProjectForm,
   onCloseClientForm,
@@ -81,8 +83,8 @@ export default function FormModals({
   onCloseSessionForm,
   onClosePlannedSessionForm,
   onClosePlanScheduleForm,
-  
-  // Submit handlers
+
+  // Submit handlers - called when user saves a form
   onActivitySubmit,
   onProjectSubmit,
   onClientSubmit,
@@ -93,63 +95,63 @@ export default function FormModals({
 }: FormModalsProps) {
   return (
     <>
-      {/* Activity Form Modal */}
+      {/* Activity Form - for tracking time spent on activities */}
       {showActivityForm && (
-        <ActivityForm 
-          onClose={onCloseActivityForm} 
+        <ActivityForm
+          onClose={onCloseActivityForm}
           onSubmit={onActivitySubmit}
           editingActivity={editingActivity}
         />
       )}
-      
-      {/* Project Form Modal */}
+
+      {/* Project Form - for managing projects */}
       {showProjectForm && (
-        <ProjectEntryForm 
-          onClose={onCloseProjectForm} 
+        <ProjectEntryForm
+          onClose={onCloseProjectForm}
           onSubmit={onProjectSubmit}
           editingProject={editingProject}
         />
       )}
-      
-      {/* Client Form Modal */}
+
+      {/* Client Form - for adding/editing client details */}
       {showClientForm && (
-        <ClientEntryForm 
-          onClose={onCloseClientForm} 
+        <ClientEntryForm
+          onClose={onCloseClientForm}
           onSubmit={onClientSubmit}
           editingClient={editingClient}
         />
       )}
-      
-      {/* Task Form Modal */}
+
+      {/* Task Form - for creating/editing tasks */}
       {showTaskForm && (
-        <TaskEntryForm 
-          onClose={onCloseTaskForm} 
+        <TaskEntryForm
+          onClose={onCloseTaskForm}
           onSubmit={onTaskSubmit}
           editingTask={editingTask}
         />
       )}
-      
-      {/* Session Form Modal */}
+
+      {/* Session Form - for recording work sessions */}
       {showSessionForm && (
-        <SessionForm 
-          onClose={onCloseSessionForm} 
+        <SessionForm
+          onClose={onCloseSessionForm}
           onSubmit={onSessionSubmit}
           editingSession={editingSession}
         />
       )}
-      
-      {/* Planned Session Form Modal */}
+
+      {/* Planned Session Form - for scheduling future sessions */}
       {showPlannedSessionForm && (
-        <PlannedSessionForm 
-          onClose={onClosePlannedSessionForm} 
+        <PlannedSessionForm
+          onClose={onClosePlannedSessionForm}
           onSubmit={onPlannedSessionSubmit}
         />
       )}
-      
-      {/* Plan Schedule Form Modal */}
+
+      {/* Plan Schedule Form - for creating recurring schedules */}
       {showPlanScheduleForm && (
-        <PlanScheduleForm 
-          onClose={onClosePlanScheduleForm} 
+        <PlanScheduleForm
+          onClose={onClosePlanScheduleForm}
           onSubmit={onPlanScheduleSubmit}
         />
       )}
