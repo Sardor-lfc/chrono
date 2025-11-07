@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 @Table(name = "project_entries", indexes = {
     @Index(name = "idx_project_status", columnList = "status"),
     @Index(name = "idx_project_client", columnList = "client"),
+    @Index(name = "idx_project_team", columnList = "team"),
     @Index(name = "idx_project_created_at", columnList = "created_at")
 })
 public class ProjectEntry {
