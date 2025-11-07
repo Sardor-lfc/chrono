@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { format, addMonths, subMonths } from "date-fns";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, Calendar, ChevronDown, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Calendar, ChevronDown, Plus, FileDown } from "lucide-react";
 
 
 interface CalendarHeaderProps {
@@ -11,6 +11,7 @@ interface CalendarHeaderProps {
   selectedView: 'day' | 'week' | 'month';
   onNavigate: (action: 'PREV' | 'NEXT' | 'TODAY') => void;
   onViewChange: (view: 'day' | 'week' | 'month') => void;
+  onExportPDF?: () => void;
 }
 
 // Available calendar views
@@ -20,11 +21,12 @@ const views = [
   { id: 'month', label: 'Month' }
 ];
 
-export default function CalendarHeader({ 
-  date, 
-  selectedView, 
-  onNavigate, 
-  onViewChange
+export default function CalendarHeader({
+  date,
+  selectedView,
+  onNavigate,
+  onViewChange,
+  onExportPDF
 }: CalendarHeaderProps) {
   
   /**
@@ -85,7 +87,21 @@ export default function CalendarHeader({
 
         {/* Right Side: View Controls */}
         <div className="flex items-center gap-3">
-          
+
+          {/* PDF Export Button */}
+          {onExportPDF && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onExportPDF}
+              className="flex items-center gap-2"
+              title="Export calendar to PDF"
+            >
+              <FileDown className="h-4 w-4" />
+              Export PDF
+            </Button>
+          )}
+
           {/* View Switcher (Day/Week/Month) */}
           <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-1">
             {views.map((v) => (
@@ -94,8 +110,8 @@ export default function CalendarHeader({
                 onClick={() => handleViewChange(v.id as 'day' | 'week' | 'month')}
                 className={`
                   px-3 py-1.5 text-sm font-medium rounded-md transition-all duration-200
-                  ${selectedView === v.id 
-                    ? 'bg-white text-gray-900 shadow-sm' 
+                  ${selectedView === v.id
+                    ? 'bg-white text-gray-900 shadow-sm'
                     : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
                   }
                 `}

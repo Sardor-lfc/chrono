@@ -360,6 +360,7 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
         selectedView={view}
         onNavigate={handleNavigate}
         onViewChange={handleViewChange}
+        onExportPDF={() => state.setShowPDFReports(true)}
       />
 
       {/* Productivity Tabs - Filter and Add Data */}
