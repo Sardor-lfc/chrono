@@ -1,6 +1,8 @@
 package com.example.backend;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "project_entries", indexes = {
@@ -19,8 +21,15 @@ public class ProjectEntry {
     private Integer budgetHours;
     @Column(name = "client")
     private String client;
+
+    // New proper relationship for tasks
+    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<ProjectTask> projectTasks = new ArrayList<>();
+
+    // Deprecated: old CSV string storage - kept for migration purposes
+    @Deprecated
     @Column(name = "tasks", columnDefinition = "TEXT")
-    private String tasks; // Store tasks as comma-separated string
+    private String tasks;
     @Column(name = "hourly_rate")
     private Double hourlyRate;
     @Column(name = "team")
@@ -53,7 +62,7 @@ public class ProjectEntry {
         this.lastActivity = LocalDateTime.now().toString();
     }
 
-    public ProjectEntry(String name, Integer budgetHours, String client, String tasks, 
+    public ProjectEntry(String name, Integer budgetHours, String client, String tasks,
                        Double hourlyRate, String team) {
         this();
         this.name = name;
@@ -62,6 +71,43 @@ public class ProjectEntry {
         this.tasks = tasks;
         this.hourlyRate = hourlyRate;
         this.team = team;
+    }
+
+    // Helper methods for managing the projectTasks relationship
+    public void addTask(ProjectTask task) {
+        projectTasks.add(task);
+        task.setProject(this);
+    }
+
+    public void removeTask(ProjectTask task) {
+        projectTasks.remove(task);
+        task.setProject(null);
+    }
+
+    public void setProjectTasksFromNames(List<String> taskNames) {
+        // Clear existing tasks
+        projectTasks.clear();
+
+        // Add new tasks
+        if (taskNames != null) {
+            for (int i = 0; i < taskNames.size(); i++) {
+                ProjectTask task = new ProjectTask(taskNames.get(i), this, i);
+                projectTasks.add(task);
+            }
+        }
+    }
+
+    public List<String> getProjectTaskNames() {
+        return projectTasks.stream()
+                .sorted((t1, t2) -> {
+                    // Sort by taskOrder if available, otherwise by id
+                    if (t1.getTaskOrder() != null && t2.getTaskOrder() != null) {
+                        return t1.getTaskOrder().compareTo(t2.getTaskOrder());
+                    }
+                    return 0;
+                })
+                .map(ProjectTask::getTaskName)
+                .toList();
     }
 
     // Getters and Setters
@@ -97,12 +143,22 @@ public class ProjectEntry {
         this.client = client;
     }
 
+    @Deprecated
     public String getTasks() {
         return tasks;
     }
 
+    @Deprecated
     public void setTasks(String tasks) {
         this.tasks = tasks;
+    }
+
+    public List<ProjectTask> getProjectTasks() {
+        return projectTasks;
+    }
+
+    public void setProjectTasks(List<ProjectTask> projectTasks) {
+        this.projectTasks = projectTasks;
     }
 
     public Double getHourlyRate() {

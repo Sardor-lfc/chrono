@@ -25,8 +25,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Arrays;
-import java.util.ArrayList;
 import java.util.stream.Collectors;
 
 @RestController
@@ -48,14 +46,10 @@ public class ProjectEntryController {
         dto.setName(entity.getName());
         dto.setBudgetHours(entity.getBudgetHours());
         dto.setClient(entity.getClient());
-        
-        // Convert String to List<String> for frontend
-        if (entity.getTasks() != null && !entity.getTasks().isEmpty()) {
-            dto.setTasks(Arrays.asList(entity.getTasks().split(",")));
-        } else {
-            dto.setTasks(new ArrayList<>());
-        }
-        
+
+        // Use the new relationship-based approach
+        dto.setTasks(entity.getProjectTaskNames());
+
         dto.setHourlyRate(entity.getHourlyRate());
         dto.setTeam(entity.getTeam());
         dto.setStatus(entity.getStatus());
@@ -64,7 +58,7 @@ public class ProjectEntryController {
         dto.setBudgetUsed(entity.getBudgetUsed());
         dto.setCreatedAt(entity.getCreatedAt());
         dto.setUpdatedAt(entity.getUpdatedAt());
-        
+
         return dto;
     }
 
@@ -75,14 +69,10 @@ public class ProjectEntryController {
         entity.setName(dto.getName());
         entity.setBudgetHours(dto.getBudgetHours());
         entity.setClient(dto.getClient());
-        
-        // Convert List<String> to String for database
-        if (dto.getTasks() != null && !dto.getTasks().isEmpty()) {
-            entity.setTasks(String.join(",", dto.getTasks()));
-        } else {
-            entity.setTasks("");
-        }
-        
+
+        // Use the new relationship-based approach
+        entity.setProjectTasksFromNames(dto.getTasks());
+
         entity.setHourlyRate(dto.getHourlyRate());
         entity.setTeam(dto.getTeam());
         entity.setStatus(dto.getStatus());
@@ -91,7 +81,7 @@ public class ProjectEntryController {
         entity.setBudgetUsed(dto.getBudgetUsed());
         entity.setCreatedAt(dto.getCreatedAt());
         entity.setUpdatedAt(dto.getUpdatedAt());
-        
+
         return entity;
     }
 
