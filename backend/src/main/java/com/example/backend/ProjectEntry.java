@@ -26,6 +26,9 @@ public class ProjectEntry {
     @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<ProjectTask> projectTasks = new ArrayList<>();
 
+    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<ProjectComment> projectComments = new ArrayList<>();
+
     // Deprecated: old CSV string storage - kept for migration purposes
     @Deprecated
     @Column(name = "tasks", columnDefinition = "TEXT")
@@ -159,6 +162,14 @@ public class ProjectEntry {
 
     public void setProjectTasks(List<ProjectTask> projectTasks) {
         this.projectTasks = projectTasks;
+    }
+
+    public List<ProjectComment> getProjectComments() {
+        return projectComments;
+    }
+
+    public void setProjectComments(List<ProjectComment> projectComments) {
+        this.projectComments = projectComments;
     }
 
     public Double getHourlyRate() {
