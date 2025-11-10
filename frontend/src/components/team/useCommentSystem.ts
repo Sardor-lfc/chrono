@@ -6,7 +6,8 @@ import {
   countComments,
   createMockComments,
   extractMentions,
-  mapApiCommentToComment
+  mapApiCommentToComment,
+  removeCommentById
 } from './comment-helpers'
 
 interface UseCommentSystemResult {
@@ -21,6 +22,7 @@ interface UseCommentSystemResult {
   submitComment: (content: string) => Promise<boolean>
   refreshComments: () => Promise<void>
   isProjectContext: boolean
+  deleteComment: (commentId: string) => Promise<boolean>
 }
 
 const useCommentSystem = ({
@@ -186,6 +188,54 @@ const useCommentSystem = ({
 
   const clearError = () => setError(null)
 
+  const deleteComment = useCallback(
+    async (commentId: string) => {
+      if (!commentId) {
+        return false
+      }
+
+      if (!isApiContext) {
+        setComments((prev) => removeCommentById(prev, commentId))
+        return true
+      }
+
+      if (!projectId) {
+        setError('ID not specified')
+        return false
+      }
+
+      if (!API_BASE_URL) {
+        setError('API URL not configured')
+        return false
+      }
+
+      const numericCommentId = Number(commentId)
+      if (Number.isNaN(numericCommentId)) {
+        setError('Invalid comment identifier')
+        return false
+      }
+
+      const endpoint = isTimesheetContext
+        ? `${API_BASE_URL}/api/timesheets/${encodeURIComponent(projectId)}/comments/${numericCommentId}`
+        : `${API_BASE_URL}/api/projects/${encodeURIComponent(projectId)}/comments/${numericCommentId}`
+
+      try {
+        const response = await fetch(endpoint, { method: 'DELETE' })
+
+        if (!response.ok) {
+          throw new Error(`Failed to delete comment (${response.status})`)
+        }
+
+        setComments((prev) => removeCommentById(prev, commentId))
+        return true
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Unable to delete comment')
+        return false
+      }
+    },
+    [isApiContext, isTimesheetContext, projectId]
+  )
+
   const totalComments = useMemo(() => countComments(comments), [comments])
 
   return {
@@ -199,7 +249,8 @@ const useCommentSystem = ({
     clearError,
     submitComment,
     refreshComments: fetchComments,
-    isProjectContext
+    isProjectContext,
+    deleteComment
   }
 }
 

@@ -121,3 +121,32 @@ export const addReplyToComments = (
     return comment
   })
 
+export const removeCommentById = (
+  comments: Comment[],
+  targetId: string
+): Comment[] => {
+  let changed = false
+
+  const updated = comments.reduce<Comment[]>((acc, comment) => {
+    if (comment.id === targetId) {
+      changed = true
+      return acc
+    }
+
+    let nextComment = comment
+
+    if (comment.replies && comment.replies.length > 0) {
+      const nextReplies = removeCommentById(comment.replies, targetId)
+      if (nextReplies !== comment.replies) {
+        nextComment = { ...comment, replies: nextReplies }
+        changed = true
+      }
+    }
+
+    acc.push(nextComment)
+    return acc
+  }, [])
+
+  return changed ? updated : comments
+}
+

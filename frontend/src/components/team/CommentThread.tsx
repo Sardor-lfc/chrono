@@ -1,19 +1,37 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Download, File, Heart, Image, MoreHorizontal, Reply } from 'lucide-react'
 import { format } from 'date-fns'
 import { Comment } from './comment-types'
+import ConfirmDialog from '@/components/ui/confirm-dialog'
 
 interface CommentThreadProps {
   comment: Comment
   onReply: (commentId: string) => void
+  onDelete: (commentId: string) => Promise<boolean>
   depth?: number
 }
 
-const CommentThread: React.FC<CommentThreadProps> = ({ comment, onReply, depth = 0 }) => {
+const CommentThread: React.FC<CommentThreadProps> = ({ comment, onReply, onDelete, depth = 0 }) => {
   const isReply = depth > 0
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false)
+
+  const handleDelete = async () => {
+    if (isDeleting) {
+      return false
+    }
+
+    setIsDeleting(true)
+    try {
+      const success = await onDelete(comment.id)
+      return success
+    } finally {
+      setIsDeleting(false)
+    }
+  }
 
   return (
     <div className={isReply ? 'ml-12 mt-3' : 'mb-6'}>
@@ -106,7 +124,12 @@ const CommentThread: React.FC<CommentThreadProps> = ({ comment, onReply, depth =
                 Reply
               </Button>
 
-              <Button variant="ghost" size="sm" className="text-gray-500">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-gray-500"
+                onClick={() => setShowDeleteDialog(true)}
+              >
                 <MoreHorizontal className="h-4 w-4" />
               </Button>
             </div>
@@ -119,6 +142,7 @@ const CommentThread: React.FC<CommentThreadProps> = ({ comment, onReply, depth =
                   key={reply.id}
                   comment={reply}
                   onReply={onReply}
+                  onDelete={onDelete}
                   depth={depth + 1}
                 />
               ))}
@@ -126,9 +150,21 @@ const CommentThread: React.FC<CommentThreadProps> = ({ comment, onReply, depth =
           )}
         </div>
       </div>
+      <ConfirmDialog
+        open={showDeleteDialog}
+        onOpenChange={setShowDeleteDialog}
+        onConfirm={handleDelete}
+        title="Delete Comment"
+        description="Are you sure you want to delete this comment and all of its replies?"
+        confirmText="Delete"
+        variant="danger"
+        isLoading={isDeleting}
+        itemType="comment"
+      />
     </div>
   )
 }
 
 export default CommentThread
+
 

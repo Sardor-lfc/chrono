@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -104,6 +105,21 @@ public class ProjectCommentController {
         ProjectCommentDTO dto = convertToDto(saved);
 
         return ResponseEntity.ok(dto);
+    }
+
+    @DeleteMapping("/{commentId}")
+    public ResponseEntity<Void> deleteComment(@PathVariable Long projectId,
+                                              @PathVariable Long commentId) {
+        logger.debug("Deleting comment {} from project {}", commentId, projectId);
+
+        Optional<ProjectComment> commentOpt = commentRepository.findByIdAndProjectId(commentId, projectId);
+        if (commentOpt.isEmpty()) {
+            logger.warn("Attempted to delete non-existent comment {} for project {}", commentId, projectId);
+            return ResponseEntity.notFound().build();
+        }
+
+        commentRepository.delete(commentOpt.get());
+        return ResponseEntity.noContent().build();
     }
 
     private ProjectCommentDTO convertToDto(ProjectComment comment) {

@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { AlertTriangle, Trash2 } from 'lucide-react';
@@ -8,7 +8,7 @@ import { AlertTriangle, Trash2 } from 'lucide-react';
 interface ConfirmDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onConfirm: () => void;
+  onConfirm: () => void | boolean | Promise<void | boolean>;
   title?: string;
   description?: string;
   confirmText?: string;
@@ -32,6 +32,8 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   itemName,
   itemType = "item"
 }) => {
+  const [isProcessing, setIsProcessing] = useState(false);
+
   const getIcon = () => {
     switch (variant) {
       case 'danger':
@@ -54,14 +56,35 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
     }
   };
 
-  const handleConfirm = () => {
-    onConfirm();
-    onOpenChange(false);
+  const handleConfirm = async () => {
+    if (isProcessing || isLoading) {
+      return;
+    }
+
+    let shouldClose = true;
+
+    try {
+      setIsProcessing(true);
+      const result = await Promise.resolve(onConfirm());
+      if (result === false) {
+        shouldClose = false;
+      }
+    } catch (error) {
+      console.error('ConfirmDialog onConfirm error', error);
+      shouldClose = false;
+    } finally {
+      setIsProcessing(false);
+      if (shouldClose) {
+        onOpenChange(false);
+      }
+    }
   };
 
   const finalDescription = itemName 
     ? `${description.replace(/\{itemName\}/g, itemName).replace(/\{itemType\}/g, itemType)}`
     : description;
+
+  const isBusy = isLoading || isProcessing;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -81,16 +104,16 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             variant="outline"
             onClick={() => onOpenChange(false)}
             className="mr-2"
-            disabled={isLoading}
+            disabled={isBusy}
           >
             {cancelText}
           </Button>
           <Button
             onClick={handleConfirm}
             className={getButtonStyle()}
-            disabled={isLoading}
+            disabled={isBusy}
           >
-            {isLoading ? 'Processing...' : confirmText}
+            {isBusy ? 'Processing...' : confirmText}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -21,7 +21,8 @@ const CommentSystem: React.FC<CommentSystemProps> = ({ projectId, taskId }) => {
     replyingTo,
     setReplyingTo,
     clearError,
-    submitComment
+    submitComment,
+    deleteComment
   } = useCommentSystem({ projectId, taskId })
 
   const [newComment, setNewComment] = useState('')
@@ -108,6 +109,7 @@ const CommentSystem: React.FC<CommentSystemProps> = ({ projectId, taskId }) => {
                 key={comment.id}
                 comment={comment}
                 onReply={(commentId) => setReplyingTo(commentId)}
+                onDelete={deleteComment}
               />
             ))}
           </div>
@@ -126,4 +128,5 @@ const CommentSystem: React.FC<CommentSystemProps> = ({ projectId, taskId }) => {
 }
 
 export default CommentSystem
+
 
