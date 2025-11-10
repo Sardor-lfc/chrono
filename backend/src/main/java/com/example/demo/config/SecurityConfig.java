@@ -42,12 +42,13 @@ public class SecurityConfig {
                 .requestMatchers("/api/2fa/**").authenticated() // 2FA endpoints require authentication
                 .requestMatchers("/api/profile/**").permitAll() // Allow profile endpoint for testing
                 .requestMatchers("/api/clients/**").permitAll() // Allow clients endpoint
-                .requestMatchers("/api/projects/**").permitAll() // Allow projects endpoint  
+                .requestMatchers("/api/projects/**").permitAll() // Allow projects endpoint
                 .requestMatchers("/api/tasks/**").permitAll() // Allow tasks endpoint
                 .requestMatchers("/api/activities/**").permitAll() // Allow activities endpoint
                 .requestMatchers("/api/sessions/**").permitAll() // Allow sessions endpoint
                 .requestMatchers("/api/team-members/**").permitAll()
                 .requestMatchers("/api/payment-methods/**").permitAll() // Allow payment methods endpoint
+                .requestMatchers("/api/timesheets/**").permitAll() // Allow timesheets endpoint
                 .anyRequest().authenticated()
             )
             .sessionManagement(session -> session
