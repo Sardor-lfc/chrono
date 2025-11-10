@@ -28,23 +28,25 @@ const useCommentSystem = ({
   taskId
 }: CommentSystemProps): UseCommentSystemResult => {
   const isProjectContext = taskId === 'project'
+  const isTimesheetContext = taskId === 'timesheet'
+  const isApiContext = isProjectContext || isTimesheetContext
   const [comments, setComments] = useState<Comment[]>(() =>
-    isProjectContext ? [] : createMockComments()
+    isApiContext ? [] : createMockComments()
   )
-  const [loading, setLoading] = useState<boolean>(isProjectContext)
+  const [loading, setLoading] = useState<boolean>(isApiContext)
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [replyingTo, setReplyingTo] = useState<string | null>(null)
 
   const fetchComments = useCallback(async () => {
-    if (!isProjectContext) {
+    if (!isApiContext) {
       return
     }
 
     if (!projectId) {
       setComments([])
       setLoading(false)
-      setError('Project not specified')
+      setError('ID not specified')
       return
     }
 
@@ -59,9 +61,11 @@ const useCommentSystem = ({
       setLoading(true)
       setError(null)
 
-      const response = await fetch(
-        `${API_BASE_URL}/api/projects/${encodeURIComponent(projectId)}/comments`
-      )
+      const endpoint = isTimesheetContext
+        ? `${API_BASE_URL}/api/timesheets/${encodeURIComponent(projectId)}/comments`
+        : `${API_BASE_URL}/api/projects/${encodeURIComponent(projectId)}/comments`
+
+      const response = await fetch(endpoint)
 
       if (!response.ok) {
         throw new Error(`Failed to load comments (${response.status})`)
@@ -81,10 +85,10 @@ const useCommentSystem = ({
     } finally {
       setLoading(false)
     }
-  }, [isProjectContext, projectId])
+  }, [isApiContext, isTimesheetContext, projectId])
 
   useEffect(() => {
-    if (isProjectContext) {
+    if (isApiContext) {
       fetchComments()
     } else {
       setComments(createMockComments())
@@ -93,7 +97,7 @@ const useCommentSystem = ({
     }
 
     setReplyingTo(null)
-  }, [isProjectContext, projectId, fetchComments])
+  }, [isApiContext, projectId, fetchComments])
 
   const submitComment = useCallback(
     async (content: string) => {
@@ -103,7 +107,7 @@ const useCommentSystem = ({
 
       const mentions = extractMentions(content)
 
-      if (isProjectContext) {
+      if (isApiContext) {
         if (!API_BASE_URL) {
           setError('API URL not configured')
           return false
@@ -118,10 +122,12 @@ const useCommentSystem = ({
             ? parentIdNumber
             : null
 
+        const endpoint = isTimesheetContext
+          ? `${API_BASE_URL}/api/timesheets/${encodeURIComponent(projectId)}/comments`
+          : `${API_BASE_URL}/api/projects/${encodeURIComponent(projectId)}/comments`
+
         try {
-          const response = await fetch(
-            `${API_BASE_URL}/api/projects/${encodeURIComponent(projectId)}/comments`,
-            {
+          const response = await fetch(endpoint, {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json'

@@ -1,35 +1,71 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Clock, MessageCircle, ThumbsUp, ThumbsDown, Download, FileText } from 'lucide-react'
+import { Clock, MessageCircle, ThumbsUp, ThumbsDown, Download, FileText, Plus } from 'lucide-react'
 import { Timesheet } from '../types'
 import { getStatusColor, getStatusIcon } from '../utils/statusUtils'
+import AddTimesheetForm from './AddTimesheetForm'
 
 interface TimesheetsTabProps {
   timesheets: Timesheet[]
   onOpenCommentSystem: (type: 'timesheet', id: string) => void
+  onCreateTimesheet?: (timesheet: any) => void
+  projects?: any[]
 }
 
-const TimesheetsTab: React.FC<TimesheetsTabProps> = ({ timesheets, onOpenCommentSystem }) => {
+const TimesheetsTab: React.FC<TimesheetsTabProps> = ({ timesheets, onOpenCommentSystem, onCreateTimesheet, projects = [] }) => {
+  const [showAddForm, setShowAddForm] = useState(false)
+
   const StatusIcon = (status: string) => {
     const IconComponent = getStatusIcon(status)
     return <IconComponent className="h-4 w-4" />
+  }
+
+  const handleCreateTimesheet = (timesheetData: any) => {
+    if (onCreateTimesheet) {
+      onCreateTimesheet(timesheetData)
+    }
+    setShowAddForm(false)
   }
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-bold">Timesheet Approvals</h2>
-        <Badge variant="outline" className="gap-1">
-          <Clock className="h-4 w-4" />
-          {timesheets.filter(t => t.status === 'pending').length} pending
-        </Badge>
+        <div className="flex gap-2 items-center">
+          <Badge variant="outline" className="gap-1">
+            <Clock className="h-4 w-4" />
+            {timesheets.filter(t => t.status === 'pending').length} pending
+          </Badge>
+          <Button onClick={() => setShowAddForm(true)} className="gap-2">
+            <Plus className="h-4 w-4" />
+            Add Timesheet
+          </Button>
+        </div>
       </div>
 
+      <AddTimesheetForm
+        isOpen={showAddForm}
+        onClose={() => setShowAddForm(false)}
+        onSubmit={handleCreateTimesheet}
+        projects={projects}
+      />
+
       <div className="space-y-4">
-        {timesheets.map((timesheet) => (
-          <Card key={timesheet.id} className="shadow-lg border-0">
+        {timesheets.length === 0 ? (
+          <Card className="shadow-lg border-0">
+            <CardContent className="py-12">
+              <div className="text-center">
+                <Clock className="h-12 w-12 mx-auto text-gray-400 mb-4" />
+                <h3 className="text-lg font-medium text-gray-900 mb-2">No Timesheets Yet</h3>
+                <p className="text-gray-600">There are no timesheets to display at the moment.</p>
+              </div>
+            </CardContent>
+          </Card>
+        ) : (
+          timesheets.map((timesheet) => (
+            <Card key={timesheet.id} className="shadow-lg border-0">
             <CardHeader>
               <div className="flex items-center justify-between">
                 <div>
@@ -118,7 +154,8 @@ const TimesheetsTab: React.FC<TimesheetsTabProps> = ({ timesheets, onOpenComment
               )}
             </CardContent>
           </Card>
-        ))}
+          ))
+        )}
       </div>
     </div>
   )

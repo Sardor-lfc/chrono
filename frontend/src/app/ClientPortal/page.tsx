@@ -24,12 +24,14 @@ import ConfirmationDialog from './components/ConfirmationDialog'
 import SuccessModal from '@/components/calendar/SuccessModal'
 
 import { useClientPortal } from './hooks/useClientPortal'
-import { timesheets, invoices } from './data/mockData'
+import { invoices } from './data/mockData'
 import { TabType } from './types'
 import { useClientProjects } from './hooks/useProjects'
+import { useTimesheets } from './hooks/useTimesheets'
 
 const ClientPortalPage = () => {
   const { projects, loading: projectsLoading, error: projectsError } = useClientProjects()
+  const { timesheets, loading: timesheetsLoading, error: timesheetsError, createTimesheet } = useTimesheets()
   
   const {
     activeTab,
@@ -127,10 +129,24 @@ const ClientPortalPage = () => {
           </TabsContent>
 
           <TabsContent value="timesheets">
-            <TimesheetsTab 
-              timesheets={timesheets} 
-              onOpenCommentSystem={handleOpenCommentSystem}
-            />
+            {timesheetsLoading ? (
+              <div className="flex items-center justify-center py-8">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+                <span className="ml-2 text-gray-600">Loading timesheets...</span>
+              </div>
+            ) : timesheetsError ? (
+              <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+                <h3 className="text-lg font-medium text-red-800 mb-2">Error Loading Timesheets</h3>
+                <p className="text-red-600">{timesheetsError}</p>
+              </div>
+            ) : (
+              <TimesheetsTab
+                timesheets={timesheets}
+                onOpenCommentSystem={handleOpenCommentSystem}
+                onCreateTimesheet={createTimesheet}
+                projects={projects}
+              />
+            )}
           </TabsContent>
 
           <TabsContent value="milestones">
