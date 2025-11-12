@@ -3,22 +3,20 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
 import { CheckCircle } from 'lucide-react'
-
-interface Achievement {
-  id: string
-  title: string
-  description: string
-  icon: React.ReactNode
-  rarity: 'common' | 'rare' | 'epic' | 'legendary'
-  progress: number
-  maxProgress: number
-  unlocked: boolean
-  unlockedDate?: string
-  points: number
-}
+import { Achievement } from '../types'
+import { getIcon } from '../utils/iconMapper'
 
 interface AchievementGalleryProps {
   achievements: Achievement[]
+}
+
+const formatDate = (value?: string) => {
+  if (!value) return ''
+  try {
+    return new Date(value).toLocaleDateString()
+  } catch (err) {
+    return value
+  }
 }
 
 const AchievementGallery: React.FC<AchievementGalleryProps> = ({ achievements }) => {
@@ -55,7 +53,9 @@ const AchievementGallery: React.FC<AchievementGalleryProps> = ({ achievements })
                 <div className={`h-14 w-14 rounded-xl flex items-center justify-center ${
                   achievement.unlocked ? 'bg-white shadow-sm' : 'bg-gray-200'
                 }`}>
-                  {achievement.unlocked ? achievement.icon : <div className="opacity-50">{achievement.icon}</div>}
+                  <div className={achievement.unlocked ? '' : 'opacity-50'}>
+                    {getIcon(achievement.iconKey)}
+                  </div>
                 </div>
                 <div className="text-right">
                   <Badge className={`${getRarityColor(achievement.rarity)} border`}>
@@ -63,7 +63,7 @@ const AchievementGallery: React.FC<AchievementGalleryProps> = ({ achievements })
                   </Badge>
                   {achievement.unlocked && (
                     <div className="text-sm font-bold text-green-600 mt-1">
-                      +{achievement.points} XP
+                      +{achievement.pointsReward} XP
                     </div>
                   )}
                 </div>
@@ -80,16 +80,16 @@ const AchievementGallery: React.FC<AchievementGalleryProps> = ({ achievements })
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
                     <span>Progress</span>
-                    <span>{achievement.progress}/{achievement.maxProgress}</span>
+                    <span>{achievement.currentProgress}/{achievement.targetValue}</span>
                   </div>
-                  <Progress value={(achievement.progress / achievement.maxProgress) * 100} className="h-2" />
+                  <Progress value={(achievement.currentProgress / achievement.targetValue) * 100} className="h-2" />
                 </div>
               )}
 
-              {achievement.unlocked && achievement.unlockedDate && (
+              {achievement.unlocked && achievement.unlockedAt && (
                 <div className="flex items-center gap-2 text-sm text-gray-600">
                   <CheckCircle className="h-4 w-4 text-green-500" />
-                  Unlocked on {achievement.unlockedDate}
+                  Unlocked on {formatDate(achievement.unlockedAt)}
                 </div>
               )}
             </CardContent>

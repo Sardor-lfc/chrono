@@ -60,6 +60,16 @@ export {
 } from './calendar/calendarApi';
 
 // -------------------------
+// GAMIFICATION APIs
+// -------------------------
+export {
+  fetchUserStats,
+  fetchAchievements,
+  fetchChallenges,
+  fetchLeaderboard,
+} from './gamification/gamificationApi';
+
+// -------------------------
 // AUTHENTICATION APIs
 // -------------------------
 export {

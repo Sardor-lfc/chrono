@@ -2,20 +2,20 @@ import React from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Sparkles } from 'lucide-react'
-
-interface Achievement {
-  id: string
-  title: string
-  description: string
-  icon: React.ReactNode
-  rarity: 'common' | 'rare' | 'epic' | 'legendary'
-  points: number
-  unlocked: boolean
-  unlockedDate?: string
-}
+import { Achievement } from '../types'
+import { getIcon } from '../utils/iconMapper'
 
 interface RecentAchievementsProps {
   achievements: Achievement[]
+}
+
+const formatDate = (value?: string) => {
+  if (!value) return ''
+  try {
+    return new Date(value).toLocaleDateString()
+  } catch (err) {
+    return value
+  }
 }
 
 const RecentAchievements: React.FC<RecentAchievementsProps> = ({ achievements }) => {
@@ -29,7 +29,9 @@ const RecentAchievements: React.FC<RecentAchievementsProps> = ({ achievements })
     }
   }
 
-  const recentAchievements = achievements.filter(a => a.unlocked).slice(0, 3)
+  const recentAchievements = achievements
+    .filter(a => a.unlocked)
+    .slice(0, 3)
 
   return (
     <Card className="shadow-lg border-0">
@@ -44,7 +46,7 @@ const RecentAchievements: React.FC<RecentAchievementsProps> = ({ achievements })
           {recentAchievements.map((achievement) => (
             <div key={achievement.id} className="flex items-center gap-4 p-4 bg-gray-50 rounded-lg">
               <div className={`h-12 w-12 rounded-lg flex items-center justify-center ${getRarityColor(achievement.rarity)}`}>
-                {achievement.icon}
+                {getIcon(achievement.iconKey)}
               </div>
               <div className="flex-1">
                 <h4 className="font-semibold text-gray-900">{achievement.title}</h4>
@@ -52,9 +54,9 @@ const RecentAchievements: React.FC<RecentAchievementsProps> = ({ achievements })
               </div>
               <div className="text-right">
                 <Badge className="bg-green-100 text-green-700 border-green-200">
-                  +{achievement.points} XP
+                  +{achievement.pointsReward} XP
                 </Badge>
-                <p className="text-xs text-gray-500 mt-1">{achievement.unlockedDate}</p>
+                <p className="text-xs text-gray-500 mt-1">{formatDate(achievement.unlockedAt)}</p>
               </div>
             </div>
           ))}
