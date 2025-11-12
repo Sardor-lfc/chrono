@@ -1,13 +1,21 @@
 package com.example.backend;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
+import com.example.backend.gamification.service.GamificationService;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/timesheets")
@@ -19,6 +27,9 @@ public class TimesheetController {
 
     @Autowired
     private TimesheetEntryRepository timesheetEntryRepository;
+
+    @Autowired
+    private GamificationService gamificationService;
 
     // Get all timesheets
     @GetMapping
@@ -83,6 +94,7 @@ public class TimesheetController {
         }
 
         Timesheet savedTimesheet = timesheetRepository.save(timesheet);
+        gamificationService.handleTimesheetUpdated(savedTimesheet.getSubmittedBy());
         return ResponseEntity.status(HttpStatus.CREATED).body(TimesheetDTO.fromEntity(savedTimesheet));
     }
 
@@ -112,6 +124,7 @@ public class TimesheetController {
                 }
 
                 Timesheet updatedTimesheet = timesheetRepository.save(timesheet);
+                gamificationService.handleTimesheetUpdated(updatedTimesheet.getSubmittedBy());
                 return ResponseEntity.ok(TimesheetDTO.fromEntity(updatedTimesheet));
             })
             .orElse(ResponseEntity.notFound().build());
@@ -126,6 +139,7 @@ public class TimesheetController {
             .map(timesheet -> {
                 timesheet.setStatus(request.getStatus());
                 Timesheet updatedTimesheet = timesheetRepository.save(timesheet);
+                gamificationService.handleTimesheetUpdated(updatedTimesheet.getSubmittedBy());
                 return ResponseEntity.ok(TimesheetDTO.fromEntity(updatedTimesheet));
             })
             .orElse(ResponseEntity.notFound().build());

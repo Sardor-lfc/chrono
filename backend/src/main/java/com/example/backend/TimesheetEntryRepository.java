@@ -13,4 +13,7 @@ public interface TimesheetEntryRepository extends JpaRepository<TimesheetEntry, 
 
     // Find all entries for a specific date
     List<TimesheetEntry> findByDate(LocalDate date);
+
+    // Find all entries linked to timesheets submitted by a user
+    List<TimesheetEntry> findByTimesheetSubmittedBy(String submittedBy);
 }
