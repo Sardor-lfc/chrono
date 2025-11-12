@@ -47,6 +47,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/activities/**").permitAll() // Allow activities endpoint
                 .requestMatchers("/api/sessions/**").permitAll() // Allow sessions endpoint
                 .requestMatchers("/api/team-members/**").permitAll()
+                .requestMatchers("/api/gamification/**").permitAll()
                 .requestMatchers("/api/payment-methods/**").permitAll() // Allow payment methods endpoint
                 .requestMatchers("/api/timesheets/**").permitAll() // Allow timesheets endpoint
                 .anyRequest().authenticated()
