@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { X, FileDown, Loader2 } from "lucide-react";
+import { toast } from 'sonner';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
@@ -239,6 +240,7 @@ const PDFReportsModal: React.FC<PDFReportsModalProps> = ({
 
       // Save the PDF
       doc.save(fileName);
+      toast.success('PDF report generated successfully.');
 
       // Close modal after successful generation
       setTimeout(() => {
@@ -249,7 +251,7 @@ const PDFReportsModal: React.FC<PDFReportsModalProps> = ({
     } catch (error) {
       console.error('Error generating PDF:', error);
       setIsGenerating(false);
-      alert('Failed to generate PDF report. Please try again.');
+      toast.error('Failed to generate PDF report. Please try again.');
     }
   };
 

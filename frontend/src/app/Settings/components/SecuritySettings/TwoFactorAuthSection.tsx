@@ -3,10 +3,11 @@ import { getSession } from 'next-auth/react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
-import { 
-  Shield, 
+import {
+  Shield,
   Smartphone
 } from 'lucide-react'
+import { toast } from 'sonner'
 import { SecuritySettings as SecuritySettingsType } from '../../types'
 import QRCode from 'react-qr-code'
 
@@ -67,31 +68,39 @@ const TwoFactorAuthSection: React.FC<TwoFactorAuthSectionProps> = ({ onUpdate })
           setEnabled(false);
           setQrData(null);
           setCode("");
-          alert("2FA has been disabled!");
+          toast.success("Two-factor authentication disabled successfully.");
         } else {
-          alert("Failed to disable 2FA. Please try again.");
+          const errorMessage = await res.text();
+          toast.error(errorMessage || "Failed to disable two-factor authentication. Please try again.");
         }
       } catch (error) {
         console.error('Error disabling 2FA:', error);
-        alert('Error disabling 2FA. Please try again.');
+        toast.error('Something went wrong while disabling two-factor authentication. Please try again.');
       }
     } else {
       // Turn on 2FA
       try {
         const session = await getSession();
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/2fa/setup`, { 
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/2fa/setup`, {
           method: "POST",
           headers: {
             'Authorization': `Bearer ${session?.accessToken}`,
             'Content-Type': 'application/json'
           }
         });
+
+        if (!res.ok) {
+          const errorMessage = await res.text();
+          throw new Error(errorMessage || 'Failed to start two-factor authentication setup.');
+        }
+
         const data = await res.json();
         setQrData(data); // contains otpauthUrl & secret
         setEnabled(true);
+        toast.success("Two-factor authentication setup started. Scan the QR code and verify to finish.");
       } catch (error) {
         console.error('Error setting up 2FA:', error);
-        alert('Error setting up 2FA. Please try again.');
+        toast.error('Unable to start two-factor authentication setup. Please try again.');
       }
     }
   };
@@ -115,16 +124,16 @@ const TwoFactorAuthSection: React.FC<TwoFactorAuthSectionProps> = ({ onUpdate })
       console.log('Response body:', responseText);
 
       if (res.ok) {
-        alert("2FA has been enabled!");
+        toast.success("Two-factor authentication enabled successfully.");
         // Hide QR section or update UI
         setQrData(null);
         setCode("");
       } else {
-        alert(`Invalid code. Please try again. Server response: ${responseText}`);
+        toast.error(responseText || "Invalid code. Please try again.");
       }
     } catch (error) {
       console.error('Error verifying 2FA code:', error);
-      alert('Error verifying code. Please try again.');
+      toast.error('Something went wrong while verifying your code. Please try again.');
     }
   };
 

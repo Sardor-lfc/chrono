@@ -25,6 +25,7 @@ import {
   Activity,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { Toaster } from 'sonner'
 import {
   Tooltip,
   TooltipContent,
@@ -149,6 +150,7 @@ function RootLayoutClient({ children }: { children: React.ReactNode }) {
               {/* Global Messages Modal */}
               <GlobalMessagesModal />
             </div>
+            <Toaster richColors position="top-right" />
           </MessagesProvider>
         </DataProvider>
       </SessionProvider>
