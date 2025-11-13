@@ -20,117 +20,202 @@ interface TwoFactorAuthSectionProps {
   onUpdate: (settings: Partial<SecuritySettingsType>) => void
 }
 
+const SESSION_EXPIRED_ERROR = 'SESSION_EXPIRED';
+
+const getAccessToken = async () => {
+  const session = await getSession();
+  const token = session?.accessToken as string | undefined;
+
+  if (!token) {
+    throw new Error(SESSION_EXPIRED_ERROR);
+  }
+
+  return token;
+};
+
+const getErrorMessageFromResponse = async (
+  response: Response,
+  fallback: string
+) => {
+  const text = await response.text();
+
+  if (!text) {
+    return fallback || `Request failed with status ${response.status}`;
+  }
+
+  try {
+    const data = JSON.parse(text);
+
+    if (typeof data === 'string') {
+      return data;
+    }
+
+    if (data && typeof data === 'object') {
+      if ('message' in data && typeof (data as { message?: unknown }).message === 'string') {
+        return (data as { message: string }).message;
+      }
+
+      if ('error' in data && typeof (data as { error?: unknown }).error === 'string') {
+        return (data as { error: string }).error;
+      }
+    }
+  } catch {
+    return text;
+  }
+
+  return text;
+};
+
+const getErrorMessageFromUnknown = (error: unknown, fallback: string) => {
+  if (error instanceof Error && error.message === SESSION_EXPIRED_ERROR) {
+    return 'Your session has expired. Please sign in again.';
+  }
+
+  return fallback;
+};
+
 const TwoFactorAuthSection: React.FC<TwoFactorAuthSectionProps> = ({ onUpdate }) => {
   const [enabled, setEnabled] = useState(false);
   const [qrData, setQrData] = useState<QRData | null>(null);
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(true);
+  const [toggling, setToggling] = useState(false);
+  const [verifying, setVerifying] = useState(false);
 
   useEffect(() => {
-    checkTwoFactorStatus();
+    void checkTwoFactorStatus();
   }, []);
 
   const checkTwoFactorStatus = async () => {
+    setLoading(true);
+
     try {
-      const session = await getSession();
+      const token = await getAccessToken();
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/2fa/status`, {
         method: "GET",
         headers: {
-          'Authorization': `Bearer ${session?.accessToken}`,
+          'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
         }
       });
 
-      if (res.ok) {
-        const data = await res.json();
-        setEnabled(data.twoFactorEnabled || false);
+      if (!res.ok) {
+        const message = await getErrorMessageFromResponse(res, "Unable to load your two-factor authentication status. Please try again.");
+        toast.error(message);
+        return;
       }
+
+      const data = await res.json();
+      const isEnabled = Boolean(data.twoFactorEnabled);
+
+      setEnabled(isEnabled);
+
+      if (!isEnabled) {
+        setQrData(null);
+        setCode("");
+      }
+
+      onUpdate({ twoFactorEnabled: isEnabled });
     } catch (error) {
-      console.error('Error checking 2FA status:', error);
+      toast.error(getErrorMessageFromUnknown(error, "Unable to load your two-factor authentication status. Please try again."));
     } finally {
       setLoading(false);
     }
   };
 
   const toggle2FA = async () => {
-    if (enabled) {
-      try {
-        const session = await getSession();
+    setToggling(true);
+
+    try {
+      const token = await getAccessToken();
+
+      if (enabled) {
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/2fa/disable`, {
           method: "POST",
           headers: {
-            'Authorization': `Bearer ${session?.accessToken}`,
-            'Content-Type': 'application/json'
-          }
-        });
-
-        if (res.ok) {
-          setEnabled(false);
-          setQrData(null);
-          setCode("");
-          toast.success("Two-factor authentication disabled successfully.");
-        } else {
-          const errorMessage = await res.text();
-          toast.error(errorMessage || "Failed to disable two-factor authentication. Please try again.");
-        }
-      } catch (error) {
-        console.error('Error disabling 2FA:', error);
-        toast.error('Something went wrong while disabling two-factor authentication. Please try again.');
-      }
-    } else {
-      // Turn on 2FA
-      try {
-        const session = await getSession();
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/2fa/setup`, {
-          method: "POST",
-          headers: {
-            'Authorization': `Bearer ${session?.accessToken}`,
+            'Authorization': `Bearer ${token}`,
             'Content-Type': 'application/json'
           }
         });
 
         if (!res.ok) {
-          const errorMessage = await res.text();
-          throw new Error(errorMessage || 'Failed to start two-factor authentication setup.');
+          const message = await getErrorMessageFromResponse(res, "Failed to disable two-factor authentication. Please try again.");
+          toast.error(message);
+          return;
         }
 
-        const data = await res.json();
-        setQrData(data); // contains otpauthUrl & secret
-        setEnabled(true);
-        toast.success("Two-factor authentication setup started. Scan the QR code and verify to finish.");
-      } catch (error) {
-        console.error('Error setting up 2FA:', error);
-        toast.error('Unable to start two-factor authentication setup. Please try again.');
+        setEnabled(false);
+        setQrData(null);
+        setCode("");
+        onUpdate({ twoFactorEnabled: false });
+        toast.success("Two-factor authentication disabled successfully.");
+        return;
       }
+
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/2fa/setup`, {
+        method: "POST",
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!res.ok) {
+        const message = await getErrorMessageFromResponse(res, "Failed to start two-factor authentication setup.");
+        toast.error(message);
+        return;
+      }
+
+      const data = (await res.json()) as QRData;
+      setQrData(data); // contains otpauthUrl & secret
+      setEnabled(true);
+      toast.success("Two-factor authentication setup started. Scan the QR code and verify to finish.");
+    } catch (error) {
+      const fallback = enabled
+        ? "Something went wrong while disabling two-factor authentication. Please try again."
+        : "Unable to start two-factor authentication setup. Please try again.";
+      toast.error(getErrorMessageFromUnknown(error, fallback));
+    } finally {
+      setToggling(false);
     }
   };
 
   const verifyCode = async () => {
+    if (code.length !== 6) {
+      toast.error("Enter the 6-digit code generated by your authenticator app.");
+      return;
+    }
+
+    setVerifying(true);
+
     try {
-      const session = await getSession();
-      
+      const token = await getAccessToken();
+
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/2fa/verify`, {
         method: "POST",
         headers: { 
           "Content-Type": "application/json",
-          'Authorization': `Bearer ${session?.accessToken}`
+          'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify({ code }),
       });
-
-      const responseText = await res.text();
 
       if (res.ok) {
         toast.success("Two-factor authentication enabled successfully.");
         // Hide QR section or update UI
         setQrData(null);
         setCode("");
-      } else {
-        toast.error(responseText || "Invalid code. Please try again.");
+        setEnabled(true);
+        onUpdate({ twoFactorEnabled: true });
+        return;
       }
+
+      const message = await getErrorMessageFromResponse(res, "Invalid code. Please try again.");
+      toast.error(message);
     } catch (error) {
-      console.error('Error verifying 2FA code:', error);
-      toast.error('Something went wrong while verifying your code. Please try again.');
+      toast.error(getErrorMessageFromUnknown(error, "Something went wrong while verifying your code. Please try again."));
+    } finally {
+      setVerifying(false);
     }
   };
 
@@ -158,7 +243,7 @@ const TwoFactorAuthSection: React.FC<TwoFactorAuthSectionProps> = ({ onUpdate })
               <Switch
                 checked={enabled}
                 onCheckedChange={toggle2FA}
-                disabled={loading}
+                disabled={loading || toggling}
               />
             </div>
 
@@ -187,8 +272,8 @@ const TwoFactorAuthSection: React.FC<TwoFactorAuthSectionProps> = ({ onUpdate })
                     placeholder="Enter 6-digit code"
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
-                  <Button onClick={verifyCode} className="w-full">
-                    Verify
+                  <Button onClick={verifyCode} className="w-full" disabled={verifying || code.length !== 6}>
+                    {verifying ? "Verifying..." : "Verify"}
                   </Button>
                 </div>
               </div>
