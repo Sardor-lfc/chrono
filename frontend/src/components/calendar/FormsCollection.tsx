@@ -163,7 +163,6 @@ export const ProjectEntryForm = ({ onClose, onSubmit, editingProject }: {
 
   const handleProjectSubmit = async (data: EntryFormData) => {
     try {
-      console.log('Project form submission:', data);
       onSubmit(data); // Let parent handle backend calls
       onClose();
     } catch (error) {
@@ -332,7 +331,6 @@ export const ClientEntryForm = ({
 
   const handleClientSubmit = async (data: ClientEntryFormData) => {
     try {
-      console.log('Client form submission:', data);
       onSubmit(data); // Let parent handle backend calls
       onClose();
     } catch (error) {
@@ -473,15 +471,6 @@ export const TaskEntryForm = ({ onClose, onSubmit, editingTask }: {
 
   const handleTaskSubmit = async (data: TaskEntryFormData) => {
     try {
-      console.log('Task form submission started:', data);
-      console.log('Form data validation:', {
-        startTime: data.startTime,
-        endTime: data.endTime,
-        taskName: data.taskName,
-        description: data.description,
-        hasTask: !!data.taskName,
-        hasDescription: !!data.description
-      });
       onSubmit(data); // Let parent handle backend calls
       onClose();
     } catch (error) {
@@ -491,7 +480,6 @@ export const TaskEntryForm = ({ onClose, onSubmit, editingTask }: {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Task form submit event triggered, current form data:', formData);
     
     // Validate required fields
     if (!formData.startTime || !formData.endTime) {
@@ -708,7 +696,6 @@ export const SessionForm = ({ onClose, onSubmit, editingSession }: {
 
   const handleSessionSubmit = async (data: SessionFormData) => {
     try {
-      console.log('Session form submission:', data);
       onSubmit(data); // Let parent handle backend calls
       onClose();
     } catch (error) {

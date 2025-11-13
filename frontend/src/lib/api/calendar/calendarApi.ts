@@ -130,7 +130,6 @@ export async function createClientEntry(clientData: Omit<ClientEntryDTO, 'id' | 
     }
     
     const savedClient = await response.json();
-    console.log('Client entry saved with timestamp:', savedClient.createdAt);
     return savedClient;
   } catch (error) {
     console.error('Error creating client entry:', error);
@@ -174,7 +173,6 @@ export async function createTaskEntry(taskData: Omit<TaskEntryDTO, 'id' | 'creat
     }
     
     const savedTask = await response.json();
-    console.log('Task entry saved with timestamp:', savedTask.createdAt);
     return savedTask;
   } catch (error) {
     console.error('Error creating task entry:', error);
@@ -197,7 +195,6 @@ export async function createSession(sessionData: Omit<SessionDTO, 'id' | 'create
     }
     
     const savedSession = await response.json();
-    console.log('Session saved with timestamp:', savedSession.createdAt);
     return savedSession;
   } catch (error) {
     console.error('Error creating session:', error);

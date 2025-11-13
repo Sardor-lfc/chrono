@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useCallback, useMemo, useState } from "react";
+import { useEffect, useCallback, useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import "@/app/globals.css";
 import { addDays, subDays } from "date-fns";
 
@@ -69,6 +69,7 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
     state.setEditingTask,
     state.setEditingSession
   ]);
+  const noopBooleanSetter: Dispatch<SetStateAction<boolean>> = () => undefined;
   const navigation = useMemo(() => useCalendarNavigation(
     state.setDate,
     state.setShowActivityForm,
@@ -76,17 +77,18 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
     state.setShowProjectForm,
     state.setShowTaskForm,
     state.setShowSessionForm,
-    () => console.log('Planned session form'), // Placeholder
-    () => console.log('Plan schedule form'),   // Placeholder
-    () => console.log('Refresh schedule'),     // Placeholder
-    () => console.log('Clear schedule')        // Placeholder
+    noopBooleanSetter,
+    noopBooleanSetter,
+    handlers.loadInitialData,
+    () => undefined
   ), [
     state.setDate,
     state.setShowActivityForm,
     state.setShowClientForm,
     state.setShowProjectForm,
     state.setShowTaskForm,
-    state.setShowSessionForm
+    state.setShowSessionForm,
+    handlers.loadInitialData
   ]);
 
   /**
@@ -171,8 +173,6 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
    * @param data - The calendar event data to edit
    */
   const handleEditEvent = (data: any) => {
-    console.log('Edit event triggered:', data);
-    
     // Extract the original data from the event
     const originalData = data.resource?.data;
     const eventType = data.resource?.type;
@@ -181,8 +181,6 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
       console.error('No data found for editing');
       return;
     }
-
-    console.log('Editing event type:', eventType, 'with data:', originalData);
 
     // Set the editing state based on event type
     switch (eventType) {
@@ -217,8 +215,6 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
    * @param id - The ID of the event to delete
    */
   const handleDeleteEvent = async (id: number) => {
-    console.log('Delete event triggered for ID:', id);
-    
     // Find the event by ID
     const event = events.find(e => e.id === id);
     if (!event) {
@@ -228,8 +224,6 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
 
     const eventType = event.resource?.type;
     const originalData = event.resource?.data;
-
-    console.log('Deleting event type:', eventType, 'with data:', originalData);
 
     if (!originalData || !originalData.id) {
       console.error('No valid data found for deletion');
@@ -241,8 +235,6 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
     if (!confirmed) return;
 
     try {
-      console.log('Proceeding with deletion of', eventType, 'with ID:', originalData.id);
-      
       // Call the appropriate delete handler based on event type
       switch (eventType) {
         case 'activity':
@@ -265,8 +257,6 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
           return;
       }
 
-      console.log('Deletion successful, refreshing data...');
-      
       // Refresh data after successful deletion
       await handlers.loadInitialData();
       
@@ -309,19 +299,31 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
         state.setShowSessionForm(true);
         break;
       case 'addPlannedSession':
-        console.log('Add planned session');
+        state.setSuccessModal({
+          isOpen: true,
+          title: 'Coming Soon',
+          data: { message: 'Planned session scheduling is not available yet.' }
+        });
         break;
       case 'addPlanSchedule':
-        console.log('Add plan schedule');
+        state.setSuccessModal({
+          isOpen: true,
+          title: 'Coming Soon',
+          data: { message: 'Plan schedule workflow is not available yet.' }
+        });
         break;
       case 'refreshSchedule':
         handlers.loadInitialData();
         break;
       case 'clearSchedule':
-        console.log('Clear schedule');
+        state.setSuccessModal({
+          isOpen: true,
+          title: 'Not Implemented',
+          data: { message: 'Clearing the schedule will be implemented in a future update.' }
+        });
         break;
       default:
-        console.log('Unknown action:', action);
+        console.error('Unknown menu action:', action);
     }
   };
 
@@ -459,8 +461,8 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
           state.setEditingSession(null);
           state.setSuccessModal(prev => ({ ...prev, isOpen: false }));
         }}
-        onClosePlannedSessionForm={() => console.log('Close planned session form')} // Placeholder
-        onClosePlanScheduleForm={() => console.log('Close plan schedule form')}     // Placeholder
+        onClosePlannedSessionForm={() => undefined}
+        onClosePlanScheduleForm={() => undefined}
         
         // Submit handlers with data refresh
         onActivitySubmit={async (data) => {
@@ -488,8 +490,8 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
           // Refresh all data after successful submission
           await handlers.loadInitialData();
         }}
-        onPlannedSessionSubmit={() => console.log('Planned session submit')} // Placeholder
-        onPlanScheduleSubmit={() => console.log('Plan schedule submit')}     // Placeholder
+        onPlannedSessionSubmit={handlers.handlePlannedSessionSubmit}
+        onPlanScheduleSubmit={handlers.handlePlanScheduleSubmit}
       />
     </div>
   );

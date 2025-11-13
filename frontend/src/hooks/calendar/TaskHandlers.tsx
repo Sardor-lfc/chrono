@@ -41,8 +41,6 @@ export function useTaskHandlers(
   
   const handleTaskSubmit = async (data: TaskEntryFormData) => {
     try {
-      console.log('Calendar handleTaskSubmit called with data:', data);
-      
       const calculateHours = (startTime: string, endTime: string) => {
         const start = new Date(`2000-01-01T${startTime}`);
         const end = new Date(`2000-01-01T${endTime}`);

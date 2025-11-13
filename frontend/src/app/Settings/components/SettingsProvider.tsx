@@ -6,6 +6,7 @@ import { profileApi } from '@/lib/api/profile/profileApi'
 import { deleteAccount } from '@/lib/api/auth/authApi'
 import { useData } from '@/contexts/DataProvider'
 import { settingsApi } from '@/lib/api/settings/settingsApi'
+import { toast } from 'sonner'
 
 import { mockNotificationSettings } from '../data/mockNotificationSettings'
 import { initialBillingInfo, subscriptionPlans } from '../data/billingData'
@@ -188,10 +189,8 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
     try {
       setLoading(true)
       setError(null)
-      console.log('Fetching user profile...')
 
       const profile = await profileApi.getProfile()
-      console.log('Profile fetched successfully:', profile)
 
       setUserProfile({
         id: profile.id,
@@ -219,7 +218,7 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
       setError(err instanceof Error ? err.message : 'Failed to fetch profile')
 
       // Always use fallback mock data for development
-      console.log('Using fallback mock data...')
+      toast.info('Using fallback profile data while development services are offline.')
 
       setError(null) // Clear error since we have fallback data
     } finally {
@@ -230,8 +229,6 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
   // Fetch all settings from backend
   const fetchAllSettings = async () => {
     try {
-      console.log('Fetching user settings...')
-
       // Fetch all settings in parallel
       const [notifications, backup, privacy, team] = await Promise.all([
         settingsApi.getNotificationSettings().catch(err => {
@@ -261,8 +258,6 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
         ...prev,
         ...team,
       }))
-
-      console.log('Settings fetched successfully')
     } catch (err) {
       console.error('Error fetching settings:', err)
     }
@@ -350,26 +345,30 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
   }, [teamSettings, status, userProfile])
 
   // Event handlers
+  const notifyFeaturePending = (message: string) => {
+    toast.info(message)
+  }
+
   const handleSave = () => {
-    console.log('Saving settings...')
+    notifyFeaturePending('Manual save is not available yet. Auto-save handles changes automatically.')
   }
 
   const handleExport = () => {
-    console.log('Exporting settings...')
+    notifyFeaturePending('Settings export will be available in a future release.')
   }
 
   const handleImport = () => {
-    console.log('Importing settings...')
+    notifyFeaturePending('Settings import is not available yet.')
   }
 
 
 
   const handlePlanChange = (planId: string) => {
-    console.log('Changing plan to:', planId)
+    notifyFeaturePending(`Changing plans to "${planId}" is not available yet.`)
   }
 
   const handleExportData = () => {
-    console.log('Exporting user data...')
+    notifyFeaturePending('User data export will be available in a future update.')
   }
 
   const handleDeleteAccount = async () => {

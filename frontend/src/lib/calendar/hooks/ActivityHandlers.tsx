@@ -28,8 +28,6 @@ export function useActivityHandlers(
   
   const handleActivitySubmit = async (data: ActivityFormData) => {
     try {
-      console.log('Activity submission started:', data);
-      
       if (data.id) {
         // Update existing activity
         const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/activities/${data.id}`, {

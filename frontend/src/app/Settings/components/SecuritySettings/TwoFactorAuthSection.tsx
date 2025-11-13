@@ -108,7 +108,6 @@ const TwoFactorAuthSection: React.FC<TwoFactorAuthSectionProps> = ({ onUpdate })
   const verifyCode = async () => {
     try {
       const session = await getSession();
-      console.log('Verifying code:', code);
       
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/2fa/verify`, {
         method: "POST",
@@ -120,8 +119,6 @@ const TwoFactorAuthSection: React.FC<TwoFactorAuthSectionProps> = ({ onUpdate })
       });
 
       const responseText = await res.text();
-      console.log('Response status:', res.status);
-      console.log('Response body:', responseText);
 
       if (res.ok) {
         toast.success("Two-factor authentication enabled successfully.");

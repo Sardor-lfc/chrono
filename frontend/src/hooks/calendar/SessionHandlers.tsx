@@ -28,8 +28,6 @@ export function useSessionHandlers(
   
   const handleSessionSubmit = async (data: SessionFormData) => {
     try {
-      console.log('Session submission started:', data);
-      
       if (data.id) {
         // Update existing session
         const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/sessions/${data.id}`, {

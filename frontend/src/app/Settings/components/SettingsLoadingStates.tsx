@@ -13,11 +13,6 @@ interface SettingsLoadingStatesProps {
 const SettingsLoadingStates: React.FC<SettingsLoadingStatesProps> = ({ status }) => {
   const { loading, error, userProfile, fetchUserProfile } = useSettings()
 
-  console.log('SettingsLoadingStates - status:', status)
-  console.log('SettingsLoadingStates - loading:', loading)
-  console.log('SettingsLoadingStates - error:', error)
-  console.log('SettingsLoadingStates - userProfile:', userProfile)
-
   // Loading state
   if (status === 'loading' || (status === 'authenticated' && loading)) {
     return (
@@ -87,7 +82,6 @@ const SettingsLoadingStates: React.FC<SettingsLoadingStatesProps> = ({ status })
 
   // If we reach here, we should render the main content
   // This will allow SettingsContent to render even if there are minor errors
-  console.log('SettingsLoadingStates - rendering null, allowing main content to render')
   return null
 }
 

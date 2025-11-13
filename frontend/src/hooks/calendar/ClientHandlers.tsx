@@ -16,7 +16,6 @@ export function useClientHandlers(
   // Fetch clients from backend
   const fetchClients = async () => {
     try {
-      console.log('Fetching clients from backend...');
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/clients?paginated=false`, {
         method: 'GET',
         headers: {
@@ -29,7 +28,6 @@ export function useClientHandlers(
       }
 
       const clients = await response.json();
-      console.log('Fetched clients:', clients);
 
       // Ensure clients is an array
       if (!Array.isArray(clients)) {
@@ -69,8 +67,6 @@ export function useClientHandlers(
   // Create new client
   const createClient = async (clientData: Omit<ClientEntryFormData, 'id'>) => {
     try {
-      console.log('Creating client:', clientData);
-      
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/client-entries`, {
         method: 'POST',
         headers: {
@@ -84,7 +80,6 @@ export function useClientHandlers(
       }
 
       const newClient = await response.json();
-      console.log('Created client:', newClient);
       
       // Add to local state
       setClientEntries(prev => [...prev, {
@@ -109,8 +104,6 @@ export function useClientHandlers(
   // Update existing client
   const updateClient = async (clientData: ClientEntryFormData) => {
     try {
-      console.log('Updating client:', clientData);
-      
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/client-entries/${clientData.id}`, {
         method: 'PUT',
         headers: {
@@ -124,7 +117,6 @@ export function useClientHandlers(
       }
 
       const updatedClient = await response.json();
-      console.log('Updated client:', updatedClient);
       
       // Update local state
       setClientEntries(prev => prev.map(client => 
@@ -148,8 +140,6 @@ export function useClientHandlers(
   // Delete client
   const deleteClient = async (clientId: number) => {
     try {
-      console.log('Deleting client:', clientId);
-      
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/client-entries/${clientId}`, {
         method: 'DELETE',
       });
@@ -158,8 +148,6 @@ export function useClientHandlers(
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 
-      console.log('Deleted client:', clientId);
-      
       // Remove from local state
       setClientEntries(prev => prev.filter(client => client.id !== clientId));
       

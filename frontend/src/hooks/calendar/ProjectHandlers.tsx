@@ -34,8 +34,6 @@ export function useProjectHandlers(
   
   const handleProjectSubmit = async (data: EntryFormData) => {
     try {
-      console.log('Project submission started:', data);
-      
       if (data.id) {
         // Update existing project
         const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/projects/${data.id}`, {

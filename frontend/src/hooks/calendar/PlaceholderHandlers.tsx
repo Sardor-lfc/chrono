@@ -2,20 +2,20 @@
 
 export function usePlaceholderHandlers() {
   
-  const handlePlannedSessionSubmit = (data: any) => {
-    console.log('Planned session submitted:', data);
+  const handlePlannedSessionSubmit = (_data: any) => {
+    // TODO: Integrate planned session submission flow.
   };
 
-  const handlePlanScheduleSubmit = (data: any) => {
-    console.log('Plan schedule submitted:', data);
+  const handlePlanScheduleSubmit = (_data: any) => {
+    // TODO: Connect plan schedule submission to backend.
   };
 
   const handleRefreshSchedule = () => {
-    console.log('Refreshing schedule...');
+    // TODO: Implement schedule refresh once API is available.
   };
 
   const handleClearSchedule = () => {
-    console.log('Clearing schedule...');
+    // TODO: Implement schedule clearing when data model is defined.
   };
 
   return {
