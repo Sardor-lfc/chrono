@@ -50,6 +50,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/gamification/**").permitAll()
                 .requestMatchers("/api/payment-methods/**").permitAll() // Allow payment methods endpoint
                 .requestMatchers("/api/timesheets/**").permitAll() // Allow timesheets endpoint
+                .requestMatchers("/api/notifications/**").permitAll() // Allow notifications endpoint
                 .anyRequest().authenticated()
             )
             .sessionManagement(session -> session

@@ -1,5 +1,6 @@
 package com.example.backend;
 
+import com.example.backend.notification.NotificationService;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -26,11 +27,14 @@ public class TimesheetCommentController {
     private static final Logger logger = LoggerFactory.getLogger(TimesheetCommentController.class);
     private final TimesheetCommentRepository commentRepository;
     private final TimesheetRepository timesheetRepository;
+    private final NotificationService notificationService;
 
     public TimesheetCommentController(TimesheetCommentRepository commentRepository,
-                                       TimesheetRepository timesheetRepository) {
+                                       TimesheetRepository timesheetRepository,
+                                       NotificationService notificationService) {
         this.commentRepository = commentRepository;
         this.timesheetRepository = timesheetRepository;
+        this.notificationService = notificationService;
     }
 
     @GetMapping
@@ -103,6 +107,14 @@ public class TimesheetCommentController {
 
         TimesheetComment saved = commentRepository.save(comment);
         TimesheetCommentDTO dto = convertToDto(saved);
+
+        // Create notifications for this comment
+        try {
+            notificationService.createTimesheetCommentNotifications(saved, request.getAuthorName());
+        } catch (Exception e) {
+            logger.error("Failed to create notifications for comment {}", saved.getId(), e);
+            // Don't fail the comment creation if notifications fail
+        }
 
         return ResponseEntity.ok(dto);
     }
