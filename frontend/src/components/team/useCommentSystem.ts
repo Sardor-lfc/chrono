@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useSession } from 'next-auth/react'
+import { useNotifications } from '@/app/Notifications/NotificationContext'
 import { Comment, CommentSystemProps, ProjectCommentApi } from './comment-types'
 import {
   API_BASE_URL,
@@ -29,6 +31,11 @@ const useCommentSystem = ({
   projectId,
   taskId
 }: CommentSystemProps): UseCommentSystemResult => {
+  const { data: session } = useSession()
+  const { fetchNotifications } = useNotifications()
+  const userEmail = session?.user?.email || 'anonymous@example.com'
+  const userName = session?.user?.name || 'Anonymous User'
+
   const isProjectContext = taskId === 'project'
   const isTimesheetContext = taskId === 'timesheet'
   const isApiContext = isProjectContext || isTimesheetContext
@@ -136,7 +143,7 @@ const useCommentSystem = ({
               },
               body: JSON.stringify({
                 content: content.trim(),
-                authorName: 'You',
+                authorName: userEmail,
                 authorRole: 'Team Member',
                 authorAvatar: '/api/placeholder/32/32',
                 mentions,
@@ -151,6 +158,12 @@ const useCommentSystem = ({
 
           await fetchComments()
           setReplyingTo(null)
+
+          // Refresh notifications immediately after posting comment
+          setTimeout(() => {
+            fetchNotifications()
+          }, 500)
+
           return true
         } catch (err) {
           setError(err instanceof Error ? err.message : 'Unable to submit comment')
@@ -163,7 +176,7 @@ const useCommentSystem = ({
       const newComment: Comment = {
         id: Date.now().toString(),
         author: {
-          name: 'You',
+          name: userName,
           avatar: '/api/placeholder/32/32',
           role: 'Team Member'
         },
@@ -183,7 +196,7 @@ const useCommentSystem = ({
       setReplyingTo(null)
       return true
     },
-    [fetchComments, isProjectContext, isSubmitting, projectId, replyingTo]
+    [fetchComments, fetchNotifications, isApiContext, isSubmitting, projectId, replyingTo, userEmail]
   )
 
   const clearError = () => setError(null)

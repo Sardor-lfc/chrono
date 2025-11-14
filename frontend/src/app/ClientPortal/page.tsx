@@ -1,14 +1,15 @@
 "use client"
 
-import React from 'react'
+import React, { useEffect } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { 
-  FolderKanban, 
-  Clock, 
-  Target, 
-  DollarSign, 
-  UserCheck, 
-  Archive 
+import {
+  FolderKanban,
+  Clock,
+  Target,
+  DollarSign,
+  UserCheck,
+  Archive
 } from 'lucide-react'
 
 import PortalHeader from './components/PortalHeader'
@@ -30,6 +31,7 @@ import { useClientProjects } from './hooks/useProjects'
 import { useTimesheets } from './hooks/useTimesheets'
 
 const ClientPortalPage = () => {
+  const searchParams = useSearchParams()
   const { projects, loading: projectsLoading, error: projectsError } = useClientProjects()
   const { timesheets, loading: timesheetsLoading, error: timesheetsError, createTimesheet } = useTimesheets()
   
@@ -75,6 +77,25 @@ const ClientPortalPage = () => {
   const handleTabChange = (value: string) => {
     setActiveTab(value as TabType)
   }
+
+  // Auto-open comment modal when navigating from notification
+  useEffect(() => {
+    const projectId = searchParams.get('projectId')
+    const timesheetId = searchParams.get('timesheetId')
+    const openComments = searchParams.get('openComments')
+
+    if (openComments === 'true') {
+      if (projectId && !projectsLoading) {
+        // Switch to projects tab and open comment modal for project
+        setActiveTab('projects')
+        handleOpenCommentSystem('project', projectId)
+      } else if (timesheetId && !timesheetsLoading) {
+        // Switch to timesheets tab and open comment modal for timesheet
+        setActiveTab('timesheets')
+        handleOpenCommentSystem('timesheet', timesheetId)
+      }
+    }
+  }, [searchParams, projectsLoading, timesheetsLoading, handleOpenCommentSystem, setActiveTab])
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">

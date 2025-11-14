@@ -35,6 +35,7 @@ import {
 import { SessionProvider } from "next-auth/react"
 import { MessagesProvider } from "@/contexts/MessagesContext"
 import { DataProvider } from "@/contexts/DataProvider"
+import { NotificationProvider } from "@/app/Notifications/NotificationContext"
 import GlobalMessagesModal from "@/components/GlobalMessagesModal"
 import { SWRConfig } from 'swr'
 import { swrConfig } from '@/lib/swr-config'
@@ -135,23 +136,25 @@ function RootLayoutClient({ children }: { children: React.ReactNode }) {
     <SWRConfig value={swrConfig}>
       <SessionProvider>
         <DataProvider>
-          <MessagesProvider>
-            <div className="min-h-screen bg-gray-50">
-              {!isLandingPage && <Header />}
-              <div className="flex">
-                {!isLandingPage && <Sidebar />}
-                <main className={cn(
-                  "flex-1",
-                  !isLandingPage && "p-6 sm:ml-[60px] ml-0"
-                )}>
-                  {children}
-                </main>
+          <NotificationProvider>
+            <MessagesProvider>
+              <div className="min-h-screen bg-gray-50">
+                {!isLandingPage && <Header />}
+                <div className="flex">
+                  {!isLandingPage && <Sidebar />}
+                  <main className={cn(
+                    "flex-1",
+                    !isLandingPage && "p-6 sm:ml-[60px] ml-0"
+                  )}>
+                    {children}
+                  </main>
+                </div>
+                {/* Global Messages Modal */}
+                <GlobalMessagesModal />
               </div>
-              {/* Global Messages Modal */}
-              <GlobalMessagesModal />
-            </div>
-            <Toaster richColors position="top-right" />
-          </MessagesProvider>
+              <Toaster richColors position="top-right" />
+            </MessagesProvider>
+          </NotificationProvider>
         </DataProvider>
       </SessionProvider>
     </SWRConfig>

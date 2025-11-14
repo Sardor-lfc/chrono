@@ -16,14 +16,7 @@ import {
   FolderKanban,
   Mail,
   UserSquare2,
-  MessageCircle,
-  CheckCircle,
-  AlertTriangle,
-  Info,
-  DollarSign,
-  UserCheck,
-  FileText,
-  Calendar
+  MessageCircle
 } from "lucide-react"
 import {
   Sheet,
@@ -37,6 +30,8 @@ import {
 } from "@/components/ui/popover"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { useMessages } from "@/contexts/MessagesContext"
+import { useNotifications } from "@/app/Notifications/NotificationContext"
+import NotificationList from "@/app/Notifications/components/NotificationList"
 
 const mainSidebarItems = [
   { icon: Home, label: "Home", href: "/Home" },
@@ -46,76 +41,10 @@ const mainSidebarItems = [
   { icon: UserSquare2, label: "Clients", href: "/Clients" },
 ]
 
-// Mock notification data - different types of notifications
-const mockNotifications = [
-  {
-    id: 1,
-    type: 'success',
-    icon: CheckCircle,
-    title: 'Timesheet Approved',
-    message: 'Your timesheet for Week 45 has been approved by Sarah Johnson',
-    time: '5 minutes ago',
-    color: 'text-green-600'
-  },
-  {
-    id: 2,
-    type: 'warning',
-    icon: AlertTriangle,
-    title: 'Deadline Approaching',
-    message: 'Project "Website Redesign" is due in 2 days',
-    time: '1 hour ago',
-    color: 'text-amber-600'
-  },
-  {
-    id: 3,
-    type: 'info',
-    icon: Info,
-    title: 'New Comment',
-    message: 'Mike added a comment on your timesheet entry',
-    time: '3 hours ago',
-    color: 'text-blue-600'
-  },
-  {
-    id: 4,
-    type: 'payment',
-    icon: DollarSign,
-    title: 'Payment Processed',
-    message: 'Invoice #1247 has been paid - $2,450.00',
-    time: '5 hours ago',
-    color: 'text-emerald-600'
-  },
-  {
-    id: 5,
-    type: 'user',
-    icon: UserCheck,
-    title: 'New Team Member',
-    message: 'Emma Williams joined the Marketing team',
-    time: '1 day ago',
-    color: 'text-purple-600'
-  },
-  {
-    id: 6,
-    type: 'document',
-    icon: FileText,
-    title: 'Report Ready',
-    message: 'Monthly productivity report is ready for download',
-    time: '1 day ago',
-    color: 'text-indigo-600'
-  },
-  {
-    id: 7,
-    type: 'event',
-    icon: Calendar,
-    title: 'Meeting Reminder',
-    message: 'Team standup meeting tomorrow at 10:00 AM',
-    time: '2 days ago',
-    color: 'text-pink-600'
-  }
-]
-
 export default function Header() {
   const { data: session, status } = useSession()
   const { openMessages, unreadCount } = useMessages()
+  const { unreadCount: notificationUnreadCount } = useNotifications()
   const [notificationOpen, setNotificationOpen] = useState(false)
 
   // If frontend starts first and backend is down, sign out stale sessions
@@ -195,51 +124,15 @@ export default function Header() {
             <Button variant="ghost" size="icon" className="relative">
               <Bell className="h-5 w-5" />
               {/* Red badge showing notification count */}
-              <span className="absolute -top-1 -right-1 h-5 w-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-semibold">
-                7
-              </span>
+              {notificationUnreadCount > 0 && (
+                <span className="absolute -top-1 -right-1 h-5 w-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-semibold">
+                  {notificationUnreadCount > 9 ? '9+' : notificationUnreadCount}
+                </span>
+              )}
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-80 p-0" align="end">
-            <div className="flex items-center justify-between border-b px-4 py-3">
-              <h3 className="font-semibold text-gray-900">Notifications</h3>
-              <span className="text-xs text-gray-500 bg-red-100 px-2 py-1 rounded-full">
-                7 new
-              </span>
-            </div>
-            <div className="max-h-96 overflow-y-auto">
-              {mockNotifications.map((notification) => {
-                const IconComponent = notification.icon
-                return (
-                  <div
-                    key={notification.id}
-                    className="border-b last:border-b-0 px-4 py-3 hover:bg-gray-50 cursor-pointer transition-colors"
-                  >
-                    <div className="flex gap-3">
-                      <div className={`flex-shrink-0 ${notification.color}`}>
-                        <IconComponent className="h-5 w-5" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-gray-900">
-                          {notification.title}
-                        </p>
-                        <p className="text-sm text-gray-600 mt-1">
-                          {notification.message}
-                        </p>
-                        <p className="text-xs text-gray-400 mt-1">
-                          {notification.time}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-            <div className="border-t px-4 py-3">
-              <button className="text-sm text-blue-600 hover:text-blue-700 font-medium w-full text-center">
-                View all notifications
-              </button>
-            </div>
+            <NotificationList />
           </PopoverContent>
         </Popover>
         
