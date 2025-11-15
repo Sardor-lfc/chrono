@@ -4,7 +4,6 @@ import React from 'react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
-import { Calendar } from 'lucide-react'
 import { TeamProject, TeamMember } from '../types'
 
 interface ProjectCardProps {
@@ -21,7 +20,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, teamMembers }) => {
           {project.priority}
         </Badge>
       </div>
-      
+
       <div className="space-y-3">
         <div>
           <div className="flex items-center justify-between text-sm mb-1">
@@ -30,7 +29,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, teamMembers }) => {
           </div>
           <Progress value={project.progress} className="h-2" />
         </div>
-        
+
         <div className="flex items-center justify-between">
           <div className="flex -space-x-2">
             {project.assignedMembers.map((memberId) => {
@@ -44,10 +43,6 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, teamMembers }) => {
                 </Avatar>
               ) : null
             })}
-          </div>
-          <div className="flex items-center gap-1 text-xs text-gray-500">
-            <Calendar className="h-3 w-3" />
-            Due {project.dueDate}
           </div>
         </div>
       </div>

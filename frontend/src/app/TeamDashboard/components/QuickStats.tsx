@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { Card, CardContent } from '@/components/ui/card'
-import { Users, Clock, Activity, Zap } from 'lucide-react'
+import { Clock, Activity, Zap } from 'lucide-react'
 import { TeamMember, TeamProject } from '../types'
 import { calculateTotalHours, getActiveMembers } from '../utils'
 
@@ -13,13 +13,6 @@ interface QuickStatsProps {
 
 const QuickStats: React.FC<QuickStatsProps> = ({ teamMembers, activeProjects }) => {
   const stats = [
-    {
-      title: 'Total Members',
-      value: teamMembers.length,
-      icon: <Users className="h-8 w-8 text-green-500" />,
-      color: 'text-green-600',
-      borderColor: 'border-l-green-500'
-    },
     {
       title: 'Total Hours Today',
       value: `${calculateTotalHours(teamMembers).toFixed(1)}h`,
@@ -44,7 +37,7 @@ const QuickStats: React.FC<QuickStatsProps> = ({ teamMembers, activeProjects }) 
   ]
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
       {stats.map((stat, index) => (
         <Card key={index} className={`border-l-4 ${stat.borderColor}`}>
           <CardContent className="p-4">

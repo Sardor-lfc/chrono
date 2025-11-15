@@ -5,7 +5,6 @@ import { DashboardView, TeamMember, TeamProject } from './types'
 import { TeamMemberDTO, ProjectEntryDTO } from '@/lib/api'
 import { useData } from '@/contexts/DataProvider'
 import DashboardHeader from './components/DashboardHeader'
-import QuickStats from './components/QuickStats'
 import TeamStatusPanel from './components/TeamStatusPanel'
 import Sidebar from './components/Sidebar'
 
@@ -64,9 +63,6 @@ const TeamDashboard = () => {
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 p-6">
       {/* Header Section */}
       <DashboardHeader selectedView={selectedView} onViewChange={handleViewChange} />
-
-      {/* Quick Stats Section */}
-      {!teamMembersLoading && <QuickStats teamMembers={teamMembers} activeProjects={projects} />}
 
       {/* Main Content Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-2.5">
