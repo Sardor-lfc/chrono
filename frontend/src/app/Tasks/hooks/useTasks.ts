@@ -6,6 +6,7 @@ export const useTasks = () => {
   const [tasks, setTasks] = useState<Task[]>([])
   const [filteredTasks, setFilteredTasks] = useState<Task[]>([])
   const [isLoading, setIsLoading] = useState(false)
+  const [projects, setProjects] = useState<string[]>([])
 
   // State for filters
   const [filters, setFilters] = useState<TaskFilters>({
@@ -23,35 +24,36 @@ export const useTasks = () => {
   })
 
   // Convert voice transcription to Task format
-  const convertVoiceToTask = useCallback((transcription: VoiceTranscription): Task => {
+  const convertVoiceToTask = useCallback((transcription: VoiceTranscription, availableProjects: string[]): Task => {
     // Extract task information from transcription text
-    // This is a simple implementation - you can enhance it with better parsing
     const text = transcription.text.toLowerCase()
-    
-    // Try to extract project name (look for common project keywords)
+
+    // Try to extract project name by checking if any project name is mentioned in the text
     let project = 'General'
-    if (text.includes('alpha')) project = 'Project Alpha'
-    else if (text.includes('beta')) project = 'Project Beta'
-    else if (text.includes('gamma')) project = 'Project Gamma'
-    else if (text.includes('delta')) project = 'Project Delta'
-    
+    for (const projectName of availableProjects) {
+      if (text.includes(projectName.toLowerCase())) {
+        project = projectName
+        break
+      }
+    }
+
     // Try to extract hours (look for numbers followed by "hour" or "hours")
     let hoursToSpend = 1
     const hourMatch = text.match(/(\d+(?:\.\d+)?)\s*(?:hour|hr)/i)
     if (hourMatch) {
       hoursToSpend = parseFloat(hourMatch[1])
     }
-    
+
     // Try to extract team
     let team = 'Development'
     if (text.includes('design')) team = 'Design'
     else if (text.includes('marketing')) team = 'Marketing'
     else if (text.includes('qa') || text.includes('test')) team = 'QA'
-    
+
     return {
       id: `voice_${transcription.filename}`,
-      taskName: transcription.text.length > 50 
-        ? transcription.text.substring(0, 50) + '...' 
+      taskName: transcription.text.length > 50
+        ? transcription.text.substring(0, 50) + '...'
         : transcription.text,
       hoursToSpend,
       budgetHours: hoursToSpend + 1, // Add buffer
@@ -62,6 +64,21 @@ export const useTasks = () => {
       source: 'voice' as const,
       timestamp: transcription.timestamp,
       originalTranscription: transcription.text
+    }
+  }, [])
+
+  // Fetch projects from backend
+  const fetchProjects = useCallback(async () => {
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/projects?paginated=false`)
+      if (response.ok) {
+        const data = await response.json()
+        // Extract project names from the fetched projects
+        const projectNames = data.map((project: any) => project.name)
+        setProjects(projectNames)
+      }
+    } catch (error) {
+      console.error('Error fetching projects:', error)
     }
   }, [])
 
@@ -83,14 +100,14 @@ export const useTasks = () => {
   }, [])
 
   // Fetch voice transcriptions from backend
-  const fetchVoiceTranscriptions = useCallback(async (): Promise<Task[]> => {
+  const fetchVoiceTranscriptions = useCallback(async (projectsList: string[]): Promise<Task[]> => {
     try {
       const response = await fetch('http://localhost:8000/transcriptions')
       if (response.ok) {
         const data = await response.json()
         if (data.transcriptions) {
-          return data.transcriptions.map((transcription: VoiceTranscription) => 
-            convertVoiceToTask(transcription)
+          return data.transcriptions.map((transcription: VoiceTranscription) =>
+            convertVoiceToTask(transcription, projectsList)
           )
         }
       }
@@ -104,11 +121,24 @@ export const useTasks = () => {
   const fetchTasks = useCallback(async () => {
     setIsLoading(true)
     try {
+      // Fetch current projects first to use for voice task conversion
+      let currentProjects: string[] = []
+      try {
+        const projectsResponse = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/projects?paginated=false`)
+        if (projectsResponse.ok) {
+          const projectsData = await projectsResponse.json()
+          currentProjects = projectsData.map((p: any) => p.name)
+          setProjects(currentProjects)
+        }
+      } catch (err) {
+        console.error('Error fetching projects for tasks:', err)
+      }
+
       const [manualTasks, voiceTasks] = await Promise.all([
         fetchManualTasks(),
-        fetchVoiceTranscriptions()
+        fetchVoiceTranscriptions(currentProjects)
       ])
-      
+
       const allTasks = [...manualTasks, ...voiceTasks]
       // Sort by timestamp/id, most recent first
       allTasks.sort((a, b) => {
@@ -119,7 +149,7 @@ export const useTasks = () => {
         if (b.timestamp) return 1
         return (b.id as number) - (a.id as number)
       })
-      
+
       setTasks(allTasks)
       setFilteredTasks(allTasks)
     } catch (error) {
@@ -331,7 +361,7 @@ export const useTasks = () => {
     }))
   }, [])
 
-  // Load tasks on mount
+  // Load tasks on mount (projects are fetched within fetchTasks)
   useEffect(() => {
     fetchTasks()
   }, [fetchTasks])
@@ -361,10 +391,10 @@ export const useTasks = () => {
     
     // Filter management
     updateFilters,
-    
-    // Computed values
+
+    // Computed values - use fetched projects + any unique projects from existing tasks
     availableProjects: Array.from(new Set([
-      'Project Alpha', 'Project Beta', 'Project Gamma', 'Project Delta', 'General',
+      ...projects,
       ...tasks.map(task => task.project)
     ]))
   }
