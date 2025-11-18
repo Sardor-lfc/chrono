@@ -39,6 +39,8 @@ import { NotificationProvider } from "@/app/Notifications/NotificationContext"
 import GlobalMessagesModal from "@/components/GlobalMessagesModal"
 import { SWRConfig } from 'swr'
 import { swrConfig } from '@/lib/swr-config'
+import { useKeyboardNavigation } from '@/hooks/useKeyboardNavigation'
+import { CommandPalette } from '@/components/CommandPalette'
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -132,6 +134,9 @@ function RootLayoutClient({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isLandingPage = pathname === '/';
 
+  // enable keyboard navigation
+  useKeyboardNavigation();
+
   return (
     <SWRConfig value={swrConfig}>
       <SessionProvider>
@@ -151,6 +156,9 @@ function RootLayoutClient({ children }: { children: React.ReactNode }) {
                 </div>
                 {/* Global Messages Modal */}
                 <GlobalMessagesModal />
+
+                {/* Command Palette */}
+                <CommandPalette />
               </div>
               <Toaster richColors position="top-right" />
             </MessagesProvider>
