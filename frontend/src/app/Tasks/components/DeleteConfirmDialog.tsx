@@ -1,6 +1,7 @@
 import React from 'react'
 import ConfirmDialog from '@/components/ui/confirm-dialog'
 import { Task } from '../types'
+import { MESSAGES } from '../constants'
 
 interface DeleteConfirmDialogProps {
   isOpen: boolean
@@ -10,12 +11,13 @@ interface DeleteConfirmDialogProps {
   isLoading: boolean
 }
 
+// confirmation dialog before deleting task
 export const DeleteConfirmDialog: React.FC<DeleteConfirmDialogProps> = ({
   isOpen,
   task,
   onClose,
   onConfirm,
-  isLoading
+  isLoading,
 }) => {
   const handleConfirm = () => {
     if (task) {
@@ -28,11 +30,11 @@ export const DeleteConfirmDialog: React.FC<DeleteConfirmDialogProps> = ({
       open={isOpen}
       onOpenChange={onClose}
       onConfirm={handleConfirm}
-      title="Delete Task"
-      description={`Are you sure you want to delete "${task?.taskName}"? This action cannot be undone.`}
+      title={MESSAGES.DELETE_TITLE}
+      description={task ? MESSAGES.DELETE_CONFIRM(task.taskName) : ''}
       confirmText="Delete Task"
       variant="danger"
       isLoading={isLoading}
     />
   )
-} 
+}

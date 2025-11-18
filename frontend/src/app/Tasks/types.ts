@@ -1,3 +1,5 @@
+// this is what a task looks like in our system
+// can come from manual entry or voice recording
 export interface Task {
   id: number | string
   taskName: string
@@ -5,13 +7,14 @@ export interface Task {
   budgetHours: number
   project: string
   team: string
-  status: 'In Progress' | 'Completed'
+  status: TaskStatus
   description: string
-  source: 'manual' | 'voice'
+  source: TaskSource
   timestamp?: string
   originalTranscription?: string
 }
 
+// data we need when creating or updating a task
 export interface TaskFormData {
   taskName: string
   hoursToSpend: number
@@ -21,12 +24,14 @@ export interface TaskFormData {
   description: string
 }
 
+// filter options for the task list
 export interface TaskFilters {
   status: string
   project: string
   source: string
 }
 
+// keeps track of which dialog is open and what task is selected
 export interface TaskDialogState {
   isCreateOpen: boolean
   isEditOpen: boolean
@@ -34,10 +39,17 @@ export interface TaskDialogState {
   selectedTask: Task | null
 }
 
+// voice transcription response from backend
 export interface VoiceTranscription {
   key: string
   filename: string
   text: string
   timestamp: string
   size: number
-} 
+}
+
+// possible status a task can have
+export type TaskStatus = 'In Progress' | 'Completed'
+
+// where task came from
+export type TaskSource = 'manual' | 'voice'
