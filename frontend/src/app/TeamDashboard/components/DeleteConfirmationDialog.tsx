@@ -5,7 +5,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from '@/components/ui/button'
 import { Trash2, AlertTriangle } from 'lucide-react'
 import { TeamMember } from '../types'
-import { deleteTeamMember } from '@/lib/api'
+import { useDeleteTeamMember } from '../hooks/useTeamMemberForm'
+import { TIMING } from '../constants'
+import FormMessage from './FormMessage'
 
 interface DeleteConfirmationDialogProps {
   member: TeamMember
@@ -14,31 +16,17 @@ interface DeleteConfirmationDialogProps {
 
 const DeleteConfirmationDialog: React.FC<DeleteConfirmationDialogProps> = ({ member, onTeamMemberDeleted }) => {
   const [open, setOpen] = useState(false)
-  const [loading, setLoading] = useState(false)
-  const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null)
+
+  const { deleteMember, loading, message, setMessage } = useDeleteTeamMember(onTeamMemberDeleted)
 
   const handleDelete = async () => {
-    setMessage(null)
-    setLoading(true)
-    
-    try {
-      await deleteTeamMember(Number(member.id))
-      setMessage({ type: 'success', text: 'Team member deleted successfully!' })
-      
-      // Callback to refresh the team members list
-      onTeamMemberDeleted()
-      
-      // Close dialog after a short delay
+    const success = await deleteMember(Number(member.id))
+
+    if (success) {
       setTimeout(() => {
         setOpen(false)
         setMessage(null)
-      }, 1500)
-      
-    } catch (error) {
-      console.error('Error deleting team member:', error)
-      setMessage({ type: 'error', text: 'Failed to delete team member. Please try again.' })
-    } finally {
-      setLoading(false)
+      }, TIMING.DIALOG_CLOSE_DELAY)
     }
   }
 
@@ -63,17 +51,9 @@ const DeleteConfirmationDialog: React.FC<DeleteConfirmationDialogProps> = ({ mem
             Are you sure you want to delete <span className="font-semibold">{member.firstName}</span>? This action cannot be undone.
           </DialogDescription>
         </DialogHeader>
-        
-        {message && (
-          <div className={`p-3 rounded-md text-sm ${
-            message.type === 'success' 
-              ? 'bg-green-50 text-green-700 border border-green-200' 
-              : 'bg-red-50 text-red-700 border border-red-200'
-          }`}>
-            {message.text}
-          </div>
-        )}
-        
+
+        {message && <FormMessage type={message.type} text={message.text} />}
+
         <div className="bg-red-50 p-4 rounded-lg border border-red-200">
           <div className="flex items-center gap-3">
             <div className="bg-red-100 p-2 rounded-full">

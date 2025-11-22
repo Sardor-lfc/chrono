@@ -1,10 +1,11 @@
 "use client"
 
-import React, { useState } from 'react'
+import React from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Users, Loader2 } from 'lucide-react'
 import { TeamMember } from '../types'
 import { useData } from '@/contexts/DataProvider'
+import { MESSAGES } from '../constants'
 import TeamMemberCard from './TeamMemberCard'
 import AddTeamMemberForm from './AddTeamMemberForm'
 
@@ -13,16 +14,9 @@ interface TeamStatusPanelProps {
 }
 
 const TeamStatusPanel: React.FC<TeamStatusPanelProps> = ({ teamMembers = [] }) => {
-  const [error, setError] = useState<string | null>(null)
-
-  // Use shared data context for refresh functionality
   const { refreshTeamMembers, teamMembersLoading: loading } = useData()
 
-  const handleTeamMemberAdded = () => {
-    refreshTeamMembers()
-  }
-
-  const handleTeamMemberUpdated = () => {
+  const handleRefresh = () => {
     refreshTeamMembers()
   }
 
@@ -39,7 +33,7 @@ const TeamStatusPanel: React.FC<TeamStatusPanelProps> = ({ teamMembers = [] }) =
               Live view of what everyone is working on
             </CardDescription>
           </div>
-          <AddTeamMemberForm onTeamMemberAdded={handleTeamMemberAdded} />
+          <AddTeamMemberForm onTeamMemberAdded={handleRefresh} />
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -49,27 +43,21 @@ const TeamStatusPanel: React.FC<TeamStatusPanelProps> = ({ teamMembers = [] }) =
             <span className="ml-2 text-sm text-gray-600">Loading team members...</span>
           </div>
         )}
-        
-        {error && (
-          <div className="text-center py-8">
-            <p className="text-red-600 text-sm">{error}</p>
-          </div>
-        )}
-        
-        {!loading && !error && teamMembers.length === 0 && (
+
+        {!loading && teamMembers.length === 0 && (
           <div className="text-center py-8">
             <Users className="h-12 w-12 mx-auto text-gray-400 mb-4" />
-            <p className="text-gray-600 text-sm">No team members yet</p>
-            <p className="text-gray-500 text-xs mt-1">Add your first team member to get started</p>
+            <p className="text-gray-600 text-sm">{MESSAGES.EMPTY_STATE.NO_MEMBERS}</p>
+            <p className="text-gray-500 text-xs mt-1">{MESSAGES.EMPTY_STATE.ADD_FIRST_MEMBER}</p>
           </div>
         )}
-        
-        {!loading && !error && teamMembers.length > 0 && (
+
+        {!loading && teamMembers.length > 0 && (
           teamMembers.map((member) => (
-            <TeamMemberCard 
-              key={member.id} 
-              member={member} 
-              onTeamMemberUpdated={handleTeamMemberUpdated}
+            <TeamMemberCard
+              key={member.id}
+              member={member}
+              onTeamMemberUpdated={handleRefresh}
             />
           ))
         )}

@@ -5,7 +5,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Clock, Mail, Calendar, Briefcase } from 'lucide-react'
 import { TeamMember } from '../types'
-import { getStatusColor, getStatusIcon, getWorkloadColor } from '../utils'
+import { getStatusColor, getStatusIcon, getWorkloadColor, formatDate, getTeamOfWorkDisplay } from '../utils'
+import { DEFAULTS } from '../constants'
 import EditTeamMemberForm from './EditTeamMemberForm'
 import DeleteConfirmationDialog from './DeleteConfirmationDialog'
 
@@ -15,31 +16,10 @@ interface TeamMemberCardProps {
 }
 
 const TeamMemberCard = React.memo<TeamMemberCardProps>(({ member, onTeamMemberUpdated }) => {
-  const formatDate = (dateString: string) => {
-    if (!dateString) return 'Unknown'
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
-    })
-  }
-
-  const getTeamOfWorkDisplay = (teamOfWork: string) => {
-    const teamDisplayMap: { [key: string]: string } = {
-      'backend': 'Backend Developer',
-      'frontend': 'Frontend Developer',
-      'product_manager': 'Product Manager',
-      'design': 'UI/UX Designer',
-      'devops': 'DevOps Engineer',
-      'qa': 'Quality Assurance'
-    }
-    return teamDisplayMap[teamOfWork] || teamOfWork || 'Unknown'
-  }
-
   // Safe fallback values
   const firstName = member.firstName || 'Unknown'
   const email = member.email || 'No email'
-  const teamOfWork = member.teamOfWork || 'Unknown'
+  const teamOfWork = member.teamOfWork || DEFAULTS.TEAM_OF_WORK
   const currentTask = member.currentTask || 'No current task'
   const hoursToday = member.hoursToday || 0
   const workload = member.workload || 0
