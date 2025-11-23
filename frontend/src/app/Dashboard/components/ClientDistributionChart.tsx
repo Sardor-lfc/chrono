@@ -1,22 +1,26 @@
 "use client";
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { Bar } from 'react-chartjs-2';
 import ChartCard from './ChartCard';
 import { useData } from '@/contexts/DataProvider';
-import { ClientEntryDTO } from '@/lib/api/shared/types';
 import { DailyStats } from '../types';
+import { CHART_TITLES, MESSAGES, CHART_COLORS, CHART_CONFIG } from '../constants';
+import { minutesToHours } from '../helpers';
+import { getBarChartOptions } from './chartConfigs';
 
 interface ClientDistributionChartProps {
   dailyStats?: DailyStats;
 }
 
+// bar chart showing hours per client
 const ClientDistributionChart = React.memo<ClientDistributionChartProps>(function ClientDistributionChart({ dailyStats }) {
   const [useFallback, setUseFallback] = useState(false);
 
-  // Use shared data context instead of fetching directly
+  // get client data from context instead of fetching again
   const { clients, clientsLoading: loading, clientsError } = useData();
 
+  // if we dont have real client data, use the sample data instead
   useEffect(() => {
     if (clients && clients.length > 0) {
       setUseFallback(false);
@@ -25,62 +29,56 @@ const ClientDistributionChart = React.memo<ClientDistributionChartProps>(functio
     }
   }, [clients, loading]);
 
+  // build the chart data depending on whether we have real data or not
+  const chartData = useMemo(() => {
+    if (useFallback && dailyStats) {
+      return {
+        labels: Object.keys(dailyStats.clientStats),
+        datasets: [
+          {
+            label: 'Hours by Client',
+            data: Object.values(dailyStats.clientStats).map(minutesToHours),
+            backgroundColor: CHART_COLORS.BACKGROUNDS.slice(0, 4),
+            borderColor: CHART_COLORS.BORDERS.slice(0, 4),
+            borderWidth: CHART_CONFIG.BORDER_WIDTH,
+            borderRadius: CHART_CONFIG.BORDER_RADIUS,
+          },
+        ],
+      };
+    }
 
-  const chartData = React.useMemo(() => useFallback && dailyStats ? {
-    labels: Object.keys(dailyStats.clientStats),
-    datasets: [{
-      label: 'Hours by Client',
-      data: Object.values(dailyStats.clientStats).map(minutes => minutes / 60),
-      backgroundColor: [
-        'rgba(59, 130, 246, 0.8)',
-        'rgba(16, 185, 129, 0.8)',
-        'rgba(245, 158, 11, 0.8)',
-        'rgba(139, 92, 246, 0.8)'
+    return {
+      labels: clients.map((client) => client.clientName),
+      datasets: [
+        {
+          label: 'Max Hours by Client',
+          data: clients.map((client) => client.maxHours || 0),
+          backgroundColor: CHART_COLORS.BACKGROUNDS,
+          borderColor: CHART_COLORS.BORDERS,
+          borderWidth: CHART_CONFIG.BORDER_WIDTH,
+          borderRadius: CHART_CONFIG.BORDER_RADIUS,
+        },
       ],
-      borderColor: [
-        'rgb(59, 130, 246)',
-        'rgb(16, 185, 129)',
-        'rgb(245, 158, 11)',
-        'rgb(139, 92, 246)'
-      ],
-      borderWidth: 1,
-      borderRadius: 6
-    }]
-  } : {
-    labels: clients.map(client => client.clientName),
-    datasets: [{
-      label: 'Max Hours by Client',
-      data: clients.map(client => client.maxHours || 0),
-      backgroundColor: [
-        'rgba(59, 130, 246, 0.8)',
-        'rgba(16, 185, 129, 0.8)',
-        'rgba(245, 158, 11, 0.8)',
-        'rgba(139, 92, 246, 0.8)',
-        'rgba(239, 68, 68, 0.8)',
-        'rgba(14, 165, 233, 0.8)',
-        'rgba(168, 85, 247, 0.8)',
-        'rgba(34, 197, 94, 0.8)'
-      ],
-      borderColor: [
-        'rgb(59, 130, 246)',
-        'rgb(16, 185, 129)',
-        'rgb(245, 158, 11)',
-        'rgb(139, 92, 246)',
-        'rgb(239, 68, 68)',
-        'rgb(14, 165, 233)',
-        'rgb(168, 85, 247)',
-        'rgb(34, 197, 94)'
-      ],
-      borderWidth: 1,
-      borderRadius: 6
-    }]
+    };
   }, [useFallback, dailyStats, clients]);
+
+  // tooltip callback changes depending on data source (real vs fallback)
+  const chartOptions = useMemo(
+    () =>
+      getBarChartOptions({
+        label: (context: any) => {
+          const suffix = useFallback ? 'h' : 'h max';
+          return `${context.label}: ${context.raw}${suffix}`;
+        },
+      }),
+    [useFallback]
+  );
 
   if (loading) {
     return (
-      <ChartCard title="Client Distribution">
+      <ChartCard title={CHART_TITLES.CLIENT_DISTRIBUTION}>
         <div className="flex items-center justify-center h-64">
-          <div className="text-muted-foreground">Loading client data...</div>
+          <div className="text-muted-foreground">{MESSAGES.LOADING_CLIENT}</div>
         </div>
       </ChartCard>
     );
@@ -88,7 +86,7 @@ const ClientDistributionChart = React.memo<ClientDistributionChartProps>(functio
 
   if (clientsError && !useFallback) {
     return (
-      <ChartCard title="Client Distribution">
+      <ChartCard title={CHART_TITLES.CLIENT_DISTRIBUTION}>
         <div className="flex items-center justify-center h-64">
           <div className="text-red-500">{clientsError}</div>
         </div>
@@ -98,60 +96,19 @@ const ClientDistributionChart = React.memo<ClientDistributionChartProps>(functio
 
   if (clients.length === 0 && !useFallback) {
     return (
-      <ChartCard title="Client Distribution">
+      <ChartCard title={CHART_TITLES.CLIENT_DISTRIBUTION}>
         <div className="flex items-center justify-center h-64">
-          <div className="text-muted-foreground">No client data available</div>
+          <div className="text-muted-foreground">{MESSAGES.NO_CLIENT_DATA}</div>
         </div>
       </ChartCard>
     );
   }
 
   return (
-    <ChartCard title="Client Distribution">
-      <Bar 
-        data={chartData}
-        options={{
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              backgroundColor: 'rgba(255, 255, 255, 0.95)',
-              titleColor: '#1f2937',
-              bodyColor: '#1f2937',
-              borderColor: '#e5e7eb',
-              borderWidth: 1,
-              cornerRadius: 12,
-              callbacks: {
-                label: (context) => {
-                  const suffix = useFallback ? 'h' : 'h max';
-                  return `${context.label}: ${context.raw}${suffix}`;
-                }
-              }
-            }
-          },
-          scales: {
-            y: {
-              beginAtZero: true,
-              grid: {
-                color: 'rgba(0, 0, 0, 0.05)'
-              },
-              ticks: {
-                callback: function(value) {
-                  return value + 'h';
-                }
-              }
-            },
-            x: {
-              grid: {
-                display: false
-              }
-            }
-          }
-        }}
-      />
+    <ChartCard title={CHART_TITLES.CLIENT_DISTRIBUTION}>
+      <Bar data={chartData} options={{ ...chartOptions, plugins: { ...chartOptions.plugins, legend: { display: false } } }} />
     </ChartCard>
   );
-})
+});
 
-export default ClientDistributionChart 
+export default ClientDistributionChart; 

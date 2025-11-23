@@ -5,13 +5,13 @@ import TimeDistributionChart from './TimeDistributionChart';
 import WeeklyProgressChart from './WeeklyProgressChart';
 import ClientDistributionChart from './ClientDistributionChart';
 import ProductivityTrendsChart from './ProductivityTrendsChart';
-
 import { DailyStats } from '../types';
 
 interface ChartsGridProps {
   dailyStats: DailyStats;
 }
 
+// grid container for all the charts - 2 columns on large screens
 const ChartsGrid = React.memo<ChartsGridProps>(function ChartsGrid({ dailyStats }) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -21,6 +21,6 @@ const ChartsGrid = React.memo<ChartsGridProps>(function ChartsGrid({ dailyStats 
       <ProductivityTrendsChart />
     </div>
   );
-})
+});
 
-export default ChartsGrid 
+export default ChartsGrid; 

@@ -1,6 +1,7 @@
 import { fetchCalendarData } from '@/lib/api';
 import { mapBackendDataToCalendarFormat } from './dataMapper';
 
+// gets calendar data from API and converts it to the format we need
 export async function fetchAndProcessCalendarData() {
   try {
     const rawData = await fetchCalendarData();
@@ -10,12 +11,4 @@ export async function fetchAndProcessCalendarData() {
     console.error('Error fetching calendar data:', error);
     throw error;
   }
-}
-
-export function getDefaultProductivityData() {
-  return {
-    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
-    focusHours: [0, 0, 0, 0],
-    unfocusedHours: [0, 0, 0, 0]
-  };
 } 

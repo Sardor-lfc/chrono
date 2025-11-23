@@ -1,12 +1,13 @@
 import { ActivityFormData, ClientEntryFormData, EntryFormData, TaskEntryFormData, SessionFormData } from '@/types/calendar-types';
 import { ActivityDTO, ClientEntryDTO, ProjectEntryDTO, TaskEntryDTO } from '@/lib/api/shared/types';
 
+// converts backend response objects to our frontend calendar types
 export function mapBackendDataToCalendarFormat(data: any) {
   const activities: ActivityFormData[] = data.activities.map((activity: ActivityDTO) => ({
     id: activity.id,
     startTime: activity.startTime,
     endTime: activity.endTime,
-    category: activity.category
+    category: activity.category,
   }));
 
   const clients: ClientEntryFormData[] = data.clients.map((client: ClientEntryDTO) => ({
@@ -14,7 +15,7 @@ export function mapBackendDataToCalendarFormat(data: any) {
     startTime: client.startTime,
     endTime: client.endTime,
     client: client.clientName,
-    description: client.description
+    description: client.description,
   }));
 
   const projects: EntryFormData[] = data.projects.map((project: ProjectEntryDTO) => ({
@@ -22,7 +23,7 @@ export function mapBackendDataToCalendarFormat(data: any) {
     startTime: '',
     endTime: '',
     project: project.name,
-    description: ''
+    description: '',
   }));
 
   const tasks: TaskEntryFormData[] = data.tasks.map((task: TaskEntryDTO) => ({
@@ -35,15 +36,14 @@ export function mapBackendDataToCalendarFormat(data: any) {
     project: task.project || '',
     team: task.team || '',
     status: task.status || '',
-    description: task.description || ''
+    description: task.description || '',
   }));
-  
 
   const sessions: SessionFormData[] = data.sessions.map((session: any) => ({
     id: session.id,
     startTime: session.startTime,
     endTime: session.endTime,
-    type: session.type
+    type: session.type,
   }));
 
   return { activities, clients, projects, tasks, sessions };

@@ -1,6 +1,7 @@
 "use client";
 
 import React from 'react';
+import { getColorClasses } from '../helpers';
 
 interface MetricsCardProps {
   title: string;
@@ -9,31 +10,9 @@ interface MetricsCardProps {
   color: 'blue' | 'emerald' | 'amber' | 'violet';
 }
 
+// displays a single metric with icon and colored background
 export default function MetricsCard({ title, value, icon, color }: MetricsCardProps) {
-  const colorClasses = {
-    blue: {
-      text: 'text-blue-600',
-      bg: 'bg-blue-100',
-      iconColor: 'text-blue-600'
-    },
-    emerald: {
-      text: 'text-emerald-600',
-      bg: 'bg-emerald-100',
-      iconColor: 'text-emerald-600'
-    },
-    amber: {
-      text: 'text-amber-600',
-      bg: 'bg-amber-100',
-      iconColor: 'text-amber-600'
-    },
-    violet: {
-      text: 'text-violet-600',
-      bg: 'bg-violet-100',
-      iconColor: 'text-violet-600'
-    }
-  };
-
-  const classes = colorClasses[color];
+  const classes = getColorClasses(color);
 
   return (
     <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
