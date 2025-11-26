@@ -4,6 +4,14 @@ import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
 import { Check, Info } from 'lucide-react'
 import { Language } from '../types'
+import {
+  DATE_FORMATS,
+  TIME_FORMATS,
+  CURRENCIES,
+  TRANSLATION_STATUS,
+  MESSAGES
+} from '../constants'
+import { getLanguageCardClasses, isLanguageSelected } from '../utils'
 
 interface LanguageSettingsProps {
   languages: Language[]
@@ -11,20 +19,127 @@ interface LanguageSettingsProps {
   onLanguageSelect: (languageCode: string) => void
 }
 
+// Language selection card
+const LanguageCard: React.FC<{
+  language: Language
+  isSelected: boolean
+  onSelect: () => void
+}> = ({ language, isSelected, onSelect }) => (
+  <Card
+    className={getLanguageCardClasses(isSelected)}
+    onClick={onSelect}
+  >
+    <CardContent className="p-4">
+      <div className="flex items-center gap-3">
+        <span className="text-2xl">{language.flag}</span>
+        <div>
+          <h3 className="font-medium">{language.name}</h3>
+          <p className="text-sm text-gray-500">{language.code.toUpperCase()}</p>
+        </div>
+        {isSelected && <Check className="h-5 w-5 text-blue-500 ml-auto" />}
+      </div>
+    </CardContent>
+  </Card>
+)
+
+// Dropdown selector for regional settings
+const RegionalSettingDropdown: React.FC<{
+  label: string
+  options: readonly { value: string; label: string }[]
+}> = ({ label, options }) => (
+  <div>
+    <label className="text-sm font-medium text-gray-700 mb-2 block">
+      {label}
+    </label>
+    <select className="w-full p-2 border border-gray-300 rounded-lg">
+      {options.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </select>
+  </div>
+)
+
+// Translation progress bar
+const TranslationProgress: React.FC<{
+  label: string
+  percentage: number
+}> = ({ label, percentage }) => (
+  <div>
+    <div className="flex justify-between text-sm mb-1">
+      <span>{label}</span>
+      <span>{percentage}%</span>
+    </div>
+    <Progress value={percentage} className="h-2" />
+  </div>
+)
+
+// Regional settings card
+const RegionalSettingsCard: React.FC = () => (
+  <Card className="shadow-lg border-0">
+    <CardHeader>
+      <CardTitle>Regional Settings</CardTitle>
+    </CardHeader>
+    <CardContent className="space-y-4">
+      <RegionalSettingDropdown label="Date Format" options={DATE_FORMATS} />
+      <RegionalSettingDropdown label="Time Format" options={TIME_FORMATS} />
+      <RegionalSettingDropdown label="Currency" options={CURRENCIES} />
+    </CardContent>
+  </Card>
+)
+
+// Translation status card
+const TranslationStatusCard: React.FC = () => (
+  <Card className="shadow-lg border-0">
+    <CardHeader>
+      <CardTitle>Translation Status</CardTitle>
+    </CardHeader>
+    <CardContent>
+      <div className="space-y-4">
+        <TranslationProgress
+          label="Interface Translation"
+          percentage={TRANSLATION_STATUS.INTERFACE}
+        />
+        <TranslationProgress
+          label="Help Documentation"
+          percentage={TRANSLATION_STATUS.DOCUMENTATION}
+        />
+        <TranslationProgress
+          label="Email Templates"
+          percentage={TRANSLATION_STATUS.EMAIL_TEMPLATES}
+        />
+
+        <div className="mt-4 p-3 bg-blue-50 rounded-lg">
+          <p className="text-sm text-blue-700">
+            <Info className="h-4 w-4 inline mr-1" />
+            {MESSAGES.TRANSLATION_NOTE}
+          </p>
+        </div>
+      </div>
+    </CardContent>
+  </Card>
+)
+
 const LanguageSettings: React.FC<LanguageSettingsProps> = ({
   languages,
   selectedLanguage,
   onLanguageSelect
 }) => {
+  // Find the currently selected language for display
+  const currentLanguage = languages.find(l => l.code === selectedLanguage)
+
   return (
     <div className="space-y-6">
+      {/* Header section */}
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">Language & Localization</h2>
+        <h2 className="text-2xl font-bold">{MESSAGES.LANGUAGE_HEADER}</h2>
         <Badge variant="outline">
-          Current: {languages.find(l => l.code === selectedLanguage)?.name}
+          Current: {currentLanguage?.name}
         </Badge>
       </div>
 
+      {/* Language selection card */}
       <Card className="shadow-lg border-0">
         <CardHeader>
           <CardTitle>Select Language</CardTitle>
@@ -33,112 +148,24 @@ const LanguageSettings: React.FC<LanguageSettingsProps> = ({
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {languages.map((language) => (
-              <Card 
+              <LanguageCard
                 key={language.code}
-                className={`cursor-pointer transition-all hover:shadow-md ${
-                  selectedLanguage === language.code ? 'ring-2 ring-blue-500 bg-blue-50' : ''
-                }`}
-                onClick={() => onLanguageSelect(language.code)}
-              >
-                <CardContent className="p-4">
-                  <div className="flex items-center gap-3">
-                    <span className="text-2xl">{language.flag}</span>
-                    <div>
-                      <h3 className="font-medium">{language.name}</h3>
-                      <p className="text-sm text-gray-500">{language.code.toUpperCase()}</p>
-                    </div>
-                    {selectedLanguage === language.code && (
-                      <Check className="h-5 w-5 text-blue-500 ml-auto" />
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
+                language={language}
+                isSelected={isLanguageSelected(language.code, selectedLanguage)}
+                onSelect={() => onLanguageSelect(language.code)}
+              />
             ))}
           </div>
         </CardContent>
       </Card>
 
+      {/* Regional settings and translation status grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="shadow-lg border-0">
-          <CardHeader>
-            <CardTitle>Regional Settings</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div>
-              <label className="text-sm font-medium text-gray-700 mb-2 block">
-                Date Format
-              </label>
-              <select className="w-full p-2 border border-gray-300 rounded-lg">
-                <option>MM/DD/YYYY (US)</option>
-                <option>DD/MM/YYYY (EU)</option>
-                <option>YYYY-MM-DD (ISO)</option>
-              </select>
-            </div>
-            
-            <div>
-              <label className="text-sm font-medium text-gray-700 mb-2 block">
-                Time Format
-              </label>
-              <select className="w-full p-2 border border-gray-300 rounded-lg">
-                <option>12-hour (AM/PM)</option>
-                <option>24-hour</option>
-              </select>
-            </div>
-            
-            <div>
-              <label className="text-sm font-medium text-gray-700 mb-2 block">
-                Currency
-              </label>
-              <select className="w-full p-2 border border-gray-300 rounded-lg">
-                <option>USD ($)</option>
-                <option>EUR (€)</option>
-                <option>GBP (£)</option>
-                <option>JPY (¥)</option>
-              </select>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="shadow-lg border-0">
-          <CardHeader>
-            <CardTitle>Translation Status</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div>
-                <div className="flex justify-between text-sm mb-1">
-                  <span>Interface Translation</span>
-                  <span>100%</span>
-                </div>
-                <Progress value={100} className="h-2" />
-              </div>
-              <div>
-                <div className="flex justify-between text-sm mb-1">
-                  <span>Help Documentation</span>
-                  <span>85%</span>
-                </div>
-                <Progress value={85} className="h-2" />
-              </div>
-              <div>
-                <div className="flex justify-between text-sm mb-1">
-                  <span>Email Templates</span>
-                  <span>92%</span>
-                </div>
-                <Progress value={92} className="h-2" />
-              </div>
-              
-              <div className="mt-4 p-3 bg-blue-50 rounded-lg">
-                <p className="text-sm text-blue-700">
-                  <Info className="h-4 w-4 inline mr-1" />
-                  Some features may display in English until translation is complete.
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <RegionalSettingsCard />
+        <TranslationStatusCard />
       </div>
     </div>
   )
 }
 
-export default LanguageSettings 
+export default LanguageSettings

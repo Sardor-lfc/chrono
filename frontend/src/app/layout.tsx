@@ -23,6 +23,7 @@ import {
   UserCircle,
   Bot,
   Activity,
+  Palette,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Toaster } from 'sonner'
@@ -57,6 +58,7 @@ const mainSidebarItems = [
 const bottomSidebarItems = [
   { icon: Building2, label: "Client Portal", href: "/ClientPortal" },
   { icon: Trophy, label: "Gamification", href: "/Gamification" },
+  { icon: Palette, label: "Personalization", href: "/Personalization" },
   { icon: Settings, label: "Settings", href: "/Settings" },
 ]
 
