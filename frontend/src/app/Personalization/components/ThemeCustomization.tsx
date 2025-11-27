@@ -17,13 +17,20 @@ interface ThemeCustomizationProps {
   fontSize: number
   animationsEnabled: boolean
   soundEnabled: boolean
+  themeColors: {
+    primary: string
+    secondary: string
+    background: string
+    accent: string
+  }
   onThemeSelect: (themeId: string) => void
   onFontSizeChange: (fontSize: number) => void
   onAnimationsToggle: () => void
   onSoundToggle: () => void
 }
 
-// Single theme preview card
+// component for each theme card
+// shows the theme name, description and color preview
 const ThemeCard: React.FC<{
   theme: Theme
   isSelected: boolean
@@ -52,7 +59,7 @@ const ThemeCard: React.FC<{
   </Card>
 )
 
-// Color preview bar showing theme colors
+// preview bar that shows all the theme colors side by side
 const ColorPreviewBar: React.FC<{ preview: Theme['preview'] }> = ({ preview }) => (
   <div
     className="h-20 rounded-lg border-2 p-3 flex items-center gap-2"
@@ -64,7 +71,7 @@ const ColorPreviewBar: React.FC<{ preview: Theme['preview'] }> = ({ preview }) =
   </div>
 )
 
-// Legend showing color names
+// shows labels for each color below the preview bar
 const ColorLegend: React.FC<{ preview: Theme['preview'] }> = ({ preview }) => (
   <div className="flex gap-2">
     <ColorLabel color={preview.primary} label="Primary" />
@@ -73,7 +80,7 @@ const ColorLegend: React.FC<{ preview: Theme['preview'] }> = ({ preview }) => (
   </div>
 )
 
-// Individual color label
+// single color label with a tiny bar and text
 const ColorLabel: React.FC<{ color: string; label: string }> = ({ color, label }) => (
   <div className="flex-1 text-center">
     <div className="h-3 w-full rounded mb-1" style={{ backgroundColor: color }} />
@@ -81,30 +88,48 @@ const ColorLabel: React.FC<{ color: string; label: string }> = ({ color, label }
   </div>
 )
 
-// Font size slider control
+// lets user adjust font size with plus/minus buttons
+// also shows a progress bar of current size
 const FontSizeControl: React.FC<{
   fontSize: number
   onChange: (size: number) => void
-}> = ({ fontSize, onChange }) => {
+  primaryColor: string
+  secondaryColor: string
+  accentColor: string
+}> = ({ fontSize, onChange, primaryColor, secondaryColor, accentColor }) => {
   const handleDecrease = () => onChange(adjustFontSize(fontSize, -FONT_SIZE.STEP))
   const handleIncrease = () => onChange(adjustFontSize(fontSize, FONT_SIZE.STEP))
 
   return (
     <div>
-      <label className="text-sm font-medium text-gray-700 mb-2 block">
+      <label className="text-sm font-medium mb-2 block" style={{ color: primaryColor }}>
         Font Size: {fontSize}px
       </label>
       <div className="flex items-center gap-4">
-        <Button variant="outline" size="sm" onClick={handleDecrease}>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleDecrease}
+          style={{ borderColor: secondaryColor }}
+        >
           <Minus className="h-4 w-4" />
         </Button>
+        {/* progress bar showing current font size */}
         <div className="flex-1 bg-gray-200 rounded-full h-2">
           <div
-            className="bg-blue-600 h-2 rounded-full transition-all"
-            style={{ width: `${calculateFontSizePercentage(fontSize)}%` }}
+            className="h-2 rounded-full transition-all"
+            style={{
+              width: `${calculateFontSizePercentage(fontSize)}%`,
+              backgroundColor: accentColor
+            }}
           />
         </div>
-        <Button variant="outline" size="sm" onClick={handleIncrease}>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleIncrease}
+          style={{ borderColor: secondaryColor }}
+        >
           <Plus className="h-4 w-4" />
         </Button>
       </div>
@@ -112,7 +137,7 @@ const FontSizeControl: React.FC<{
   )
 }
 
-// Toggle button for animations and sound
+// toggle switch for turning animations and sound on/off
 const ToggleSetting: React.FC<{
   title: string
   description: string
@@ -145,29 +170,35 @@ const ThemeCustomization: React.FC<ThemeCustomizationProps> = ({
   fontSize,
   animationsEnabled,
   soundEnabled,
+  themeColors,
   onThemeSelect,
   onFontSizeChange,
   onAnimationsToggle,
   onSoundToggle
 }) => {
   return (
-    <div className="space-y-6">
-      {/* Header section with action buttons */}
+    <div className="space-y-6" style={{ fontSize: `${fontSize}px` }}>
+      {/* top section with title and action buttons */}
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">{MESSAGES.THEME_HEADER}</h2>
+        <h2
+          className="text-2xl font-bold transition-colors"
+          style={{ color: themeColors.primary }}
+        >
+          {MESSAGES.THEME_HEADER}
+        </h2>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" style={{ borderColor: themeColors.secondary }}>
             <Plus className="h-4 w-4 mr-2" />
             {MESSAGES.CREATE_THEME}
           </Button>
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" style={{ borderColor: themeColors.secondary }}>
             <RotateCcw className="h-4 w-4 mr-2" />
             {MESSAGES.RESET_DEFAULT}
           </Button>
         </div>
       </div>
 
-      {/* Theme cards grid */}
+      {/* grid of all available theme cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {themes.map((theme) => (
           <ThemeCard
@@ -179,13 +210,24 @@ const ThemeCustomization: React.FC<ThemeCustomizationProps> = ({
         ))}
       </div>
 
-      {/* Additional settings card */}
-      <Card className="shadow-lg border-0">
+      {/* card with extra settings like font size, animations etc */}
+      <Card
+        className="shadow-lg transition-colors border-2"
+        style={{ borderColor: themeColors.accent }}
+      >
         <CardHeader>
-          <CardTitle>Additional Theme Settings</CardTitle>
+          <CardTitle style={{ color: themeColors.primary }}>
+            Additional Theme Settings
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
-          <FontSizeControl fontSize={fontSize} onChange={onFontSizeChange} />
+          <FontSizeControl
+            fontSize={fontSize}
+            onChange={onFontSizeChange}
+            primaryColor={themeColors.primary}
+            secondaryColor={themeColors.secondary}
+            accentColor={themeColors.accent}
+          />
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <ToggleSetting

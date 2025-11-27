@@ -17,8 +17,10 @@ import ProductivityInsights from './components/ProductivityInsights'
 import LanguageSettings from './components/LanguageSettings'
 
 import { TABS, FONT_SIZE } from './constants'
+import { useThemeApply } from './hooks/useThemeApply'
 
-// Tab configuration for the personalization page
+// config for all the tabs we have
+// each tab has a value, icon and label to show
 const TAB_CONFIG = [
   {
     value: TABS.THEMES,
@@ -47,7 +49,7 @@ const TAB_CONFIG = [
   },
 ] as const
 
-// Tab trigger component
+// small component for rendering each tab button
 const PersonalizationTabTrigger: React.FC<{
   value: string
   icon: React.ElementType
@@ -60,7 +62,7 @@ const PersonalizationTabTrigger: React.FC<{
 )
 
 const PersonalizationPage = () => {
-  // State management for all personalization settings
+  // keeping track of all settings here
   const [activeTab, setActiveTab] = useState(TABS.THEMES)
   const [selectedTheme, setSelectedTheme] = useState('default-light')
   const [fontSize, setFontSize] = useState(FONT_SIZE.DEFAULT)
@@ -68,15 +70,24 @@ const PersonalizationPage = () => {
   const [soundEnabled, setSoundEnabled] = useState(true)
   const [selectedLanguage, setSelectedLanguage] = useState('en')
 
-  // Handlers for toggling settings
+  // grab the full theme object based on which theme id is selected
+  const currentTheme = themes.find(theme => theme.id === selectedTheme)
+
+  // get the actual color values from our hook
+  const themeColors = useThemeApply(currentTheme)
+
+  // simple toggle handlers for animations and sound
   const handleAnimationsToggle = () => setAnimationsEnabled(!animationsEnabled)
   const handleSoundToggle = () => setSoundEnabled(!soundEnabled)
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+    <div
+      className="min-h-screen transition-colors duration-300"
+      style={{ backgroundColor: themeColors.background }}
+    >
       <div className="max-w-7xl mx-auto px-6 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          {/* Tab navigation */}
+          {/* render all the tab buttons at the top */}
           <TabsList className="grid w-full grid-cols-5 lg:w-[600px]">
             {TAB_CONFIG.map((tab) => (
               <PersonalizationTabTrigger
@@ -88,7 +99,7 @@ const PersonalizationPage = () => {
             ))}
           </TabsList>
 
-          {/* Themes tab */}
+          {/* themes tab - where all the theme customization happens */}
           <TabsContent value={TABS.THEMES} className="space-y-6">
             <ThemeCustomization
               themes={themes}
@@ -96,6 +107,7 @@ const PersonalizationPage = () => {
               fontSize={fontSize}
               animationsEnabled={animationsEnabled}
               soundEnabled={soundEnabled}
+              themeColors={themeColors}
               onThemeSelect={setSelectedTheme}
               onFontSizeChange={setFontSize}
               onAnimationsToggle={handleAnimationsToggle}
@@ -103,22 +115,22 @@ const PersonalizationPage = () => {
             />
           </TabsContent>
 
-          {/* Accessibility tab */}
+          {/* accessibility features tab */}
           <TabsContent value={TABS.ACCESSIBILITY} className="space-y-6">
             <AccessibilitySettings accessibilityFeatures={accessibilityFeatures} />
           </TabsContent>
 
-          {/* Shortcuts tab */}
+          {/* keyboard shortcuts reference */}
           <TabsContent value={TABS.SHORTCUTS} className="space-y-6">
             <KeyboardShortcuts keyboardShortcuts={keyboardShortcuts} />
           </TabsContent>
 
-          {/* Insights tab */}
+          {/* productivity insights and tips */}
           <TabsContent value={TABS.INSIGHTS} className="space-y-6">
             <ProductivityInsights productivityInsights={productivityInsights} />
           </TabsContent>
 
-          {/* Language tab */}
+          {/* language and regional settings */}
           <TabsContent value={TABS.LANGUAGE} className="space-y-6">
             <LanguageSettings
               languages={languages}
