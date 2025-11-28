@@ -37,6 +37,7 @@ import { SessionProvider } from "next-auth/react"
 import { MessagesProvider } from "@/contexts/MessagesContext"
 import { DataProvider } from "@/contexts/DataProvider"
 import { NotificationProvider } from "@/app/Notifications/NotificationContext"
+import { ThemeProvider, useTheme } from "@/contexts/ThemeContext"
 import GlobalMessagesModal from "@/components/GlobalMessagesModal"
 import { SWRConfig } from 'swr'
 import { swrConfig } from '@/lib/swr-config'
@@ -64,6 +65,7 @@ const bottomSidebarItems = [
 
 function Sidebar() {
   const pathname = usePathname();
+  const { themeColors } = useTheme();
 
   // Prefetch data when hovering over links
   const handleMouseEnter = () => {
@@ -72,7 +74,10 @@ function Sidebar() {
   };
 
   return (
-    <aside className="hidden sm:flex flex-col fixed left-0 top-16 gap-2 p-3 border-r bg-white h-[calc(100vh-4rem)] w-[60px] hover:w-[200px] transition-all duration-300 z-10 group">
+    <aside
+      className="hidden sm:flex flex-col fixed left-0 top-16 gap-2 p-3 border-r h-[calc(100vh-4rem)] w-[60px] hover:w-[200px] transition-all duration-300 z-10 group"
+      style={{ backgroundColor: themeColors.background }}
+    >
       <TooltipProvider>
         <div className="flex flex-col h-full">
           <div className="flex flex-col gap-2">
@@ -85,10 +90,10 @@ function Sidebar() {
                     className={cn(
                       "flex items-center rounded-md p-2 transition-colors w-full h-10",
                       isActive
-                        ? "bg-blue-600 text-white shadow-sm"
+                        ? "text-white shadow-sm"
                         : "text-gray-500 hover:text-gray-900 hover:bg-gray-100"
                     )}
-                    style={isActive ? { borderRadius: '6px' } : {}}
+                    style={isActive ? { backgroundColor: themeColors.primary, borderRadius: '6px' } : {}}
                     onMouseEnter={handleMouseEnter}
                     prefetch={true}
                   >
@@ -110,10 +115,10 @@ function Sidebar() {
                     className={cn(
                       "flex items-center rounded-md p-2 transition-colors w-full h-10",
                       isActive
-                        ? "bg-blue-600 text-white shadow-sm"
+                        ? "text-white shadow-sm"
                         : "text-gray-500 hover:text-gray-900 hover:bg-gray-100"
                     )}
-                    style={isActive ? { borderRadius: '6px' } : {}}
+                    style={isActive ? { backgroundColor: themeColors.primary, borderRadius: '6px' } : {}}
                     onMouseEnter={handleMouseEnter}
                     prefetch={true}
                   >
@@ -142,16 +147,17 @@ function RootLayoutClient({ children }: { children: React.ReactNode }) {
   return (
     <SWRConfig value={swrConfig}>
       <SessionProvider>
-        <DataProvider>
-          <NotificationProvider>
-            <MessagesProvider>
+        <ThemeProvider>
+          <DataProvider>
+            <NotificationProvider>
+              <MessagesProvider>
               <div className="min-h-screen bg-gray-50">
                 {!isLandingPage && <Header />}
                 <div className="flex">
                   {!isLandingPage && <Sidebar />}
                   <main className={cn(
                     "flex-1",
-                    !isLandingPage && "p-6 sm:ml-[60px] ml-0"
+                    !isLandingPage && "sm:ml-[60px] ml-0"
                   )}>
                     {children}
                   </main>
@@ -163,9 +169,10 @@ function RootLayoutClient({ children }: { children: React.ReactNode }) {
                 <CommandPalette />
               </div>
               <Toaster richColors position="top-right" />
-            </MessagesProvider>
-          </NotificationProvider>
-        </DataProvider>
+              </MessagesProvider>
+            </NotificationProvider>
+          </DataProvider>
+        </ThemeProvider>
       </SessionProvider>
     </SWRConfig>
   );

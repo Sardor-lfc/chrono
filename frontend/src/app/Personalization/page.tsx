@@ -1,8 +1,10 @@
 "use client"
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Palette, Accessibility, Keyboard, Brain, Globe } from 'lucide-react'
+import { toast } from 'sonner'
+import { useSession } from 'next-auth/react'
 
 import { themes } from './data/mockThemes'
 import { accessibilityFeatures } from './data/mockAccessibilityFeatures'
@@ -15,9 +17,19 @@ import AccessibilitySettings from './components/AccessibilitySettings'
 import KeyboardShortcuts from './components/KeyboardShortcuts'
 import ProductivityInsights from './components/ProductivityInsights'
 import LanguageSettings from './components/LanguageSettings'
+import CreateThemeModal from './components/CreateThemeModal'
 
 import { TABS, FONT_SIZE } from './constants'
 import { useThemeApply } from './hooks/useThemeApply'
+import { useTheme } from '@/contexts/ThemeContext'
+import { Theme } from './types'
+import {
+  getUserThemePreference,
+  saveUserThemePreference,
+  getUserCustomThemes,
+  createCustomTheme as createCustomThemeAPI,
+  deleteCustomTheme as deleteCustomThemeAPI
+} from '@/services/themePreferenceService'
 
 // config for all the tabs we have
 // each tab has a value, icon and label to show
@@ -54,8 +66,21 @@ const PersonalizationTabTrigger: React.FC<{
   value: string
   icon: React.ElementType
   label: string
-}> = ({ value, icon: Icon, label }) => (
-  <TabsTrigger value={value} className="gap-2">
+  isActive?: boolean
+  primaryColor?: string
+  accentColor?: string
+}> = ({ value, icon: Icon, label, isActive, primaryColor, accentColor }) => (
+  <TabsTrigger
+    value={value}
+    className="gap-2 transition-colors"
+    style={
+      isActive && primaryColor
+        ? { backgroundColor: primaryColor, color: 'white' }
+        : accentColor
+        ? { borderColor: accentColor }
+        : {}
+    }
+  >
     <Icon className="h-4 w-4" />
     {label}
   </TabsTrigger>
@@ -69,16 +94,210 @@ const PersonalizationPage = () => {
   const [animationsEnabled, setAnimationsEnabled] = useState(true)
   const [soundEnabled, setSoundEnabled] = useState(true)
   const [selectedLanguage, setSelectedLanguage] = useState('en')
+  const [availableThemes, setAvailableThemes] = useState(themes)
+  const [showCreateModal, setShowCreateModal] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
+
+  // get the global theme context
+  const { setThemeColors } = useTheme()
+
+  // get user session
+  const { data: session } = useSession()
+  const userEmail = session?.user?.email || ''
+
+  // load preferences and custom themes from database on mount
+  useEffect(() => {
+    const loadUserData = async () => {
+      if (!userEmail) {
+        setIsLoading(false)
+        return
+      }
+
+      try {
+        setIsLoading(true)
+
+        // Load theme preferences
+        const prefs = await getUserThemePreference(userEmail)
+        setSelectedTheme(prefs.selectedThemeId)
+        setFontSize(prefs.fontSize)
+        setAnimationsEnabled(prefs.animationsEnabled)
+        setSoundEnabled(prefs.soundEnabled)
+
+        // Load custom themes
+        const customThemes = await getUserCustomThemes(userEmail)
+
+        // Convert custom themes to Theme format
+        const convertedThemes: Theme[] = customThemes.map(ct => ({
+          id: ct.themeId,
+          name: ct.themeName,
+          description: ct.description,
+          preview: {
+            primary: ct.primaryColor,
+            secondary: ct.secondaryColor,
+            background: ct.backgroundColor,
+            accent: ct.accentColor
+          }
+        }))
+
+        // Merge default themes with custom themes
+        setAvailableThemes([...themes, ...convertedThemes])
+
+      } catch (error) {
+        console.error('Failed to load user preferences:', error)
+        toast.error('Failed to load theme preferences')
+      } finally {
+        setIsLoading(false)
+      }
+    }
+
+    loadUserData()
+  }, [userEmail])
 
   // grab the full theme object based on which theme id is selected
-  const currentTheme = themes.find(theme => theme.id === selectedTheme)
+  const currentTheme = availableThemes.find(theme => theme.id === selectedTheme)
 
   // get the actual color values from our hook
   const themeColors = useThemeApply(currentTheme)
 
+  // whenever selectedTheme changes, update the global theme context and save to DB
+  useEffect(() => {
+    if (currentTheme && !isLoading) {
+      const colors = {
+        primary: currentTheme.preview.primary,
+        secondary: currentTheme.preview.secondary,
+        background: currentTheme.preview.background,
+        accent: currentTheme.preview.accent
+      }
+      setThemeColors(colors)
+
+      // Save to database
+      if (userEmail) {
+        saveUserThemePreference({
+          userEmail,
+          selectedThemeId: selectedTheme,
+          fontSize,
+          animationsEnabled,
+          soundEnabled
+        }).catch(error => {
+          console.error('Failed to save theme preference:', error)
+        })
+      }
+    }
+  }, [selectedTheme, currentTheme, setThemeColors, isLoading, userEmail, fontSize, animationsEnabled, soundEnabled])
+
   // simple toggle handlers for animations and sound
   const handleAnimationsToggle = () => setAnimationsEnabled(!animationsEnabled)
   const handleSoundToggle = () => setSoundEnabled(!soundEnabled)
+
+  // delete theme handler
+  const handleDeleteTheme = async (themeId: string) => {
+    // don't allow deleting if it's the only theme or currently selected
+    if (availableThemes.length <= 1) {
+      toast.error('Cannot delete the last theme!', {
+        description: 'You must have at least one theme available.'
+      })
+      return
+    }
+    if (themeId === selectedTheme) {
+      toast.error('Cannot delete active theme', {
+        description: 'Please select a different theme first before deleting this one.'
+      })
+      return
+    }
+
+    // find the theme name for the success message
+    const deletedTheme = availableThemes.find(theme => theme.id === themeId)
+
+    try {
+      // Delete from database if it's a custom theme and user is logged in
+      if (userEmail && themeId.startsWith('custom-')) {
+        await deleteCustomThemeAPI(userEmail, themeId)
+      }
+
+      // remove the theme from available themes
+      setAvailableThemes(availableThemes.filter(theme => theme.id !== themeId))
+
+      toast.success('Theme deleted successfully', {
+        description: `"${deletedTheme?.name}" has been removed from your themes.`
+      })
+    } catch (error) {
+      console.error('Failed to delete theme:', error)
+      toast.error('Failed to delete theme', {
+        description: 'Please try again later.'
+      })
+    }
+  }
+
+  // create custom theme handler
+  const handleCreateTheme = async (themeData: {
+    name: string
+    description: string
+    primary: string
+    secondary: string
+    background: string
+    accent: string
+  }) => {
+    if (!userEmail) {
+      toast.error('Please log in to create custom themes')
+      return
+    }
+
+    const themeId = `custom-${Date.now()}`
+
+    // create a new theme object
+    const newTheme: Theme = {
+      id: themeId,
+      name: themeData.name,
+      description: themeData.description,
+      preview: {
+        primary: themeData.primary,
+        secondary: themeData.secondary,
+        background: themeData.background,
+        accent: themeData.accent
+      }
+    }
+
+    try {
+      // Save to database
+      await createCustomThemeAPI(userEmail, {
+        themeId,
+        themeName: themeData.name,
+        description: themeData.description,
+        primaryColor: themeData.primary,
+        secondaryColor: themeData.secondary,
+        backgroundColor: themeData.background,
+        accentColor: themeData.accent
+      })
+
+      // add the new theme to available themes
+      setAvailableThemes([...availableThemes, newTheme])
+
+      toast.success('Theme created successfully', {
+        description: `"${themeData.name}" has been added to your themes.`
+      })
+    } catch (error) {
+      console.error('Failed to create theme:', error)
+      toast.error('Failed to create theme', {
+        description: 'Please try again later.'
+      })
+    }
+  }
+
+  // reset to default themes handler
+  const handleResetToDefault = () => {
+    // reset to the original 6 default themes
+    setAvailableThemes(themes)
+
+    // if current selected theme is not in default themes, switch to default-light
+    const isCurrentThemeDefault = themes.some(theme => theme.id === selectedTheme)
+    if (!isCurrentThemeDefault) {
+      setSelectedTheme('default-light')
+    }
+
+    toast.success('Themes reset successfully', {
+      description: 'All custom themes have been removed and defaults restored.'
+    })
+  }
 
   return (
     <div
@@ -95,6 +314,9 @@ const PersonalizationPage = () => {
                 value={tab.value}
                 icon={tab.icon}
                 label={tab.label}
+                isActive={activeTab === tab.value}
+                primaryColor={themeColors.primary}
+                accentColor={themeColors.accent}
               />
             ))}
           </TabsList>
@@ -102,7 +324,7 @@ const PersonalizationPage = () => {
           {/* themes tab - where all the theme customization happens */}
           <TabsContent value={TABS.THEMES} className="space-y-6">
             <ThemeCustomization
-              themes={themes}
+              themes={availableThemes}
               selectedTheme={selectedTheme}
               fontSize={fontSize}
               animationsEnabled={animationsEnabled}
@@ -112,22 +334,34 @@ const PersonalizationPage = () => {
               onFontSizeChange={setFontSize}
               onAnimationsToggle={handleAnimationsToggle}
               onSoundToggle={handleSoundToggle}
+              onDeleteTheme={handleDeleteTheme}
+              onCreateTheme={() => setShowCreateModal(true)}
+              onResetToDefault={handleResetToDefault}
             />
           </TabsContent>
 
           {/* accessibility features tab */}
           <TabsContent value={TABS.ACCESSIBILITY} className="space-y-6">
-            <AccessibilitySettings accessibilityFeatures={accessibilityFeatures} />
+            <AccessibilitySettings
+              accessibilityFeatures={accessibilityFeatures}
+              themeColors={themeColors}
+            />
           </TabsContent>
 
           {/* keyboard shortcuts reference */}
           <TabsContent value={TABS.SHORTCUTS} className="space-y-6">
-            <KeyboardShortcuts keyboardShortcuts={keyboardShortcuts} />
+            <KeyboardShortcuts
+              keyboardShortcuts={keyboardShortcuts}
+              themeColors={themeColors}
+            />
           </TabsContent>
 
           {/* productivity insights and tips */}
           <TabsContent value={TABS.INSIGHTS} className="space-y-6">
-            <ProductivityInsights productivityInsights={productivityInsights} />
+            <ProductivityInsights
+              productivityInsights={productivityInsights}
+              themeColors={themeColors}
+            />
           </TabsContent>
 
           {/* language and regional settings */}
@@ -136,10 +370,18 @@ const PersonalizationPage = () => {
               languages={languages}
               selectedLanguage={selectedLanguage}
               onLanguageSelect={setSelectedLanguage}
+              themeColors={themeColors}
             />
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* Create Theme Modal */}
+      <CreateThemeModal
+        isOpen={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        onCreateTheme={handleCreateTheme}
+      />
     </div>
   )
 }

@@ -51,6 +51,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/payment-methods/**").permitAll() // Allow payment methods endpoint
                 .requestMatchers("/api/timesheets/**").permitAll() // Allow timesheets endpoint
                 .requestMatchers("/api/notifications/**").permitAll() // Allow notifications endpoint
+                .requestMatchers("/api/theme-preferences/**").permitAll() // Allow theme preferences endpoint
                 .anyRequest().authenticated()
             )
             .sessionManagement(session -> session
