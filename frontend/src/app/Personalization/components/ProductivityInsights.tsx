@@ -20,6 +20,12 @@ import { getInsightColorClasses, formatImpactLevel } from '../utils'
 
 interface ProductivityInsightsProps {
   productivityInsights: ProductivityInsight[]
+  themeColors: {
+    primary: string
+    secondary: string
+    background: string
+    accent: string
+  }
 }
 
 // Get icon component for different insight types
@@ -94,10 +100,10 @@ const PerformanceMetric: React.FC<{
 )
 
 // Performance trends card
-const PerformanceTrendsCard: React.FC = () => (
-  <Card className="shadow-lg border-0">
+const PerformanceTrendsCard: React.FC<{ backgroundColor: string; primaryColor: string }> = ({ backgroundColor, primaryColor }) => (
+  <Card className="shadow-lg border-0" style={{ backgroundColor }}>
     <CardHeader>
-      <CardTitle className="flex items-center gap-2">
+      <CardTitle className="flex items-center gap-2" style={{ color: primaryColor }}>
         <TrendingUp className="h-5 w-5 text-green-500" />
         Performance Trends
       </CardTitle>
@@ -149,10 +155,10 @@ const WeeklyGoalItem: React.FC<{
 }
 
 // Weekly goals card
-const WeeklyGoalsCard: React.FC = () => (
-  <Card className="shadow-lg border-0">
+const WeeklyGoalsCard: React.FC<{ backgroundColor: string; primaryColor: string }> = ({ backgroundColor, primaryColor }) => (
+  <Card className="shadow-lg border-0" style={{ backgroundColor }}>
     <CardHeader>
-      <CardTitle className="flex items-center gap-2">
+      <CardTitle className="flex items-center gap-2" style={{ color: primaryColor }}>
         <Target className="h-5 w-5 text-blue-500" />
         Weekly Goals
       </CardTitle>

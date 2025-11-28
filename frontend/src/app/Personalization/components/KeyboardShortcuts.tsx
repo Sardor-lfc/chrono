@@ -7,6 +7,12 @@ import { SHORTCUT_CATEGORIES, MESSAGES, BUTTON_TEXT, KEY_SYMBOLS } from '../cons
 
 interface KeyboardShortcutsProps {
   keyboardShortcuts: KeyboardShortcut[]
+  themeColors: {
+    primary: string
+    secondary: string
+    background: string
+    accent: string
+  }
 }
 
 // Get icon for arrow keys
@@ -68,10 +74,12 @@ const ShortcutRow: React.FC<{
 const ShortcutCategoryCard: React.FC<{
   category: string
   shortcuts: KeyboardShortcut[]
-}> = ({ category, shortcuts }) => (
-  <Card className="shadow-lg border-0">
+  backgroundColor: string
+  primaryColor: string
+}> = ({ category, shortcuts, backgroundColor, primaryColor }) => (
+  <Card className="shadow-lg border-0" style={{ backgroundColor }}>
     <CardHeader>
-      <CardTitle className="capitalize">{category} Shortcuts</CardTitle>
+      <CardTitle className="capitalize" style={{ color: primaryColor }}>{category} Shortcuts</CardTitle>
     </CardHeader>
     <CardContent>
       <div className="space-y-3">
@@ -129,7 +137,7 @@ const TipsColumn: React.FC<{ title: string; tips: string[] }> = ({ title, tips }
   </div>
 )
 
-const KeyboardShortcuts: React.FC<KeyboardShortcutsProps> = ({ keyboardShortcuts }) => {
+const KeyboardShortcuts: React.FC<KeyboardShortcutsProps> = ({ keyboardShortcuts, themeColors }) => {
   // Filter shortcuts by category
   const getShortcutsByCategory = (category: string) => {
     return keyboardShortcuts.filter(shortcut => shortcut.category === category)
@@ -139,13 +147,13 @@ const KeyboardShortcuts: React.FC<KeyboardShortcutsProps> = ({ keyboardShortcuts
     <div className="space-y-6">
       {/* Header section */}
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">{MESSAGES.SHORTCUTS_HEADER}</h2>
+        <h2 className="text-2xl font-bold" style={{ color: themeColors.primary }}>{MESSAGES.SHORTCUTS_HEADER}</h2>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" style={{ borderColor: themeColors.primary, color: themeColors.primary }}>
             <Download className="h-4 w-4 mr-2" />
             {MESSAGES.EXPORT_SHORTCUTS}
           </Button>
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" style={{ borderColor: themeColors.accent, color: themeColors.accent }}>
             <RotateCcw className="h-4 w-4 mr-2" />
             {MESSAGES.RESET_ALL}
           </Button>
@@ -159,6 +167,8 @@ const KeyboardShortcuts: React.FC<KeyboardShortcutsProps> = ({ keyboardShortcuts
             key={category}
             category={category}
             shortcuts={getShortcutsByCategory(category)}
+            backgroundColor={themeColors.background}
+            primaryColor={themeColors.primary}
           />
         ))}
       </div>

@@ -9,14 +9,23 @@ import { getAccessibilityIconClasses } from '../utils'
 
 interface AccessibilitySettingsProps {
   accessibilityFeatures: AccessibilityFeature[]
+  themeColors: {
+    primary: string
+    secondary: string
+    background: string
+    accent: string
+  }
 }
 
 // Individual accessibility feature card
 const AccessibilityFeatureCard: React.FC<{
   feature: AccessibilityFeature
   onToggle: () => void
-}> = ({ feature, onToggle }) => (
-  <Card className="shadow-lg border-0 hover:shadow-xl transition-shadow">
+  backgroundColor: string
+  primaryColor: string
+  accentColor: string
+}> = ({ feature, onToggle, backgroundColor, primaryColor, accentColor }) => (
+  <Card className="shadow-lg hover:shadow-xl transition-shadow border-2" style={{ backgroundColor, borderColor: accentColor }}>
     <CardContent className="p-6">
       <div className="flex items-start gap-4">
         <div className={`h-12 w-12 rounded-lg flex items-center justify-center ${getAccessibilityIconClasses(feature.enabled)}`}>
@@ -25,17 +34,18 @@ const AccessibilityFeatureCard: React.FC<{
 
         <div className="flex-1">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="font-semibold text-gray-900">{feature.name}</h3>
+            <h3 className="font-semibold" style={{ color: primaryColor }}>{feature.name}</h3>
             <Button
               variant={feature.enabled ? "default" : "outline"}
               size="sm"
               onClick={onToggle}
+              style={feature.enabled ? { backgroundColor: accentColor, borderColor: accentColor } : { borderColor: primaryColor, color: primaryColor }}
             >
               {feature.enabled ? BUTTON_TEXT.ENABLED : BUTTON_TEXT.ENABLE}
             </Button>
           </div>
-          <p className="text-sm text-gray-600 mb-3">{feature.description}</p>
-          <Badge variant="outline" className="capitalize">
+          <p className="text-sm mb-3" style={{ color: '#6B7280' }}>{feature.description}</p>
+          <Badge variant="outline" className="capitalize" style={{ borderColor: primaryColor, color: primaryColor }}>
             {feature.category}
           </Badge>
         </div>
@@ -56,7 +66,7 @@ const QuickActionButton: React.FC<{
   </Button>
 )
 
-const AccessibilitySettings: React.FC<AccessibilitySettingsProps> = ({ accessibilityFeatures }) => {
+const AccessibilitySettings: React.FC<AccessibilitySettingsProps> = ({ accessibilityFeatures, themeColors }) => {
   // This would normally connect to actual toggle logic
   const handleFeatureToggle = (featureId: string) => {
     console.log('Toggle feature:', featureId)
@@ -66,8 +76,8 @@ const AccessibilitySettings: React.FC<AccessibilitySettingsProps> = ({ accessibi
     <div className="space-y-6">
       {/* Header section */}
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">{MESSAGES.ACCESSIBILITY_HEADER}</h2>
-        <Button variant="outline" className="gap-2">
+        <h2 className="text-2xl font-bold" style={{ color: themeColors.primary }}>{MESSAGES.ACCESSIBILITY_HEADER}</h2>
+        <Button variant="outline" className="gap-2" style={{ borderColor: themeColors.primary, color: themeColors.primary }}>
           <Settings className="h-4 w-4" />
           {MESSAGES.ADVANCED_SETTINGS}
         </Button>
@@ -80,14 +90,17 @@ const AccessibilitySettings: React.FC<AccessibilitySettingsProps> = ({ accessibi
             key={feature.id}
             feature={feature}
             onToggle={() => handleFeatureToggle(feature.id)}
+            backgroundColor={themeColors.background}
+            primaryColor={themeColors.primary}
+            accentColor={themeColors.accent}
           />
         ))}
       </div>
 
       {/* Quick actions card */}
-      <Card className="shadow-lg border-0">
+      <Card className="shadow-lg border-0" style={{ backgroundColor: themeColors.background }}>
         <CardHeader>
-          <CardTitle>Quick Actions</CardTitle>
+          <CardTitle style={{ color: themeColors.primary }}>Quick Actions</CardTitle>
           <CardDescription>Common accessibility adjustments</CardDescription>
         </CardHeader>
         <CardContent>
