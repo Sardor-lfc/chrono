@@ -31,7 +31,7 @@ const TeamDashboard = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 p-6">
+    <div className="p-6">
       <DashboardHeader selectedView={selectedView} onViewChange={handleViewChange} />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-2.5">

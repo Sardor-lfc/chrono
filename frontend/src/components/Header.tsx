@@ -32,6 +32,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { useMessages } from "@/contexts/MessagesContext"
 import { useNotifications } from "@/app/Notifications/NotificationContext"
 import NotificationList from "@/app/Notifications/components/NotificationList"
+import { useTheme } from "@/contexts/ThemeContext"
 
 const mainSidebarItems = [
   { icon: Home, label: "Home", href: "/Home" },
@@ -46,6 +47,7 @@ export default function Header() {
   const { openMessages, unreadCount } = useMessages()
   const { unreadCount: notificationUnreadCount } = useNotifications()
   const [notificationOpen, setNotificationOpen] = useState(false)
+  const { themeColors } = useTheme()
 
   // If frontend starts first and backend is down, sign out stale sessions
   useEffect(() => {
@@ -74,7 +76,10 @@ export default function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-white px-4 shadow-sm">
+    <header
+      className="sticky top-0 z-50 flex h-16 items-center justify-between border-b px-4 shadow-sm transition-colors duration-300"
+      style={{ backgroundColor: themeColors.background, borderColor: themeColors.secondary }}
+    >
       <div className="flex items-center gap-4">
         <Sheet>
           <SheetTrigger asChild>
@@ -98,8 +103,13 @@ export default function Header() {
           </SheetContent>
         </Sheet>
         <Link href="/" className="flex items-center gap-2">
-           
-          <span className="text-xl font-bold">Chrono</span>
+
+          <span
+            className="text-xl font-bold transition-colors"
+            style={{ color: themeColors.primary }}
+          >
+            Chrono
+          </span>
         </Link>
       </div>
 
@@ -110,7 +120,7 @@ export default function Header() {
           onClick={openMessages}
           className="relative"
         >
-          <MessageCircle className="h-5 w-5" />
+          <MessageCircle className="h-5 w-5" style={{ color: themeColors.secondary }} />
           {/* Show unread count badge only if there are unread messages */}
           {unreadCount > 0 && (
             <span className="absolute -top-1 -right-1 h-4 w-4 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
@@ -122,7 +132,7 @@ export default function Header() {
         <Popover open={notificationOpen} onOpenChange={setNotificationOpen}>
           <PopoverTrigger asChild>
             <Button variant="ghost" size="icon" className="relative">
-              <Bell className="h-5 w-5" />
+              <Bell className="h-5 w-5" style={{ color: themeColors.secondary }} />
               {/* Red badge showing notification count */}
               {notificationUnreadCount > 0 && (
                 <span className="absolute -top-1 -right-1 h-5 w-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-semibold">
@@ -146,7 +156,10 @@ export default function Header() {
                 {session.user?.name?.charAt(0).toUpperCase() || 'U'}
               </AvatarFallback>
             </Avatar>
-            <span className="font-medium text-gray-700">
+            <span
+              className="font-medium transition-colors"
+              style={{ color: themeColors.secondary }}
+            >
               {session.user?.name || session.user?.email}
             </span>
             <Button 

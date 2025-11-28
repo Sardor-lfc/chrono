@@ -42,7 +42,7 @@ const VoiceTimeEntryPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-purple-50 to-indigo-50 p-6">
+    <div className="p-6">
       <div className="max-w-6xl mx-auto space-y-8">
         
         <VoiceHeader />
