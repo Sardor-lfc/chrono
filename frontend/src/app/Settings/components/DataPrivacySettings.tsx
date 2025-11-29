@@ -4,9 +4,9 @@ import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
-import { 
-  Shield, 
-  Download, 
+import {
+  Shield,
+  Download,
   Trash2,
   Eye,
   BarChart3,
@@ -16,6 +16,14 @@ import {
   CheckCircle
 } from 'lucide-react'
 import { DataPrivacySettings as DataPrivacySettingsType, BackupSettings } from '../types'
+import { getTextColor, getSubtextColor, getBorderColor } from '../utils/themeUtils'
+
+interface ThemeColors {
+  primary: string
+  secondary: string
+  background: string
+  accent: string
+}
 
 interface DataPrivacySettingsProps {
   dataPrivacySettings: DataPrivacySettingsType
@@ -24,16 +32,20 @@ interface DataPrivacySettingsProps {
   onUpdateBackup: (settings: Partial<BackupSettings>) => void
   onExportData: () => void
   onDeleteAccount: () => void
+  themeColors: ThemeColors
 }
 
-const DataPrivacySettings: React.FC<DataPrivacySettingsProps> = ({ 
+const DataPrivacySettings: React.FC<DataPrivacySettingsProps> = ({
   dataPrivacySettings,
   backupSettings,
   onUpdatePrivacy,
   onUpdateBackup,
   onExportData,
-  onDeleteAccount
+  onDeleteAccount,
+  themeColors
 }) => {
+  const textColor = getTextColor(themeColors.background)
+  const subtextColor = getSubtextColor(themeColors.background)
   const formatDate = (dateString?: string) => {
     if (!dateString) return 'Never'
     return new Date(dateString).toLocaleDateString('en-US', {

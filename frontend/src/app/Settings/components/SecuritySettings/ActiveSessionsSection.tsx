@@ -5,37 +5,56 @@ import { SecuritySettings as SecuritySettingsType } from '../../types'
 import { useSessions } from '../../hooks/useSessions'
 import SessionList from './SessionList'
 import SessionActions from './SessionActions'
+import { getTextColor, getSubtextColor, getBorderColor } from '../../utils/themeUtils'
+
+interface ThemeColors {
+  primary: string
+  secondary: string
+  background: string
+  accent: string
+}
 
 interface ActiveSessionsSectionProps {
   securitySettings: SecuritySettingsType
   onUpdate: (settings: Partial<SecuritySettingsType>) => void
+  themeColors: ThemeColors
 }
 
-const ActiveSessionsSection: React.FC<ActiveSessionsSectionProps> = ({ securitySettings, onUpdate }) => {
+const ActiveSessionsSection: React.FC<ActiveSessionsSectionProps> = ({ securitySettings, onUpdate, themeColors }) => {
   const { sessions, loading, fetchSessions, revokeSession, revokeAllOtherSessions } = useSessions();
+  const textColor = getTextColor(themeColors.background)
+  const subtextColor = getSubtextColor(themeColors.background)
 
   return (
-    <Card className="shadow-lg border-0">
+    <Card
+      className="shadow-lg transition-colors"
+      style={{
+        backgroundColor: `${themeColors.background}e6`,
+        borderColor: getBorderColor(themeColors.accent, '40')
+      }}
+    >
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Monitor className="h-5 w-5" />
+        <CardTitle className="flex items-center gap-2 transition-colors" style={{ color: textColor }}>
+          <Monitor className="h-5 w-5" style={{ color: themeColors.primary }} />
           Active Sessions
         </CardTitle>
       </CardHeader>
       <CardContent>
         {loading ? (
-          <LoadingState />
+          <LoadingState textColor={textColor} accentColor={themeColors.accent} />
         ) : (
           <>
-            <SessionList 
-              sessions={sessions} 
-              onRevokeSession={revokeSession} 
+            <SessionList
+              sessions={sessions}
+              onRevokeSession={revokeSession}
+              themeColors={themeColors}
             />
             <SessionActions
               sessionsCount={sessions.length}
               loading={loading}
               onRefresh={fetchSessions}
               onRevokeAllOthers={revokeAllOtherSessions}
+              themeColors={themeColors}
             />
           </>
         )}
@@ -44,10 +63,10 @@ const ActiveSessionsSection: React.FC<ActiveSessionsSectionProps> = ({ securityS
   );
 };
 
-const LoadingState = () => (
+const LoadingState = ({ textColor, accentColor }: { textColor: string, accentColor: string }) => (
   <div className="flex items-center justify-center py-8">
-    <RefreshCw className="h-6 w-6 animate-spin text-gray-400" />
-    <span className="ml-2 text-gray-500">Loading sessions...</span>
+    <RefreshCw className="h-6 w-6 animate-spin" style={{ color: accentColor }} />
+    <span className="ml-2" style={{ color: textColor }}>Loading sessions...</span>
   </div>
 );
 

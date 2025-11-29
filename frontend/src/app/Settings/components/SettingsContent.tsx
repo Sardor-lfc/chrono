@@ -19,6 +19,7 @@ import NotificationSettings from './NotificationSettings'
 import BillingSettings from './BillingSettings/BillingSettings'
 import DataPrivacySettings from './DataPrivacySettings'
 import { subscriptionPlans } from '../data/billingData'
+import { useTheme } from '@/contexts/ThemeContext'
 
 /**
  * Settings tabbed interface
@@ -48,13 +49,19 @@ const SettingsContent: React.FC = () => {
     saveStatus,
   } = useSettings()
 
+  // Get theme colors from context
+  const { themeColors } = useTheme()
+
   // Wait for profile to load
   if (!userProfile) {
     return null
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+    <div
+      className="min-h-screen transition-colors duration-300"
+      style={{ backgroundColor: themeColors.background }}
+    >
       {/* Save status notification */}
       {saveStatus && (
         <div className="fixed top-4 right-4 z-50 animate-in slide-in-from-top">
@@ -73,42 +80,84 @@ const SettingsContent: React.FC = () => {
         onSave={handleSave}
         onExport={handleExport}
         onImport={handleImport}
+        themeColors={themeColors}
       />
 
       <div className="max-w-7xl mx-auto px-6 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList className="grid w-full grid-cols-5 lg:w-[600px]">
-            <TabsTrigger value="profile" className="gap-2">
+            <TabsTrigger
+              value="profile"
+              className="gap-2 transition-colors"
+              style={
+                activeTab === 'profile'
+                  ? { backgroundColor: themeColors.primary, color: '#fff' }
+                  : { borderColor: themeColors.accent }
+              }
+            >
               <User className="h-4 w-4" />
               Profile
             </TabsTrigger>
-            <TabsTrigger value="security" className="gap-2">
+            <TabsTrigger
+              value="security"
+              className="gap-2 transition-colors"
+              style={
+                activeTab === 'security'
+                  ? { backgroundColor: themeColors.primary, color: '#fff' }
+                  : { borderColor: themeColors.accent }
+              }
+            >
               <Shield className="h-4 w-4" />
               Security
             </TabsTrigger>
-            <TabsTrigger value="notifications" className="gap-2">
+            <TabsTrigger
+              value="notifications"
+              className="gap-2 transition-colors"
+              style={
+                activeTab === 'notifications'
+                  ? { backgroundColor: themeColors.primary, color: '#fff' }
+                  : { borderColor: themeColors.accent }
+              }
+            >
               <Bell className="h-4 w-4" />
               Notifications
             </TabsTrigger>
 
-            <TabsTrigger value="billing" className="gap-2">
+            <TabsTrigger
+              value="billing"
+              className="gap-2 transition-colors"
+              style={
+                activeTab === 'billing'
+                  ? { backgroundColor: themeColors.primary, color: '#fff' }
+                  : { borderColor: themeColors.accent }
+              }
+            >
               <CreditCard className="h-4 w-4" />
               Billing
             </TabsTrigger>
-            <TabsTrigger value="data-privacy" className="gap-2">
+            <TabsTrigger
+              value="data-privacy"
+              className="gap-2 transition-colors"
+              style={
+                activeTab === 'data-privacy'
+                  ? { backgroundColor: themeColors.primary, color: '#fff' }
+                  : { borderColor: themeColors.accent }
+              }
+            >
               <Database className="h-4 w-4" />
               Data & Privacy
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="profile" className="space-y-6">
-            <ProfileSettings />
+            <ProfileSettings themeColors={themeColors} />
           </TabsContent>
 
           <TabsContent value="security" className="space-y-6">
             <SecuritySettings
               securitySettings={securitySettings}
               onUpdate={(updates) => setSecuritySettings(prev => ({ ...prev, ...updates }))}
+              themeColors={themeColors}
             />
           </TabsContent>
 
@@ -116,6 +165,7 @@ const SettingsContent: React.FC = () => {
             <NotificationSettings
               notificationSettings={notificationSettings}
               onUpdate={(updates) => setNotificationSettings(prev => ({ ...prev, ...updates }))}
+              themeColors={themeColors}
             />
           </TabsContent>
 
@@ -126,6 +176,7 @@ const SettingsContent: React.FC = () => {
               billingInfo={billingInfo}
               subscriptionPlans={subscriptionPlans}
               onPlanChange={handlePlanChange}
+              themeColors={themeColors}
             />
           </TabsContent>
 
@@ -137,6 +188,7 @@ const SettingsContent: React.FC = () => {
               onDeleteAccount={() => setIsDeleteDialogOpen(true)}
               onUpdatePrivacy={(updates) => setDataPrivacySettings(prev => ({ ...prev, ...updates }))}
               onUpdateBackup={(updates) => setBackupSettings(prev => ({ ...prev, ...updates }))}
+              themeColors={themeColors}
             />
           </TabsContent>
         </Tabs>

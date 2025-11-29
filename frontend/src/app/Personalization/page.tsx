@@ -99,7 +99,7 @@ const PersonalizationPage = () => {
   const [isLoading, setIsLoading] = useState(true)
 
   // get the global theme context
-  const { setThemeColors } = useTheme()
+  const { setThemeColors, themeColors: contextThemeColors } = useTheme()
 
   // get user session
   const { data: session } = useSession()
@@ -114,16 +114,7 @@ const PersonalizationPage = () => {
       }
 
       try {
-        setIsLoading(true)
-
-        // Load theme preferences
-        const prefs = await getUserThemePreference(userEmail)
-        setSelectedTheme(prefs.selectedThemeId)
-        setFontSize(prefs.fontSize)
-        setAnimationsEnabled(prefs.animationsEnabled)
-        setSoundEnabled(prefs.soundEnabled)
-
-        // Load custom themes
+        // Load custom themes first (fast, no flickering)
         const customThemes = await getUserCustomThemes(userEmail)
 
         // Convert custom themes to Theme format
@@ -141,6 +132,13 @@ const PersonalizationPage = () => {
 
         // Merge default themes with custom themes
         setAvailableThemes([...themes, ...convertedThemes])
+
+        // Load theme preferences (only to set UI state, not to apply theme)
+        const prefs = await getUserThemePreference(userEmail)
+        setSelectedTheme(prefs.selectedThemeId)
+        setFontSize(prefs.fontSize)
+        setAnimationsEnabled(prefs.animationsEnabled)
+        setSoundEnabled(prefs.soundEnabled)
 
       } catch (error) {
         console.error('Failed to load user preferences:', error)

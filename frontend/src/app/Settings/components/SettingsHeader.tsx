@@ -17,18 +17,27 @@ interface UserProfileData {
   bio?: string;
 }
 
+interface ThemeColors {
+  primary: string
+  secondary: string
+  background: string
+  accent: string
+}
+
 interface SettingsHeaderProps {
   userProfile: UserProfileData
   onSave: () => void
   onExport: () => void
   onImport: () => void
+  themeColors: ThemeColors
 }
 
-const SettingsHeader: React.FC<SettingsHeaderProps> = ({ 
-  userProfile, 
-  onSave, 
-  onExport, 
-  onImport 
+const SettingsHeader: React.FC<SettingsHeaderProps> = ({
+  userProfile,
+  onSave,
+  onExport,
+  onImport,
+  themeColors
 }) => {
   // Generate initials for avatar fallback
   const getInitials = (name: string) => {
@@ -40,51 +49,107 @@ const SettingsHeader: React.FC<SettingsHeaderProps> = ({
       .slice(0, 2)
   }
 
+  // check if background is dark by checking brightness
+  const isDark = (color: string) => {
+    const hex = color.replace('#', '')
+    const r = parseInt(hex.substr(0, 2), 16)
+    const g = parseInt(hex.substr(2, 2), 16)
+    const b = parseInt(hex.substr(4, 2), 16)
+    const brightness = (r * 299 + g * 587 + b * 114) / 1000
+    return brightness < 128
+  }
+
+  const textColor = isDark(themeColors.background) ? '#fff' : '#111'
+  const subtextColor = isDark(themeColors.background) ? '#e5e5e5' : '#666'
+
   return (
-    <div className="bg-white/80 backdrop-blur-sm border-b shadow-sm">
+    <div
+      className="backdrop-blur-sm border-b shadow-sm transition-colors duration-300"
+      style={{
+        backgroundColor: `${themeColors.background}cc`,
+        borderColor: themeColors.accent + '30'
+      }}
+    >
       <div className="max-w-7xl mx-auto px-6 py-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <div className="h-12 w-12 bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl flex items-center justify-center">
+            <div
+              className="h-12 w-12 rounded-xl flex items-center justify-center transition-colors duration-300"
+              style={{ backgroundColor: themeColors.primary }}
+            >
               <Settings className="h-6 w-6 text-white" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Settings</h1>
-              <p className="text-sm text-gray-600">Manage your account preferences and application settings</p>
+              <h1 className="text-2xl font-bold transition-colors" style={{ color: textColor }}>
+                Settings
+              </h1>
+              <p className="text-sm transition-colors" style={{ color: subtextColor }}>
+                Manage your account preferences and application settings
+              </p>
             </div>
           </div>
           
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-3">
-              <Avatar className="h-10 w-10 border-2 border-white shadow-sm">
-                <AvatarImage 
-                  src={userProfile.avatar} 
+              <Avatar
+                className="h-10 w-10 border-2 shadow-sm transition-colors"
+                style={{ borderColor: themeColors.accent }}
+              >
+                <AvatarImage
+                  src={userProfile.avatar}
                   alt={userProfile.name}
                   className="object-cover"
                 />
-                <AvatarFallback className="bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold">
+                <AvatarFallback
+                  className="text-white font-semibold transition-colors"
+                  style={{ backgroundColor: themeColors.primary }}
+                >
                   {getInitials(userProfile.name)}
                 </AvatarFallback>
               </Avatar>
               <div className="text-sm">
-                <p className="font-semibold text-gray-900">{userProfile.name}</p>
-                <p className="text-gray-500">{userProfile.email}</p>
+                <p className="font-semibold transition-colors" style={{ color: textColor }}>
+                  {userProfile.name}
+                </p>
+                <p className="transition-colors" style={{ color: subtextColor }}>
+                  {userProfile.email}
+                </p>
                 {userProfile.jobTitle && (
-                  <p className="text-xs text-gray-400">{userProfile.jobTitle}</p>
+                  <p className="text-xs transition-colors" style={{ color: subtextColor }}>
+                    {userProfile.jobTitle}
+                  </p>
                 )}
               </div>
             </div>
-            
+
             <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm" onClick={onExport} className="gap-2 hover:bg-gray-50">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={onExport}
+                className="gap-2 transition-colors"
+                style={{
+                  borderColor: themeColors.accent,
+                  color: textColor
+                }}
+              >
                 <Download className="h-4 w-4" />
                 Export
               </Button>
-              <Button variant="outline" size="sm" onClick={onImport} className="gap-2 hover:bg-gray-50">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={onImport}
+                className="gap-2 transition-colors"
+                style={{
+                  borderColor: themeColors.accent,
+                  color: textColor
+                }}
+              >
                 <Upload className="h-4 w-4" />
                 Import
               </Button>
-              
+
             </div>
           </div>
         </div>

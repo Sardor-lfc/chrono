@@ -27,6 +27,7 @@ import { profileApi } from '@/lib/api/profile/profileApi';
 import Link from 'next/link';
 import { TIMEZONE_OPTIONS, DEFAULT_TIMEZONE, SUCCESS_MESSAGES, ERROR_MESSAGES } from '../constants';
 import { formatDate, getInitials, getErrorMessage, logError } from '../utils';
+import { getTextColor, getSubtextColor, getBorderColor } from '../utils/themeUtils';
 
 interface UserProfileData {
   id: string;
@@ -41,13 +42,28 @@ interface UserProfileData {
   bio?: string;
 }
 
-const ProfileSettings: React.FC = () => {
+interface ThemeColors {
+  primary: string
+  secondary: string
+  background: string
+  accent: string
+}
+
+interface ProfileSettingsProps {
+  themeColors: ThemeColors
+}
+
+const ProfileSettings: React.FC<ProfileSettingsProps> = ({ themeColors }) => {
   const { data: session, status } = useSession();
   const [userProfile, setUserProfile] = useState<UserProfileData | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+
+  // text colors based on theme background
+  const textColor = getTextColor(themeColors.background);
+  const subtextColor = getSubtextColor(themeColors.background);
 
   // Fetch profile when user logs in
   useEffect(() => {
@@ -185,10 +201,16 @@ const ProfileSettings: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <Card className="shadow-lg border-0">
+      <Card
+        className="shadow-lg transition-colors"
+        style={{
+          backgroundColor: `${themeColors.background}e6`,
+          borderColor: getBorderColor(themeColors.accent, '40')
+        }}
+      >
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <User className="h-5 w-5" />
+          <CardTitle className="flex items-center gap-2 transition-colors" style={{ color: textColor }}>
+            <User className="h-5 w-5" style={{ color: themeColors.primary }} />
             Profile Information
           </CardTitle>
         </CardHeader>
@@ -226,14 +248,32 @@ const ProfileSettings: React.FC = () => {
             </div>
             
             <div className="space-y-2">
-              <h3 className="text-lg font-semibold">{userProfile.name}</h3>
-              <p className="text-sm text-gray-600">{userProfile.jobTitle || 'No job title set'}</p>
+              <h3 className="text-lg font-semibold transition-colors" style={{ color: textColor }}>
+                {userProfile.name}
+              </h3>
+              <p className="text-sm transition-colors" style={{ color: subtextColor }}>
+                {userProfile.jobTitle || 'No job title set'}
+              </p>
               <div className="flex items-center gap-2 flex-wrap">
-                <Badge variant="outline" className="text-xs">
+                <Badge
+                  variant="outline"
+                  className="text-xs transition-colors"
+                  style={{
+                    borderColor: themeColors.accent,
+                    color: textColor
+                  }}
+                >
                   <Calendar className="h-3 w-3 mr-1" />
                   Joined {formatDate(userProfile.joinedDate)}
                 </Badge>
-                <Badge variant="outline" className="text-xs">
+                <Badge
+                  variant="outline"
+                  className="text-xs transition-colors"
+                  style={{
+                    borderColor: themeColors.accent,
+                    color: textColor
+                  }}
+                >
                   <Globe className="h-3 w-3 mr-1" />
                   {userProfile.timezone || DEFAULT_TIMEZONE}
                 </Badge>
@@ -243,94 +283,128 @@ const ProfileSettings: React.FC = () => {
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="name">Full Name</Label>
+              <Label htmlFor="name" style={{ color: textColor }}>Full Name</Label>
               <Input
                 id="name"
                 value={userProfile.name}
                 onChange={(e) => handleUpdate('name', e.target.value)}
-                className="bg-gray-50"
+                style={{
+                  backgroundColor: `${themeColors.background}99`,
+                  borderColor: getBorderColor(themeColors.accent, '40'),
+                  color: textColor
+                }}
               />
             </div>
-            
+
             <div className="space-y-2">
-              <Label htmlFor="email">Email Address</Label>
+              <Label htmlFor="email" style={{ color: textColor }}>Email Address</Label>
               <div className="relative">
-                <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                <Mail className="absolute left-3 top-3 h-4 w-4" style={{ color: themeColors.accent }} />
                 <Input
                   id="email"
                   value={userProfile.email}
-                  className="pl-10 bg-gray-100"
+                  className="pl-10"
                   readOnly
                   title="Email cannot be changed"
+                  style={{
+                    backgroundColor: `${themeColors.background}66`,
+                    borderColor: getBorderColor(themeColors.accent, '40'),
+                    color: subtextColor
+                  }}
                 />
               </div>
             </div>
-            
+
             <div className="space-y-2">
-              <Label htmlFor="jobTitle">Job Title</Label>
+              <Label htmlFor="jobTitle" style={{ color: textColor }}>Job Title</Label>
               <div className="relative">
-                <Briefcase className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                <Briefcase className="absolute left-3 top-3 h-4 w-4" style={{ color: themeColors.accent }} />
                 <Input
                   id="jobTitle"
                   value={userProfile.jobTitle || ''}
                   onChange={(e) => handleUpdate('jobTitle', e.target.value)}
-                  className="pl-10 bg-gray-50"
+                  className="pl-10"
                   placeholder="e.g. Software Engineer"
+                  style={{
+                    backgroundColor: `${themeColors.background}99`,
+                    borderColor: getBorderColor(themeColors.accent, '40'),
+                    color: textColor
+                  }}
                 />
               </div>
             </div>
-            
+
             <div className="space-y-2">
-              <Label htmlFor="company">Company</Label>
+              <Label htmlFor="company" style={{ color: textColor }}>Company</Label>
               <div className="relative">
-                <Building className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                <Building className="absolute left-3 top-3 h-4 w-4" style={{ color: themeColors.accent }} />
                 <Input
                   id="company"
                   value={userProfile.company || ''}
                   onChange={(e) => handleUpdate('company', e.target.value)}
-                  className="pl-10 bg-gray-50"
+                  className="pl-10"
                   placeholder="e.g. Tech Corp Inc."
+                  style={{
+                    backgroundColor: `${themeColors.background}99`,
+                    borderColor: getBorderColor(themeColors.accent, '40'),
+                    color: textColor
+                  }}
                 />
               </div>
             </div>
-            
+
             <div className="space-y-2">
-              <Label htmlFor="phoneNumber">Phone Number</Label>
+              <Label htmlFor="phoneNumber" style={{ color: textColor }}>Phone Number</Label>
               <div className="relative">
-                <Phone className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                <Phone className="absolute left-3 top-3 h-4 w-4" style={{ color: themeColors.accent }} />
                 <Input
                   id="phoneNumber"
                   value={userProfile.phoneNumber || ''}
                   onChange={(e) => handleUpdate('phoneNumber', e.target.value)}
-                  className="pl-10 bg-gray-50"
+                  className="pl-10"
                   placeholder="+1 (555) 123-4567"
+                  style={{
+                    backgroundColor: `${themeColors.background}99`,
+                    borderColor: getBorderColor(themeColors.accent, '40'),
+                    color: textColor
+                  }}
                 />
               </div>
             </div>
-            
+
             <div className="space-y-2">
-              <Label htmlFor="joinedDate">Joined Date</Label>
+              <Label htmlFor="joinedDate" style={{ color: textColor }}>Joined Date</Label>
               <div className="relative">
-                <Calendar className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                <Calendar className="absolute left-3 top-3 h-4 w-4" style={{ color: themeColors.accent }} />
                 <Input
                   id="joinedDate"
                   type="date"
                   value={userProfile.joinedDate || ''}
                   onChange={(e) => handleUpdate('joinedDate', e.target.value)}
-                  className="pl-10 bg-gray-50"
+                  className="pl-10"
+                  style={{
+                    backgroundColor: `${themeColors.background}99`,
+                    borderColor: getBorderColor(themeColors.accent, '40'),
+                    color: textColor
+                  }}
                 />
               </div>
             </div>
-            
+
             <div className="space-y-2 md:col-span-2">
-              <Label htmlFor="timezone">Timezone</Label>
+              <Label htmlFor="timezone" style={{ color: textColor }}>Timezone</Label>
               <div className="relative">
-                <Globe className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                <Globe className="absolute left-3 top-3 h-4 w-4" style={{ color: themeColors.accent }} />
                 <select
                   id="timezone"
                   value={userProfile.timezone || DEFAULT_TIMEZONE}
                   onChange={(e) => handleUpdate('timezone', e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full pl-10 pr-4 py-2 border rounded-md focus:outline-none focus:ring-2"
+                  style={{
+                    backgroundColor: `${themeColors.background}99`,
+                    borderColor: getBorderColor(themeColors.accent, '40'),
+                    color: textColor
+                  }}
                 >
                   {TIMEZONE_OPTIONS.map((tz) => (
                     <option key={tz.value} value={tz.value}>
@@ -341,10 +415,10 @@ const ProfileSettings: React.FC = () => {
               </div>
             </div>
           </div>
-          
+
           <div className="space-y-2">
-            <Label htmlFor="bio" className="flex items-center gap-2">
-              <FileText className="h-4 w-4" />
+            <Label htmlFor="bio" className="flex items-center gap-2" style={{ color: textColor }}>
+              <FileText className="h-4 w-4" style={{ color: themeColors.accent }} />
               Bio
             </Label>
             <textarea
@@ -352,16 +426,22 @@ const ProfileSettings: React.FC = () => {
               value={userProfile.bio || ''}
               onChange={(e) => handleUpdate('bio', e.target.value)}
               rows={4}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+              className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 resize-none"
               placeholder="Tell us about yourself..."
+              style={{
+                backgroundColor: `${themeColors.background}99`,
+                borderColor: getBorderColor(themeColors.accent, '40'),
+                color: textColor
+              }}
             />
           </div>
 
           <div className="flex justify-end">
-            <Button 
+            <Button
               onClick={handleSave}
               disabled={saving}
-              className="bg-purple-600 hover:bg-purple-700 text-white"
+              className="text-white transition-colors"
+              style={{ backgroundColor: themeColors.primary }}
             >
               {saving ? (
                 <>
