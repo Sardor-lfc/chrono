@@ -3,13 +3,24 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Monitor, Globe, CheckCircle, XCircle } from 'lucide-react';
 import { SessionData } from '@/lib/api/sessions/sessionApi';
+import { getTextColor, getSubtextColor, getBorderColor } from '../../utils/themeUtils';
+
+interface ThemeColors {
+  primary: string
+  secondary: string
+  background: string
+  accent: string
+}
 
 interface SessionListProps {
   sessions: SessionData[];
   onRevokeSession: (sessionId: string) => void;
+  themeColors: ThemeColors;
 }
 
-const SessionList: React.FC<SessionListProps> = ({ sessions, onRevokeSession }) => {
+const SessionList: React.FC<SessionListProps> = ({ sessions, onRevokeSession, themeColors }) => {
+  const textColor = getTextColor(themeColors.background)
+  const subtextColor = getSubtextColor(themeColors.background)
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-US', {
       year: 'numeric',
@@ -22,7 +33,7 @@ const SessionList: React.FC<SessionListProps> = ({ sessions, onRevokeSession }) 
 
   if (sessions.length === 0) {
     return (
-      <div className="text-center py-8 text-gray-500">
+      <div className="text-center py-8" style={{ color: subtextColor }}>
         No active sessions found
       </div>
     );
@@ -36,6 +47,9 @@ const SessionList: React.FC<SessionListProps> = ({ sessions, onRevokeSession }) 
           session={session}
           onRevoke={onRevokeSession}
           formatDate={formatDate}
+          themeColors={themeColors}
+          textColor={textColor}
+          subtextColor={subtextColor}
         />
       ))}
     </div>
@@ -46,23 +60,38 @@ interface SessionItemProps {
   session: SessionData;
   onRevoke: (sessionId: string) => void;
   formatDate: (dateString: string) => string;
+  themeColors: ThemeColors;
+  textColor: string;
+  subtextColor: string;
 }
 
-const SessionItem: React.FC<SessionItemProps> = ({ session, onRevoke, formatDate }) => (
-  <div className="flex items-center justify-between p-4 border rounded-lg">
+const SessionItem: React.FC<SessionItemProps> = ({ session, onRevoke, formatDate, themeColors, textColor, subtextColor }) => (
+  <div
+    className="flex items-center justify-between p-4 border rounded-lg transition-colors"
+    style={{
+      borderColor: getBorderColor(themeColors.accent, '40'),
+      backgroundColor: `${themeColors.background}99`
+    }}
+  >
     <div className="flex items-center gap-3">
-      <div className="p-2 bg-gray-100 rounded-lg">
-        <Monitor className="h-4 w-4 text-gray-600" />
+      <div className="p-2 rounded-lg" style={{ backgroundColor: `${themeColors.primary}20` }}>
+        <Monitor className="h-4 w-4" style={{ color: themeColors.primary }} />
       </div>
       <div>
         <div className="flex items-center gap-2">
-          <p className="font-medium">{session.device}</p>
+          <p className="font-medium" style={{ color: textColor }}>{session.device}</p>
           {session.isCurrent && (
-            <Badge variant="outline" className="text-xs">Current</Badge>
+            <Badge
+              variant="outline"
+              className="text-xs"
+              style={{ borderColor: themeColors.accent, color: textColor }}
+            >
+              Current
+            </Badge>
           )}
         </div>
-        <p className="text-sm text-gray-600">{session.browser}</p>
-        <div className="flex items-center gap-4 text-xs text-gray-500">
+        <p className="text-sm" style={{ color: subtextColor }}>{session.browser}</p>
+        <div className="flex items-center gap-4 text-xs" style={{ color: subtextColor }}>
           <span className="flex items-center gap-1">
             <Globe className="h-3 w-3" />
             {session.location}
@@ -72,14 +101,14 @@ const SessionItem: React.FC<SessionItemProps> = ({ session, onRevoke, formatDate
         </div>
       </div>
     </div>
-    
+
     <div className="flex items-center gap-2">
       {session.isCurrent ? (
         <CheckCircle className="h-5 w-5 text-green-500" />
       ) : (
-        <Button 
-          variant="outline" 
-          size="sm" 
+        <Button
+          variant="outline"
+          size="sm"
           className="text-red-600 hover:text-red-700"
           onClick={() => onRevoke(session.id)}
         >

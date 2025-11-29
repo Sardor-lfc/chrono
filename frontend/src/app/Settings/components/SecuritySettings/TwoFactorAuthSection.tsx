@@ -10,14 +10,23 @@ import {
 import { toast } from 'sonner'
 import { SecuritySettings as SecuritySettingsType } from '../../types'
 import QRCode from 'react-qr-code'
+import { getTextColor, getSubtextColor, getBorderColor } from '../../utils/themeUtils'
 
 interface QRData {
   otpauthUrl: string;
   secret: string;
 }
 
+interface ThemeColors {
+  primary: string
+  secondary: string
+  background: string
+  accent: string
+}
+
 interface TwoFactorAuthSectionProps {
   onUpdate: (settings: Partial<SecuritySettingsType>) => void
+  themeColors: ThemeColors
 }
 
 const SESSION_EXPIRED_ERROR = 'SESSION_EXPIRED';
@@ -74,7 +83,9 @@ const getErrorMessageFromUnknown = (error: unknown, fallback: string) => {
   return fallback;
 };
 
-const TwoFactorAuthSection: React.FC<TwoFactorAuthSectionProps> = ({ onUpdate }) => {
+const TwoFactorAuthSection: React.FC<TwoFactorAuthSectionProps> = ({ onUpdate, themeColors }) => {
+  const textColor = getTextColor(themeColors.background)
+  const subtextColor = getSubtextColor(themeColors.background)
   const [enabled, setEnabled] = useState(false);
   const [qrData, setQrData] = useState<QRData | null>(null);
   const [code, setCode] = useState("");
@@ -220,10 +231,16 @@ const TwoFactorAuthSection: React.FC<TwoFactorAuthSectionProps> = ({ onUpdate })
   };
 
   return (
-    <Card className="shadow-lg border-0">
+    <Card
+      className="shadow-lg transition-colors"
+      style={{
+        backgroundColor: `${themeColors.background}e6`,
+        borderColor: getBorderColor(themeColors.accent, '40')
+      }}
+    >
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Shield className="h-5 w-5" />
+        <CardTitle className="flex items-center gap-2 transition-colors" style={{ color: textColor }}>
+          <Shield className="h-5 w-5" style={{ color: themeColors.primary }} />
           Security Settings
         </CardTitle>
       </CardHeader>
@@ -232,12 +249,12 @@ const TwoFactorAuthSection: React.FC<TwoFactorAuthSectionProps> = ({ onUpdate })
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-blue-100 rounded-lg">
-                  <Smartphone className="h-4 w-4 text-blue-600" />
+                <div className="p-2 rounded-lg" style={{ backgroundColor: `${themeColors.primary}20` }}>
+                  <Smartphone className="h-4 w-4" style={{ color: themeColors.primary }} />
                 </div>
                 <div>
-                  <p className="font-medium">Two-Factor Authentication</p>
-                  <p className="text-sm text-gray-600">Add an extra layer of security</p>
+                  <p className="font-medium transition-colors" style={{ color: textColor }}>Two-Factor Authentication</p>
+                  <p className="text-sm transition-colors" style={{ color: subtextColor }}>Add an extra layer of security</p>
                 </div>
               </div>
               <Switch
@@ -248,15 +265,21 @@ const TwoFactorAuthSection: React.FC<TwoFactorAuthSectionProps> = ({ onUpdate })
             </div>
 
             {enabled && qrData && (
-              <div className="mt-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
-                <p className="font-medium mb-2">Setup Two-Factor Authentication</p>
-                <p className="text-sm text-gray-600 mb-3">Scan this QR code:</p>
+              <div
+                className="mt-4 p-4 rounded-lg border transition-colors"
+                style={{
+                  backgroundColor: `${themeColors.primary}10`,
+                  borderColor: getBorderColor(themeColors.primary, '40')
+                }}
+              >
+                <p className="font-medium mb-2 transition-colors" style={{ color: textColor }}>Setup Two-Factor Authentication</p>
+                <p className="text-sm mb-3 transition-colors" style={{ color: subtextColor }}>Scan this QR code:</p>
                 <div className="mb-3 p-4 bg-white border rounded flex justify-center">
                   <QRCode value={qrData.otpauthUrl} size={200} />
                 </div>
-                <p className="text-sm text-gray-600 mb-3">
-                  Or enter this secret manually: 
-                  <code className="ml-1 px-2 py-1 bg-gray-100 rounded text-xs">{qrData.secret}</code>
+                <p className="text-sm mb-3 transition-colors" style={{ color: subtextColor }}>
+                  Or enter this secret manually:
+                  <code className="ml-1 px-2 py-1 rounded text-xs" style={{ backgroundColor: `${themeColors.background}99` }}>{qrData.secret}</code>
                 </p>
 
                 <div className="space-y-2">
@@ -270,9 +293,19 @@ const TwoFactorAuthSection: React.FC<TwoFactorAuthSectionProps> = ({ onUpdate })
                       setCode(cleanCode);
                     }}
                     placeholder="Enter 6-digit code"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 transition-colors"
+                    style={{
+                      borderColor: getBorderColor(themeColors.accent, '60'),
+                      backgroundColor: `${themeColors.background}99`,
+                      color: textColor
+                    }}
                   />
-                  <Button onClick={verifyCode} className="w-full" disabled={verifying || code.length !== 6}>
+                  <Button
+                    onClick={verifyCode}
+                    className="w-full text-white"
+                    disabled={verifying || code.length !== 6}
+                    style={{ backgroundColor: themeColors.primary }}
+                  >
                     {verifying ? "Verifying..." : "Verify"}
                   </Button>
                 </div>
