@@ -5,6 +5,8 @@ import ChatHeader from './ChatHeader'
 import MessageItem from './MessageItem'
 import MessageInput from './MessageInput'
 import EmptyState from './EmptyState'
+import { useTheme } from '@/contexts/ThemeContext'
+import { getSubtextColor } from '@/app/Settings/utils/themeUtils'
 
 interface ChatAreaProps {
   selectedConversation: Conversation | null
@@ -24,6 +26,12 @@ const ChatArea: React.FC<ChatAreaProps> = ({
   onSendMessage,
   onBack
 }) => {
+  // get theme colors from context
+  const { themeColors } = useTheme()
+
+  // calculate text colors based on background
+  const subtextColor = getSubtextColor(themeColors.background)
+
   // Show empty state if no conversation selected
   if (!selectedConversation) {
     return <EmptyState />
@@ -49,7 +57,10 @@ const ChatArea: React.FC<ChatAreaProps> = ({
                   />
                 ))
               ) : (
-                <div className="flex items-center justify-center h-full text-gray-500">
+                <div
+                  className="flex items-center justify-center h-full"
+                  style={{ color: subtextColor }}
+                >
                   <p>No messages yet. Start the conversation!</p>
                 </div>
               )}

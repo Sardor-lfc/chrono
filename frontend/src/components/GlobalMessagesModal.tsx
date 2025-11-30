@@ -14,8 +14,13 @@ import ConversationsList from './GlobalMessagesModal/components/ConversationsLis
 import ChatArea from './GlobalMessagesModal/components/ChatArea'
 import NewConversationModal from './GlobalMessagesModal/components/NewConversationModal'
 import { Conversation, AvailableUser } from './GlobalMessagesModal/types'
+import { useTheme } from '@/contexts/ThemeContext'
+import { getBorderColor } from '@/app/Settings/utils/themeUtils'
 
 const GlobalMessagesModal: React.FC = () => {
+  // get theme colors from context
+  const { themeColors } = useTheme()
+
   const {
     showMessagesModal,
     closeMessages,
@@ -80,7 +85,13 @@ const GlobalMessagesModal: React.FC = () => {
     <>
       {/* Main Messages Modal */}
       <Dialog open={showMessagesModal && !showNewConversationModal} onOpenChange={handleClose}>
-        <DialogContent className="max-w-4xl h-[600px] p-0">
+        <DialogContent
+          className="max-w-4xl h-[600px] p-0"
+          style={{
+            backgroundColor: themeColors.background,
+            borderColor: getBorderColor(themeColors.accent, '30')
+          }}
+        >
           <div className="flex h-full">
             <ConversationsList
               conversations={conversations}

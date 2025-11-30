@@ -3,6 +3,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Send } from 'lucide-react'
 import { PLACEHOLDER_MESSAGES } from '../constants'
+import { useTheme } from '@/contexts/ThemeContext'
+import { getTextColor, getBorderColor } from '@/app/Settings/utils/themeUtils'
 
 interface MessageInputProps {
   value: string
@@ -20,6 +22,12 @@ const MessageInput: React.FC<MessageInputProps> = ({
   onSend,
   disabled = false
 }) => {
+  // get theme colors from context
+  const { themeColors } = useTheme()
+
+  // calculate text colors based on background
+  const textColor = getTextColor(themeColors.background)
+
   // Send message on Enter key press
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -29,7 +37,13 @@ const MessageInput: React.FC<MessageInputProps> = ({
   }
 
   return (
-    <div className="px-4 py-3 border-t bg-white mb-7">
+    <div
+      className="px-4 py-3 mb-7"
+      style={{
+        borderTop: `1px solid ${getBorderColor(themeColors.accent, '30')}`,
+        backgroundColor: themeColors.background
+      }}
+    >
       <div className="flex gap-2">
         <Input
           placeholder={PLACEHOLDER_MESSAGES.TYPE_MESSAGE}
@@ -38,10 +52,19 @@ const MessageInput: React.FC<MessageInputProps> = ({
           onKeyPress={handleKeyPress}
           className="flex-1"
           disabled={disabled}
+          style={{
+            backgroundColor: themeColors.background,
+            borderColor: getBorderColor(themeColors.accent, '30'),
+            color: textColor
+          }}
         />
         <Button
           onClick={onSend}
           disabled={!value.trim() || disabled}
+          style={{
+            backgroundColor: themeColors.primary,
+            color: getTextColor(themeColors.primary)
+          }}
         >
           <Send className="h-4 w-4" />
         </Button>
