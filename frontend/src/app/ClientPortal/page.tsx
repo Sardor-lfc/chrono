@@ -29,12 +29,21 @@ import { invoices } from './data/mockData'
 import { TabType } from './types'
 import { useClientProjects } from './hooks/useProjects'
 import { useTimesheets } from './hooks/useTimesheets'
+import { useTheme } from '@/contexts/ThemeContext'
+import { getTextColor, getSubtextColor, getBorderColor } from '@/app/Settings/utils/themeUtils'
 
 const ClientPortalPage = () => {
   const searchParams = useSearchParams()
+  // get theme colors from context
+  const { themeColors } = useTheme()
+
+  // calculate text colors based on background
+  const textColor = getTextColor(themeColors.background)
+  const subtextColor = getSubtextColor(themeColors.background)
+
   const { projects, loading: projectsLoading, error: projectsError } = useClientProjects()
   const { timesheets, loading: timesheetsLoading, error: timesheetsError, createTimesheet } = useTimesheets()
-  
+
   const {
     activeTab,
     setActiveTab,
@@ -98,33 +107,84 @@ const ClientPortalPage = () => {
   }, [searchParams, projectsLoading, timesheetsLoading, handleOpenCommentSystem, setActiveTab])
 
   return (
-    <div>
+    <div
+      className="min-h-screen"
+      style={{ backgroundColor: themeColors.background }}
+    >
       <PortalHeader />
 
       <div className="max-w-7xl mx-auto px-6 py-8">
         <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-6 lg:w-full">
-            <TabsTrigger value="projects" className="gap-2">
+          <TabsList
+            className="grid w-full grid-cols-6 lg:w-full"
+            style={{
+              backgroundColor: getBorderColor(themeColors.secondary, '10'),
+              borderColor: getBorderColor(themeColors.accent, '30')
+            }}
+          >
+            <TabsTrigger
+              value="projects"
+              className="gap-2"
+              style={{
+                color: activeTab === 'projects' ? getTextColor(themeColors.primary) : textColor,
+                backgroundColor: activeTab === 'projects' ? themeColors.primary : 'transparent'
+              }}
+            >
               <FolderKanban className="h-4 w-4" />
               Projects
             </TabsTrigger>
-            <TabsTrigger value="timesheets" className="gap-2">
+            <TabsTrigger
+              value="timesheets"
+              className="gap-2"
+              style={{
+                color: activeTab === 'timesheets' ? getTextColor(themeColors.primary) : textColor,
+                backgroundColor: activeTab === 'timesheets' ? themeColors.primary : 'transparent'
+              }}
+            >
               <Clock className="h-4 w-4" />
               Timesheets
             </TabsTrigger>
-            <TabsTrigger value="milestones" className="gap-2">
+            <TabsTrigger
+              value="milestones"
+              className="gap-2"
+              style={{
+                color: activeTab === 'milestones' ? getTextColor(themeColors.primary) : textColor,
+                backgroundColor: activeTab === 'milestones' ? themeColors.primary : 'transparent'
+              }}
+            >
               <Target className="h-4 w-4" />
               Milestones
             </TabsTrigger>
-            <TabsTrigger value="invoices" className="gap-2">
+            <TabsTrigger
+              value="invoices"
+              className="gap-2"
+              style={{
+                color: activeTab === 'invoices' ? getTextColor(themeColors.primary) : textColor,
+                backgroundColor: activeTab === 'invoices' ? themeColors.primary : 'transparent'
+              }}
+            >
               <DollarSign className="h-4 w-4" />
               Invoices
             </TabsTrigger>
-            <TabsTrigger value="client-active" className="gap-2">
+            <TabsTrigger
+              value="client-active"
+              className="gap-2"
+              style={{
+                color: activeTab === 'client-active' ? getTextColor(themeColors.primary) : textColor,
+                backgroundColor: activeTab === 'client-active' ? themeColors.primary : 'transparent'
+              }}
+            >
               <UserCheck className="h-4 w-4" />
               Active Clients
             </TabsTrigger>
-            <TabsTrigger value="client-archived" className="gap-2">
+            <TabsTrigger
+              value="client-archived"
+              className="gap-2"
+              style={{
+                color: activeTab === 'client-archived' ? getTextColor(themeColors.primary) : textColor,
+                backgroundColor: activeTab === 'client-archived' ? themeColors.primary : 'transparent'
+              }}
+            >
               <Archive className="h-4 w-4" />
               Archived Clients
             </TabsTrigger>
@@ -133,17 +193,33 @@ const ClientPortalPage = () => {
           <TabsContent value="projects">
             {projectsLoading ? (
               <div className="flex items-center justify-center py-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
-                <span className="ml-2 text-gray-600">Loading projects...</span>
+                <div
+                  className="animate-spin rounded-full h-8 w-8 border-b-2"
+                  style={{ borderColor: themeColors.primary }}
+                ></div>
+                <span className="ml-2" style={{ color: subtextColor }}>
+                  Loading projects...
+                </span>
               </div>
             ) : projectsError ? (
-              <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-                <h3 className="text-lg font-medium text-red-800 mb-2">Error Loading Projects</h3>
-                <p className="text-red-600">{projectsError}</p>
+              <div
+                className="rounded-lg p-4"
+                style={{
+                  backgroundColor: getBorderColor(themeColors.accent, '10'),
+                  border: `1px solid ${getBorderColor(themeColors.accent, '30')}`
+                }}
+              >
+                <h3
+                  className="text-lg font-medium mb-2"
+                  style={{ color: themeColors.accent }}
+                >
+                  Error Loading Projects
+                </h3>
+                <p style={{ color: textColor }}>{projectsError}</p>
               </div>
             ) : (
-              <ProjectsTab 
-                projects={projects} 
+              <ProjectsTab
+                projects={projects}
                 onOpenCommentSystem={handleOpenCommentSystem}
               />
             )}
@@ -152,13 +228,29 @@ const ClientPortalPage = () => {
           <TabsContent value="timesheets">
             {timesheetsLoading ? (
               <div className="flex items-center justify-center py-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
-                <span className="ml-2 text-gray-600">Loading timesheets...</span>
+                <div
+                  className="animate-spin rounded-full h-8 w-8 border-b-2"
+                  style={{ borderColor: themeColors.primary }}
+                ></div>
+                <span className="ml-2" style={{ color: subtextColor }}>
+                  Loading timesheets...
+                </span>
               </div>
             ) : timesheetsError ? (
-              <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-                <h3 className="text-lg font-medium text-red-800 mb-2">Error Loading Timesheets</h3>
-                <p className="text-red-600">{timesheetsError}</p>
+              <div
+                className="rounded-lg p-4"
+                style={{
+                  backgroundColor: getBorderColor(themeColors.accent, '10'),
+                  border: `1px solid ${getBorderColor(themeColors.accent, '30')}`
+                }}
+              >
+                <h3
+                  className="text-lg font-medium mb-2"
+                  style={{ color: themeColors.accent }}
+                >
+                  Error Loading Timesheets
+                </h3>
+                <p style={{ color: textColor }}>{timesheetsError}</p>
               </div>
             ) : (
               <TimesheetsTab
@@ -173,13 +265,29 @@ const ClientPortalPage = () => {
           <TabsContent value="milestones">
             {projectsLoading ? (
               <div className="flex items-center justify-center py-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
-                <span className="ml-2 text-gray-600">Loading milestones...</span>
+                <div
+                  className="animate-spin rounded-full h-8 w-8 border-b-2"
+                  style={{ borderColor: themeColors.primary }}
+                ></div>
+                <span className="ml-2" style={{ color: subtextColor }}>
+                  Loading milestones...
+                </span>
               </div>
             ) : projectsError ? (
-              <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-                <h3 className="text-lg font-medium text-red-800 mb-2">Error Loading Milestones</h3>
-                <p className="text-red-600">{projectsError}</p>
+              <div
+                className="rounded-lg p-4"
+                style={{
+                  backgroundColor: getBorderColor(themeColors.accent, '10'),
+                  border: `1px solid ${getBorderColor(themeColors.accent, '30')}`
+                }}
+              >
+                <h3
+                  className="text-lg font-medium mb-2"
+                  style={{ color: themeColors.accent }}
+                >
+                  Error Loading Milestones
+                </h3>
+                <p style={{ color: textColor }}>{projectsError}</p>
               </div>
             ) : (
               <MilestonesTab projects={projects} />
