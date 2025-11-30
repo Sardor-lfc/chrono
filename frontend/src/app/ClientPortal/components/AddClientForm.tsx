@@ -8,6 +8,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Plus } from 'lucide-react'
 import { CreateClientData, Project, Team } from '@/types/Client'
+import { useTheme } from '@/contexts/ThemeContext'
+import { getTextColor, getSubtextColor, getBorderColor } from '@/app/Settings/utils/themeUtils'
 
 interface AddClientFormProps {
   onAddClient: (clientData: CreateClientData) => void
@@ -16,6 +18,13 @@ interface AddClientFormProps {
 }
 
 export default function AddClientForm({ onAddClient, projects, teams }: AddClientFormProps) {
+  // get theme colors from context
+  const { themeColors } = useTheme()
+
+  // calculate text colors based on background
+  const textColor = getTextColor(themeColors.background)
+  const subtextColor = getSubtextColor(themeColors.background)
+
   const [open, setOpen] = useState(false)
   const [formData, setFormData] = useState<CreateClientData>({
     name: '',
@@ -61,32 +70,52 @@ export default function AddClientForm({ onAddClient, projects, teams }: AddClien
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+        <Button
+          style={{
+            backgroundColor: themeColors.primary,
+            color: getTextColor(themeColors.primary)
+          }}
+        >
           <Plus className="h-4 w-4 mr-2" />
           Add New Client
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent
+        className="sm:max-w-[500px]"
+        style={{
+          backgroundColor: themeColors.background,
+          borderColor: getBorderColor(themeColors.accent, '30')
+        }}
+      >
         <DialogHeader>
-          <DialogTitle>Add New Client</DialogTitle>
+          <DialogTitle style={{ color: textColor }}>Add New Client</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Client Name */}
           <div className="space-y-2">
-            <Label htmlFor="name">Client Name</Label>
+            <Label htmlFor="name" style={{ color: textColor }}>
+              Client Name
+            </Label>
             <Input
               id="name"
               value={formData.name}
               onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
               placeholder="Enter client name"
               required
+              style={{
+                backgroundColor: themeColors.background,
+                borderColor: getBorderColor(themeColors.accent, '30'),
+                color: textColor
+              }}
             />
           </div>
 
           {/* Hours and Rate */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="hours">Maximum Hours</Label>
+              <Label htmlFor="hours" style={{ color: textColor }}>
+                Maximum Hours
+              </Label>
               <Input
                 id="hours"
                 type="number"
@@ -95,10 +124,17 @@ export default function AddClientForm({ onAddClient, projects, teams }: AddClien
                 placeholder="0"
                 min="0"
                 required
+                style={{
+                  backgroundColor: themeColors.background,
+                  borderColor: getBorderColor(themeColors.accent, '30'),
+                  color: textColor
+                }}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="hourlyRate">Hourly Rate ($)</Label>
+              <Label htmlFor="hourlyRate" style={{ color: textColor }}>
+                Hourly Rate ($)
+              </Label>
               <Input
                 id="hourlyRate"
                 type="number"
@@ -108,18 +144,36 @@ export default function AddClientForm({ onAddClient, projects, teams }: AddClien
                 placeholder="0.00"
                 min="0"
                 required
+                style={{
+                  backgroundColor: themeColors.background,
+                  borderColor: getBorderColor(themeColors.accent, '30'),
+                  color: textColor
+                }}
               />
             </div>
           </div>
 
           {/* Projects Selection */}
           <div className="space-y-2">
-            <Label htmlFor="projects">Projects</Label>
+            <Label htmlFor="projects" style={{ color: textColor }}>
+              Projects
+            </Label>
             <Select value="" onValueChange={(value) => handleProjectSelect(value)}>
-              <SelectTrigger>
+              <SelectTrigger
+                style={{
+                  backgroundColor: themeColors.background,
+                  borderColor: getBorderColor(themeColors.accent, '30'),
+                  color: textColor
+                }}
+              >
                 <SelectValue placeholder={`Select projects (${projects.length} available)`} />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent
+                style={{
+                  backgroundColor: themeColors.background,
+                  borderColor: getBorderColor(themeColors.accent, '30')
+                }}
+              >
                 {projects.length === 0 ? (
                   <SelectItem value="no-projects" disabled>
                     No projects available
@@ -140,13 +194,18 @@ export default function AddClientForm({ onAddClient, projects, teams }: AddClien
                   return (
                     <div
                       key={projectId}
-                      className="bg-blue-100 text-blue-800 px-2 py-1 rounded-md text-sm flex items-center"
+                      className="px-2 py-1 rounded-md text-sm flex items-center"
+                      style={{
+                        backgroundColor: getBorderColor(themeColors.primary, '20'),
+                        color: themeColors.primary
+                      }}
                     >
                       {project?.name}
                       <button
                         type="button"
                         onClick={() => handleProjectSelect(projectId)}
-                        className="ml-2 text-blue-600 hover:text-blue-800"
+                        className="ml-2"
+                        style={{ color: themeColors.primary }}
                       >
                         ×
                       </button>
@@ -159,12 +218,25 @@ export default function AddClientForm({ onAddClient, projects, teams }: AddClien
 
           {/* Team Assignment */}
           <div className="space-y-2">
-            <Label htmlFor="team">Assign Team</Label>
+            <Label htmlFor="team" style={{ color: textColor }}>
+              Assign Team
+            </Label>
             <Select value={formData.team} onValueChange={(value) => setFormData(prev => ({ ...prev, team: value }))}>
-              <SelectTrigger>
+              <SelectTrigger
+                style={{
+                  backgroundColor: themeColors.background,
+                  borderColor: getBorderColor(themeColors.accent, '30'),
+                  color: textColor
+                }}
+              >
                 <SelectValue placeholder="Select a team" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent
+                style={{
+                  backgroundColor: themeColors.background,
+                  borderColor: getBorderColor(themeColors.accent, '30')
+                }}
+              >
                 {teams.map((team) => (
                   <SelectItem key={team.id} value={team.id}>
                     {team.name}
@@ -176,10 +248,24 @@ export default function AddClientForm({ onAddClient, projects, teams }: AddClien
 
           {/* Form Actions */}
           <div className="flex justify-end space-x-2 pt-4">
-            <Button type="button" variant="outline" onClick={handleCancel}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleCancel}
+              style={{
+                borderColor: themeColors.accent,
+                color: themeColors.accent
+              }}
+            >
               Cancel
             </Button>
-            <Button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white">
+            <Button
+              type="submit"
+              style={{
+                backgroundColor: themeColors.primary,
+                color: getTextColor(themeColors.primary)
+              }}
+            >
               Create Client
             </Button>
           </div>

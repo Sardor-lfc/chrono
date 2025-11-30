@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Plus, X } from 'lucide-react'
+import { useTheme } from '@/contexts/ThemeContext'
+import { getTextColor, getSubtextColor, getBorderColor } from '@/app/Settings/utils/themeUtils'
 
 interface TimesheetEntry {
   date: string
@@ -19,6 +21,13 @@ interface AddTimesheetFormProps {
 }
 
 const AddTimesheetForm: React.FC<AddTimesheetFormProps> = ({ isOpen, onClose, onSubmit, projects }) => {
+  // get theme colors from context
+  const { themeColors } = useTheme()
+
+  // calculate text colors based on background
+  const textColor = getTextColor(themeColors.background)
+  const subtextColor = getSubtextColor(themeColors.background)
+
   const [formData, setFormData] = useState({
     week: '',
     projectId: '',
@@ -91,10 +100,18 @@ const AddTimesheetForm: React.FC<AddTimesheetFormProps> = ({ isOpen, onClose, on
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+      <DialogContent
+        className="max-w-3xl max-h-[90vh] overflow-y-auto"
+        style={{
+          backgroundColor: themeColors.background,
+          borderColor: getBorderColor(themeColors.accent, '30')
+        }}
+      >
         <DialogHeader>
-          <DialogTitle>Add New Timesheet</DialogTitle>
-          <DialogDescription>
+          <DialogTitle style={{ color: textColor }}>
+            Add New Timesheet
+          </DialogTitle>
+          <DialogDescription style={{ color: subtextColor }}>
             Create a new timesheet for project time tracking
           </DialogDescription>
         </DialogHeader>
@@ -102,24 +119,38 @@ const AddTimesheetForm: React.FC<AddTimesheetFormProps> = ({ isOpen, onClose, on
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="week">Week</Label>
+              <Label htmlFor="week" style={{ color: textColor }}>
+                Week
+              </Label>
               <Input
                 id="week"
                 placeholder="e.g., Jan 8-14, 2024"
                 value={formData.week}
                 onChange={(e) => setFormData({ ...formData, week: e.target.value })}
                 required
+                style={{
+                  backgroundColor: themeColors.background,
+                  borderColor: getBorderColor(themeColors.accent, '30'),
+                  color: textColor
+                }}
               />
             </div>
 
             <div>
-              <Label htmlFor="project">Project</Label>
+              <Label htmlFor="project" style={{ color: textColor }}>
+                Project
+              </Label>
               <select
                 id="project"
-                className="w-full h-10 px-3 rounded-md border border-input bg-background"
+                className="w-full h-10 px-3 rounded-md border"
                 value={formData.projectId}
                 onChange={handleProjectChange}
                 required
+                style={{
+                  backgroundColor: themeColors.background,
+                  borderColor: getBorderColor(themeColors.accent, '30'),
+                  color: textColor
+                }}
               >
                 <option value="">Select a project</option>
                 {projects.map((project) => (
@@ -131,7 +162,9 @@ const AddTimesheetForm: React.FC<AddTimesheetFormProps> = ({ isOpen, onClose, on
             </div>
 
             <div>
-              <Label htmlFor="hourlyRate">Hourly Rate ($)</Label>
+              <Label htmlFor="hourlyRate" style={{ color: textColor }}>
+                Hourly Rate ($)
+              </Label>
               <Input
                 id="hourlyRate"
                 type="number"
@@ -139,25 +172,46 @@ const AddTimesheetForm: React.FC<AddTimesheetFormProps> = ({ isOpen, onClose, on
                 value={formData.hourlyRate || ''}
                 onChange={(e) => setFormData({ ...formData, hourlyRate: Number(e.target.value) })}
                 required
+                style={{
+                  backgroundColor: themeColors.background,
+                  borderColor: getBorderColor(themeColors.accent, '30'),
+                  color: textColor
+                }}
               />
             </div>
 
             <div>
-              <Label htmlFor="submittedBy">Submitted By</Label>
+              <Label htmlFor="submittedBy" style={{ color: textColor }}>
+                Submitted By
+              </Label>
               <Input
                 id="submittedBy"
                 placeholder="John Doe"
                 value={formData.submittedBy}
                 onChange={(e) => setFormData({ ...formData, submittedBy: e.target.value })}
                 required
+                style={{
+                  backgroundColor: themeColors.background,
+                  borderColor: getBorderColor(themeColors.accent, '30'),
+                  color: textColor
+                }}
               />
             </div>
           </div>
 
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <Label>Time Breakdown</Label>
-              <Button type="button" variant="outline" size="sm" onClick={handleAddEntry}>
+              <Label style={{ color: textColor }}>Time Breakdown</Label>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleAddEntry}
+                style={{
+                  borderColor: themeColors.primary,
+                  color: themeColors.primary
+                }}
+              >
                 <Plus className="h-4 w-4 mr-2" />
                 Add Entry
               </Button>
@@ -166,31 +220,46 @@ const AddTimesheetForm: React.FC<AddTimesheetFormProps> = ({ isOpen, onClose, on
             {entries.map((entry, index) => (
               <div key={index} className="flex gap-2 items-end">
                 <div className="flex-1">
-                  <Label>Date</Label>
+                  <Label style={{ color: textColor }}>Date</Label>
                   <Input
                     type="date"
                     value={entry.date}
                     onChange={(e) => handleEntryChange(index, 'date', e.target.value)}
                     required
+                    style={{
+                      backgroundColor: themeColors.background,
+                      borderColor: getBorderColor(themeColors.accent, '30'),
+                      color: textColor
+                    }}
                   />
                 </div>
                 <div className="w-24">
-                  <Label>Hours</Label>
+                  <Label style={{ color: textColor }}>Hours</Label>
                   <Input
                     type="number"
                     step="0.5"
                     value={entry.hours || ''}
                     onChange={(e) => handleEntryChange(index, 'hours', Number(e.target.value))}
                     required
+                    style={{
+                      backgroundColor: themeColors.background,
+                      borderColor: getBorderColor(themeColors.accent, '30'),
+                      color: textColor
+                    }}
                   />
                 </div>
                 <div className="flex-1">
-                  <Label>Task</Label>
+                  <Label style={{ color: textColor }}>Task</Label>
                   <Input
                     placeholder="Task description"
                     value={entry.task}
                     onChange={(e) => handleEntryChange(index, 'task', e.target.value)}
                     required
+                    style={{
+                      backgroundColor: themeColors.background,
+                      borderColor: getBorderColor(themeColors.accent, '30'),
+                      color: textColor
+                    }}
                   />
                 </div>
                 <Button
@@ -199,6 +268,9 @@ const AddTimesheetForm: React.FC<AddTimesheetFormProps> = ({ isOpen, onClose, on
                   size="icon"
                   onClick={() => handleRemoveEntry(index)}
                   disabled={entries.length === 1}
+                  style={{
+                    color: entries.length === 1 ? subtextColor : themeColors.accent
+                  }}
                 >
                   <X className="h-4 w-4" />
                 </Button>
@@ -206,24 +278,56 @@ const AddTimesheetForm: React.FC<AddTimesheetFormProps> = ({ isOpen, onClose, on
             ))}
           </div>
 
-          <div className="bg-gray-50 p-4 rounded-lg">
+          <div
+            className="p-4 rounded-lg"
+            style={{
+              backgroundColor: getBorderColor(themeColors.secondary, '15'),
+              border: `1px solid ${getBorderColor(themeColors.accent, '30')}`
+            }}
+          >
             <div className="flex justify-between items-center">
-              <span className="font-medium">Total Hours:</span>
-              <span className="text-2xl font-bold">{formData.totalHours}h</span>
+              <span className="font-medium" style={{ color: textColor }}>
+                Total Hours:
+              </span>
+              <span
+                className="text-2xl font-bold"
+                style={{ color: themeColors.primary }}
+              >
+                {formData.totalHours}h
+              </span>
             </div>
             <div className="flex justify-between items-center mt-2">
-              <span className="font-medium">Total Amount:</span>
-              <span className="text-2xl font-bold text-green-600">
+              <span className="font-medium" style={{ color: textColor }}>
+                Total Amount:
+              </span>
+              <span
+                className="text-2xl font-bold"
+                style={{ color: themeColors.accent }}
+              >
                 ${(formData.totalHours * formData.hourlyRate).toFixed(2)}
               </span>
             </div>
           </div>
 
           <div className="flex gap-2 justify-end">
-            <Button type="button" variant="outline" onClick={onClose}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              style={{
+                borderColor: themeColors.accent,
+                color: themeColors.accent
+              }}
+            >
               Cancel
             </Button>
-            <Button type="submit">
+            <Button
+              type="submit"
+              style={{
+                backgroundColor: themeColors.primary,
+                color: getTextColor(themeColors.primary)
+              }}
+            >
               Create Timesheet
             </Button>
           </div>
