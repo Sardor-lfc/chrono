@@ -1,5 +1,6 @@
 import { ChartOptions } from 'chart.js';
-import { TOOLTIP_CONFIG, GRID_CONFIG, formatHoursLabel } from '../constants';
+import { TOOLTIP_CONFIG, GRID_CONFIG } from '../constants';
+import { formatHoursLabel } from '../helpers';
 
 // tooltip config that all charts use
 export const getTooltipConfig = () => TOOLTIP_CONFIG;
