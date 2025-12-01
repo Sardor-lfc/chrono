@@ -1,6 +1,8 @@
 'use client'
 
 import React, { createContext, useContext, useState, useEffect } from 'react'
+import { useSession } from 'next-auth/react'
+import { getUserThemePreference, getUserCustomThemes } from '@/services/themePreferenceService'
 
 // theme color values
 interface ThemeColors {
@@ -52,16 +54,100 @@ const getInitialTheme = (): ThemeColors => {
   return defaultColors
 }
 
+// default themes mapping
+const defaultThemes: Record<string, ThemeColors> = {
+  'default-light': {
+    primary: '#3B82F6',
+    secondary: '#64748B',
+    background: '#FFFFFF',
+    accent: '#10B981'
+  },
+  'default-dark': {
+    primary: '#60A5FA',
+    secondary: '#94A3B8',
+    background: '#1F2937',
+    accent: '#34D399'
+  },
+  'ocean-breeze': {
+    primary: '#0EA5E9',
+    secondary: '#06B6D4',
+    background: '#F0F9FF',
+    accent: '#22D3EE'
+  },
+  'sunset-glow': {
+    primary: '#F59E0B',
+    secondary: '#EF4444',
+    background: '#FFF7ED',
+    accent: '#FB923C'
+  },
+  'forest-calm': {
+    primary: '#10B981',
+    secondary: '#059669',
+    background: '#F0FDF4',
+    accent: '#34D399'
+  },
+  'purple-haze': {
+    primary: '#A855F7',
+    secondary: '#8B5CF6',
+    background: '#FAF5FF',
+    accent: '#C084FC'
+  }
+}
+
 // provider that wraps the app
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [themeColors, setThemeColors] = useState<ThemeColors>(getInitialTheme)
+  const [isLoaded, setIsLoaded] = useState(false)
+  const { data: session } = useSession()
+  const userEmail = session?.user?.email
+
+  // fetch theme from database when user logs in
+  useEffect(() => {
+    const loadThemeFromDatabase = async () => {
+      if (!userEmail) {
+        setIsLoaded(true)
+        return
+      }
+
+      try {
+        // fetch user's theme preference from database
+        const prefs = await getUserThemePreference(userEmail)
+        const selectedThemeId = prefs.selectedThemeId
+
+        // check if it's a default theme
+        if (defaultThemes[selectedThemeId]) {
+          setThemeColors(defaultThemes[selectedThemeId])
+        } else if (selectedThemeId.startsWith('custom-')) {
+          // it's a custom theme, fetch custom themes
+          const customThemes = await getUserCustomThemes(userEmail)
+          const customTheme = customThemes.find(t => t.themeId === selectedThemeId)
+
+          if (customTheme) {
+            setThemeColors({
+              primary: customTheme.primaryColor,
+              secondary: customTheme.secondaryColor,
+              background: customTheme.backgroundColor,
+              accent: customTheme.accentColor
+            })
+          }
+        }
+      } catch (error) {
+        console.error('Failed to load theme from database:', error)
+        // keep using localStorage or default theme
+      } finally {
+        setIsLoaded(true)
+      }
+    }
+
+    loadThemeFromDatabase()
+  }, [userEmail])
 
   // save to localStorage whenever theme changes (client-side only)
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && isLoaded) {
       localStorage.setItem('chrono-theme-colors', JSON.stringify(themeColors))
     }
-  }, [themeColors])
+  }, [themeColors, isLoaded])
 
   return (
     <ThemeContext.Provider value={{ themeColors, setThemeColors }}>
