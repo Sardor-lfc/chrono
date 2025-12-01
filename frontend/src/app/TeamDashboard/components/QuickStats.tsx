@@ -5,6 +5,8 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Clock, Activity, Zap } from 'lucide-react'
 import { TeamMember, TeamProject } from '../types'
 import { calculateTotalHours, getActiveMembers } from '../utils'
+import { useTheme } from '@/contexts/ThemeContext'
+import { getTextColor, getSubtextColor } from '@/app/Settings/utils/themeUtils'
 
 interface QuickStatsProps {
   teamMembers: TeamMember[]
@@ -12,39 +14,51 @@ interface QuickStatsProps {
 }
 
 const QuickStats: React.FC<QuickStatsProps> = ({ teamMembers, activeProjects }) => {
+  const { themeColors } = useTheme()
+
   const stats = [
     {
       title: 'Total Hours Today',
       value: `${calculateTotalHours(teamMembers).toFixed(1)}h`,
-      icon: <Clock className="h-8 w-8 text-blue-500" />,
-      color: 'text-blue-600',
-      borderColor: 'border-l-blue-500'
+      icon: <Clock className="h-8 w-8" style={{ color: themeColors.primary }} />
     },
     {
       title: 'Active Projects',
       value: activeProjects.length,
-      icon: <Activity className="h-8 w-8 text-purple-500" />,
-      color: 'text-purple-600',
-      borderColor: 'border-l-purple-500'
+      icon: <Activity className="h-8 w-8" style={{ color: themeColors.accent }} />
     },
     {
       title: 'Team Efficiency',
       value: '87%',
-      icon: <Zap className="h-8 w-8 text-orange-500" />,
-      color: 'text-orange-600',
-      borderColor: 'border-l-orange-500'
+      icon: <Zap className="h-8 w-8" style={{ color: themeColors.primary }} />
     }
   ]
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
       {stats.map((stat, index) => (
-        <Card key={index} className={`border-l-4 ${stat.borderColor}`}>
+        <Card
+          key={index}
+          className="border-l-4"
+          style={{
+            backgroundColor: themeColors.background,
+            borderLeftColor: themeColors.primary,
+            borderColor: `${themeColors.accent}50`
+          }}
+        >
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">{stat.title}</p>
-                <p className={`text-2xl font-bold ${stat.color}`}>
+                <p
+                  className="text-sm font-medium"
+                  style={{ color: getSubtextColor(themeColors.background) }}
+                >
+                  {stat.title}
+                </p>
+                <p
+                  className="text-2xl font-bold"
+                  style={{ color: themeColors.primary }}
+                >
                   {stat.value}
                 </p>
               </div>

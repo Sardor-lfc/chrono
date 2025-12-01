@@ -5,9 +5,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Users, Loader2 } from 'lucide-react'
 import { TeamMember } from '../types'
 import { useData } from '@/contexts/DataProvider'
+import { useTheme } from '@/contexts/ThemeContext'
 import { MESSAGES } from '../constants'
 import TeamMemberCard from './TeamMemberCard'
 import AddTeamMemberForm from './AddTeamMemberForm'
+import { getTextColor, getSubtextColor } from '@/app/Settings/utils/themeUtils'
 
 interface TeamStatusPanelProps {
   teamMembers?: TeamMember[]
@@ -15,21 +17,31 @@ interface TeamStatusPanelProps {
 
 const TeamStatusPanel: React.FC<TeamStatusPanelProps> = ({ teamMembers = [] }) => {
   const { refreshTeamMembers, teamMembersLoading: loading } = useData()
+  const { themeColors } = useTheme()
 
   const handleRefresh = () => {
     refreshTeamMembers()
   }
 
   return (
-    <Card className="shadow-lg border-0">
+    <Card
+      className="shadow-lg"
+      style={{
+        backgroundColor: themeColors.background,
+        borderColor: `${themeColors.accent}50`
+      }}
+    >
       <CardHeader>
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle className="flex items-center gap-2">
-              <Users className="h-5 w-5" />
+            <CardTitle
+              className="flex items-center gap-2"
+              style={{ color: getTextColor(themeColors.background) }}
+            >
+              <Users className="h-5 w-5" style={{ color: themeColors.primary }} />
               Team Status
             </CardTitle>
-            <CardDescription>
+            <CardDescription style={{ color: getSubtextColor(themeColors.background) }}>
               Live view of what everyone is working on
             </CardDescription>
           </div>
@@ -39,16 +51,34 @@ const TeamStatusPanel: React.FC<TeamStatusPanelProps> = ({ teamMembers = [] }) =
       <CardContent className="space-y-4">
         {loading && (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
-            <span className="ml-2 text-sm text-gray-600">Loading team members...</span>
+            <Loader2 className="h-6 w-6 animate-spin" style={{ color: themeColors.primary }} />
+            <span
+              className="ml-2 text-sm"
+              style={{ color: getSubtextColor(themeColors.background) }}
+            >
+              Loading team members...
+            </span>
           </div>
         )}
 
         {!loading && teamMembers.length === 0 && (
           <div className="text-center py-8">
-            <Users className="h-12 w-12 mx-auto text-gray-400 mb-4" />
-            <p className="text-gray-600 text-sm">{MESSAGES.EMPTY_STATE.NO_MEMBERS}</p>
-            <p className="text-gray-500 text-xs mt-1">{MESSAGES.EMPTY_STATE.ADD_FIRST_MEMBER}</p>
+            <Users
+              className="h-12 w-12 mx-auto mb-4"
+              style={{ color: `${themeColors.secondary}80` }}
+            />
+            <p
+              className="text-sm"
+              style={{ color: getSubtextColor(themeColors.background) }}
+            >
+              {MESSAGES.EMPTY_STATE.NO_MEMBERS}
+            </p>
+            <p
+              className="text-xs mt-1"
+              style={{ color: `${themeColors.secondary}90` }}
+            >
+              {MESSAGES.EMPTY_STATE.ADD_FIRST_MEMBER}
+            </p>
           </div>
         )}
 

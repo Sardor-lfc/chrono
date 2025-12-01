@@ -3,12 +3,14 @@
 import React, { useState, useEffect } from 'react'
 import { DashboardView, TeamMember, TeamProject } from './types'
 import { useData } from '@/contexts/DataProvider'
+import { useTheme } from '@/contexts/ThemeContext'
 import { mapDTOsToTeamMembers, mapDTOsToTeamProjects } from './mappers'
 import DashboardHeader from './components/DashboardHeader'
 import TeamStatusPanel from './components/TeamStatusPanel'
 import Sidebar from './components/Sidebar'
 
 const TeamDashboard = () => {
+  const { themeColors } = useTheme()
   const [selectedView, setSelectedView] = useState<DashboardView>('overview')
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([])
   const [projects, setProjects] = useState<TeamProject[]>([])
@@ -31,7 +33,10 @@ const TeamDashboard = () => {
   }
 
   return (
-    <div className="p-6">
+    <div
+      className="p-6 min-h-screen"
+      style={{ backgroundColor: themeColors.background }}
+    >
       <DashboardHeader selectedView={selectedView} onViewChange={handleViewChange} />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-2.5">

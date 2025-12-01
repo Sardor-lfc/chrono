@@ -8,6 +8,8 @@ import { TeamMember } from '../types'
 import { useDeleteTeamMember } from '../hooks/useTeamMemberForm'
 import { TIMING } from '../constants'
 import FormMessage from './FormMessage'
+import { useTheme } from '@/contexts/ThemeContext'
+import { getTextColor, getSubtextColor } from '@/app/Settings/utils/themeUtils'
 
 interface DeleteConfirmationDialogProps {
   member: TeamMember
@@ -15,6 +17,7 @@ interface DeleteConfirmationDialogProps {
 }
 
 const DeleteConfirmationDialog: React.FC<DeleteConfirmationDialogProps> = ({ member, onTeamMemberDeleted }) => {
+  const { themeColors } = useTheme()
   const [open, setOpen] = useState(false)
 
   const { deleteMember, loading, message, setMessage } = useDeleteTeamMember(onTeamMemberDeleted)
@@ -33,21 +36,30 @@ const DeleteConfirmationDialog: React.FC<DeleteConfirmationDialogProps> = ({ mem
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button 
-          size="sm" 
+        <Button
+          size="sm"
           variant="outline"
           className="h-8 w-8 p-0 hover:bg-red-50 hover:border-red-200"
+          style={{
+            borderColor: themeColors.accent
+          }}
         >
           <Trash2 className="h-4 w-4 text-red-600" />
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent
+        className="sm:max-w-[425px]"
+        style={{
+          backgroundColor: themeColors.background,
+          borderColor: themeColors.accent
+        }}
+      >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-red-600">
             <AlertTriangle className="h-5 w-5" />
             Delete Team Member
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription style={{ color: getSubtextColor(themeColors.background) }}>
             Are you sure you want to delete <span className="font-semibold">{member.firstName}</span>? This action cannot be undone.
           </DialogDescription>
         </DialogHeader>
@@ -69,13 +81,17 @@ const DeleteConfirmationDialog: React.FC<DeleteConfirmationDialogProps> = ({ mem
             </div>
           </div>
         </div>
-        
+
         <DialogFooter className="gap-2">
           <Button
             type="button"
             variant="outline"
             onClick={() => setOpen(false)}
             disabled={loading}
+            style={{
+              borderColor: themeColors.accent,
+              color: themeColors.primary
+            }}
           >
             Cancel
           </Button>

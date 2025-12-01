@@ -4,6 +4,8 @@ import React from 'react'
 import { Button } from '@/components/ui/button'
 import { Activity, BarChart3, TrendingUp } from 'lucide-react'
 import { DashboardView } from '../types'
+import { useTheme } from '@/contexts/ThemeContext'
+import { getTextColor, getSubtextColor } from '@/app/Settings/utils/themeUtils'
 
 interface DashboardHeaderProps {
   selectedView: DashboardView
@@ -11,23 +13,40 @@ interface DashboardHeaderProps {
 }
 
 const DashboardHeader: React.FC<DashboardHeaderProps> = ({ selectedView, onViewChange }) => {
+  const { themeColors } = useTheme()
+
   return (
     <div className="mb-8">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Team Dashboard</h1>
-          <p className="text-gray-600">Real-time collaboration and workload insights</p>
+          <h1
+            className="text-3xl font-bold mb-2"
+            style={{ color: getTextColor(themeColors.background) }}
+          >
+            Team Dashboard
+          </h1>
+          <p style={{ color: getSubtextColor(themeColors.background) }}>
+            Real-time collaboration and workload insights
+          </p>
         </div>
         <div className="flex items-center gap-2 -mt-6">
-          <Button 
+          <Button
             variant={selectedView === 'overview' ? 'default' : 'outline'}
             onClick={() => onViewChange('overview')}
             className="gap-2"
+            style={selectedView === 'overview' ? {
+              backgroundColor: themeColors.primary,
+              color: getTextColor(themeColors.primary),
+              borderColor: themeColors.primary
+            } : {
+              borderColor: themeColors.accent,
+              color: themeColors.primary
+            }}
           >
             <Activity className="h-4 w-4" />
             Overview
           </Button>
-       
+
         </div>
       </div>
     </div>

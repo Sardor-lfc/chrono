@@ -11,6 +11,8 @@ import { TeamMember } from '../types'
 import { useUpdateTeamMember } from '../hooks/useTeamMemberForm'
 import { TEAM_WORK_OPTIONS, STATUS_OPTIONS, FIELD_LIMITS, TIMING } from '../constants'
 import FormMessage from './FormMessage'
+import { useTheme } from '@/contexts/ThemeContext'
+import { getTextColor } from '@/app/Settings/utils/themeUtils'
 
 interface EditTeamMemberFormProps {
   member: TeamMember
@@ -18,6 +20,7 @@ interface EditTeamMemberFormProps {
 }
 
 const EditTeamMemberForm: React.FC<EditTeamMemberFormProps> = ({ member, onTeamMemberUpdated }) => {
+  const { themeColors } = useTheme()
   const [open, setOpen] = useState(false)
   const [formData, setFormData] = useState({
     firstName: '',
@@ -92,26 +95,41 @@ const EditTeamMemberForm: React.FC<EditTeamMemberFormProps> = ({ member, onTeamM
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button 
-          size="sm" 
+        <Button
+          size="sm"
           variant="outline"
-          className="h-8 w-8 p-0 hover:bg-blue-50"
+          className="h-8 w-8 p-0"
+          style={{
+            borderColor: themeColors.accent,
+            color: themeColors.primary
+          }}
         >
           <Edit2 className="h-4 w-4" />
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent
+        className="sm:max-w-[425px]"
+        style={{
+          backgroundColor: themeColors.background,
+          borderColor: themeColors.accent
+        }}
+      >
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Edit2 className="h-5 w-5" />
+          <DialogTitle
+            className="flex items-center gap-2"
+            style={{ color: getTextColor(themeColors.background) }}
+          >
+            <Edit2 className="h-5 w-5" style={{ color: themeColors.primary }} />
             Edit Team Member
           </DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           {message && <FormMessage type={message.type} text={message.text} />}
-          
+
           <div className="space-y-2">
-            <Label htmlFor="firstName">First Name *</Label>
+            <Label htmlFor="firstName" style={{ color: getTextColor(themeColors.background) }}>
+              First Name *
+            </Label>
             <Input
               id="firstName"
               type="text"
@@ -119,11 +137,18 @@ const EditTeamMemberForm: React.FC<EditTeamMemberFormProps> = ({ member, onTeamM
               onChange={(e) => handleInputChange('firstName', e.target.value)}
               placeholder="Enter first name"
               required
+              style={{
+                backgroundColor: themeColors.background,
+                borderColor: themeColors.accent,
+                color: getTextColor(themeColors.background)
+              }}
             />
           </div>
-          
+
           <div className="space-y-2">
-            <Label htmlFor="email">Email *</Label>
+            <Label htmlFor="email" style={{ color: getTextColor(themeColors.background) }}>
+              Email *
+            </Label>
             <Input
               id="email"
               type="email"
@@ -131,52 +156,90 @@ const EditTeamMemberForm: React.FC<EditTeamMemberFormProps> = ({ member, onTeamM
               onChange={(e) => handleInputChange('email', e.target.value)}
               placeholder="Enter email address"
               required
+              style={{
+                backgroundColor: themeColors.background,
+                borderColor: themeColors.accent,
+                color: getTextColor(themeColors.background)
+              }}
             />
           </div>
-          
+
           <div className="space-y-2">
-            <Label htmlFor="teamOfWork">Team of Work *</Label>
+            <Label htmlFor="teamOfWork" style={{ color: getTextColor(themeColors.background) }}>
+              Team of Work *
+            </Label>
             <Select value={formData.teamOfWork} onValueChange={handleTeamOfWorkChange}>
-              <SelectTrigger>
+              <SelectTrigger
+                style={{
+                  backgroundColor: themeColors.background,
+                  borderColor: themeColors.accent,
+                  color: getTextColor(themeColors.background)
+                }}
+              >
                 <SelectValue placeholder="Select team of work" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent
+                style={{
+                  backgroundColor: themeColors.background,
+                  borderColor: themeColors.accent
+                }}
+              >
                 {TEAM_WORK_OPTIONS.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
+                  <SelectItem
+                    key={option.value}
+                    value={option.value}
+                    style={{ color: getTextColor(themeColors.background) }}
+                  >
                     {option.label}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
-          
+
           {(formData.teamOfWork === 'other' || customTeamOfWork) && (
             <div className="space-y-2">
-              <Label htmlFor="customTeamOfWork">Custom Team of Work</Label>
+              <Label htmlFor="customTeamOfWork" style={{ color: getTextColor(themeColors.background) }}>
+                Custom Team of Work
+              </Label>
               <Input
                 id="customTeamOfWork"
                 type="text"
                 value={customTeamOfWork}
                 onChange={(e) => handleCustomTeamOfWorkChange(e.target.value)}
                 placeholder="Enter custom team of work"
+                style={{
+                  backgroundColor: themeColors.background,
+                  borderColor: themeColors.accent,
+                  color: getTextColor(themeColors.background)
+                }}
               />
             </div>
           )}
-          
+
           <div className="space-y-2">
-            <Label htmlFor="currentTask">Current Task</Label>
+            <Label htmlFor="currentTask" style={{ color: getTextColor(themeColors.background) }}>
+              Current Task
+            </Label>
             <Input
               id="currentTask"
               type="text"
               value={formData.currentTask}
               onChange={(e) => handleInputChange('currentTask', e.target.value)}
               placeholder="Enter current task"
+              style={{
+                backgroundColor: themeColors.background,
+                borderColor: themeColors.accent,
+                color: getTextColor(themeColors.background)
+              }}
             />
           </div>
-          
+
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="hoursToday">Hours Today</Label>
+              <Label htmlFor="hoursToday" style={{ color: getTextColor(themeColors.background) }}>
+                Hours Today
+              </Label>
               <Input
                 id="hoursToday"
                 type="number"
@@ -185,11 +248,18 @@ const EditTeamMemberForm: React.FC<EditTeamMemberFormProps> = ({ member, onTeamM
                 step={FIELD_LIMITS.HOURS_STEP}
                 value={formData.hoursToday}
                 onChange={(e) => handleInputChange('hoursToday', parseFloat(e.target.value) || 0)}
+                style={{
+                  backgroundColor: themeColors.background,
+                  borderColor: themeColors.accent,
+                  color: getTextColor(themeColors.background)
+                }}
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="workload">Workload (%)</Label>
+              <Label htmlFor="workload" style={{ color: getTextColor(themeColors.background) }}>
+                Workload (%)
+              </Label>
               <Input
                 id="workload"
                 type="number"
@@ -197,39 +267,69 @@ const EditTeamMemberForm: React.FC<EditTeamMemberFormProps> = ({ member, onTeamM
                 max={FIELD_LIMITS.WORKLOAD_MAX}
                 value={formData.workload}
                 onChange={(e) => handleInputChange('workload', parseInt(e.target.value) || 0)}
+                style={{
+                  backgroundColor: themeColors.background,
+                  borderColor: themeColors.accent,
+                  color: getTextColor(themeColors.background)
+                }}
               />
             </div>
           </div>
-          
+
           <div className="space-y-2">
-            <Label htmlFor="status">Status</Label>
+            <Label htmlFor="status" style={{ color: getTextColor(themeColors.background) }}>
+              Status
+            </Label>
             <Select value={formData.status} onValueChange={(value) => handleInputChange('status', value)}>
-              <SelectTrigger>
+              <SelectTrigger
+                style={{
+                  backgroundColor: themeColors.background,
+                  borderColor: themeColors.accent,
+                  color: getTextColor(themeColors.background)
+                }}
+              >
                 <SelectValue placeholder="Select status" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent
+                style={{
+                  backgroundColor: themeColors.background,
+                  borderColor: themeColors.accent
+                }}
+              >
                 {STATUS_OPTIONS.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
+                  <SelectItem
+                    key={option.value}
+                    value={option.value}
+                    style={{ color: getTextColor(themeColors.background) }}
+                  >
                     {option.label}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
-          
+
           <div className="flex gap-2 pt-4">
             <Button
               type="button"
               variant="outline"
               onClick={() => setOpen(false)}
               className="flex-1"
+              style={{
+                borderColor: themeColors.accent,
+                color: themeColors.primary
+              }}
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={loading}
-              className="flex-1 bg-blue-600 hover:bg-blue-700"
+              className="flex-1"
+              style={{
+                backgroundColor: themeColors.primary,
+                color: getTextColor(themeColors.primary)
+              }}
             >
               {loading ? 'Updating...' : 'Update Member'}
             </Button>
