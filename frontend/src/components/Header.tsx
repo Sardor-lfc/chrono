@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { useSession, signOut } from "next-auth/react"
-import { useEffect, useState } from "react"
+import { useEffect, useState, memo } from "react"
 import {
   Bell,
   Menu,
@@ -42,7 +42,7 @@ const mainSidebarItems = [
   { icon: UserSquare2, label: "Clients", href: "/Clients" },
 ]
 
-export default function Header() {
+const Header = memo(function Header() {
   const { data: session, status } = useSession()
   const { openMessages, unreadCount } = useMessages()
   const { unreadCount: notificationUnreadCount } = useNotifications()
@@ -202,4 +202,6 @@ export default function Header() {
       </div>
     </header>
   )
-} 
+})
+
+export default Header 

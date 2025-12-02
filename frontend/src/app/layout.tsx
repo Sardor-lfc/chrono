@@ -5,6 +5,7 @@ import "./globals.css";
 import Header from "@/components/Header"
 import Link from "next/link"
 import { usePathname } from 'next/navigation'
+import { memo } from 'react'
 import { 
   Home, 
   Clock,
@@ -63,15 +64,9 @@ const bottomSidebarItems = [
   { icon: Settings, label: "Settings", href: "/Settings" },
 ]
 
-function Sidebar() {
+const Sidebar = memo(function Sidebar() {
   const pathname = usePathname();
   const { themeColors } = useTheme();
-
-  // Prefetch data when hovering over links
-  const handleMouseEnter = () => {
-    // Trigger SWR to prefetch data in the background
-    // This happens automatically since SWR is already set up with caching
-  };
 
   return (
     <aside
@@ -94,7 +89,6 @@ function Sidebar() {
                         : "text-gray-500 hover:text-gray-900 hover:bg-gray-100"
                     )}
                     style={isActive ? { backgroundColor: themeColors.primary, borderRadius: '6px' } : {}}
-                    onMouseEnter={handleMouseEnter}
                     prefetch={true}
                   >
                     <item.icon className="h-5 w-5 flex-shrink-0" />
@@ -119,7 +113,6 @@ function Sidebar() {
                         : "text-gray-500 hover:text-gray-900 hover:bg-gray-100"
                     )}
                     style={isActive ? { backgroundColor: themeColors.primary, borderRadius: '6px' } : {}}
-                    onMouseEnter={handleMouseEnter}
                     prefetch={true}
                   >
                     <item.icon className="h-5 w-5 flex-shrink-0" />
@@ -135,7 +128,7 @@ function Sidebar() {
       </TooltipProvider>
     </aside>
   );
-}
+})
 
 function RootLayoutClient({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
