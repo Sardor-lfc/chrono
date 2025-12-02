@@ -3,12 +3,20 @@ import ConfirmDialog from '@/components/ui/confirm-dialog'
 import { Task } from '../types'
 import { MESSAGES } from '../constants'
 
+interface ThemeColors {
+  primary: string
+  secondary: string
+  background: string
+  accent: string
+}
+
 interface DeleteConfirmDialogProps {
   isOpen: boolean
   task: Task | null
   onClose: () => void
   onConfirm: (taskId: number | string) => void
   isLoading: boolean
+  themeColors: ThemeColors
 }
 
 // confirmation dialog before deleting task
@@ -18,6 +26,7 @@ export const DeleteConfirmDialog: React.FC<DeleteConfirmDialogProps> = ({
   onClose,
   onConfirm,
   isLoading,
+  themeColors,
 }) => {
   const handleConfirm = () => {
     if (task) {
@@ -35,6 +44,7 @@ export const DeleteConfirmDialog: React.FC<DeleteConfirmDialogProps> = ({
       confirmText="Delete Task"
       variant="danger"
       isLoading={isLoading}
+      themeColors={themeColors}
     />
   )
 }

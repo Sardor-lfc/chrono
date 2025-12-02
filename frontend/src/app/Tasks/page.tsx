@@ -13,9 +13,12 @@ import {
 import { Button } from '@/components/ui/button'
 import { RefreshCw } from 'lucide-react'
 import { MESSAGES } from './constants'
+import { useTheme } from '@/contexts/ThemeContext'
 
 // main task management page
 function Tasks() {
+  const { themeColors } = useTheme()
+
   const {
     // data
     tasks,
@@ -50,18 +53,26 @@ function Tasks() {
 
   return (
     <ProtectedRoute>
-      <div className="container mx-auto px-4 py-8">
+      <div
+        className="min-h-screen transition-colors duration-300"
+        style={{ backgroundColor: themeColors.background }}
+      >
+        <div className="container mx-auto px-4 py-8">
         {/* header section */}
         <div className="flex justify-between items-center mb-6">
-          <TaskHeader onAddTask={openCreateDialog} />
+          <TaskHeader onAddTask={openCreateDialog} themeColors={themeColors} />
           <Button
             onClick={handleRefresh}
             variant="outline"
             size="sm"
             disabled={isLoading}
             className="flex items-center gap-2"
+            style={{ borderColor: themeColors.accent }}
           >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+            <RefreshCw
+              className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`}
+              style={{ color: themeColors.secondary }}
+            />
             Refresh
           </Button>
         </div>
@@ -75,6 +86,7 @@ function Tasks() {
           title={MESSAGES.CREATE_TITLE}
           description={MESSAGES.CREATE_DESCRIPTION}
           availableProjects={availableProjects}
+          themeColors={themeColors}
         />
 
         {/* dialog for editing task */}
@@ -87,6 +99,7 @@ function Tasks() {
           title={MESSAGES.EDIT_TITLE}
           description={MESSAGES.EDIT_DESCRIPTION}
           availableProjects={availableProjects}
+          themeColors={themeColors}
         />
 
         {/* filters */}
@@ -96,6 +109,7 @@ function Tasks() {
           availableProjects={availableProjects}
           totalTasks={tasks.length}
           filteredCount={filteredTasks.length}
+          themeColors={themeColors}
         />
 
         {/* list of tasks */}
@@ -107,6 +121,7 @@ function Tasks() {
           onAddTask={openCreateDialog}
           isEmpty={filteredTasks.length === 0}
           isFiltered={tasks.length > 0 && filteredTasks.length === 0}
+          themeColors={themeColors}
         />
 
         {/* delete confirmation */}
@@ -116,7 +131,9 @@ function Tasks() {
           onConfirm={deleteTask}
           task={dialogState.selectedTask}
           isLoading={isLoading}
+          themeColors={themeColors}
         />
+        </div>
       </div>
     </ProtectedRoute>
   )

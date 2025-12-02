@@ -5,6 +5,13 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Button } from '@/components/ui/button';
 import { AlertTriangle, Trash2 } from 'lucide-react';
 
+interface ThemeColors {
+  primary: string;
+  secondary: string;
+  background: string;
+  accent: string;
+}
+
 interface ConfirmDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -17,6 +24,7 @@ interface ConfirmDialogProps {
   isLoading?: boolean;
   itemName?: string;
   itemType?: string;
+  themeColors?: ThemeColors;
 }
 
 const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
@@ -30,7 +38,8 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   variant = 'warning',
   isLoading = false,
   itemName,
-  itemType = "item"
+  itemType = "item",
+  themeColors
 }) => {
   const [isProcessing, setIsProcessing] = useState(false);
 
@@ -88,23 +97,36 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent
+        className="sm:max-w-[425px] transition-colors"
+        style={
+          themeColors
+            ? {
+                backgroundColor: themeColors.background,
+                borderColor: themeColors.accent,
+              }
+            : {}
+        }
+      >
         <DialogHeader>
           <div className="flex items-center space-x-3 mb-2">
             {getIcon()}
-            <DialogTitle>{title}</DialogTitle>
+            <DialogTitle style={themeColors ? { color: themeColors.primary } : {}}>
+              {title}
+            </DialogTitle>
           </div>
-          <DialogDescription>
+          <DialogDescription style={themeColors ? { color: themeColors.secondary } : {}}>
             {finalDescription}
           </DialogDescription>
         </DialogHeader>
-        
+
         <DialogFooter className="sm:justify-start">
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
             className="mr-2"
             disabled={isBusy}
+            style={themeColors ? { borderColor: themeColors.accent } : {}}
           >
             {cancelText}
           </Button>

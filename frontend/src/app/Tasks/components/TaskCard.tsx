@@ -8,37 +8,52 @@ import { Task } from '../types'
 import { formatTimestamp, canEditTask } from '../utils'
 import { VALIDATION, TASK_STATUS } from '../constants'
 
+interface ThemeColors {
+  primary: string
+  secondary: string
+  background: string
+  accent: string
+}
+
 interface TaskCardProps {
   task: Task
   onStatusChange: (taskId: number | string, newStatus: 'In Progress' | 'Completed') => void
   onEdit: (task: Task) => void
   onDelete: (task: Task) => void
+  themeColors: ThemeColors
 }
 
 interface TruncatedTextProps {
   text: string
   className?: string
   maxLength?: number
+  style?: React.CSSProperties
 }
 
 // shows text with tooltip when its too long
 const TruncatedText = React.memo<TruncatedTextProps>(({
   text,
   className,
-  maxLength = VALIDATION.MAX_TEXT_LENGTH
+  maxLength = VALIDATION.MAX_TEXT_LENGTH,
+  style,
 }) => {
   const [showTooltip, setShowTooltip] = useState(false)
   const isTruncated = text.length > maxLength
   const displayText = isTruncated ? `${text.slice(0, maxLength)}...` : text
 
   if (!isTruncated) {
-    return <div className={className}>{text}</div>
+    return (
+      <div className={className} style={style}>
+        {text}
+      </div>
+    )
   }
 
   return (
     <div className="relative inline-block">
       <div
-        className={`${className} cursor-help hover:text-gray-700 transition-colors duration-200`}
+        className={`${className} cursor-help transition-colors duration-200`}
+        style={style}
         onMouseEnter={() => setShowTooltip(true)}
         onMouseLeave={() => setShowTooltip(false)}
       >
@@ -58,18 +73,21 @@ const TruncatedText = React.memo<TruncatedTextProps>(({
 TruncatedText.displayName = 'TruncatedText'
 
 // icon to show where task came from
-const TaskSourceIcon: React.FC<{ source: 'voice' | 'manual' }> = ({ source }) => {
+const TaskSourceIcon: React.FC<{ source: 'voice' | 'manual'; themeColors: ThemeColors }> = ({
+  source,
+  themeColors,
+}) => {
   if (source === 'voice') {
     return (
       <span title="Voice Entry">
-        <Mic className="w-4 h-4 text-blue-500" />
+        <Mic className="w-4 h-4" style={{ color: themeColors.primary }} />
       </span>
     )
   }
 
   return (
     <span title="Manual Entry">
-      <Keyboard className="w-4 h-4 text-gray-500" />
+      <Keyboard className="w-4 h-4" style={{ color: themeColors.secondary }} />
     </span>
   )
 }
@@ -78,25 +96,29 @@ const TaskSourceIcon: React.FC<{ source: 'voice' | 'manual' }> = ({ source }) =>
 const TaskInfo: React.FC<{
   task: Task
   maxDescriptionLength?: number
-}> = ({ task, maxDescriptionLength = VALIDATION.MAX_TEXT_LENGTH }) => (
+  themeColors: ThemeColors
+}> = ({ task, maxDescriptionLength = VALIDATION.MAX_TEXT_LENGTH, themeColors }) => (
   <div className="flex-1">
     <div className="flex items-start gap-2 mb-1">
       <div className="flex-1">
-        <div className="font-semibold text-gray-900">{task.taskName}</div>
+        <div className="font-semibold transition-colors" style={{ color: themeColors.primary }}>
+          {task.taskName}
+        </div>
       </div>
       <div className="flex-shrink-0">
-        <TaskSourceIcon source={task.source} />
+        <TaskSourceIcon source={task.source} themeColors={themeColors} />
       </div>
     </div>
     {task.description && (
       <TruncatedText
         text={task.description}
-        className="text-sm text-gray-500 mt-1"
+        className="text-sm mt-1 transition-colors"
         maxLength={maxDescriptionLength}
+        style={{ color: themeColors.secondary }}
       />
     )}
     {task.timestamp && (
-      <div className="text-xs text-gray-400 mt-1">
+      <div className="text-xs mt-1 transition-colors" style={{ color: themeColors.secondary }}>
         {formatTimestamp(task.timestamp)}
       </div>
     )}
@@ -104,19 +126,23 @@ const TaskInfo: React.FC<{
 )
 
 // project, team, hours info
-const TaskMetadata: React.FC<{ task: Task }> = ({ task }) => (
+const TaskMetadata: React.FC<{ task: Task; themeColors: ThemeColors }> = ({ task, themeColors }) => (
   <>
     <div className="flex items-center gap-2 text-sm">
-      <Building className="w-4 h-4 text-gray-500" />
-      <span className="text-gray-700">{task.project}</span>
+      <Building className="w-4 h-4" style={{ color: themeColors.secondary }} />
+      <span className="transition-colors" style={{ color: themeColors.primary }}>
+        {task.project}
+      </span>
     </div>
     <div className="flex items-center gap-2 text-sm">
-      <Users className="w-4 h-4 text-gray-500" />
-      <span className="text-gray-700">{task.team}</span>
+      <Users className="w-4 h-4" style={{ color: themeColors.secondary }} />
+      <span className="transition-colors" style={{ color: themeColors.primary }}>
+        {task.team}
+      </span>
     </div>
     <div className="flex items-center gap-2 text-sm">
-      <Clock className="w-4 h-4 text-gray-500" />
-      <span className="text-gray-700">
+      <Clock className="w-4 h-4" style={{ color: themeColors.secondary }} />
+      <span className="transition-colors" style={{ color: themeColors.primary }}>
         {task.hoursToSpend}h / {task.budgetHours}h
       </span>
     </div>
@@ -124,13 +150,20 @@ const TaskMetadata: React.FC<{ task: Task }> = ({ task }) => (
 )
 
 // badge showing task status
-const TaskStatusBadge: React.FC<{ status: Task['status'] }> = ({ status }) => {
+const TaskStatusBadge: React.FC<{ status: Task['status']; themeColors: ThemeColors }> = ({
+  status,
+  themeColors,
+}) => {
   const isCompleted = status === TASK_STATUS.COMPLETED
 
   return (
     <Badge
       variant={isCompleted ? 'default' : 'secondary'}
-      className={isCompleted ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}
+      className="transition-colors"
+      style={{
+        backgroundColor: isCompleted ? themeColors.accent : `${themeColors.secondary}20`,
+        color: isCompleted ? '#fff' : themeColors.primary,
+      }}
     >
       {status}
     </Badge>
@@ -144,7 +177,8 @@ const TaskActions: React.FC<{
   onEdit: (task: Task) => void
   onDelete: (task: Task) => void
   showLabels?: boolean
-}> = ({ task, onStatusChange, onEdit, onDelete, showLabels = false }) => {
+  themeColors: ThemeColors
+}> = ({ task, onStatusChange, onEdit, onDelete, showLabels = false, themeColors }) => {
   const isCompleted = task.status === TASK_STATUS.COMPLETED
   const isEditable = canEditTask(task)
   const newStatus = isCompleted ? TASK_STATUS.IN_PROGRESS : TASK_STATUS.COMPLETED
@@ -156,7 +190,8 @@ const TaskActions: React.FC<{
         variant="outline"
         size="sm"
         onClick={() => onStatusChange(task.id, newStatus)}
-        className={`flex items-center gap-1 ${showLabels ? 'flex-1' : 'px-3'}`}
+        className={`flex items-center gap-1 transition-colors ${showLabels ? 'flex-1' : 'px-3'}`}
+        style={{ borderColor: themeColors.accent, color: themeColors.primary }}
       >
         {isCompleted ? (
           <>
@@ -180,11 +215,17 @@ const TaskActions: React.FC<{
         variant="ghost"
         size="sm"
         onClick={() => onEdit(task)}
-        className="h-8 w-8 p-0 hover:bg-blue-50"
+        className="h-8 w-8 p-0 transition-colors"
+        style={{
+          backgroundColor: isEditable ? `${themeColors.primary}10` : 'transparent',
+        }}
         title={isEditable ? 'Edit Task' : 'Cannot edit voice transcription'}
         disabled={!isEditable}
       >
-        <Edit className={`w-4 h-4 ${isEditable ? 'text-blue-600' : 'text-gray-400'}`} />
+        <Edit
+          className="w-4 h-4"
+          style={{ color: isEditable ? themeColors.primary : themeColors.secondary }}
+        />
       </Button>
 
       {/* delete button */}
@@ -192,7 +233,7 @@ const TaskActions: React.FC<{
         variant="ghost"
         size="sm"
         onClick={() => onDelete(task)}
-        className="h-8 w-8 p-0 hover:bg-red-50"
+        className="h-8 w-8 p-0 hover:bg-red-50 transition-colors"
         title="Delete Task"
       >
         <Trash2 className="w-4 h-4 text-red-600" />
@@ -202,37 +243,47 @@ const TaskActions: React.FC<{
 }
 
 // desktop view - shows everything in a row
-const DesktopTaskCard: React.FC<TaskCardProps> = ({ task, onStatusChange, onEdit, onDelete }) => (
+const DesktopTaskCard: React.FC<TaskCardProps> = ({
+  task,
+  onStatusChange,
+  onEdit,
+  onDelete,
+  themeColors,
+}) => (
   <div className="hidden md:grid md:grid-cols-12 gap-4 items-center">
     <div className="col-span-3">
-      <TaskInfo task={task} maxDescriptionLength={40} />
+      <TaskInfo task={task} maxDescriptionLength={40} themeColors={themeColors} />
     </div>
 
     <div className="col-span-2">
       <div className="flex items-center gap-2 text-sm">
-        <Building className="w-4 h-4 text-gray-500" />
-        <span className="text-gray-700">{task.project}</span>
+        <Building className="w-4 h-4" style={{ color: themeColors.secondary }} />
+        <span className="transition-colors" style={{ color: themeColors.primary }}>
+          {task.project}
+        </span>
       </div>
     </div>
 
     <div className="col-span-1">
       <div className="flex items-center gap-2 text-sm">
-        <Users className="w-4 h-4 text-gray-500" />
-        <span className="text-gray-700">{task.team}</span>
+        <Users className="w-4 h-4" style={{ color: themeColors.secondary }} />
+        <span className="transition-colors" style={{ color: themeColors.primary }}>
+          {task.team}
+        </span>
       </div>
     </div>
 
     <div className="col-span-2">
       <div className="flex items-center gap-2 text-sm">
-        <Clock className="w-4 h-4 text-gray-500" />
-        <span className="text-gray-700">
+        <Clock className="w-4 h-4" style={{ color: themeColors.secondary }} />
+        <span className="transition-colors" style={{ color: themeColors.primary }}>
           {task.hoursToSpend}h / {task.budgetHours}h
         </span>
       </div>
     </div>
 
     <div className="col-span-1">
-      <TaskStatusBadge status={task.status} />
+      <TaskStatusBadge status={task.status} themeColors={themeColors} />
     </div>
 
     <div className="col-span-3">
@@ -241,33 +292,48 @@ const DesktopTaskCard: React.FC<TaskCardProps> = ({ task, onStatusChange, onEdit
         onStatusChange={onStatusChange}
         onEdit={onEdit}
         onDelete={onDelete}
+        themeColors={themeColors}
       />
     </div>
   </div>
 )
 
 // mobile view - stacks everything vertically
-const MobileTaskCard: React.FC<TaskCardProps> = ({ task, onStatusChange, onEdit, onDelete }) => (
+const MobileTaskCard: React.FC<TaskCardProps> = ({
+  task,
+  onStatusChange,
+  onEdit,
+  onDelete,
+  themeColors,
+}) => (
   <div className="md:hidden space-y-3">
     {/* task name and status */}
     <div className="flex justify-between items-start">
-      <TaskInfo task={task} maxDescriptionLength={VALIDATION.MOBILE_TEXT_LENGTH} />
-      <TaskStatusBadge status={task.status} />
+      <TaskInfo
+        task={task}
+        maxDescriptionLength={VALIDATION.MOBILE_TEXT_LENGTH}
+        themeColors={themeColors}
+      />
+      <TaskStatusBadge status={task.status} themeColors={themeColors} />
     </div>
 
     {/* Task metadata */}
     <div className="grid grid-cols-2 gap-4 text-sm">
-      <TaskMetadata task={task} />
+      <TaskMetadata task={task} themeColors={themeColors} />
     </div>
 
     {/* Actions */}
-    <div className="flex items-center gap-2 pt-2 border-t border-gray-100">
+    <div
+      className="flex items-center gap-2 pt-2 border-t transition-colors"
+      style={{ borderColor: themeColors.accent }}
+    >
       <TaskActions
         task={task}
         onStatusChange={onStatusChange}
         onEdit={onEdit}
         onDelete={onDelete}
         showLabels
+        themeColors={themeColors}
       />
     </div>
   </div>
@@ -279,21 +345,30 @@ export const TaskCard = React.memo<TaskCardProps>(({
   task,
   onStatusChange,
   onEdit,
-  onDelete
+  onDelete,
+  themeColors,
 }) => {
   return (
-    <div className="bg-white rounded-lg p-4 border border-gray-200 hover:shadow-md hover:border-gray-300 transition-all duration-200">
+    <div
+      className="rounded-lg p-4 border hover:shadow-md transition-all duration-200"
+      style={{
+        backgroundColor: themeColors.background,
+        borderColor: themeColors.accent,
+      }}
+    >
       <DesktopTaskCard
         task={task}
         onStatusChange={onStatusChange}
         onEdit={onEdit}
         onDelete={onDelete}
+        themeColors={themeColors}
       />
       <MobileTaskCard
         task={task}
         onStatusChange={onStatusChange}
         onEdit={onEdit}
         onDelete={onDelete}
+        themeColors={themeColors}
       />
     </div>
   )
