@@ -3,6 +3,7 @@
 import { useEffect, useCallback, useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import "@/app/globals.css";
 import { addDays, subDays } from "date-fns";
+import { useTheme } from "@/contexts/ThemeContext";
 
 // Import types
 import { CalendarProps } from "@/types/calendar-types";
@@ -27,9 +28,12 @@ import {
 
 
 const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
+  // Get theme colors from context
+  const { themeColors } = useTheme();
+
   // Current view state (day, week, or month)
   const [view, setView] = useState<'day' | 'week' | 'month'>('week');
-  
+
   // Use custom hooks for state management
   const state = useCalendarState();
   
@@ -354,8 +358,8 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
   };
 
   return (
-    <div className="flex flex-col h-full bg-gray-50">
-      
+    <div className="flex flex-col h-full" style={{ backgroundColor: themeColors.background }}>
+
       {/* Calendar Header - Navigation and View Controls */}
       <CalendarHeader
         date={state.date}
@@ -373,7 +377,13 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
       />
 
       {/* Main Calendar View - Displays Events */}
-      <div className="flex-1 bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div
+        className="flex-1 rounded-lg shadow-sm border overflow-hidden"
+        style={{
+          backgroundColor: themeColors.background,
+          borderColor: themeColors.secondary + '40'
+        }}
+      >
         {view === 'day' && (
           <DayView
             events={events}

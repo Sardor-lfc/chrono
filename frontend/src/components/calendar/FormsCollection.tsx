@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { 
+import {
   X,
   Plus,
   Activity,
@@ -12,29 +12,31 @@ import {
   Video,
   CalendarIcon
 } from "lucide-react";
-import { 
-  ActivityFormData, 
-  EntryFormData, 
-  ClientEntryFormData, 
-  TaskEntryFormData, 
+import {
+  ActivityFormData,
+  EntryFormData,
+  ClientEntryFormData,
+  TaskEntryFormData,
   SessionFormData,
   PlannedSessionFormData,
   PlanScheduleFormData
 } from "@/types/calendar-types";
-import { 
-  ACTIVITY_CATEGORIES, 
-  PROJECTS, 
-  CLIENTS, 
-  TASKS, 
+import {
+  ACTIVITY_CATEGORIES,
+  PROJECTS,
+  CLIENTS,
+  TASKS,
   SESSION_TYPES
 } from "@/lib/calendar/constants";
+import { useTheme } from "@/contexts/ThemeContext";
 
 // Activity Form Component
-export const ActivityForm = ({ onClose, onSubmit, editingActivity }: { 
+export const ActivityForm = ({ onClose, onSubmit, editingActivity }: {
   onClose: () => void;
   onSubmit: (data: ActivityFormData) => void;
   editingActivity?: ActivityFormData | null;
 }) => {
+  const { themeColors } = useTheme();
   const [formData, setFormData] = useState<ActivityFormData>({
     startTime: editingActivity?.startTime || '',
     endTime: editingActivity?.endTime || '',
@@ -52,28 +54,30 @@ export const ActivityForm = ({ onClose, onSubmit, editingActivity }: {
 
   return (
     <>
-      <div 
+      <div
         className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"
         onClick={onClose}
       >
-        <div 
-          className="bg-white rounded-lg shadow-xl w-full max-w-md p-6 transform transition-all"
+        <div
+          className="rounded-lg shadow-xl w-full max-w-md p-6 transform transition-all"
           onClick={(e) => e.stopPropagation()}
+          style={{ backgroundColor: themeColors.background }}
         >
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-blue-100 rounded-lg">
-                <Activity className="h-5 w-5 text-blue-600" />
+              <div className="p-2 rounded-lg" style={{ backgroundColor: themeColors.primary + '20' }}>
+                <Activity className="h-5 w-5" style={{ color: themeColors.primary }} />
               </div>
-              <h2 className="text-lg font-semibold text-gray-900">
+              <h2 className="text-lg font-semibold" style={{ color: themeColors.primary }}>
                 {editingActivity ? 'Edit Activity' : 'Add Activity'}
               </h2>
             </div>
             <Button
               variant="ghost"
               size="sm"
-              className="h-8 w-8 p-0 hover:bg-gray-100"
+              className="h-8 w-8 p-0"
               onClick={onClose}
+              style={{ color: themeColors.secondary }}
             >
               <X className="h-4 w-4" />
             </Button>
@@ -81,32 +85,47 @@ export const ActivityForm = ({ onClose, onSubmit, editingActivity }: {
 
           <form onSubmit={(e) => { e.preventDefault(); handleActivitySubmit(formData); }} className="space-y-4">
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Start Time</label>
+              <label className="text-sm font-medium" style={{ color: themeColors.secondary }}>Start Time</label>
               <input
                 type="time"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.primary,
+                  backgroundColor: themeColors.background
+                }}
                 value={formData.startTime}
                 onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
                 required
               />
             </div>
-            
+
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">End Time</label>
+              <label className="text-sm font-medium" style={{ color: themeColors.secondary }}>End Time</label>
               <input
                 type="time"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.primary,
+                  backgroundColor: themeColors.background
+                }}
                 value={formData.endTime}
                 onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
                 required
               />
             </div>
-            
+
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">What are you going to do?</label>
-              
+              <label className="text-sm font-medium" style={{ color: themeColors.secondary }}>What are you going to do?</label>
+
               <select
-                className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                className="w-full px-3 py-2 border rounded-md"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.primary,
+                  backgroundColor: themeColors.background
+                }}
                 onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                 value={formData.category}
               >
@@ -116,27 +135,43 @@ export const ActivityForm = ({ onClose, onSubmit, editingActivity }: {
                 ))}
               </select>
 
-              <div className="text-sm text-gray-500">Or type a custom activity below</div>
+              <div className="text-sm" style={{ color: themeColors.secondary + 'CC' }}>Or type a custom activity below</div>
 
               <input
                 type="text"
                 placeholder="Custom activity (optional)"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                className="w-full px-3 py-2 border rounded-md"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.primary,
+                  backgroundColor: themeColors.background
+                }}
                 value={formData.category}
                 onChange={(e) => setFormData({ ...formData, category: e.target.value })}
               />
             </div>
-            
+
             <div className="flex gap-3 pt-4">
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 type="button"
                 onClick={onClose}
                 className="flex-1"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.secondary
+                }}
               >
                 Cancel
               </Button>
-              <Button type="submit" className="flex-1">
+              <Button
+                type="submit"
+                className="flex-1"
+                style={{
+                  backgroundColor: themeColors.primary,
+                  color: '#FFFFFF'
+                }}
+              >
                 <Plus className="h-4 w-4 mr-2" />
                 {editingActivity ? 'Update Activity' : 'Add Activity'}
               </Button>
@@ -149,11 +184,12 @@ export const ActivityForm = ({ onClose, onSubmit, editingActivity }: {
 };
 
 // Project Entry Form Component
-export const ProjectEntryForm = ({ onClose, onSubmit, editingProject }: { 
+export const ProjectEntryForm = ({ onClose, onSubmit, editingProject }: {
   onClose: () => void;
   onSubmit: (data: EntryFormData) => void;
   editingProject?: EntryFormData | null;
 }) => {
+  const { themeColors } = useTheme();
   const [formData, setFormData] = useState<EntryFormData>({
     startTime: editingProject?.startTime || '',
     endTime: editingProject?.endTime || '',
@@ -177,28 +213,30 @@ export const ProjectEntryForm = ({ onClose, onSubmit, editingProject }: {
   
   return (
     <>
-      <div 
+      <div
         className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"
         onClick={onClose}
       >
-        <div 
-          className="bg-white rounded-lg shadow-xl w-full max-w-md p-6 transform transition-all"
+        <div
+          className="rounded-lg shadow-xl w-full max-w-md p-6 transform transition-all"
           onClick={(e) => e.stopPropagation()}
+          style={{ backgroundColor: themeColors.background }}
         >
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-purple-100 rounded-lg">
-                <FolderKanban className="h-5 w-5 text-purple-600" />
+              <div className="p-2 rounded-lg" style={{ backgroundColor: themeColors.primary + '20' }}>
+                <FolderKanban className="h-5 w-5" style={{ color: themeColors.primary }} />
               </div>
-              <h2 className="text-lg font-semibold text-gray-900">
+              <h2 className="text-lg font-semibold" style={{ color: themeColors.primary }}>
                 {editingProject ? 'Edit Project Entry' : 'Add Project Entry'}
               </h2>
             </div>
             <Button
               variant="ghost"
               size="sm"
-              className="h-8 w-8 p-0 hover:bg-gray-100"
+              className="h-8 w-8 p-0"
               onClick={onClose}
+              style={{ color: themeColors.secondary }}
             >
               <X className="h-4 w-4" />
             </Button>
@@ -206,32 +244,47 @@ export const ProjectEntryForm = ({ onClose, onSubmit, editingProject }: {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Start Time</label>
+              <label className="text-sm font-medium" style={{ color: themeColors.secondary }}>Start Time</label>
               <input
                 type="time"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.primary,
+                  backgroundColor: themeColors.background
+                }}
                 value={formData.startTime}
                 onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
                 required
               />
             </div>
-            
+
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">End Time</label>
+              <label className="text-sm font-medium" style={{ color: themeColors.secondary }}>End Time</label>
               <input
                 type="time"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.primary,
+                  backgroundColor: themeColors.background
+                }}
                 value={formData.endTime}
                 onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
                 required
               />
             </div>
-            
+
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Project</label>
+              <label className="text-sm font-medium" style={{ color: themeColors.secondary }}>Project</label>
 
               <select
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="w-full px-3 py-2 border rounded-md"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.primary,
+                  backgroundColor: themeColors.background
+                }}
                 onChange={(e) => setFormData({ ...formData, project: e.target.value })}
               >
                 <option value="">Select a project</option>
@@ -242,21 +295,31 @@ export const ProjectEntryForm = ({ onClose, onSubmit, editingProject }: {
                 ))}
               </select>
 
-              <div className="text-sm text-gray-500">Or type a custom project name below</div>
+              <div className="text-sm" style={{ color: themeColors.secondary + 'CC' }}>Or type a custom project name below</div>
 
               <input
                 type="text"
                 placeholder="Custom project name (optional)"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="w-full px-3 py-2 border rounded-md"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.primary,
+                  backgroundColor: themeColors.background
+                }}
                 value={formData.project}
                 onChange={(e) => setFormData({ ...formData, project: e.target.value })}
               />
             </div>
-            
+
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Description</label>
+              <label className="text-sm font-medium" style={{ color: themeColors.secondary }}>Description</label>
               <textarea
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-none"
+                className="w-full px-3 py-2 border rounded-md resize-none"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.primary,
+                  backgroundColor: themeColors.background
+                }}
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 rows={4}
@@ -264,17 +327,28 @@ export const ProjectEntryForm = ({ onClose, onSubmit, editingProject }: {
                 required
               />
             </div>
-            
+
             <div className="flex gap-3 pt-4">
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 type="button"
                 onClick={onClose}
                 className="flex-1"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.secondary
+                }}
               >
                 Cancel
               </Button>
-              <Button type="submit" className="flex-1 bg-purple-600 hover:bg-purple-700">
+              <Button
+                type="submit"
+                className="flex-1"
+                style={{
+                  backgroundColor: themeColors.primary,
+                  color: '#FFFFFF'
+                }}
+              >
                 <FolderKanban className="h-4 w-4 mr-2" />
                 {editingProject ? 'Update Project Entry' : 'Add Project Entry'}
               </Button>
@@ -296,6 +370,7 @@ export const ClientEntryForm = ({
   onSubmit: (data: ClientEntryFormData) => void;
   editingClient?: ClientEntryFormData | null;
 }) => {
+  const { themeColors } = useTheme();
   const [availableClients, setAvailableClients] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [formData, setFormData] = useState<ClientEntryFormData>({
@@ -350,23 +425,25 @@ export const ClientEntryForm = ({
         onClick={onClose}
       >
         <div
-          className="bg-white rounded-lg shadow-xl w-full max-w-md p-6 transform transition-all"
+          className="rounded-lg shadow-xl w-full max-w-md p-6 transform transition-all"
           onClick={(e) => e.stopPropagation()}
+          style={{ backgroundColor: themeColors.background }}
         >
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-emerald-100 rounded-lg">
-                <Users className="h-5 w-5 text-emerald-600" />
+              <div className="p-2 rounded-lg" style={{ backgroundColor: themeColors.primary + '20' }}>
+                <Users className="h-5 w-5" style={{ color: themeColors.primary }} />
               </div>
-              <h2 className="text-lg font-semibold text-gray-900">
+              <h2 className="text-lg font-semibold" style={{ color: themeColors.primary }}>
                 {editingClient ? 'Edit Client Entry' : 'Add Client Entry'}
               </h2>
             </div>
             <Button
               variant="ghost"
               size="sm"
-              className="h-8 w-8 p-0 hover:bg-gray-100"
+              className="h-8 w-8 p-0"
               onClick={onClose}
+              style={{ color: themeColors.secondary }}
             >
               <X className="h-4 w-4" />
             </Button>
@@ -374,10 +451,15 @@ export const ClientEntryForm = ({
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Start Time</label>
+              <label className="text-sm font-medium" style={{ color: themeColors.secondary }}>Start Time</label>
               <input
                 type="time"
                 className="w-full px-3 py-2 border rounded-md"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.primary,
+                  backgroundColor: themeColors.background
+                }}
                 value={formData.startTime}
                 onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
                 required
@@ -385,10 +467,15 @@ export const ClientEntryForm = ({
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">End Time</label>
+              <label className="text-sm font-medium" style={{ color: themeColors.secondary }}>End Time</label>
               <input
                 type="time"
                 className="w-full px-3 py-2 border rounded-md"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.primary,
+                  backgroundColor: themeColors.background
+                }}
                 value={formData.endTime}
                 onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
                 required
@@ -396,10 +483,15 @@ export const ClientEntryForm = ({
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Client</label>
+              <label className="text-sm font-medium" style={{ color: themeColors.secondary }}>Client</label>
 
               <select
                 className="w-full px-3 py-2 border rounded-md"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.primary,
+                  backgroundColor: themeColors.background
+                }}
                 value={formData.client}
                 onChange={(e) => setFormData({ ...formData, client: e.target.value })}
                 disabled={loading}
@@ -412,21 +504,31 @@ export const ClientEntryForm = ({
                 ))}
               </select>
 
-              <div className="text-sm text-gray-500">Or type a new client below</div>
+              <div className="text-sm" style={{ color: themeColors.secondary + 'CC' }}>Or type a new client below</div>
 
               <input
                 type="text"
                 placeholder="Custom client name (optional)"
                 className="w-full px-3 py-2 border rounded-md"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.primary,
+                  backgroundColor: themeColors.background
+                }}
                 value={formData.client}
                 onChange={(e) => setFormData({ ...formData, client: e.target.value })}
               />
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Description</label>
+              <label className="text-sm font-medium" style={{ color: themeColors.secondary }}>Description</label>
               <textarea
                 className="w-full px-3 py-2 border rounded-md resize-none"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.primary,
+                  backgroundColor: themeColors.background
+                }}
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 rows={4}
@@ -436,10 +538,26 @@ export const ClientEntryForm = ({
             </div>
 
             <div className="flex gap-3 pt-4">
-              <Button variant="outline" type="button" onClick={onClose} className="flex-1">
+              <Button
+                variant="outline"
+                type="button"
+                onClick={onClose}
+                className="flex-1"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.secondary
+                }}
+              >
                 Cancel
               </Button>
-              <Button type="submit" className="flex-1 bg-emerald-600 hover:bg-emerald-700">
+              <Button
+                type="submit"
+                className="flex-1"
+                style={{
+                  backgroundColor: themeColors.primary,
+                  color: '#FFFFFF'
+                }}
+              >
                 <Users className="h-4 w-4 mr-2" />
                 {editingClient ? 'Update Client Entry' : 'Add Client Entry'}
               </Button>
@@ -452,11 +570,12 @@ export const ClientEntryForm = ({
 };
 
 // Task Entry Form Component
-export const TaskEntryForm = ({ onClose, onSubmit, editingTask }: { 
+export const TaskEntryForm = ({ onClose, onSubmit, editingTask }: {
   onClose: () => void;
   onSubmit: (data: TaskEntryFormData) => void;
   editingTask?: TaskEntryFormData | null;
 }) => {
+  const { themeColors } = useTheme();
   const [formData, setFormData] = useState<TaskEntryFormData>({
     startTime: editingTask?.startTime || '',
     endTime: editingTask?.endTime || '',
@@ -497,28 +616,30 @@ export const TaskEntryForm = ({ onClose, onSubmit, editingTask }: {
 
   return (
     <>
-      <div 
+      <div
         className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"
         onClick={onClose}
       >
-        <div 
-          className="bg-white rounded-lg shadow-xl w-full max-w-md p-6 transform transition-all"
+        <div
+          className="rounded-lg shadow-xl w-full max-w-md p-6 transform transition-all"
           onClick={(e) => e.stopPropagation()}
+          style={{ backgroundColor: themeColors.background }}
         >
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-amber-100 rounded-lg">
-                <CheckSquare className="h-5 w-5 text-amber-600" />
+              <div className="p-2 rounded-lg" style={{ backgroundColor: themeColors.primary + '20' }}>
+                <CheckSquare className="h-5 w-5" style={{ color: themeColors.primary }} />
               </div>
-              <h2 className="text-lg font-semibold text-gray-900">
+              <h2 className="text-lg font-semibold" style={{ color: themeColors.primary }}>
                 {editingTask ? 'Edit Task Entry' : 'Add Task Entry'}
               </h2>
             </div>
             <Button
               variant="ghost"
               size="sm"
-              className="h-8 w-8 p-0 hover:bg-gray-100"
+              className="h-8 w-8 p-0"
               onClick={onClose}
+              style={{ color: themeColors.secondary }}
             >
               <X className="h-4 w-4" />
             </Button>
@@ -526,32 +647,47 @@ export const TaskEntryForm = ({ onClose, onSubmit, editingTask }: {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Start Time</label>
+              <label className="text-sm font-medium" style={{ color: themeColors.secondary }}>Start Time</label>
               <input
                 type="time"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.primary,
+                  backgroundColor: themeColors.background
+                }}
                 value={formData.startTime}
                 onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
                 required
               />
             </div>
-            
+
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">End Time</label>
+              <label className="text-sm font-medium" style={{ color: themeColors.secondary }}>End Time</label>
               <input
                 type="time"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.primary,
+                  backgroundColor: themeColors.background
+                }}
                 value={formData.endTime}
                 onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
                 required
               />
             </div>
-            
+
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Task</label>
+              <label className="text-sm font-medium" style={{ color: themeColors.secondary }}>Task</label>
 
               <select
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                className="w-full px-3 py-2 border rounded-md"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.primary,
+                  backgroundColor: themeColors.background
+                }}
                 value={formData.taskName}
                 onChange={(e) => setFormData({ ...formData, taskName: e.target.value })}
               >
@@ -563,25 +699,35 @@ export const TaskEntryForm = ({ onClose, onSubmit, editingTask }: {
                 ))}
               </select>
 
-              <div className="text-sm text-gray-500">Or type a custom task below</div>
+              <div className="text-sm" style={{ color: themeColors.secondary + 'CC' }}>Or type a custom task below</div>
 
               <input
                 type="text"
                 placeholder="Custom task name (optional)"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                className="w-full px-3 py-2 border rounded-md"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.primary,
+                  backgroundColor: themeColors.background
+                }}
                 value={formData.taskName}
                 onChange={(e) => setFormData({ ...formData, taskName: e.target.value })}
               />
             </div>
-            
+
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-700">Hours to Spend</label>
+                <label className="text-sm font-medium" style={{ color: themeColors.secondary }}>Hours to Spend</label>
                 <input
                   type="number"
                   min="0"
                   step="0.5"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2"
+                  style={{
+                    borderColor: themeColors.secondary + '60',
+                    color: themeColors.primary,
+                    backgroundColor: themeColors.background
+                  }}
                   value={formData.hoursToSpend}
                   onChange={(e) => setFormData({ ...formData, hoursToSpend: parseFloat(e.target.value) || 0 })}
                   required
@@ -589,12 +735,17 @@ export const TaskEntryForm = ({ onClose, onSubmit, editingTask }: {
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-700">Budget Hours</label>
+                <label className="text-sm font-medium" style={{ color: themeColors.secondary }}>Budget Hours</label>
                 <input
                   type="number"
                   min="0"
                   step="0.5"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2"
+                  style={{
+                    borderColor: themeColors.secondary + '60',
+                    color: themeColors.primary,
+                    backgroundColor: themeColors.background
+                  }}
                   value={formData.budgetHours}
                   onChange={(e) => setFormData({ ...formData, budgetHours: parseFloat(e.target.value) || 0 })}
                   required
@@ -604,9 +755,14 @@ export const TaskEntryForm = ({ onClose, onSubmit, editingTask }: {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-700">Project</label>
+                <label className="text-sm font-medium" style={{ color: themeColors.secondary }}>Project</label>
                 <select
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border rounded-md"
+                  style={{
+                    borderColor: themeColors.secondary + '60',
+                    color: themeColors.primary,
+                    backgroundColor: themeColors.background
+                  }}
                   value={formData.project}
                   onChange={(e) => setFormData({ ...formData, project: e.target.value })}
                   required
@@ -621,10 +777,15 @@ export const TaskEntryForm = ({ onClose, onSubmit, editingTask }: {
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-700">Team</label>
+                <label className="text-sm font-medium" style={{ color: themeColors.secondary }}>Team</label>
                 <input
                   type="text"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2"
+                  style={{
+                    borderColor: themeColors.secondary + '60',
+                    color: themeColors.primary,
+                    backgroundColor: themeColors.background
+                  }}
                   value={formData.team}
                   onChange={(e) => setFormData({ ...formData, team: e.target.value })}
                   placeholder="Team name..."
@@ -634,9 +795,14 @@ export const TaskEntryForm = ({ onClose, onSubmit, editingTask }: {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Status</label>
+              <label className="text-sm font-medium" style={{ color: themeColors.secondary }}>Status</label>
               <select
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                className="w-full px-3 py-2 border rounded-md"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.primary,
+                  backgroundColor: themeColors.background
+                }}
                 value={formData.status}
                 onChange={(e) => setFormData({ ...formData, status: e.target.value })}
                 required
@@ -650,9 +816,14 @@ export const TaskEntryForm = ({ onClose, onSubmit, editingTask }: {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Description</label>
+              <label className="text-sm font-medium" style={{ color: themeColors.secondary }}>Description</label>
               <textarea
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent resize-none"
+                className="w-full px-3 py-2 border rounded-md resize-none"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.primary,
+                  backgroundColor: themeColors.background
+                }}
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 rows={4}
@@ -660,17 +831,28 @@ export const TaskEntryForm = ({ onClose, onSubmit, editingTask }: {
                 required
               />
             </div>
-            
+
             <div className="flex gap-3 pt-4">
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 type="button"
                 onClick={onClose}
                 className="flex-1"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.secondary
+                }}
               >
                 Cancel
               </Button>
-              <Button type="submit" className="flex-1 bg-amber-600 hover:bg-amber-700">
+              <Button
+                type="submit"
+                className="flex-1"
+                style={{
+                  backgroundColor: themeColors.primary,
+                  color: '#FFFFFF'
+                }}
+              >
                 <CheckSquare className="h-4 w-4 mr-2" />
                 {editingTask ? 'Update Task Entry' : 'Add Task Entry'}
               </Button>
@@ -683,11 +865,12 @@ export const TaskEntryForm = ({ onClose, onSubmit, editingTask }: {
 };
 
 // Session Form Component
-export const SessionForm = ({ onClose, onSubmit, editingSession }: { 
+export const SessionForm = ({ onClose, onSubmit, editingSession }: {
   onClose: () => void;
   onSubmit: (data: SessionFormData) => void;
   editingSession?: SessionFormData | null;
 }) => {
+  const { themeColors } = useTheme();
   const [formData, setFormData] = useState<SessionFormData>({
     startTime: editingSession?.startTime || '',
     endTime: editingSession?.endTime || '',
@@ -710,28 +893,30 @@ export const SessionForm = ({ onClose, onSubmit, editingSession }: {
 
   return (
     <>
-      <div 
+      <div
         className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"
         onClick={onClose}
       >
-        <div 
-          className="bg-white rounded-lg shadow-xl w-full max-w-md p-6 transform transition-all"
+        <div
+          className="rounded-lg shadow-xl w-full max-w-md p-6 transform transition-all"
           onClick={(e) => e.stopPropagation()}
+          style={{ backgroundColor: themeColors.background }}
         >
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-rose-100 rounded-lg">
-                <Video className="h-5 w-5 text-rose-600" />
+              <div className="p-2 rounded-lg" style={{ backgroundColor: themeColors.primary + '20' }}>
+                <Video className="h-5 w-5" style={{ color: themeColors.primary }} />
               </div>
-              <h2 className="text-lg font-semibold text-gray-900">
+              <h2 className="text-lg font-semibold" style={{ color: themeColors.primary }}>
                 {editingSession ? 'Edit Session' : 'Add Session'}
               </h2>
             </div>
             <Button
               variant="ghost"
               size="sm"
-              className="h-8 w-8 p-0 hover:bg-gray-100"
+              className="h-8 w-8 p-0"
               onClick={onClose}
+              style={{ color: themeColors.secondary }}
             >
               <X className="h-4 w-4" />
             </Button>
@@ -739,32 +924,47 @@ export const SessionForm = ({ onClose, onSubmit, editingSession }: {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Start Time</label>
+              <label className="text-sm font-medium" style={{ color: themeColors.secondary }}>Start Time</label>
               <input
                 type="time"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.primary,
+                  backgroundColor: themeColors.background
+                }}
                 value={formData.startTime}
                 onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
                 required
               />
             </div>
-            
+
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">End Time</label>
+              <label className="text-sm font-medium" style={{ color: themeColors.secondary }}>End Time</label>
               <input
                 type="time"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.primary,
+                  backgroundColor: themeColors.background
+                }}
                 value={formData.endTime}
                 onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
                 required
               />
             </div>
-            
+
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Session Type</label>
+              <label className="text-sm font-medium" style={{ color: themeColors.secondary }}>Session Type</label>
 
               <select
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                className="w-full px-3 py-2 border rounded-md"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.primary,
+                  backgroundColor: themeColors.background
+                }}
                 onChange={(e) => setFormData({ ...formData, type: e.target.value })}
               >
                 <option value="">Select a session type</option>
@@ -775,27 +975,43 @@ export const SessionForm = ({ onClose, onSubmit, editingSession }: {
                 ))}
               </select>
 
-              <div className="text-sm text-gray-500">Or type a custom session type below</div>
+              <div className="text-sm" style={{ color: themeColors.secondary + 'CC' }}>Or type a custom session type below</div>
 
               <input
                 type="text"
                 placeholder="Custom session type (optional)"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                className="w-full px-3 py-2 border rounded-md"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.primary,
+                  backgroundColor: themeColors.background
+                }}
                 value={formData.type}
                 onChange={(e) => setFormData({ ...formData, type: e.target.value })}
               />
             </div>
-            
+
             <div className="flex gap-3 pt-4">
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 type="button"
                 onClick={onClose}
                 className="flex-1"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.secondary
+                }}
               >
                 Cancel
               </Button>
-              <Button type="submit" className="flex-1 bg-rose-600 hover:bg-rose-700">
+              <Button
+                type="submit"
+                className="flex-1"
+                style={{
+                  backgroundColor: themeColors.primary,
+                  color: '#FFFFFF'
+                }}
+              >
                 <Video className="h-4 w-4 mr-2" />
                 {editingSession ? 'Update Session' : 'Add Session'}
               </Button>
@@ -808,10 +1024,11 @@ export const SessionForm = ({ onClose, onSubmit, editingSession }: {
 };
 
 // Planned Session Form Component
-export const PlannedSessionForm = ({ onClose, onSubmit }: { 
+export const PlannedSessionForm = ({ onClose, onSubmit }: {
   onClose: () => void;
   onSubmit: (data: PlannedSessionFormData) => void;
 }) => {
+  const { themeColors } = useTheme();
   const [formData, setFormData] = useState<PlannedSessionFormData>({
     startTime: '',
     endTime: '',
@@ -830,26 +1047,28 @@ export const PlannedSessionForm = ({ onClose, onSubmit }: {
 
   return (
     <>
-      <div 
+      <div
         className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"
         onClick={onClose}
       >
-        <div 
-          className="bg-white rounded-lg shadow-xl w-full max-w-lg p-6 transform transition-all max-h-[90vh] overflow-y-auto"
+        <div
+          className="rounded-lg shadow-xl w-full max-w-lg p-6 transform transition-all max-h-[90vh] overflow-y-auto"
           onClick={(e) => e.stopPropagation()}
+          style={{ backgroundColor: themeColors.background }}
         >
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-rose-100 rounded-lg">
-                <Video className="h-5 w-5 text-rose-600" />
+              <div className="p-2 rounded-lg" style={{ backgroundColor: themeColors.primary + '20' }}>
+                <Video className="h-5 w-5" style={{ color: themeColors.primary }} />
               </div>
-              <h2 className="text-lg font-semibold text-gray-900">Add Planned Session</h2>
+              <h2 className="text-lg font-semibold" style={{ color: themeColors.primary }}>Add Planned Session</h2>
             </div>
             <Button
               variant="ghost"
               size="sm"
-              className="h-8 w-8 p-0 hover:bg-gray-100"
+              className="h-8 w-8 p-0"
               onClick={onClose}
+              style={{ color: themeColors.secondary }}
             >
               <X className="h-4 w-4" />
             </Button>
@@ -858,33 +1077,48 @@ export const PlannedSessionForm = ({ onClose, onSubmit }: {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-700">Start Time</label>
+                <label className="text-sm font-medium" style={{ color: themeColors.secondary }}>Start Time</label>
                 <input
                   type="time"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2"
+                  style={{
+                    borderColor: themeColors.secondary + '60',
+                    color: themeColors.primary,
+                    backgroundColor: themeColors.background
+                  }}
                   value={formData.startTime}
                   onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
                   required
                 />
               </div>
-              
+
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-700">End Time</label>
+                <label className="text-sm font-medium" style={{ color: themeColors.secondary }}>End Time</label>
                 <input
                   type="time"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2"
+                  style={{
+                    borderColor: themeColors.secondary + '60',
+                    color: themeColors.primary,
+                    backgroundColor: themeColors.background
+                  }}
                   value={formData.endTime}
                   onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
                   required
                 />
               </div>
             </div>
-            
+
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Session Type</label>
+              <label className="text-sm font-medium" style={{ color: themeColors.secondary }}>Session Type</label>
 
               <select
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                className="w-full px-3 py-2 border rounded-md"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.primary,
+                  backgroundColor: themeColors.background
+                }}
                 onChange={(e) => setFormData({ ...formData, type: e.target.value })}
               >
                 <option value="">Select a session type</option>
@@ -895,34 +1129,49 @@ export const PlannedSessionForm = ({ onClose, onSubmit }: {
                 ))}
               </select>
 
-              <div className="text-sm text-gray-500">Or type a custom session type below</div>
+              <div className="text-sm" style={{ color: themeColors.secondary + 'CC' }}>Or type a custom session type below</div>
 
               <input
                 type="text"
                 placeholder="Custom session type (optional)"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                className="w-full px-3 py-2 border rounded-md"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.primary,
+                  backgroundColor: themeColors.background
+                }}
                 value={formData.type}
                 onChange={(e) => setFormData({ ...formData, type: e.target.value })}
               />
             </div>
-            
+
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Title</label>
+              <label className="text-sm font-medium" style={{ color: themeColors.secondary }}>Title</label>
               <input
                 type="text"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.primary,
+                  backgroundColor: themeColors.background
+                }}
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                 placeholder="Enter session title..."
                 required
               />
             </div>
-            
+
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-700">Project</label>
+                <label className="text-sm font-medium" style={{ color: themeColors.secondary }}>Project</label>
                 <select
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border rounded-md"
+                  style={{
+                    borderColor: themeColors.secondary + '60',
+                    color: themeColors.primary,
+                    backgroundColor: themeColors.background
+                  }}
                   value={formData.project}
                   onChange={(e) => setFormData({ ...formData, project: e.target.value })}
                   required
@@ -932,11 +1181,16 @@ export const PlannedSessionForm = ({ onClose, onSubmit }: {
                   ))}
                 </select>
               </div>
-              
+
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-700">Client</label>
+                <label className="text-sm font-medium" style={{ color: themeColors.secondary }}>Client</label>
                 <select
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border rounded-md"
+                  style={{
+                    borderColor: themeColors.secondary + '60',
+                    color: themeColors.primary,
+                    backgroundColor: themeColors.background
+                  }}
                   value={formData.client}
                   onChange={(e) => setFormData({ ...formData, client: e.target.value })}
                   required
@@ -947,11 +1201,16 @@ export const PlannedSessionForm = ({ onClose, onSubmit }: {
                 </select>
               </div>
             </div>
-            
+
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Task</label>
+              <label className="text-sm font-medium" style={{ color: themeColors.secondary }}>Task</label>
               <select
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                className="w-full px-3 py-2 border rounded-md"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.primary,
+                  backgroundColor: themeColors.background
+                }}
                 value={formData.task}
                 onChange={(e) => setFormData({ ...formData, task: e.target.value })}
                 required
@@ -961,17 +1220,28 @@ export const PlannedSessionForm = ({ onClose, onSubmit }: {
                 ))}
               </select>
             </div>
-            
+
             <div className="flex gap-3 pt-4">
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 type="button"
                 onClick={onClose}
                 className="flex-1"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.secondary
+                }}
               >
                 Cancel
               </Button>
-              <Button type="submit" className="flex-1 bg-rose-600 hover:bg-rose-700">
+              <Button
+                type="submit"
+                className="flex-1"
+                style={{
+                  backgroundColor: themeColors.primary,
+                  color: '#FFFFFF'
+                }}
+              >
                 <Video className="h-4 w-4 mr-2" />
                 Add Planned Session
               </Button>
@@ -984,10 +1254,11 @@ export const PlannedSessionForm = ({ onClose, onSubmit }: {
 };
 
 // Plan Schedule Form Component
-export const PlanScheduleForm = ({ onClose, onSubmit }: { 
+export const PlanScheduleForm = ({ onClose, onSubmit }: {
   onClose: () => void;
   onSubmit: (data: PlanScheduleFormData) => void;
 }) => {
+  const { themeColors } = useTheme();
   const [formData, setFormData] = useState<PlanScheduleFormData>({
     description: ''
   });
@@ -1000,26 +1271,28 @@ export const PlanScheduleForm = ({ onClose, onSubmit }: {
 
   return (
     <>
-      <div 
+      <div
         className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"
         onClick={onClose}
       >
-        <div 
-          className="bg-white rounded-lg shadow-xl w-full max-w-md p-6 transform transition-all"
+        <div
+          className="rounded-lg shadow-xl w-full max-w-md p-6 transform transition-all"
           onClick={(e) => e.stopPropagation()}
+          style={{ backgroundColor: themeColors.background }}
         >
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-rose-100 rounded-lg">
-                <CalendarIcon className="h-5 w-5 text-rose-600" />
+              <div className="p-2 rounded-lg" style={{ backgroundColor: themeColors.primary + '20' }}>
+                <CalendarIcon className="h-5 w-5" style={{ color: themeColors.primary }} />
               </div>
-              <h2 className="text-lg font-semibold text-gray-900">Add Plan Schedule</h2>
+              <h2 className="text-lg font-semibold" style={{ color: themeColors.primary }}>Add Plan Schedule</h2>
             </div>
             <Button
               variant="ghost"
               size="sm"
-              className="h-8 w-8 p-0 hover:bg-gray-100"
+              className="h-8 w-8 p-0"
               onClick={onClose}
+              style={{ color: themeColors.secondary }}
             >
               <X className="h-4 w-4" />
             </Button>
@@ -1027,9 +1300,14 @@ export const PlanScheduleForm = ({ onClose, onSubmit }: {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Schedule Description</label>
+              <label className="text-sm font-medium" style={{ color: themeColors.secondary }}>Schedule Description</label>
               <textarea
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent resize-none"
+                className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 resize-none"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.primary,
+                  backgroundColor: themeColors.background
+                }}
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 rows={6}
@@ -1037,17 +1315,28 @@ export const PlanScheduleForm = ({ onClose, onSubmit }: {
                 required
               />
             </div>
-            
+
             <div className="flex gap-3 pt-4">
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 type="button"
                 onClick={onClose}
                 className="flex-1"
+                style={{
+                  borderColor: themeColors.secondary + '60',
+                  color: themeColors.secondary
+                }}
               >
                 Cancel
               </Button>
-              <Button type="submit" className="flex-1 bg-rose-600 hover:bg-rose-700">
+              <Button
+                type="submit"
+                className="flex-1"
+                style={{
+                  backgroundColor: themeColors.primary,
+                  color: '#FFFFFF'
+                }}
+              >
                 <CalendarIcon className="h-4 w-4 mr-2" />
                 Add Plan Schedule
               </Button>
