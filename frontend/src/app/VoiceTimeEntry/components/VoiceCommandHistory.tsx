@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge'
 import { Clock } from 'lucide-react'
 import { Transcription } from '../types'
 import { copyToClipboard, downloadTextFile, formatFileSize } from '../utils'
+import { useTheme } from '@/contexts/ThemeContext'
 
 interface VoiceCommandHistoryProps {
   transcriptions: Transcription[]
@@ -12,71 +13,99 @@ interface VoiceCommandHistoryProps {
   onDeleteTranscription: (transcription: Transcription) => void
 }
 
-const VoiceCommandHistory: React.FC<VoiceCommandHistoryProps> = ({ 
-  transcriptions, 
-  loadingSaved, 
-  deletingItems, 
-  onDeleteTranscription 
+const VoiceCommandHistory: React.FC<VoiceCommandHistoryProps> = ({
+  transcriptions,
+  loadingSaved,
+  deletingItems,
+  onDeleteTranscription
 }) => {
+  const { themeColors } = useTheme()
+
   return (
-    <Card className="shadow-xl border-0 bg-white/80 backdrop-blur-sm">
+    <Card className="shadow-xl border-2" style={{
+      backgroundColor: themeColors.background,
+      borderColor: themeColors.primary
+    }}>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Clock className="h-5 w-5 text-blue-600" />
+        <CardTitle className="flex items-center gap-2" style={{ color: themeColors.primary }}>
+          <Clock className="h-5 w-5" style={{ color: themeColors.accent }} />
           Voice Command History
         </CardTitle>
-        <CardDescription>
+        <CardDescription style={{ color: themeColors.secondary }}>
           Your recent voice transcriptions
         </CardDescription>
       </CardHeader>
       <CardContent>
         {loadingSaved ? (
           <div className="flex items-center justify-center p-8">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mr-3"></div>
-            <span className="text-gray-600">Loading voice commands...</span>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 mr-3" style={{ borderColor: themeColors.primary }}></div>
+            <span style={{ color: themeColors.secondary }}>Loading voice commands...</span>
           </div>
         ) : transcriptions.length > 0 ? (
           <div className="space-y-4">
             {transcriptions.slice(0, 5).map((transcription, index) => (
-              <div key={transcription.key} className="p-4 bg-gradient-to-r from-gray-50 to-blue-50 rounded-lg border border-gray-100">
+              <div key={transcription.key} className="p-4 rounded-lg border-2" style={{
+                backgroundColor: `${themeColors.primary}08`,
+                borderColor: `${themeColors.primary}20`
+              }}>
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex items-center gap-2">
-                    <Badge className="bg-green-100 text-green-800">
+                    <Badge className="border" style={{
+                      backgroundColor: `${themeColors.accent}20`,
+                      color: themeColors.accent,
+                      borderColor: themeColors.accent
+                    }}>
                       completed
                     </Badge>
-                    <span className="text-xs text-gray-500">
+                    <span className="text-xs" style={{ color: themeColors.secondary }}>
                       {new Date(transcription.timestamp).toLocaleString()}
                     </span>
                   </div>
-                  <Badge variant="outline" className="text-xs">
+                  <Badge variant="outline" className="text-xs" style={{
+                    borderColor: themeColors.secondary,
+                    color: themeColors.secondary
+                  }}>
                     {formatFileSize(transcription.size)}
                   </Badge>
                 </div>
-                
+
                 <div className="space-y-3">
-                  <p className="text-sm text-gray-700">{transcription.text}</p>
-                  
+                  <p className="text-sm" style={{ color: themeColors.primary }}>{transcription.text}</p>
+
                   <div className="flex items-center justify-end space-x-2">
                     <button
                       onClick={() => copyToClipboard(transcription.text)}
-                      className="px-3 py-1 text-xs text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-md transition-colors"
+                      className="px-3 py-1 text-xs rounded-md transition-opacity hover:opacity-80"
+                      style={{
+                        color: themeColors.primary,
+                        backgroundColor: `${themeColors.primary}15`
+                      }}
                     >
                       Copy
                     </button>
                     <button
                       onClick={() => downloadTextFile(transcription.text, transcription.filename)}
-                      className="px-3 py-1 text-xs text-green-600 hover:text-green-800 hover:bg-green-50 rounded-md transition-colors"
+                      className="px-3 py-1 text-xs rounded-md transition-opacity hover:opacity-80"
+                      style={{
+                        color: themeColors.accent,
+                        backgroundColor: `${themeColors.accent}15`
+                      }}
                     >
                       Download
                     </button>
                     <button
                       onClick={() => onDeleteTranscription(transcription)}
                       disabled={deletingItems.has(transcription.filename)}
-                      className={`px-3 py-1 text-xs rounded-md transition-colors ${
-                        deletingItems.has(transcription.filename)
-                          ? 'text-gray-400 bg-gray-100 cursor-not-allowed'
-                          : 'text-red-600 hover:text-red-800 hover:bg-red-50'
-                      }`}
+                      className="px-3 py-1 text-xs rounded-md transition-opacity"
+                      style={deletingItems.has(transcription.filename) ? {
+                        color: themeColors.secondary,
+                        backgroundColor: `${themeColors.secondary}15`,
+                        cursor: 'not-allowed',
+                        opacity: 0.5
+                      } : {
+                        color: themeColors.accent,
+                        backgroundColor: `${themeColors.accent}15`
+                      }}
                     >
                       {deletingItems.has(transcription.filename) ? (
                         <span className="flex items-center">
@@ -94,15 +123,15 @@ const VoiceCommandHistory: React.FC<VoiceCommandHistoryProps> = ({
                 </div>
               </div>
             ))}
-            
+
             {transcriptions.length > 5 && (
-              <div className="text-center text-sm text-gray-500 mt-4">
+              <div className="text-center text-sm mt-4" style={{ color: themeColors.secondary }}>
                 Showing 5 most recent commands. Total: {transcriptions.length}
               </div>
             )}
           </div>
         ) : (
-          <div className="text-center py-8 text-gray-500">
+          <div className="text-center py-8" style={{ color: themeColors.secondary }}>
             <p>No voice commands found.</p>
             <p className="text-sm mt-2">Record some audio to see your voice commands here.</p>
           </div>

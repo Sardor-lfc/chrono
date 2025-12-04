@@ -3,6 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { useTheme } from '@/contexts/ThemeContext'
 
 interface CreateThemeModalProps {
   isOpen: boolean
@@ -18,6 +19,7 @@ interface CreateThemeModalProps {
 }
 
 const CreateThemeModal: React.FC<CreateThemeModalProps> = ({ isOpen, onClose, onCreateTheme }) => {
+  const { themeColors } = useTheme()
   const [themeName, setThemeName] = useState('')
   const [description, setDescription] = useState('')
   const [primaryColor, setPrimaryColor] = useState('#3B82F6')
@@ -51,10 +53,10 @@ const CreateThemeModal: React.FC<CreateThemeModalProps> = ({ isOpen, onClose, on
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:max-w-[500px]" style={{ backgroundColor: themeColors.background, borderColor: themeColors.primary }}>
         <DialogHeader>
-          <DialogTitle>Create Custom Theme</DialogTitle>
-          <DialogDescription>
+          <DialogTitle style={{ color: themeColors.primary }}>Create Custom Theme</DialogTitle>
+          <DialogDescription style={{ color: themeColors.secondary }}>
             Choose your custom colors to create a new theme
           </DialogDescription>
         </DialogHeader>
@@ -62,30 +64,32 @@ const CreateThemeModal: React.FC<CreateThemeModalProps> = ({ isOpen, onClose, on
         <div className="space-y-4 py-4">
           {/* Theme Name */}
           <div className="space-y-2">
-            <Label htmlFor="theme-name">Theme Name *</Label>
+            <Label htmlFor="theme-name" style={{ color: themeColors.primary }}>Theme Name *</Label>
             <Input
               id="theme-name"
               placeholder="e.g., My Custom Theme"
               value={themeName}
               onChange={(e) => setThemeName(e.target.value)}
+              style={{ borderColor: themeColors.secondary }}
             />
           </div>
 
           {/* Description */}
           <div className="space-y-2">
-            <Label htmlFor="description">Description</Label>
+            <Label htmlFor="description" style={{ color: themeColors.primary }}>Description</Label>
             <Input
               id="description"
               placeholder="Brief description of your theme"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
+              style={{ borderColor: themeColors.secondary }}
             />
           </div>
 
           {/* Color Pickers */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="primary">Primary Color</Label>
+              <Label htmlFor="primary" style={{ color: themeColors.primary }}>Primary Color</Label>
               <div className="flex gap-2 items-center">
                 <input
                   type="color"
@@ -98,12 +102,13 @@ const CreateThemeModal: React.FC<CreateThemeModalProps> = ({ isOpen, onClose, on
                   value={primaryColor}
                   onChange={(e) => setPrimaryColor(e.target.value)}
                   className="flex-1"
+                  style={{ borderColor: themeColors.secondary }}
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="secondary">Secondary Color</Label>
+              <Label htmlFor="secondary" style={{ color: themeColors.primary }}>Secondary Color</Label>
               <div className="flex gap-2 items-center">
                 <input
                   type="color"
@@ -116,12 +121,13 @@ const CreateThemeModal: React.FC<CreateThemeModalProps> = ({ isOpen, onClose, on
                   value={secondaryColor}
                   onChange={(e) => setSecondaryColor(e.target.value)}
                   className="flex-1"
+                  style={{ borderColor: themeColors.secondary }}
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="background">Background Color</Label>
+              <Label htmlFor="background" style={{ color: themeColors.primary }}>Background Color</Label>
               <div className="flex gap-2 items-center">
                 <input
                   type="color"
@@ -134,12 +140,13 @@ const CreateThemeModal: React.FC<CreateThemeModalProps> = ({ isOpen, onClose, on
                   value={backgroundColor}
                   onChange={(e) => setBackgroundColor(e.target.value)}
                   className="flex-1"
+                  style={{ borderColor: themeColors.secondary }}
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="accent">Accent Color</Label>
+              <Label htmlFor="accent" style={{ color: themeColors.primary }}>Accent Color</Label>
               <div className="flex gap-2 items-center">
                 <input
                   type="color"
@@ -152,6 +159,7 @@ const CreateThemeModal: React.FC<CreateThemeModalProps> = ({ isOpen, onClose, on
                   value={accentColor}
                   onChange={(e) => setAccentColor(e.target.value)}
                   className="flex-1"
+                  style={{ borderColor: themeColors.secondary }}
                 />
               </div>
             </div>
@@ -159,10 +167,10 @@ const CreateThemeModal: React.FC<CreateThemeModalProps> = ({ isOpen, onClose, on
 
           {/* Preview */}
           <div className="space-y-2">
-            <Label>Preview</Label>
+            <Label style={{ color: themeColors.primary }}>Preview</Label>
             <div
               className="h-20 rounded-lg border-2 p-3 flex items-center gap-2"
-              style={{ backgroundColor: backgroundColor }}
+              style={{ backgroundColor: backgroundColor, borderColor: themeColors.secondary }}
             >
               <div className="h-4 w-8 rounded" style={{ backgroundColor: primaryColor }} />
               <div className="h-4 w-6 rounded" style={{ backgroundColor: secondaryColor }} />
@@ -172,10 +180,10 @@ const CreateThemeModal: React.FC<CreateThemeModalProps> = ({ isOpen, onClose, on
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={onClose} style={{ borderColor: themeColors.secondary, color: themeColors.secondary }}>
             Cancel
           </Button>
-          <Button onClick={handleSubmit} disabled={!themeName.trim()}>
+          <Button onClick={handleSubmit} disabled={!themeName.trim()} style={{ backgroundColor: themeColors.primary, color: 'white' }}>
             Create Theme
           </Button>
         </DialogFooter>

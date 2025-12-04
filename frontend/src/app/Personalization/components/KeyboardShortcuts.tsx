@@ -92,11 +92,11 @@ const ShortcutCategoryCard: React.FC<{
 )
 
 // Tips section for keyboard navigation
-const NavigationTipsCard: React.FC = () => (
-  <Card className="shadow-lg border-0 bg-blue-50 border-blue-200">
+const NavigationTipsCard: React.FC<{ backgroundColor: string; primaryColor: string; accentColor: string }> = ({ backgroundColor, primaryColor, accentColor }) => (
+  <Card className="shadow-lg border-2" style={{ backgroundColor, borderColor: accentColor }}>
     <CardHeader>
-      <CardTitle className="flex items-center gap-2">
-        <Info className="h-5 w-5 text-blue-500" />
+      <CardTitle className="flex items-center gap-2" style={{ color: primaryColor }}>
+        <Info className="h-5 w-5" style={{ color: accentColor }} />
         Keyboard Navigation Tips
       </CardTitle>
     </CardHeader>
@@ -174,7 +174,7 @@ const KeyboardShortcuts: React.FC<KeyboardShortcutsProps> = ({ keyboardShortcuts
       </div>
 
       {/* Navigation tips card */}
-      <NavigationTipsCard />
+      <NavigationTipsCard backgroundColor={themeColors.background} primaryColor={themeColors.primary} accentColor={themeColors.accent} />
     </div>
   )
 }

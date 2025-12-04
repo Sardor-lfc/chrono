@@ -2,26 +2,31 @@ import React from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Headphones, Clock, FileText, Mic, Database, Zap } from 'lucide-react'
 import { useVoiceAnalytics } from '../hooks/useVoiceAnalytics'
+import { useTheme } from '@/contexts/ThemeContext'
 
 const VoiceAnalytics: React.FC = () => {
   const { analytics, loading, error } = useVoiceAnalytics();
+  const { themeColors } = useTheme();
 
   if (loading) {
     return (
-      <Card className="shadow-lg border-0 bg-white/90 backdrop-blur-sm">
+      <Card className="shadow-lg border-2" style={{
+        backgroundColor: themeColors.background,
+        borderColor: themeColors.primary
+      }}>
         <CardHeader className="pb-4">
-          <CardTitle className="flex items-center gap-2 text-gray-800">
-            <Headphones className="h-5 w-5 text-blue-600" />
+          <CardTitle className="flex items-center gap-2" style={{ color: themeColors.primary }}>
+            <Headphones className="h-5 w-5" style={{ color: themeColors.accent }} />
             Voice Analytics
           </CardTitle>
-          <CardDescription className="text-gray-600">
+          <CardDescription style={{ color: themeColors.secondary }}>
             Loading your voice command analytics...
           </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-center p-8">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mr-3"></div>
-            <span className="text-gray-600">Loading analytics...</span>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 mr-3" style={{ borderColor: themeColors.primary }}></div>
+            <span style={{ color: themeColors.secondary }}>Loading analytics...</span>
           </div>
         </CardContent>
       </Card>
@@ -30,19 +35,22 @@ const VoiceAnalytics: React.FC = () => {
 
   if (error) {
     return (
-      <Card className="shadow-lg border-0 bg-white/90 backdrop-blur-sm">
+      <Card className="shadow-lg border-2" style={{
+        backgroundColor: themeColors.background,
+        borderColor: themeColors.accent
+      }}>
         <CardHeader className="pb-4">
-          <CardTitle className="flex items-center gap-2 text-gray-800">
-            <Headphones className="h-5 w-5 text-red-600" />
+          <CardTitle className="flex items-center gap-2" style={{ color: themeColors.primary }}>
+            <Headphones className="h-5 w-5" style={{ color: themeColors.accent }} />
             Voice Analytics
           </CardTitle>
-          <CardDescription className="text-red-600">
+          <CardDescription style={{ color: themeColors.accent }}>
             Failed to load analytics data
           </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="text-center p-4">
-            <p className="text-red-600">Error: {error}</p>
+            <p style={{ color: themeColors.accent }}>Error: {error}</p>
           </div>
         </CardContent>
       </Card>
@@ -53,48 +61,41 @@ const VoiceAnalytics: React.FC = () => {
     {
       icon: Clock,
       label: "This Week",
-      value: analytics.commandsThisWeek,
-      color: "text-blue-600",
-      bgColor: "bg-blue-50"
+      value: analytics.commandsThisWeek
     },
     {
       icon: Database,
       label: "Total Commands",
-      value: analytics.totalCommands,
-      color: "text-green-600",
-      bgColor: "bg-green-50"
+      value: analytics.totalCommands
     },
     {
       icon: Mic,
       label: "Audio Files",
-      value: analytics.webmFiles,
-      color: "text-purple-600",
-      bgColor: "bg-purple-50"
+      value: analytics.webmFiles
     },
     {
       icon: FileText,
       label: "Text Files",
-      value: analytics.txtFiles,
-      color: "text-orange-600",
-      bgColor: "bg-orange-50"
+      value: analytics.txtFiles
     },
     {
       icon: Zap,
       label: "Avg Processing",
-      value: analytics.avgProcessingTime,
-      color: "text-pink-600",
-      bgColor: "bg-pink-50"
+      value: analytics.avgProcessingTime
     }
   ];
 
   return (
-    <Card className="shadow-lg border-0 bg-white/90 backdrop-blur-sm">
+    <Card className="shadow-lg border-2" style={{
+      backgroundColor: themeColors.background,
+      borderColor: themeColors.primary
+    }}>
       <CardHeader className="pb-4">
-        <CardTitle className="flex items-center gap-2 text-gray-800">
-          <Headphones className="h-5 w-5 text-blue-600" />
+        <CardTitle className="flex items-center gap-2" style={{ color: themeColors.primary }}>
+          <Headphones className="h-5 w-5" style={{ color: themeColors.accent }} />
           Voice Analytics
         </CardTitle>
-        <CardDescription className="text-gray-600">
+        <CardDescription style={{ color: themeColors.secondary }}>
           Your voice command usage metrics from S3
         </CardDescription>
       </CardHeader>
@@ -103,16 +104,19 @@ const VoiceAnalytics: React.FC = () => {
           {analyticsItems.map((item, index) => {
             const IconComponent = item.icon;
             return (
-              <div key={index} className={`${item.bgColor} rounded-xl p-4 border border-gray-100 hover:shadow-md transition-shadow duration-200`}>
+              <div key={index} className="rounded-xl p-4 border-2 hover:shadow-md transition-shadow duration-200" style={{
+                backgroundColor: `${themeColors.primary}08`,
+                borderColor: `${themeColors.primary}30`
+              }}>
                 <div className="flex items-center gap-3">
-                  <div className={`p-2 rounded-lg bg-white shadow-sm`}>
-                    <IconComponent className={`h-5 w-5 ${item.color}`} />
+                  <div className="p-2 rounded-lg shadow-sm" style={{ backgroundColor: themeColors.background }}>
+                    <IconComponent className="h-5 w-5" style={{ color: themeColors.accent }} />
                   </div>
                   <div>
-                    <div className="text-2xl font-bold text-gray-800 mb-1">
+                    <div className="text-2xl font-bold mb-1" style={{ color: themeColors.primary }}>
                       {item.value}
                     </div>
-                    <div className="text-xs text-gray-600 font-medium">
+                    <div className="text-xs font-medium" style={{ color: themeColors.secondary }}>
                       {item.label}
                     </div>
                   </div>
@@ -121,9 +125,9 @@ const VoiceAnalytics: React.FC = () => {
             );
           })}
         </div>
-        
-        <div className="mt-6 pt-4 border-t border-gray-200">
-          <div className="text-center text-sm text-gray-500">
+
+        <div className="mt-6 pt-4 border-t" style={{ borderColor: `${themeColors.secondary}30` }}>
+          <div className="text-center text-sm" style={{ color: themeColors.secondary }}>
             Analytics updated in real-time from S3 storage
           </div>
         </div>

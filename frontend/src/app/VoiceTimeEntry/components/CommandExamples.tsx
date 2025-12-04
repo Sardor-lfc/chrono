@@ -3,17 +3,22 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { MessageSquare } from 'lucide-react'
 import { COMMAND_EXAMPLES } from '../constants'
+import { useTheme } from '@/contexts/ThemeContext'
 
 const CommandExamples: React.FC = () => {
+  const { themeColors } = useTheme()
 
   return (
-    <Card className="shadow-lg border-0 bg-white/90 backdrop-blur-sm">
+    <Card className="shadow-lg border-2" style={{
+      backgroundColor: themeColors.background,
+      borderColor: themeColors.primary
+    }}>
       <CardHeader className="pb-4">
-        <CardTitle className="flex items-center gap-2 text-gray-800">
-          <MessageSquare className="h-5 w-5 text-blue-600" />
+        <CardTitle className="flex items-center gap-2" style={{ color: themeColors.primary }}>
+          <MessageSquare className="h-5 w-5" style={{ color: themeColors.accent }} />
           Command Examples
         </CardTitle>
-        <CardDescription className="text-gray-600">
+        <CardDescription style={{ color: themeColors.secondary }}>
           Here are example voice commands you can use
         </CardDescription>
       </CardHeader>
@@ -24,21 +29,28 @@ const CommandExamples: React.FC = () => {
             return (
               <div
                 key={index}
-                className={`${example.color} rounded-lg p-4 border transition-all duration-200 hover:shadow-md`}
+                className="rounded-lg p-4 border-2 transition-all duration-200 hover:shadow-md"
+                style={{
+                  backgroundColor: `${themeColors.primary}08`,
+                  borderColor: `${themeColors.primary}30`
+                }}
               >
                 <div className="flex items-start gap-3">
-                  <div className="p-2 bg-white rounded-lg shadow-sm">
-                    <IconComponent className="h-4 w-4" />
+                  <div className="p-2 rounded-lg shadow-sm" style={{ backgroundColor: themeColors.background }}>
+                    <IconComponent className="h-4 w-4" style={{ color: themeColors.accent }} />
                   </div>
                   <div className="flex-1">
-                    <div className="font-medium text-sm mb-1">
+                    <div className="font-medium text-sm mb-1" style={{ color: themeColors.primary }}>
                       "{example.command}"
                     </div>
-                    <div className="text-xs opacity-75">
+                    <div className="text-xs" style={{ color: themeColors.secondary }}>
                       {example.description}
                     </div>
                   </div>
-                  <Badge variant="secondary" className="text-xs">
+                  <Badge variant="secondary" className="text-xs" style={{
+                    backgroundColor: `${themeColors.accent}20`,
+                    color: themeColors.accent
+                  }}>
                     Example
                   </Badge>
                 </div>
@@ -46,9 +58,9 @@ const CommandExamples: React.FC = () => {
             );
           })}
         </div>
-        
-        <div className="mt-6 pt-4 border-t border-gray-200 text-center">
-          <p className="text-sm text-gray-500">
+
+        <div className="mt-6 pt-4 border-t text-center" style={{ borderColor: `${themeColors.secondary}30` }}>
+          <p className="text-sm" style={{ color: themeColors.secondary }}>
             💡 Speak naturally - the AI will understand your intent
           </p>
         </div>

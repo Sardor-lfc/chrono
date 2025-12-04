@@ -17,6 +17,12 @@ interface LanguageSettingsProps {
   languages: Language[]
   selectedLanguage: string
   onLanguageSelect: (languageCode: string) => void
+  themeColors: {
+    primary: string
+    secondary: string
+    background: string
+    accent: string
+  }
 }
 
 // Language selection card
@@ -76,10 +82,10 @@ const TranslationProgress: React.FC<{
 )
 
 // Regional settings card
-const RegionalSettingsCard: React.FC = () => (
-  <Card className="shadow-lg border-0">
+const RegionalSettingsCard: React.FC<{ backgroundColor: string; primaryColor: string }> = ({ backgroundColor, primaryColor }) => (
+  <Card className="shadow-lg border-0" style={{ backgroundColor }}>
     <CardHeader>
-      <CardTitle>Regional Settings</CardTitle>
+      <CardTitle style={{ color: primaryColor }}>Regional Settings</CardTitle>
     </CardHeader>
     <CardContent className="space-y-4">
       <RegionalSettingDropdown label="Date Format" options={DATE_FORMATS} />
@@ -90,10 +96,10 @@ const RegionalSettingsCard: React.FC = () => (
 )
 
 // Translation status card
-const TranslationStatusCard: React.FC = () => (
-  <Card className="shadow-lg border-0">
+const TranslationStatusCard: React.FC<{ backgroundColor: string; primaryColor: string; accentColor: string }> = ({ backgroundColor, primaryColor, accentColor }) => (
+  <Card className="shadow-lg border-0" style={{ backgroundColor }}>
     <CardHeader>
-      <CardTitle>Translation Status</CardTitle>
+      <CardTitle style={{ color: primaryColor }}>Translation Status</CardTitle>
     </CardHeader>
     <CardContent>
       <div className="space-y-4">
@@ -110,8 +116,8 @@ const TranslationStatusCard: React.FC = () => (
           percentage={TRANSLATION_STATUS.EMAIL_TEMPLATES}
         />
 
-        <div className="mt-4 p-3 bg-blue-50 rounded-lg">
-          <p className="text-sm text-blue-700">
+        <div className="mt-4 p-3 rounded-lg" style={{ backgroundColor: `${accentColor}15` }}>
+          <p className="text-sm" style={{ color: primaryColor }}>
             <Info className="h-4 w-4 inline mr-1" />
             {MESSAGES.TRANSLATION_NOTE}
           </p>
@@ -124,7 +130,8 @@ const TranslationStatusCard: React.FC = () => (
 const LanguageSettings: React.FC<LanguageSettingsProps> = ({
   languages,
   selectedLanguage,
-  onLanguageSelect
+  onLanguageSelect,
+  themeColors
 }) => {
   // Find the currently selected language for display
   const currentLanguage = languages.find(l => l.code === selectedLanguage)
@@ -133,17 +140,17 @@ const LanguageSettings: React.FC<LanguageSettingsProps> = ({
     <div className="space-y-6">
       {/* Header section */}
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">{MESSAGES.LANGUAGE_HEADER}</h2>
-        <Badge variant="outline">
+        <h2 className="text-2xl font-bold" style={{ color: themeColors.primary }}>{MESSAGES.LANGUAGE_HEADER}</h2>
+        <Badge variant="outline" style={{ borderColor: themeColors.accent, color: themeColors.accent }}>
           Current: {currentLanguage?.name}
         </Badge>
       </div>
 
       {/* Language selection card */}
-      <Card className="shadow-lg border-0">
+      <Card className="shadow-lg border-0" style={{ backgroundColor: themeColors.background }}>
         <CardHeader>
-          <CardTitle>Select Language</CardTitle>
-          <CardDescription>Choose your preferred language for the interface</CardDescription>
+          <CardTitle style={{ color: themeColors.primary }}>Select Language</CardTitle>
+          <CardDescription style={{ color: themeColors.secondary }}>Choose your preferred language for the interface</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -161,8 +168,8 @@ const LanguageSettings: React.FC<LanguageSettingsProps> = ({
 
       {/* Regional settings and translation status grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <RegionalSettingsCard />
-        <TranslationStatusCard />
+        <RegionalSettingsCard backgroundColor={themeColors.background} primaryColor={themeColors.primary} />
+        <TranslationStatusCard backgroundColor={themeColors.background} primaryColor={themeColors.primary} accentColor={themeColors.accent} />
       </div>
     </div>
   )

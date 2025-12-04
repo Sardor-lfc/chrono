@@ -188,13 +188,13 @@ const WeeklyGoalsCard: React.FC<{ backgroundColor: string; primaryColor: string 
   </Card>
 )
 
-const ProductivityInsights: React.FC<ProductivityInsightsProps> = ({ productivityInsights }) => {
+const ProductivityInsights: React.FC<ProductivityInsightsProps> = ({ productivityInsights, themeColors }) => {
   return (
     <div className="space-y-6">
       {/* Header section */}
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">{MESSAGES.INSIGHTS_HEADER}</h2>
-        <Button variant="outline" className="gap-2">
+        <h2 className="text-2xl font-bold" style={{ color: themeColors.primary }}>{MESSAGES.INSIGHTS_HEADER}</h2>
+        <Button variant="outline" className="gap-2" style={{ borderColor: themeColors.primary, color: themeColors.primary }}>
           <Settings className="h-4 w-4" />
           {MESSAGES.INSIGHT_SETTINGS}
         </Button>
@@ -209,8 +209,8 @@ const ProductivityInsights: React.FC<ProductivityInsightsProps> = ({ productivit
 
       {/* Performance and goals grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <PerformanceTrendsCard />
-        <WeeklyGoalsCard />
+        <PerformanceTrendsCard backgroundColor={themeColors.background} primaryColor={themeColors.primary} />
+        <WeeklyGoalsCard backgroundColor={themeColors.background} primaryColor={themeColors.primary} />
       </div>
     </div>
   )

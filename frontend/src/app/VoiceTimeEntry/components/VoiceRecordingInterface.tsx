@@ -3,6 +3,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Mic, Brain, MessageSquare, CheckCircle, Send, RotateCcw, StopCircle, Play } from 'lucide-react'
+import { useTheme } from '@/contexts/ThemeContext'
 
 interface VoiceRecordingInterfaceProps {
   isRecording: boolean
@@ -25,6 +26,8 @@ const VoiceRecordingInterface: React.FC<VoiceRecordingInterfaceProps> = ({
   onStopRecording,
   onNewRecording
 }) => {
+  const { themeColors } = useTheme()
+
   const handleButtonClick = () => {
     if (isRecording) {
       if (onStopRecording) {
@@ -42,23 +45,34 @@ const VoiceRecordingInterface: React.FC<VoiceRecordingInterfaceProps> = ({
   };
 
   return (
-    <Card className="shadow-lg border-0 bg-white/90 backdrop-blur-sm overflow-hidden">
+    <Card className="shadow-lg border-2 overflow-hidden" style={{
+      backgroundColor: themeColors.background,
+      borderColor: themeColors.primary
+    }}>
       <CardContent className="p-8">
         <div className="text-center space-y-8">
-          
+
           {/* Main Recording Button */}
           <div className="relative flex items-center justify-center">
-            <div className={`relative w-40 h-40 rounded-full flex items-center justify-center transition-all duration-700 ease-out ${
-              isRecording 
-                ? 'bg-gradient-to-r from-red-500 to-red-600 shadow-2xl shadow-red-500/30 scale-110 hover:scale-115 cursor-pointer' 
-                : isProcessing
-                  ? 'bg-gradient-to-r from-blue-500 to-blue-600 shadow-2xl shadow-blue-500/30'
-                  : 'bg-gradient-to-r from-slate-600 to-slate-700 shadow-xl shadow-slate-500/20 hover:shadow-2xl hover:shadow-slate-500/30 hover:scale-105'
-            }`}>
-              
+            <div
+              className="relative w-40 h-40 rounded-full flex items-center justify-center transition-all duration-700 ease-out shadow-2xl"
+              style={{
+                background: isRecording
+                  ? `linear-gradient(to right, ${themeColors.accent}, ${themeColors.accent})`
+                  : isProcessing
+                    ? `linear-gradient(to right, ${themeColors.primary}, ${themeColors.primary})`
+                    : `linear-gradient(to right, ${themeColors.secondary}, ${themeColors.secondary})`,
+                transform: isRecording ? 'scale(1.1)' : 'scale(1)',
+                cursor: isProcessing ? 'default' : 'pointer'
+              }}
+              className={isRecording ? '' : 'hover:scale-105'}
+            >
+
               {/* Animated Ring */}
               {isRecording && (
-                <div className="absolute inset-0 rounded-full border-4 border-red-300 animate-ping opacity-60 pointer-events-none"></div>
+                <div className="absolute inset-0 rounded-full border-4 animate-ping opacity-60 pointer-events-none" style={{
+                  borderColor: themeColors.accent
+                }}></div>
               )}
               
               {/* Inner Button */}
@@ -84,31 +98,23 @@ const VoiceRecordingInterface: React.FC<VoiceRecordingInterfaceProps> = ({
 
           {/* Status Text */}
           <div className="space-y-3">
-            <h2 className={`text-2xl font-semibold transition-colors duration-300 ${
-              isProcessing 
-                ? 'text-blue-700' 
-                : isRecording 
-                  ? 'text-red-700' 
-                  : 'text-slate-700'
-            }`}>
-              {isProcessing 
-                ? "Processing your command..." 
-                : isRecording 
-                  ? "Recording in progress..." 
+            <h2 className="text-2xl font-semibold transition-colors duration-300" style={{
+              color: isProcessing || isRecording ? themeColors.primary : themeColors.secondary
+            }}>
+              {isProcessing
+                ? "Processing your command..."
+                : isRecording
+                  ? "Recording in progress..."
                   : "Ready to record"
               }
             </h2>
-            <p className={`text-sm transition-colors duration-300 ${
-              isProcessing 
-                ? 'text-blue-600' 
-                : isRecording 
-                  ? 'text-red-600' 
-                  : 'text-slate-600'
-            }`}>
-              {isProcessing 
-                ? "AI is analyzing your voice input" 
-                : isRecording 
-                  ? "Click the button above to stop recording" 
+            <p className="text-sm transition-colors duration-300" style={{
+              color: themeColors.secondary
+            }}>
+              {isProcessing
+                ? "AI is analyzing your voice input"
+                : isRecording
+                  ? "Click the button above to stop recording"
                   : "Click the button above to start recording"
               }
             </p>
@@ -116,11 +122,14 @@ const VoiceRecordingInterface: React.FC<VoiceRecordingInterfaceProps> = ({
 
           {/* Recording Duration */}
           {isRecording && (
-            <div className="bg-red-50 border border-red-200 rounded-2xl p-6 max-w-xs mx-auto">
-              <div className="text-4xl font-mono text-red-700 mb-2 tracking-wider">
+            <div className="rounded-2xl p-6 max-w-xs mx-auto border-2" style={{
+              backgroundColor: `${themeColors.accent}15`,
+              borderColor: themeColors.accent
+            }}>
+              <div className="text-4xl font-mono mb-2 tracking-wider" style={{ color: themeColors.primary }}>
                 {recordingDuration}
               </div>
-              <p className="text-xs text-red-600 uppercase tracking-wide">Recording Duration</p>
+              <p className="text-xs uppercase tracking-wide" style={{ color: themeColors.secondary }}>Recording Duration</p>
             </div>
           )}
 
@@ -130,8 +139,9 @@ const VoiceRecordingInterface: React.FC<VoiceRecordingInterfaceProps> = ({
               {[...Array(12)].map((_, i) => (
                 <div
                   key={i}
-                  className="w-2 bg-gradient-to-t from-red-500 to-red-400 rounded-full transition-all duration-300 ease-in-out"
+                  className="w-2 rounded-full transition-all duration-300 ease-in-out"
                   style={{
+                    background: `linear-gradient(to top, ${themeColors.accent}, ${themeColors.primary})`,
                     height: `${Math.random() * 32 + 8}px`,
                     animationDelay: `${i * 0.15}s`
                   }}
@@ -147,8 +157,9 @@ const VoiceRecordingInterface: React.FC<VoiceRecordingInterfaceProps> = ({
                 {[...Array(3)].map((_, i) => (
                   <div
                     key={i}
-                    className="w-3 h-3 bg-blue-500 rounded-full animate-bounce"
+                    className="w-3 h-3 rounded-full animate-bounce"
                     style={{
+                      backgroundColor: themeColors.primary,
                       animationDelay: `${i * 0.1}s`
                     }}
                   />
@@ -159,27 +170,35 @@ const VoiceRecordingInterface: React.FC<VoiceRecordingInterfaceProps> = ({
 
           {/* Transcript Display */}
           {currentTranscript && (
-            <Card className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 max-w-2xl mx-auto">
+            <Card className="max-w-2xl mx-auto border-2" style={{
+              backgroundColor: `${themeColors.accent}10`,
+              borderColor: themeColors.accent
+            }}>
               <CardContent className="p-6">
                 <div className="flex items-start gap-4">
-                  <div className="p-2 bg-emerald-100 rounded-lg">
-                    <MessageSquare className="h-5 w-5 text-emerald-600" />
+                  <div className="p-2 rounded-lg" style={{ backgroundColor: `${themeColors.accent}20` }}>
+                    <MessageSquare className="h-5 w-5" style={{ color: themeColors.accent }} />
                   </div>
                   <div className="flex-1 text-left">
-                    <p className="font-medium text-slate-900 mb-3">Detected Command:</p>
-                    <p className="text-slate-700 text-lg leading-relaxed">{currentTranscript}</p>
-                    
+                    <p className="font-medium mb-3" style={{ color: themeColors.primary }}>Detected Command:</p>
+                    <p className="text-lg leading-relaxed" style={{ color: themeColors.secondary }}>{currentTranscript}</p>
+
                     <div className="flex items-center gap-4 mt-6">
-                      <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300">
+                      <Badge className="border" style={{
+                        backgroundColor: `${themeColors.accent}20`,
+                        color: themeColors.accent,
+                        borderColor: themeColors.accent
+                      }}>
                         <CheckCircle className="h-3 w-3 mr-1" />
                         Transcription Complete
                       </Badge>
-                      
+
                       <div className="flex gap-3">
                         <Button
                           size="sm"
                           variant="outline"
                           onClick={onNewRecording}
+                          style={{ borderColor: themeColors.primary, color: themeColors.primary }}
                         >
                           <RotateCcw className="h-3 w-3 mr-1" />
                           New Recording

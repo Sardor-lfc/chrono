@@ -11,8 +11,11 @@ import { Button } from '@/components/ui/button';
 import { useVoiceRecording } from './hooks/useVoiceRecording';
 import { useTranscriptions } from './hooks/useTranscriptions';
 import { DeleteDialogState } from './types';
+import { useTheme } from '@/contexts/ThemeContext';
 
 const VoiceTimeEntryPage = () => {
+  const { themeColors } = useTheme();
+
   const {
     transcriptions,
     loading: loadingSaved,
@@ -42,31 +45,37 @@ const VoiceTimeEntryPage = () => {
   };
 
   return (
-    <div className="p-6">
+    <div className="p-6" style={{ backgroundColor: themeColors.background }}>
       <div className="max-w-6xl mx-auto space-y-8">
-        
+
         <VoiceHeader />
 
         <VoiceAnalytics />
 
         {/* Error Display */}
         {error && (
-          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+          <div className="mb-6 p-4 rounded-lg border-2" style={{
+            backgroundColor: `${themeColors.accent}10`,
+            borderColor: themeColors.accent
+          }}>
             <div className="flex items-center">
-              <svg className="h-6 w-6 text-red-600 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg className="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" style={{ color: themeColors.accent }}>
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.962-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
               </svg>
-              <span className="text-red-800 font-medium">Error: {error}</span>
+              <span className="font-medium" style={{ color: themeColors.primary }}>Error: {error}</span>
             </div>
           </div>
         )}
 
         {/* Processing State */}
         {isProcessing && (
-          <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+          <div className="mb-6 p-4 rounded-lg border-2" style={{
+            backgroundColor: `${themeColors.primary}10`,
+            borderColor: themeColors.primary
+          }}>
             <div className="flex items-center">
-              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 mr-3"></div>
-              <span className="text-blue-800 font-medium">Transcribing audio, please wait...</span>
+              <div className="animate-spin rounded-full h-6 w-6 border-b-2 mr-3" style={{ borderColor: themeColors.primary }}></div>
+              <span className="font-medium" style={{ color: themeColors.primary }}>Transcribing audio, please wait...</span>
             </div>
           </div>
         )}
@@ -94,42 +103,44 @@ const VoiceTimeEntryPage = () => {
         </div>
 
         {/* Delete Confirmation Dialog */}
-        <Dialog 
-          open={deleteDialog.open} 
+        <Dialog
+          open={deleteDialog.open}
           onOpenChange={(open) => setDeleteDialog({ open, transcription: deleteDialog.transcription })}
         >
-          <DialogContent>
+          <DialogContent style={{ backgroundColor: themeColors.background, borderColor: themeColors.primary }}>
             <DialogHeader>
               <DialogTitle>
                 <div className="flex items-center gap-2">
-                  <svg className="h-5 w-5 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" style={{ color: themeColors.accent }}>
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                   </svg>
-                  Delete Transcription
+                  <span style={{ color: themeColors.primary }}>Delete Transcription</span>
                 </div>
               </DialogTitle>
-              <DialogDescription>
-                Are you sure you want to delete the transcription "{deleteDialog.transcription?.filename}"? 
+              <DialogDescription style={{ color: themeColors.secondary }}>
+                Are you sure you want to delete the transcription "{deleteDialog.transcription?.filename}"?
                 This will permanently remove both the audio file and transcription from your storage. This action cannot be undone.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 onClick={() => setDeleteDialog({ open: false })}
                 className="mt-3 sm:mt-0"
+                style={{ borderColor: themeColors.secondary, color: themeColors.secondary }}
               >
                 Cancel
               </Button>
-              <Button 
-                variant="destructive" 
+              <Button
+                variant="destructive"
                 onClick={async () => {
                   if (deleteDialog.transcription) {
                     await deleteTranscription(deleteDialog.transcription.filename);
                     setDeleteDialog({ open: false });
                   }
                 }}
-                className="bg-red-600 hover:bg-red-700 text-white"
+                style={{ backgroundColor: themeColors.accent, color: 'white' }}
+                className="hover:opacity-90"
               >
                 Delete
               </Button>
