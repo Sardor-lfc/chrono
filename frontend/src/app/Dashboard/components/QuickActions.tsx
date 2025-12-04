@@ -3,6 +3,7 @@
 import React from 'react';
 import QuickActionItem from './QuickActionItem';
 import { QUICK_ACTIONS, DASHBOARD_TEXT } from '../constants';
+import { useTheme } from '@/contexts/ThemeContext';
 
 // icons for the quick action buttons
 const PlusIcon = () => (
@@ -28,9 +29,19 @@ const ACTION_ICONS = [<PlusIcon />, <ChartIcon />, <SettingsIcon />];
 
 // quick action buttons at bottom of dashboard for common tasks
 export default function QuickActions() {
+  const { themeColors } = useTheme();
+
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-      <h3 className="text-lg font-semibold text-gray-900 mb-4">{DASHBOARD_TEXT.QUICK_ACTIONS_TITLE}</h3>
+    <div
+      className="rounded-xl shadow-sm p-6"
+      style={{
+        backgroundColor: themeColors.background,
+        border: `1px solid ${themeColors.secondary}30`
+      }}
+    >
+      <h3 className="text-lg font-semibold mb-4" style={{ color: themeColors.primary }}>
+        {DASHBOARD_TEXT.QUICK_ACTIONS_TITLE}
+      </h3>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {QUICK_ACTIONS.map((action, index) => (
           <QuickActionItem

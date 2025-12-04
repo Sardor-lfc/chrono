@@ -6,10 +6,12 @@ import ChartCard from './ChartCard';
 import { useProductivityData } from '../hooks/useProductivityData';
 import { CHART_TITLES, MESSAGES, COLORS, CHART_CONFIG } from '../constants';
 import { getLineChartOptions } from './chartConfigs';
+import { useTheme } from '@/contexts/ThemeContext';
 
 // line chart showing focus vs unfocused hours over the last 4 weeks
 const ProductivityTrendsChart = React.memo(function ProductivityTrendsChart() {
   const { productivityData, loading, error } = useProductivityData();
+  const { themeColors } = useTheme();
 
   // prepare the chart data
   const chartData = useMemo(
@@ -57,7 +59,7 @@ const ProductivityTrendsChart = React.memo(function ProductivityTrendsChart() {
     return (
       <ChartCard title={CHART_TITLES.PRODUCTIVITY_TRENDS}>
         <div className="flex items-center justify-center h-64">
-          <div className="text-gray-500">{MESSAGES.LOADING_PRODUCTIVITY}</div>
+          <div style={{ color: themeColors.secondary }}>{MESSAGES.LOADING_PRODUCTIVITY}</div>
         </div>
       </ChartCard>
     );
@@ -67,7 +69,7 @@ const ProductivityTrendsChart = React.memo(function ProductivityTrendsChart() {
     return (
       <ChartCard title={CHART_TITLES.PRODUCTIVITY_TRENDS}>
         <div className="flex items-center justify-center h-64">
-          <div className="text-red-500">{MESSAGES.ERROR_PREFIX}{error}</div>
+          <div style={{ color: '#EF4444' }}>{MESSAGES.ERROR_PREFIX}{error}</div>
         </div>
       </ChartCard>
     );

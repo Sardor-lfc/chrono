@@ -8,6 +8,7 @@ import { DailyStats } from '../types';
 import { CHART_TITLES, MESSAGES, CHART_COLORS, CHART_CONFIG } from '../constants';
 import { minutesToHours } from '../helpers';
 import { getBarChartOptions } from './chartConfigs';
+import { useTheme } from '@/contexts/ThemeContext';
 
 interface ClientDistributionChartProps {
   dailyStats?: DailyStats;
@@ -16,6 +17,7 @@ interface ClientDistributionChartProps {
 // bar chart showing hours per client
 const ClientDistributionChart = React.memo<ClientDistributionChartProps>(function ClientDistributionChart({ dailyStats }) {
   const [useFallback, setUseFallback] = useState(false);
+  const { themeColors } = useTheme();
 
   // get client data from context instead of fetching again
   const { clients, clientsLoading: loading, clientsError } = useData();
@@ -78,7 +80,7 @@ const ClientDistributionChart = React.memo<ClientDistributionChartProps>(functio
     return (
       <ChartCard title={CHART_TITLES.CLIENT_DISTRIBUTION}>
         <div className="flex items-center justify-center h-64">
-          <div className="text-muted-foreground">{MESSAGES.LOADING_CLIENT}</div>
+          <div style={{ color: themeColors.secondary }}>{MESSAGES.LOADING_CLIENT}</div>
         </div>
       </ChartCard>
     );
@@ -88,7 +90,7 @@ const ClientDistributionChart = React.memo<ClientDistributionChartProps>(functio
     return (
       <ChartCard title={CHART_TITLES.CLIENT_DISTRIBUTION}>
         <div className="flex items-center justify-center h-64">
-          <div className="text-red-500">{clientsError}</div>
+          <div style={{ color: '#EF4444' }}>{clientsError}</div>
         </div>
       </ChartCard>
     );
@@ -98,7 +100,7 @@ const ClientDistributionChart = React.memo<ClientDistributionChartProps>(functio
     return (
       <ChartCard title={CHART_TITLES.CLIENT_DISTRIBUTION}>
         <div className="flex items-center justify-center h-64">
-          <div className="text-muted-foreground">{MESSAGES.NO_CLIENT_DATA}</div>
+          <div style={{ color: themeColors.secondary }}>{MESSAGES.NO_CLIENT_DATA}</div>
         </div>
       </ChartCard>
     );

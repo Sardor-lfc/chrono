@@ -7,6 +7,7 @@ import { DashboardHeader, KeyMetrics, ChartsGrid, QuickActions } from './compone
 import { DailyStats, PeriodType } from './types';
 import { calculateEfficiencyRate } from './helpers';
 import { SAMPLE_DAILY_STATS } from './constants';
+import { useTheme } from '@/contexts/ThemeContext';
 
 // need to register these chart components before using them
 ChartJS.register(ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarElement, LineElement, PointElement);
@@ -14,6 +15,7 @@ ChartJS.register(ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarEle
 // main dashboard page - shows all the productivity stats and charts
 export default function Dashboard() {
   const [selectedPeriod, setSelectedPeriod] = useState<PeriodType>('today');
+  const { themeColors } = useTheme();
 
   // TODO: replace this with real API data later
   const [dailyStats] = useState<DailyStats>(SAMPLE_DAILY_STATS);
@@ -25,7 +27,7 @@ export default function Dashboard() {
 
   return (
     <ProtectedRoute>
-      <div className="p-6">
+      <div className="p-6" style={{ backgroundColor: themeColors.background }}>
         <div className="max-w-7xl mx-auto space-y-6">
           <DashboardHeader selectedPeriod={selectedPeriod} onPeriodChange={setSelectedPeriod} />
 
