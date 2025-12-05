@@ -12,31 +12,33 @@ import ProjectForm from './components/ProjectForm';
 import ConfirmDialog from '@/components/ui/confirm-dialog';
 
 import { useProjects } from './hooks/useProjects';
+import { useTheme } from '@/contexts/ThemeContext';
 
 const Projects = () => {
+  const { themeColors } = useTheme();
   const {
     filteredProjects,
     clients,
     loading,
     error,
-    
+
     statusFilter,
     clientFilter,
     setStatusFilter,
     setClientFilter,
-    
+
     isAddDialogOpen,
     isEditDialogOpen,
     setIsAddDialogOpen,
     setIsEditDialogOpen,
-    
+
     formData,
     editingProject,
     taskInput,
     setFormData,
     setEditingProject,
     setTaskInput,
-    
+
     handleCreateProject,
     handleEditProject,
     handleDeleteProject,
@@ -44,12 +46,12 @@ const Projects = () => {
     openEditDialog,
     addTask,
     removeTask,
-    
+
     formatCurrency,
     formatDate,
-    
+
     projects,
-    
+
     isConfirmDialogOpen,
     setIsConfirmDialogOpen,
     confirmDeleteProject,
@@ -58,10 +60,10 @@ const Projects = () => {
   
   if (loading) {
     return (
-      <div className="p-6">
+      <div className="p-6" style={{ backgroundColor: themeColors.background }}>
         <div className="flex items-center justify-center py-8">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
-          <span className="ml-2 text-gray-600">Loading projects...</span>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2" style={{ borderColor: themeColors.primary }}></div>
+          <span className="ml-2" style={{ color: themeColors.secondary }}>Loading projects...</span>
         </div>
       </div>
     );
@@ -69,14 +71,15 @@ const Projects = () => {
 
   if (error) {
     return (
-      <div className="p-6">
+      <div className="p-6" style={{ backgroundColor: themeColors.background }}>
         <div className="bg-red-50 border border-red-200 rounded-lg p-4">
           <h3 className="text-lg font-medium text-red-800 mb-2">Error Loading Projects</h3>
           <p className="text-red-600">{error}</p>
-          <Button 
-            onClick={() => window.location.reload()} 
+          <Button
+            onClick={() => window.location.reload()}
             className="mt-3"
             variant="outline"
+            style={{ borderColor: themeColors.primary, color: themeColors.primary }}
           >
             Try Again
           </Button>
@@ -87,102 +90,105 @@ const Projects = () => {
 
   return (
     <ProtectedRoute>
-      <div className="p-6 max-w-7xl mx-auto">
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">Projects</h1>
-          <p className="text-gray-600 mt-1">
-            Manage your projects, track progress, and monitor budgets
-          </p>
-        </div>
-        
-        <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-          <DialogTrigger asChild>
-            <Button className="bg-purple-600 hover:bg-purple-700">
-              <Plus className="w-4 h-4 mr-2" />
-              Add New Project
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-[600px]">
-            <DialogHeader>
-              <DialogTitle>Create New Project</DialogTitle>
-              <DialogDescription>
-                Fill in the project details below. All fields are required to create a new project.
-              </DialogDescription>
-            </DialogHeader>
-            
-            <ProjectForm
-              isEdit={false}
-              formData={formData}
-              onFormDataChange={setFormData}
-              onSubmit={handleCreateProject}
-              onCancel={() => setIsAddDialogOpen(false)}
-              taskInput={taskInput}
-              onTaskInputChange={setTaskInput}
-              onAddTask={addTask}
-              onRemoveTask={removeTask}
-            />
-          </DialogContent>
-        </Dialog>
-      </div>
+      <div className="min-h-screen p-6" style={{ backgroundColor: themeColors.background }}>
+        <div className="max-w-7xl mx-auto">
+          <div className="flex justify-between items-center mb-6">
+            <div>
+              <h1 className="text-3xl font-bold" style={{ color: themeColors.primary }}>Projects</h1>
+              <p className="mt-1" style={{ color: themeColors.secondary }}>
+                Manage your projects, track progress, and monitor budgets
+              </p>
+            </div>
 
-      <ProjectFilters
-        statusFilter={statusFilter}
-        clientFilter={clientFilter}
-        clients={clients}
-        onStatusChange={setStatusFilter}
-        onClientChange={setClientFilter}
-        filteredCount={filteredProjects.length}
-        totalCount={projects.length}
-      />
+            <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+              <DialogTrigger asChild>
+                <Button style={{ backgroundColor: themeColors.primary, color: '#FFFFFF' }} className="hover:opacity-90">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add New Project
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[600px]" style={{ backgroundColor: themeColors.background }}>
+                <DialogHeader>
+                  <DialogTitle style={{ color: themeColors.primary }}>Create New Project</DialogTitle>
+                  <DialogDescription style={{ color: themeColors.secondary }}>
+                    Fill in the project details below. All fields are required to create a new project.
+                  </DialogDescription>
+                </DialogHeader>
 
-      <ProjectTable
-        projects={filteredProjects}
-        onStatusToggle={handleStatusToggle}
-        onEditProject={openEditDialog}
-        onDeleteProject={handleDeleteProject}
-        formatCurrency={formatCurrency}
-        formatDate={formatDate}
-      />
+                <ProjectForm
+                  isEdit={false}
+                  formData={formData}
+                  onFormDataChange={setFormData}
+                  onSubmit={handleCreateProject}
+                  onCancel={() => setIsAddDialogOpen(false)}
+                  taskInput={taskInput}
+                  onTaskInputChange={setTaskInput}
+                  onAddTask={addTask}
+                  onRemoveTask={removeTask}
+                />
+              </DialogContent>
+            </Dialog>
+          </div>
 
-      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent className="sm:max-w-[600px]">
-          <DialogHeader>
-            <DialogTitle>Edit Project</DialogTitle>
-            <DialogDescription>
-              Update the project details below. You can also change the project status here.
-            </DialogDescription>
-          </DialogHeader>
-          
-          <ProjectForm
-            isEdit={true}
-            formData={formData}
-            editingProject={editingProject}
-            onFormDataChange={setFormData}
-            onEditingProjectChange={setEditingProject}
-            onSubmit={handleEditProject}
-            onCancel={() => {
-              setIsEditDialogOpen(false);
-              setEditingProject(null);
-            }}
-            taskInput={taskInput}
-            onTaskInputChange={setTaskInput}
-            onAddTask={addTask}
-            onRemoveTask={removeTask}
+          <ProjectFilters
+            statusFilter={statusFilter}
+            clientFilter={clientFilter}
+            clients={clients}
+            onStatusChange={setStatusFilter}
+            onClientChange={setClientFilter}
+            filteredCount={filteredProjects.length}
+            totalCount={projects.length}
           />
-        </DialogContent>
-      </Dialog>
 
-      <ConfirmDialog
-        open={isConfirmDialogOpen}
-        onOpenChange={setIsConfirmDialogOpen}
-        onConfirm={confirmDeleteProject}
-        title="Delete Project"
-        description="Are you sure you want to delete this project? This action cannot be undone."
-        confirmText="Delete"
-        variant="danger"
-      />
-    </div>
+          <ProjectTable
+            projects={filteredProjects}
+            onStatusToggle={handleStatusToggle}
+            onEditProject={openEditDialog}
+            onDeleteProject={handleDeleteProject}
+            formatCurrency={formatCurrency}
+            formatDate={formatDate}
+          />
+
+          <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+            <DialogContent className="sm:max-w-[600px]" style={{ backgroundColor: themeColors.background }}>
+              <DialogHeader>
+                <DialogTitle style={{ color: themeColors.primary }}>Edit Project</DialogTitle>
+                <DialogDescription style={{ color: themeColors.secondary }}>
+                  Update the project details below. You can also change the project status here.
+                </DialogDescription>
+              </DialogHeader>
+
+              <ProjectForm
+                isEdit={true}
+                formData={formData}
+                editingProject={editingProject}
+                onFormDataChange={setFormData}
+                onEditingProjectChange={setEditingProject}
+                onSubmit={handleEditProject}
+                onCancel={() => {
+                  setIsEditDialogOpen(false);
+                  setEditingProject(null);
+                }}
+                taskInput={taskInput}
+                onTaskInputChange={setTaskInput}
+                onAddTask={addTask}
+                onRemoveTask={removeTask}
+              />
+            </DialogContent>
+          </Dialog>
+
+          <ConfirmDialog
+            open={isConfirmDialogOpen}
+            onOpenChange={setIsConfirmDialogOpen}
+            onConfirm={confirmDeleteProject}
+            title="Delete Project"
+            description="Are you sure you want to delete this project? This action cannot be undone."
+            confirmText="Delete"
+            variant="danger"
+            themeColors={themeColors}
+          />
+        </div>
+      </div>
     </ProtectedRoute>
   );
 };
