@@ -101,6 +101,15 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const { data: session, status } = useSession()
   const userEmail = session?.user?.email
 
+  // save the theme setter to a ref so we can update it without re-render
+  const setThemeColorsWithStorage = (colors: ThemeColors) => {
+    setThemeColors(colors)
+    // immediately save to localStorage
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('chrono-theme-colors', JSON.stringify(colors))
+    }
+  }
+
   // fetch theme from database when user logs in
   useEffect(() => {
     const loadThemeFromDatabase = async () => {
@@ -122,11 +131,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         // check if it's a default theme
         if (defaultThemes[selectedThemeId]) {
           const dbColors = defaultThemes[selectedThemeId]
-          setThemeColors(dbColors)
-          // save to localStorage immediately so it persists
-          if (typeof window !== 'undefined') {
-            localStorage.setItem('chrono-theme-colors', JSON.stringify(dbColors))
-          }
+          setThemeColorsWithStorage(dbColors)
         } else if (selectedThemeId.startsWith('custom-')) {
           // it's a custom theme, fetch custom themes
           const customThemes = await getUserCustomThemes(userEmail)
@@ -139,11 +144,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               background: customTheme.backgroundColor,
               accent: customTheme.accentColor
             }
-            setThemeColors(dbColors)
-            // save to localStorage immediately so it persists
-            if (typeof window !== 'undefined') {
-              localStorage.setItem('chrono-theme-colors', JSON.stringify(dbColors))
-            }
+            setThemeColorsWithStorage(dbColors)
           }
         }
       } catch (error) {
@@ -157,16 +158,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     loadThemeFromDatabase()
   }, [userEmail, status])
 
-  // save to localStorage whenever theme changes (client-side only)
-  // this handles manual theme changes from the UI
-  useEffect(() => {
-    if (typeof window !== 'undefined' && isLoaded) {
-      localStorage.setItem('chrono-theme-colors', JSON.stringify(themeColors))
-    }
-  }, [themeColors, isLoaded])
-
   return (
-    <ThemeContext.Provider value={{ themeColors, setThemeColors }}>
+    <ThemeContext.Provider value={{ themeColors, setThemeColors: setThemeColorsWithStorage }}>
       {/* show children immediately - we have initial theme from localStorage */}
       {children}
     </ThemeContext.Provider>

@@ -71,7 +71,7 @@ const Sidebar = memo(function Sidebar() {
   return (
     <aside
       className="hidden sm:flex flex-col fixed left-0 top-16 gap-2 p-3 border-r h-[calc(100vh-4rem)] w-[60px] hover:w-[200px] transition-all duration-300 z-10 group"
-      style={{ backgroundColor: themeColors.background }}
+      style={{ backgroundColor: themeColors.background, borderColor: themeColors.secondary + '30' }}
     >
       <TooltipProvider>
         <div className="flex flex-col h-full">
@@ -83,12 +83,13 @@ const Sidebar = memo(function Sidebar() {
                   <Link
                     href={item.href}
                     className={cn(
-                      "flex items-center rounded-md p-2 transition-colors w-full h-10",
-                      isActive
-                        ? "text-white shadow-sm"
-                        : "text-gray-500 hover:text-gray-900 hover:bg-gray-100"
+                      "flex items-center rounded-md p-2 transition-colors w-full h-10"
                     )}
-                    style={isActive ? { backgroundColor: themeColors.primary, borderRadius: '6px' } : {}}
+                    style={
+                      isActive
+                        ? { backgroundColor: themeColors.primary, color: '#ffffff', borderRadius: '6px' }
+                        : { color: themeColors.secondary }
+                    }
                     prefetch={true}
                   >
                     <item.icon className="h-5 w-5 flex-shrink-0" />
@@ -107,12 +108,13 @@ const Sidebar = memo(function Sidebar() {
                   <Link
                     href={item.href}
                     className={cn(
-                      "flex items-center rounded-md p-2 transition-colors w-full h-10",
-                      isActive
-                        ? "text-white shadow-sm"
-                        : "text-gray-500 hover:text-gray-900 hover:bg-gray-100"
+                      "flex items-center rounded-md p-2 transition-colors w-full h-10"
                     )}
-                    style={isActive ? { backgroundColor: themeColors.primary, borderRadius: '6px' } : {}}
+                    style={
+                      isActive
+                        ? { backgroundColor: themeColors.primary, color: '#ffffff', borderRadius: '6px' }
+                        : { color: themeColors.secondary }
+                    }
                     prefetch={true}
                   >
                     <item.icon className="h-5 w-5 flex-shrink-0" />
