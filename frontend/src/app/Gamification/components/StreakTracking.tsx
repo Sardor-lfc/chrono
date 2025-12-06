@@ -1,6 +1,7 @@
 import React from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Flame, Trophy } from 'lucide-react'
+import { useTheme } from '@/contexts/ThemeContext'
 
 interface StreakTrackingProps {
   currentStreak: number
@@ -8,12 +9,21 @@ interface StreakTrackingProps {
 }
 
 const StreakTracking: React.FC<StreakTrackingProps> = ({ currentStreak, longestStreak }) => {
+  const { themeColors } = useTheme()
+
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold">Streak Tracking</h2>
-      
+      <h2 className="text-2xl font-bold" style={{ color: themeColors.primary }}>
+        Streak Tracking
+      </h2>
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="shadow-lg border-0 bg-gradient-to-r from-orange-500 to-red-500 text-white">
+        <Card
+          className="shadow-lg border-0 text-white"
+          style={{
+            background: `linear-gradient(135deg, ${themeColors.accent}, ${themeColors.primary})`
+          }}
+        >
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Flame className="h-6 w-6" />
@@ -24,25 +34,27 @@ const StreakTracking: React.FC<StreakTrackingProps> = ({ currentStreak, longestS
             <div className="text-center">
               <div className="text-6xl font-bold mb-2">{currentStreak}</div>
               <div className="text-xl">Days</div>
-              <p className="text-orange-100 mt-4">
+              <p className="text-white/80 mt-4">
                 Keep it up! You're on fire 🔥
               </p>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="shadow-lg border-0">
+        <Card className="shadow-lg border-0" style={{ backgroundColor: themeColors.background }}>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Trophy className="h-6 w-6 text-yellow-500" />
-              Personal Best
+              <Trophy className="h-6 w-6" style={{ color: themeColors.accent }} />
+              <span style={{ color: themeColors.primary }}>Personal Best</span>
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-center">
-              <div className="text-6xl font-bold text-gray-900 mb-2">{longestStreak}</div>
-              <div className="text-xl text-gray-600">Days</div>
-              <p className="text-gray-600 mt-4">
+              <div className="text-6xl font-bold mb-2" style={{ color: themeColors.primary }}>
+                {longestStreak}
+              </div>
+              <div className="text-xl" style={{ color: themeColors.secondary }}>Days</div>
+              <p className="mt-4" style={{ color: themeColors.secondary }}>
                 Your longest streak record
               </p>
             </div>
@@ -50,10 +62,12 @@ const StreakTracking: React.FC<StreakTrackingProps> = ({ currentStreak, longestS
         </Card>
       </div>
 
-      <Card className="shadow-lg border-0">
+      <Card className="shadow-lg border-0" style={{ backgroundColor: themeColors.background }}>
         <CardHeader>
-          <CardTitle>Streak Calendar</CardTitle>
-          <CardDescription>Your productivity journey over the past 30 days</CardDescription>
+          <CardTitle style={{ color: themeColors.primary }}>Streak Calendar</CardTitle>
+          <CardDescription style={{ color: themeColors.secondary }}>
+            Your productivity journey over the past 30 days
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-7 gap-2">

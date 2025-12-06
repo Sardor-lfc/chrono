@@ -5,6 +5,7 @@ import { Progress } from '@/components/ui/progress'
 import { CheckCircle } from 'lucide-react'
 import { Achievement } from '../types'
 import { getIcon } from '../utils/iconMapper'
+import { useTheme } from '@/contexts/ThemeContext'
 
 interface AchievementGalleryProps {
   achievements: Achievement[]
@@ -20,6 +21,8 @@ const formatDate = (value?: string) => {
 }
 
 const AchievementGallery: React.FC<AchievementGalleryProps> = ({ achievements }) => {
+  const { themeColors } = useTheme()
+
   const getRarityColor = (rarity: string) => {
     switch (rarity) {
       case 'common': return 'border-gray-300 bg-gray-50 text-gray-700'
@@ -36,10 +39,22 @@ const AchievementGallery: React.FC<AchievementGalleryProps> = ({ achievements })
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">Achievement Gallery</h2>
+        <h2 className="text-2xl font-bold" style={{ color: themeColors.primary }}>
+          Achievement Gallery
+        </h2>
         <div className="flex gap-2">
-          <Badge variant="outline">{unlockedCount} Unlocked</Badge>
-          <Badge variant="outline">{inProgressCount} In Progress</Badge>
+          <Badge
+            variant="outline"
+            style={{ borderColor: themeColors.primary, color: themeColors.primary }}
+          >
+            {unlockedCount} Unlocked
+          </Badge>
+          <Badge
+            variant="outline"
+            style={{ borderColor: themeColors.secondary, color: themeColors.secondary }}
+          >
+            {inProgressCount} In Progress
+          </Badge>
         </div>
       </div>
 
@@ -72,13 +87,17 @@ const AchievementGallery: React.FC<AchievementGalleryProps> = ({ achievements })
             
             <CardContent className="space-y-4">
               <div>
-                <h3 className="font-bold text-lg text-gray-900">{achievement.title}</h3>
-                <p className="text-sm text-gray-600">{achievement.description}</p>
+                <h3 className="font-bold text-lg" style={{ color: themeColors.primary }}>
+                  {achievement.title}
+                </h3>
+                <p className="text-sm" style={{ color: themeColors.secondary }}>
+                  {achievement.description}
+                </p>
               </div>
 
               {!achievement.unlocked && (
                 <div className="space-y-2">
-                  <div className="flex justify-between text-sm">
+                  <div className="flex justify-between text-sm" style={{ color: themeColors.secondary }}>
                     <span>Progress</span>
                     <span>{achievement.currentProgress}/{achievement.targetValue}</span>
                   </div>
@@ -87,8 +106,8 @@ const AchievementGallery: React.FC<AchievementGalleryProps> = ({ achievements })
               )}
 
               {achievement.unlocked && achievement.unlockedAt && (
-                <div className="flex items-center gap-2 text-sm text-gray-600">
-                  <CheckCircle className="h-4 w-4 text-green-500" />
+                <div className="flex items-center gap-2 text-sm" style={{ color: themeColors.secondary }}>
+                  <CheckCircle className="h-4 w-4" style={{ color: themeColors.accent }} />
                   Unlocked on {formatDate(achievement.unlockedAt)}
                 </div>
               )}

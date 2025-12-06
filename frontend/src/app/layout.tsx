@@ -5,7 +5,6 @@ import "./globals.css";
 import Header from "@/components/Header"
 import Link from "next/link"
 import { usePathname } from 'next/navigation'
-import { memo } from 'react'
 import { 
   Home, 
   Clock,
@@ -64,7 +63,8 @@ const bottomSidebarItems = [
   { icon: Settings, label: "Settings", href: "/Settings" },
 ]
 
-const Sidebar = memo(function Sidebar() {
+// Sidebar component without memo so it can respond to theme changes
+function Sidebar() {
   const pathname = usePathname();
   const { themeColors } = useTheme();
 
@@ -130,7 +130,7 @@ const Sidebar = memo(function Sidebar() {
       </TooltipProvider>
     </aside>
   );
-})
+}
 
 function RootLayoutClient({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();

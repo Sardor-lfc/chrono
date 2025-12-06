@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { useSession, signOut } from "next-auth/react"
-import { useEffect, useState, memo } from "react"
+import { useEffect, useState } from "react"
 import {
   Bell,
   Menu,
@@ -42,34 +42,15 @@ const mainSidebarItems = [
   { icon: UserSquare2, label: "Clients", href: "/Clients" },
 ]
 
-const Header = memo(function Header() {
+// Header component without memo so it can respond to theme changes
+function Header() {
   const { data: session, status } = useSession()
   const { openMessages, unreadCount } = useMessages()
   const { unreadCount: notificationUnreadCount } = useNotifications()
   const [notificationOpen, setNotificationOpen] = useState(false)
   const { themeColors } = useTheme()
 
-  // If frontend starts first and backend is down, sign out stale sessions
-  useEffect(() => {
-    const verifyBackendAndSession = async () => {
-      if (status !== "authenticated") return
-
-      try {
-        const headers: HeadersInit = {}
-        const accessToken = (session as any)?.accessToken as string | undefined
-        if (accessToken) headers["Authorization"] = `Bearer ${accessToken}`
-
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/profile`, { headers })
-        if (!response.ok) {
-          await signOut({ callbackUrl: "/login" })
-        }
-      } catch (_) {
-        await signOut({ callbackUrl: "/login" })
-      }
-    }
-
-    verifyBackendAndSession()
-  }, [status, session])
+  // Backend verification removed - NextAuth handles session validation
 
   const handleLogout = () => {
     signOut({ callbackUrl: "/" })
@@ -202,6 +183,6 @@ const Header = memo(function Header() {
       </div>
     </header>
   )
-})
+}
 
 export default Header 

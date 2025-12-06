@@ -6,6 +6,7 @@ import { Progress } from '@/components/ui/progress'
 import { Plus, Users } from 'lucide-react'
 import { Challenge } from '../types'
 import { getIcon } from '../utils/iconMapper'
+import { useTheme } from '@/contexts/ThemeContext'
 
 interface ActiveChallengesProps {
   challenges: Challenge[]
@@ -35,6 +36,8 @@ const getExpiresIn = (endDate: string) => {
 }
 
 const ActiveChallenges: React.FC<ActiveChallengesProps> = ({ challenges }) => {
+  const { themeColors } = useTheme()
+
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty) {
       case 'easy': return 'text-green-600 bg-green-50 border-green-200'
@@ -47,8 +50,13 @@ const ActiveChallenges: React.FC<ActiveChallengesProps> = ({ challenges }) => {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">Active Challenges</h2>
-        <Button className="gap-2">
+        <h2 className="text-2xl font-bold" style={{ color: themeColors.primary }}>
+          Active Challenges
+        </h2>
+        <Button
+          className="gap-2"
+          style={{ backgroundColor: themeColors.primary, color: '#fff' }}
+        >
           <Plus className="h-4 w-4" />
           Join Challenge
         </Button>
@@ -61,31 +69,46 @@ const ActiveChallenges: React.FC<ActiveChallengesProps> = ({ challenges }) => {
           const rewardLabel = `+${challenge.rewardPoints} XP`
 
           return (
-            <Card key={challenge.id} className="shadow-lg border-0 hover:shadow-xl transition-shadow">
+            <Card
+              key={challenge.id}
+              className="shadow-lg border-0 hover:shadow-xl transition-shadow"
+              style={{ backgroundColor: themeColors.background }}
+            >
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <div>
-                    <CardTitle className="text-lg">{challenge.title}</CardTitle>
-                    <CardDescription>{challenge.description}</CardDescription>
+                    <CardTitle className="text-lg" style={{ color: themeColors.primary }}>
+                      {challenge.title}
+                    </CardTitle>
+                    <CardDescription style={{ color: themeColors.secondary }}>
+                      {challenge.description}
+                    </CardDescription>
                   </div>
                   <div className="flex items-center gap-2">
                     <Badge className={`${getDifficultyColor(challenge.difficulty)} border`}>
                       {challenge.difficulty}
                     </Badge>
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-purple-50 text-purple-600">
+                    <span
+                      className="flex h-8 w-8 items-center justify-center rounded-full"
+                      style={{ backgroundColor: themeColors.primary + '20', color: themeColors.primary }}
+                    >
                       {getIcon(challenge.iconKey, 'h-4 w-4')}
                     </span>
-                    <Badge variant="outline" className="gap-1">
+                    <Badge
+                      variant="outline"
+                      className="gap-1"
+                      style={{ borderColor: themeColors.secondary, color: themeColors.secondary }}
+                    >
                       <Users className="h-3 w-3" />
                       {challenge.participants}
                     </Badge>
                   </div>
                 </div>
               </CardHeader>
-              
+
               <CardContent className="space-y-4">
                 <div className="space-y-2">
-                  <div className="flex justify-between text-sm">
+                  <div className="flex justify-between text-sm" style={{ color: themeColors.secondary }}>
                     <span>Progress</span>
                     <span>{challenge.currentProgress}/{challenge.targetValue}</span>
                   </div>
@@ -94,24 +117,39 @@ const ActiveChallenges: React.FC<ActiveChallengesProps> = ({ challenges }) => {
 
                 <div className="grid grid-cols-3 gap-4 text-sm">
                   <div>
-                    <p className="text-gray-600">Type</p>
-                    <p className="font-semibold capitalize">{challenge.type}</p>
+                    <p style={{ color: themeColors.secondary }}>Type</p>
+                    <p className="font-semibold capitalize" style={{ color: themeColors.primary }}>
+                      {challenge.type}
+                    </p>
                   </div>
                   <div>
-                    <p className="text-gray-600">Expires In</p>
-                    <p className="font-semibold">{expiresIn}</p>
+                    <p style={{ color: themeColors.secondary }}>Expires In</p>
+                    <p className="font-semibold" style={{ color: themeColors.primary }}>
+                      {expiresIn}
+                    </p>
                   </div>
                   <div>
-                    <p className="text-gray-600">Reward</p>
-                    <p className="font-semibold text-green-600">{rewardLabel}</p>
+                    <p style={{ color: themeColors.secondary }}>Reward</p>
+                    <p className="font-semibold" style={{ color: themeColors.accent }}>
+                      {rewardLabel}
+                    </p>
                   </div>
                 </div>
 
                 <div className="flex gap-2">
-                  <Button className="flex-1" disabled={challenge.completed}>
+                  <Button
+                    className="flex-1"
+                    disabled={challenge.completed}
+                    style={!challenge.completed ? { backgroundColor: themeColors.primary, color: '#fff' } : {}}
+                  >
                     {challenge.completed ? 'Completed' : 'Continue Challenge'}
                   </Button>
-                  <Button variant="outline">View Details</Button>
+                  <Button
+                    variant="outline"
+                    style={{ borderColor: themeColors.primary, color: themeColors.primary }}
+                  >
+                    View Details
+                  </Button>
                 </div>
               </CardContent>
             </Card>

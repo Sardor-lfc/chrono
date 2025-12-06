@@ -157,7 +157,7 @@ const PersonalizationPage = () => {
   // get the actual color values from our hook
   const themeColors = useThemeApply(currentTheme)
 
-  // whenever selectedTheme changes, update the global theme context and save to DB
+  // whenever selectedTheme changes, update the global theme context
   useEffect(() => {
     if (currentTheme && !isLoading) {
       const colors = {
@@ -167,21 +167,33 @@ const PersonalizationPage = () => {
         accent: currentTheme.preview.accent
       }
       setThemeColors(colors)
-
-      // Save to database
-      if (userEmail) {
-        saveUserThemePreference({
-          userEmail,
-          selectedThemeId: selectedTheme,
-          fontSize,
-          animationsEnabled,
-          soundEnabled
-        }).catch(error => {
-          console.error('Failed to save theme preference:', error)
-        })
-      }
     }
-  }, [selectedTheme, currentTheme, setThemeColors, isLoading, userEmail, fontSize, animationsEnabled, soundEnabled])
+  }, [selectedTheme, currentTheme, setThemeColors, isLoading])
+
+  // save preferences to database when they change (debounced)
+  useEffect(() => {
+    // don't save on initial load
+    if (!userEmail || isLoading) return
+
+    const timeoutId = setTimeout(() => {
+      console.log('[Personalization] Saving theme preference:', selectedTheme)
+      saveUserThemePreference({
+        userEmail,
+        selectedThemeId: selectedTheme,
+        fontSize,
+        animationsEnabled,
+        soundEnabled
+      }).catch(error => {
+        console.error('Failed to save theme preference:', error)
+        toast.error('Failed to save theme preference')
+      })
+    }, 500) // wait 500ms after last change before saving
+
+    return () => {
+      console.log('[Personalization] Cleanup: clearing timeout')
+      clearTimeout(timeoutId)
+    }
+  }, [selectedTheme, fontSize, animationsEnabled, soundEnabled, userEmail, isLoading])
 
   // simple toggle handlers for animations and sound
   const handleAnimationsToggle = () => setAnimationsEnabled(!animationsEnabled)
