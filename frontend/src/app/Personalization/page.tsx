@@ -168,7 +168,8 @@ const PersonalizationPage = () => {
       }
       setThemeColors(colors)
     }
-  }, [selectedTheme, currentTheme, setThemeColors, isLoading])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedTheme, isLoading])
 
   // save preferences to database when they change (debounced)
   useEffect(() => {

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { createContext, useContext, useState, useEffect } from 'react'
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import { useSession } from 'next-auth/react'
 import { getUserThemePreference, getUserCustomThemes } from '@/services/themePreferenceService'
 
@@ -101,14 +101,13 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const { data: session, status } = useSession()
   const userEmail = session?.user?.email
 
-  // save the theme setter to a ref so we can update it without re-render
-  const setThemeColorsWithStorage = (colors: ThemeColors) => {
+  // stable setter that saves to localStorage
+  const setThemeColorsWithStorage = useCallback((colors: ThemeColors) => {
     setThemeColors(colors)
-    // immediately save to localStorage
     if (typeof window !== 'undefined') {
       localStorage.setItem('chrono-theme-colors', JSON.stringify(colors))
     }
-  }
+  }, [])
 
   // fetch theme from database when user logs in
   useEffect(() => {
