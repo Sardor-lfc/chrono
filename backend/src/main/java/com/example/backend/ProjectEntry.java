@@ -22,11 +22,12 @@ public class ProjectEntry {
     @Column(name = "client")
     private String client;
 
-    // New proper relationship for tasks
-    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    // Project tasks - using EAGER fetch because we always need tasks when loading a project
+    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<ProjectTask> projectTasks = new ArrayList<>();
 
-    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    // Project comments - using EAGER fetch to avoid LazyInitializationException with open-in-view=false
+    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<ProjectComment> projectComments = new ArrayList<>();
 
     // Deprecated: old CSV string storage - kept for migration purposes

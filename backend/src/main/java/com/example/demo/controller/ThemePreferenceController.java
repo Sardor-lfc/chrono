@@ -3,6 +3,8 @@ package com.example.demo.controller;
 import com.example.demo.dto.CustomThemeDTO;
 import com.example.demo.dto.ThemePreferenceDTO;
 import com.example.demo.service.ThemePreferenceService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,8 +14,9 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/theme-preferences")
-@CrossOrigin(origins = "*")
 public class ThemePreferenceController {
+
+    private static final Logger logger = LoggerFactory.getLogger(ThemePreferenceController.class);
 
     @Autowired
     private ThemePreferenceService themePreferenceService;
@@ -28,6 +31,7 @@ public class ThemePreferenceController {
             ThemePreferenceDTO preference = themePreferenceService.getUserThemePreference(email);
             return ResponseEntity.ok(preference);
         } catch (Exception e) {
+            logger.error("Error getting theme preference for email: {}", email, e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
@@ -39,9 +43,11 @@ public class ThemePreferenceController {
     @PostMapping
     public ResponseEntity<ThemePreferenceDTO> saveUserThemePreference(@RequestBody ThemePreferenceDTO dto) {
         try {
+            logger.info("Saving theme preference for user: {}, theme: {}", dto.getUserEmail(), dto.getSelectedThemeId());
             ThemePreferenceDTO savedPreference = themePreferenceService.saveUserThemePreference(dto);
             return ResponseEntity.ok(savedPreference);
         } catch (Exception e) {
+            logger.error("Error saving theme preference for user: {}", dto.getUserEmail(), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }

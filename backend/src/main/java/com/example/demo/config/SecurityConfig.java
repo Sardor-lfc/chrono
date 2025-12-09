@@ -9,6 +9,7 @@ import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -31,27 +32,28 @@ public class SecurityConfig {
     @Autowired
     private UserDetailsService userDetailsService;
 
-    @SuppressWarnings("removal")
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-            .cors().and()
-            .csrf().disable()
+            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+            .csrf(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests(authz -> authz
                 .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers("/api/2fa/**").authenticated() // 2FA endpoints require authentication
-                .requestMatchers("/api/profile/**").permitAll() // Allow profile endpoint for testing
-                .requestMatchers("/api/clients/**").permitAll() // Allow clients endpoint
-                .requestMatchers("/api/projects/**").permitAll() // Allow projects endpoint
-                .requestMatchers("/api/tasks/**").permitAll() // Allow tasks endpoint
-                .requestMatchers("/api/activities/**").permitAll() // Allow activities endpoint
-                .requestMatchers("/api/sessions/**").permitAll() // Allow sessions endpoint
+                .requestMatchers("/api/2fa/**").authenticated()
+                .requestMatchers("/api/profile/**").permitAll()
+                .requestMatchers("/api/clients/**").permitAll()
+                .requestMatchers("/api/projects/**").permitAll()
+                .requestMatchers("/api/tasks/**").permitAll()
+                .requestMatchers("/api/activities/**").permitAll()
+                .requestMatchers("/api/sessions/**").permitAll()
                 .requestMatchers("/api/team-members/**").permitAll()
                 .requestMatchers("/api/gamification/**").permitAll()
-                .requestMatchers("/api/payment-methods/**").permitAll() // Allow payment methods endpoint
-                .requestMatchers("/api/timesheets/**").permitAll() // Allow timesheets endpoint
-                .requestMatchers("/api/notifications/**").permitAll() // Allow notifications endpoint
-                .requestMatchers("/api/theme-preferences/**").permitAll() // Allow theme preferences endpoint
+                .requestMatchers("/api/payment-methods/**").permitAll()
+                .requestMatchers("/api/timesheets/**").permitAll()
+                .requestMatchers("/api/notifications/**").permitAll()
+                .requestMatchers("/api/theme-preferences/**").permitAll()
+                .requestMatchers("/api/settings/**").permitAll()
+                .requestMatchers("/api/user-settings/**").permitAll()
                 .anyRequest().authenticated()
             )
             .sessionManagement(session -> session
@@ -66,11 +68,18 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOriginPatterns(Arrays.asList("*"));
-        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        // Allow specific origins for credentials
+        configuration.setAllowedOriginPatterns(Arrays.asList(
+            "http://localhost:*",
+            "http://127.0.0.1:*"
+        ));
+        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH", "HEAD"));
+        // Allow all headers to prevent 403 on preflight
         configuration.setAllowedHeaders(Arrays.asList("*"));
+        configuration.setExposedHeaders(Arrays.asList("Authorization", "Content-Type"));
         configuration.setAllowCredentials(true);
-        
+        configuration.setMaxAge(3600L);
+
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
         return source;

@@ -38,10 +38,10 @@ public class Timesheet {
     @Column(name = "submitted_by", nullable = false)
     private String submittedBy;
 
-    @OneToMany(mappedBy = "timesheet", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "timesheet", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<TimesheetEntry> entries = new ArrayList<>();
 
-    @OneToMany(mappedBy = "timesheet", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "timesheet", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<TimesheetComment> comments = new ArrayList<>();
 
     @Column(name = "created_at")

@@ -11,12 +11,16 @@ import com.example.backend.gamification.repository.GamificationChallengeReposito
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 @Component
 public class GamificationDataInitializer implements CommandLineRunner {
+
+    private static final Logger logger = LoggerFactory.getLogger(GamificationDataInitializer.class);
 
     private final GamificationAchievementRepository achievementRepository;
     private final GamificationChallengeRepository challengeRepository;
@@ -35,8 +39,14 @@ public class GamificationDataInitializer implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
-        seedAchievements();
-        seedChallenges();
+        try {
+            seedAchievements();
+            seedChallenges();
+            logger.info("Gamification data initialized successfully");
+        } catch (Exception e) {
+            // Don't fail startup if seeding fails - tables might not exist yet
+            logger.warn("Failed to initialize gamification data: {}. This is OK on first run.", e.getMessage());
+        }
     }
 
     private void seedAchievements() {

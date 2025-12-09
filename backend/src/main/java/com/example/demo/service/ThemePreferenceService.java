@@ -6,6 +6,8 @@ import com.example.demo.model.CustomTheme;
 import com.example.demo.model.UserThemePreference;
 import com.example.demo.repository.CustomThemeRepository;
 import com.example.demo.repository.UserThemePreferenceRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,6 +18,8 @@ import java.util.stream.Collectors;
 @Service
 public class ThemePreferenceService {
 
+    private static final Logger logger = LoggerFactory.getLogger(ThemePreferenceService.class);
+
     @Autowired
     private UserThemePreferenceRepository themePreferenceRepository;
 
@@ -24,24 +28,31 @@ public class ThemePreferenceService {
 
     // Get user theme preferences by email
     public ThemePreferenceDTO getUserThemePreference(String userEmail) {
+        logger.info("Getting theme preference for user: {}", userEmail);
         UserThemePreference preference = themePreferenceRepository.findByUserEmail(userEmail)
                 .orElseGet(() -> createDefaultPreference(userEmail));
 
+        logger.info("Found theme preference: {}", preference.getSelectedThemeId());
         return convertToDTO(preference);
     }
 
     // Save or update user theme preferences
     @Transactional
     public ThemePreferenceDTO saveUserThemePreference(ThemePreferenceDTO dto) {
+        logger.info("Saving theme preference - email: {}, theme: {}", dto.getUserEmail(), dto.getSelectedThemeId());
+
         UserThemePreference preference = themePreferenceRepository.findByUserEmail(dto.getUserEmail())
                 .orElse(new UserThemePreference(dto.getUserEmail()));
 
-        preference.setSelectedThemeId(dto.getSelectedThemeId());
-        preference.setFontSize(dto.getFontSize());
-        preference.setAnimationsEnabled(dto.getAnimationsEnabled());
-        preference.setSoundEnabled(dto.getSoundEnabled());
+        // handle null values with defaults
+        preference.setSelectedThemeId(dto.getSelectedThemeId() != null ? dto.getSelectedThemeId() : "default-light");
+        preference.setFontSize(dto.getFontSize() != null ? dto.getFontSize() : 16);
+        preference.setAnimationsEnabled(dto.getAnimationsEnabled() != null ? dto.getAnimationsEnabled() : true);
+        preference.setSoundEnabled(dto.getSoundEnabled() != null ? dto.getSoundEnabled() : true);
 
+        logger.info("Saving to database...");
         preference = themePreferenceRepository.save(preference);
+        logger.info("Saved successfully with id: {}", preference.getId());
         return convertToDTO(preference);
     }
 
