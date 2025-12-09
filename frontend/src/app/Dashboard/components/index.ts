@@ -13,4 +13,7 @@ export { default as QuickActionItem } from './QuickActionItem';
 export { default as TimeDistributionChart } from './TimeDistributionChart';
 export { default as WeeklyProgressChart } from './WeeklyProgressChart';
 export { default as ClientDistributionChart } from './ClientDistributionChart';
-export { default as ProductivityTrendsChart } from './ProductivityTrendsChart'; 
+export { default as ProductivityTrendsChart } from './ProductivityTrendsChart';
+
+// weekly summary section
+export { WeeklySummarySection } from './WeeklySummary'; 

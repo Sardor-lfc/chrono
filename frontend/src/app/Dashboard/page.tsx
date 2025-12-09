@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarElement, LineElement, PointElement } from 'chart.js';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
-import { DashboardHeader, KeyMetrics, ChartsGrid, QuickActions } from './components';
+import { DashboardHeader, KeyMetrics, ChartsGrid, QuickActions, WeeklySummarySection } from './components';
 import { DailyStats, PeriodType } from './types';
 import { calculateEfficiencyRate } from './helpers';
 import { SAMPLE_DAILY_STATS } from './constants';
@@ -38,6 +38,8 @@ export default function Dashboard() {
           />
 
           <ChartsGrid dailyStats={dailyStats} />
+
+          <WeeklySummarySection themeColors={themeColors} />
 
           <QuickActions />
         </div>
