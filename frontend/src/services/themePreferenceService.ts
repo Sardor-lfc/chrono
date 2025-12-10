@@ -1,6 +1,8 @@
 import axios from 'axios';
 
-const API_URL = 'http://localhost:8080/api/theme-preferences';
+// Use environment variable or fallback to localhost
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
+const API_URL = `${BASE_URL}/api/theme-preferences`;
 
 export interface ThemePreference {
   userEmail: string;
@@ -22,34 +24,59 @@ export interface CustomTheme {
 
 // Get user theme preferences
 export const getUserThemePreference = async (email: string): Promise<ThemePreference> => {
-  const response = await axios.get(`${API_URL}?email=${encodeURIComponent(email)}`);
-  return response.data;
+  try {
+    const url = `${API_URL}?email=${encodeURIComponent(email)}`;
+    console.log('[ThemeService] GET theme preference:', url);
+    const response = await axios.get(url);
+    console.log('[ThemeService] Got preference:', response.data);
+    return response.data;
+  } catch (error) {
+    console.error('[ThemeService] Error getting theme preference:', error);
+    // return default if fetch fails
+    return {
+      userEmail: email,
+      selectedThemeId: 'default-light',
+      fontSize: 16,
+      animationsEnabled: true,
+      soundEnabled: true,
+    };
+  }
 };
 
 // Save user theme preferences
 export const saveUserThemePreference = async (preference: ThemePreference): Promise<ThemePreference> => {
-  const response = await axios.post(API_URL, preference);
-  return response.data;
+  try {
+    console.log('[ThemeService] Saving preference for user:', preference.userEmail, 'theme:', preference.selectedThemeId);
+    const response = await axios.post(API_URL, preference);
+    console.log('[ThemeService] Save response:', response.data);
+    return response.data;
+  } catch (error) {
+    console.error('[ThemeService] Error saving theme preference:', error);
+    throw error;
+  }
 };
 
 // Get user custom themes
 export const getUserCustomThemes = async (email: string): Promise<CustomTheme[]> => {
-  const response = await axios.get(`${API_URL}/custom-themes?email=${encodeURIComponent(email)}`);
-  return response.data;
+  try {
+    const url = `${API_URL}/custom-themes?email=${encodeURIComponent(email)}`;
+    const response = await axios.get(url);
+    return response.data;
+  } catch (error) {
+    console.error('[ThemeService] Error getting custom themes:', error);
+    return [];
+  }
 };
 
 // Create custom theme
 export const createCustomTheme = async (email: string, theme: CustomTheme): Promise<CustomTheme> => {
-  const response = await axios.post(
-    `${API_URL}/custom-themes?email=${encodeURIComponent(email)}`,
-    theme
-  );
+  const url = `${API_URL}/custom-themes?email=${encodeURIComponent(email)}`;
+  const response = await axios.post(url, theme);
   return response.data;
 };
 
 // Delete custom theme
 export const deleteCustomTheme = async (email: string, themeId: string): Promise<void> => {
-  await axios.delete(
-    `${API_URL}/custom-themes/${themeId}?email=${encodeURIComponent(email)}`
-  );
+  const url = `${API_URL}/custom-themes/${themeId}?email=${encodeURIComponent(email)}`;
+  await axios.delete(url);
 };

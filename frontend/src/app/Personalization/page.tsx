@@ -97,6 +97,7 @@ const PersonalizationPage = () => {
   const [availableThemes, setAvailableThemes] = useState(themes)
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
+  const [hasUserMadeChanges, setHasUserMadeChanges] = useState(false)
 
   // get the global theme context
   const { setThemeColors, themeColors: contextThemeColors } = useTheme()
@@ -173,8 +174,8 @@ const PersonalizationPage = () => {
 
   // save preferences to database when they change (debounced)
   useEffect(() => {
-    // don't save on initial load
-    if (!userEmail || isLoading) return
+    // only save if user actually made changes, not on initial load
+    if (!userEmail || isLoading || !hasUserMadeChanges) return
 
     const timeoutId = setTimeout(() => {
       console.log('[Personalization] Saving theme preference:', selectedTheme)
@@ -184,6 +185,9 @@ const PersonalizationPage = () => {
         fontSize,
         animationsEnabled,
         soundEnabled
+      }).then(() => {
+        console.log('[Personalization] Theme saved successfully')
+        toast.success('Theme preference saved')
       }).catch(error => {
         console.error('Failed to save theme preference:', error)
         toast.error('Failed to save theme preference')
@@ -191,14 +195,31 @@ const PersonalizationPage = () => {
     }, 500) // wait 500ms after last change before saving
 
     return () => {
-      console.log('[Personalization] Cleanup: clearing timeout')
       clearTimeout(timeoutId)
     }
-  }, [selectedTheme, fontSize, animationsEnabled, soundEnabled, userEmail, isLoading])
+  }, [selectedTheme, fontSize, animationsEnabled, soundEnabled, userEmail, isLoading, hasUserMadeChanges])
 
   // simple toggle handlers for animations and sound
-  const handleAnimationsToggle = () => setAnimationsEnabled(!animationsEnabled)
-  const handleSoundToggle = () => setSoundEnabled(!soundEnabled)
+  const handleAnimationsToggle = () => {
+    setAnimationsEnabled(!animationsEnabled)
+    setHasUserMadeChanges(true)
+  }
+  const handleSoundToggle = () => {
+    setSoundEnabled(!soundEnabled)
+    setHasUserMadeChanges(true)
+  }
+
+  // handler for theme selection
+  const handleThemeSelect = (themeId: string) => {
+    setSelectedTheme(themeId)
+    setHasUserMadeChanges(true)
+  }
+
+  // handler for font size change
+  const handleFontSizeChange = (size: number) => {
+    setFontSize(size)
+    setHasUserMadeChanges(true)
+  }
 
   // delete theme handler
   const handleDeleteTheme = async (themeId: string) => {
@@ -341,8 +362,8 @@ const PersonalizationPage = () => {
               animationsEnabled={animationsEnabled}
               soundEnabled={soundEnabled}
               themeColors={themeColors}
-              onThemeSelect={setSelectedTheme}
-              onFontSizeChange={setFontSize}
+              onThemeSelect={handleThemeSelect}
+              onFontSizeChange={handleFontSizeChange}
               onAnimationsToggle={handleAnimationsToggle}
               onSoundToggle={handleSoundToggle}
               onDeleteTheme={handleDeleteTheme}

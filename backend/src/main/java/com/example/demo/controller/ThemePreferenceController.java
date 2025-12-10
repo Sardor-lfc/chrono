@@ -14,6 +14,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/theme-preferences")
+@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:3001", "http://127.0.0.1:3000"}, allowCredentials = "true")
 public class ThemePreferenceController {
 
     private static final Logger logger = LoggerFactory.getLogger(ThemePreferenceController.class);
@@ -25,10 +26,12 @@ public class ThemePreferenceController {
      * Get user theme preferences by email
      * GET /api/theme-preferences?email=user@example.com
      */
-    @GetMapping
+    @GetMapping(value = {"", "/"})
     public ResponseEntity<ThemePreferenceDTO> getUserThemePreference(@RequestParam String email) {
+        logger.info("GET /api/theme-preferences - email: {}", email);
         try {
             ThemePreferenceDTO preference = themePreferenceService.getUserThemePreference(email);
+            logger.info("Returning preference for {}: theme={}", email, preference.getSelectedThemeId());
             return ResponseEntity.ok(preference);
         } catch (Exception e) {
             logger.error("Error getting theme preference for email: {}", email, e);
@@ -40,7 +43,7 @@ public class ThemePreferenceController {
      * Save or update user theme preferences
      * POST /api/theme-preferences
      */
-    @PostMapping
+    @PostMapping(value = {"", "/"})
     public ResponseEntity<ThemePreferenceDTO> saveUserThemePreference(@RequestBody ThemePreferenceDTO dto) {
         try {
             logger.info("Saving theme preference for user: {}, theme: {}", dto.getUserEmail(), dto.getSelectedThemeId());
