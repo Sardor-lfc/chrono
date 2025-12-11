@@ -56,7 +56,6 @@ export const useTimesheets = () => {
         },
         body: JSON.stringify({
           week: timesheetData.week,
-          projectId: parseInt(timesheetData.id || '0'), // This should come from project selection
           projectName: timesheetData.projectName,
           totalHours: timesheetData.totalHours,
           hourlyRate: timesheetData.hourlyRate,

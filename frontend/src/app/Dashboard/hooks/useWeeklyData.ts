@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { calculateWeeklyData } from '@/lib/calendar/calendarUtils';
+import { calculateWeeklyData } from '@/app/Home/lib';
 import { DEFAULT_WEEKLY_DATA } from '../constants';
 import { fetchAndProcessCalendarData } from '../utils/dataFetcher';
 import { WeeklyData } from '../types';

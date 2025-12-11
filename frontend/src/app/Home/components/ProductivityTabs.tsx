@@ -1,0 +1,154 @@
+"use client";
+
+import React from 'react';
+import { Button } from "@/components/ui/button";
+import { MoreVertical } from "lucide-react";
+import { PRODUCTIVITY_TABS, TAB_MENU_ITEMS } from './constants';
+import { TabType } from '../types';
+import { useTheme } from "@/contexts/ThemeContext";
+
+interface ProductivityTabsProps {
+  activeTab: string;
+  onTabChange: (tabId: string) => void;
+  onMenuAction: (action: string) => void;
+}
+
+export default function ProductivityTabs({
+  activeTab,
+  onTabChange,
+  onMenuAction
+}: ProductivityTabsProps) {
+  const { themeColors } = useTheme();
+  const [showPopup, setShowPopup] = React.useState(false);
+  const [activePopupTab, setActivePopupTab] = React.useState<string | null>(null);
+
+  const handleTabClick = (tabId: string) => {
+    onTabChange(tabId);
+    closePopupMenu();
+  };
+
+  const handleMenuClick = (tabId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (activePopupTab === tabId && showPopup) {
+      closePopupMenu();
+    } else {
+      openPopupMenu(tabId);
+    }
+  };
+
+  const handleMenuItemClick = (action: string) => {
+    closePopupMenu();
+    onMenuAction(action);
+  };
+
+  const openPopupMenu = (tabId: string) => {
+    setActivePopupTab(tabId);
+    setShowPopup(true);
+  };
+
+  const closePopupMenu = () => {
+    setShowPopup(false);
+    setActivePopupTab(null);
+  };
+
+  React.useEffect(() => {
+    if (!showPopup) return;
+    const handleClickOutside = () => closePopupMenu();
+    document.addEventListener('click', handleClickOutside);
+    return () => document.removeEventListener('click', handleClickOutside);
+  }, [showPopup]);
+
+  return (
+    <div className="px-4 py-2">
+      <div className="w-full">
+        <div
+          className="flex gap-2 backdrop-blur-sm rounded-2xl p-2 border justify-between items-center"
+          style={{
+            backgroundColor: themeColors.background + 'CC',
+            borderColor: themeColors.secondary + '40'
+          }}
+        >
+          <div className="flex gap-2">
+            {PRODUCTIVITY_TABS.map((tab) => {
+              const IconComponent = tab.icon;
+              const isActive = activeTab === tab.id;
+              const isPopupVisible = showPopup && activePopupTab === tab.id;
+              const menuItems = TAB_MENU_ITEMS[tab.id as TabType];
+
+              return (
+                <div key={tab.id} className="relative flex items-center">
+                  <button
+                    onClick={() => handleTabClick(tab.id)}
+                    className="flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-xl transition-all duration-300"
+                    style={{
+                      backgroundColor: isActive ? themeColors.primary : 'transparent',
+                      color: isActive ? '#FFFFFF' : themeColors.secondary,
+                      boxShadow: isActive ? '0 4px 6px rgba(0,0,0,0.1)' : 'none'
+                    }}
+                    title={`Switch to ${tab.label} view`}
+                  >
+                    <IconComponent className="h-4 w-4" />
+                    {tab.label}
+                  </button>
+
+                  <div className="relative ml-1">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-8 w-8 p-0 rounded-full"
+                      onClick={(e) => handleMenuClick(tab.id, e)}
+                      title={`Open menu for ${tab.label}`}
+                      style={{ color: themeColors.secondary }}
+                    >
+                      <MoreVertical className="h-4 w-4" />
+                    </Button>
+
+                    {isPopupVisible && (
+                      <div
+                        className="absolute left-full top-1/2 -translate-y-1/2 ml-2 border rounded-xl shadow-xl z-50 min-w-[200px]"
+                        style={{
+                          backgroundColor: themeColors.background,
+                          borderColor: themeColors.secondary + '40'
+                        }}
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {menuItems.map((item, index) => {
+                          const ItemIcon = item.icon;
+                          return (
+                            <button
+                              key={item.label}
+                              className="w-full px-4 py-3 text-sm flex items-center gap-3 transition-colors border-b last:border-b-0 first:rounded-t-xl last:rounded-b-xl"
+                              onClick={() => handleMenuItemClick(item.action)}
+                              title={item.label}
+                              style={{
+                                color: themeColors.secondary,
+                                borderColor: themeColors.secondary + '20',
+                                backgroundColor: 'transparent'
+                              }}
+                              onMouseEnter={(e) => {
+                                e.currentTarget.style.backgroundColor = themeColors.secondary + '10';
+                              }}
+                              onMouseLeave={(e) => {
+                                e.currentTarget.style.backgroundColor = 'transparent';
+                              }}
+                            >
+                              <ItemIcon
+                                className="h-4 w-4"
+                                style={{ color: themeColors.secondary + '80' }}
+                              />
+                              {item.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

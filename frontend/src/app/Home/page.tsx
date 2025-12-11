@@ -4,7 +4,8 @@ import React, { useState, useCallback } from 'react'
 import dynamic from 'next/dynamic'
 import ProtectedRoute from '@/components/auth/ProtectedRoute'
 
-const Calendar = dynamic(() => import('../../pages/HomeCalendar/Calendar'), {
+// Use local Calendar component instead of importing from pages folder
+const Calendar = dynamic(() => import('./Calendar'), {
   ssr: false
 })
 

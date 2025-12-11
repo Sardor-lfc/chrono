@@ -22,7 +22,7 @@ import ArchivedClientsTab from './components/ArchivedClientsTab'
 import CommentSystemModal from './components/CommentSystemModal'
 import EditClientForm from './components/EditClientForm'
 import ConfirmationDialog from './components/ConfirmationDialog'
-import SuccessModal from '@/components/calendar/SuccessModal'
+import SuccessModal from '@/app/Home/components/SuccessModal'
 
 import { useClientPortal } from './hooks/useClientPortal'
 import { invoices } from './data/mockData'

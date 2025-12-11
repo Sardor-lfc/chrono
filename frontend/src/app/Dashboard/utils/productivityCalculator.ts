@@ -1,6 +1,5 @@
-import { calculateDailyStats } from '@/lib/calendar/calendarUtils';
-import { timeStringToDate } from '@/lib/calendar/timeHelpers';
-import { ActivityFormData, ClientEntryFormData, EntryFormData, TaskEntryFormData, SessionFormData } from '@/types/calendar-types';
+import { calculateDailyStats, timeStringToDate } from '@/app/Home/lib';
+import { ActivityFormData, ClientEntryFormData, EntryFormData, TaskEntryFormData, SessionFormData } from '@/app/Home/types';
 import { DEFAULT_TIME_VALUES } from '../constants';
 import { getWeekStartDate, generateWeekLabel, isSameDay } from '../helpers';
 
