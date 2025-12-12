@@ -55,7 +55,7 @@ const VoiceRecordingInterface: React.FC<VoiceRecordingInterfaceProps> = ({
           {/* Main Recording Button */}
           <div className="relative flex items-center justify-center">
             <div
-              className="relative w-40 h-40 rounded-full flex items-center justify-center transition-all duration-700 ease-out shadow-2xl"
+              className={`relative w-40 h-40 rounded-full flex items-center justify-center transition-all duration-700 ease-out shadow-2xl ${isRecording ? '' : 'hover:scale-105'}`}
               style={{
                 background: isRecording
                   ? `linear-gradient(to right, ${themeColors.accent}, ${themeColors.accent})`
@@ -65,7 +65,6 @@ const VoiceRecordingInterface: React.FC<VoiceRecordingInterfaceProps> = ({
                 transform: isRecording ? 'scale(1.1)' : 'scale(1)',
                 cursor: isProcessing ? 'default' : 'pointer'
               }}
-              className={isRecording ? '' : 'hover:scale-105'}
             >
 
               {/* Animated Ring */}

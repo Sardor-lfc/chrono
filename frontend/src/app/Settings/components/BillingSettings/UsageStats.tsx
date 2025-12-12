@@ -7,11 +7,19 @@ import {
 } from 'lucide-react'
 import { BillingInfo } from '../../types'
 
-interface UsageStatsProps {
-  billingInfo: BillingInfo
+interface ThemeColors {
+  primary: string
+  secondary: string
+  background: string
+  accent: string
 }
 
- 
+export interface UsageStatsProps {
+  billingInfo: BillingInfo
+  themeColors?: ThemeColors
+}
+
+
 const UsageStats: React.FC<UsageStatsProps> = ({ billingInfo }) => {
   const getUsagePercentage = (used: number, limit: number) => {
     if (limit === -1) return 0 // Unlimited

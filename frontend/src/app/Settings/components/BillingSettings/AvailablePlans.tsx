@@ -5,9 +5,17 @@ import { Badge } from '@/components/ui/badge'
 import { CheckCircle } from 'lucide-react'
 import { SubscriptionPlan } from '../../types'
 
-interface AvailablePlansProps {
+interface ThemeColors {
+  primary: string
+  secondary: string
+  background: string
+  accent: string
+}
+
+export interface AvailablePlansProps {
   subscriptionPlans: SubscriptionPlan[]
   onPlanChange: (planId: string) => void
+  themeColors?: ThemeColors
 }
 
 const AvailablePlans: React.FC<AvailablePlansProps> = ({ 

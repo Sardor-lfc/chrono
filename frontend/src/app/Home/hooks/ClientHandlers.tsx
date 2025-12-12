@@ -36,23 +36,10 @@ export function useClientHandlers(
 
       const formattedClients = clients.map((client: any) => ({
         id: client.id,
-        clientName: client.clientName,
-        contactPerson: client.contactPerson,
-        email: client.email,
-        phone: client.phone,
-        startTime: client.startTime,
-        endTime: client.endTime,
-        date: client.date,
-        description: client.description,
-        status: client.status,
-        priority: client.priority,
-        billableRate: client.billableRate,
-        projectType: client.projectType,
-        location: client.location,
-        meetingType: client.meetingType,
-        followUpRequired: client.followUpRequired,
-        attachments: client.attachments || [],
-        tags: client.tags || []
+        startTime: client.startTime || '',
+        endTime: client.endTime || '',
+        client: client.clientName || client.client || '',
+        description: client.description || '',
       }));
 
       setClientEntries(formattedClients);

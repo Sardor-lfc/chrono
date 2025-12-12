@@ -111,10 +111,7 @@ const NewConversationModal: React.FC<NewConversationModalProps> = ({
                     className="p-3 rounded-lg cursor-pointer transition-colors"
                     style={{
                       backgroundColor: getBorderColor(themeColors.secondary, '05'),
-                      border: `1px solid ${getBorderColor(themeColors.accent, '30')}`,
-                      ':hover': {
-                        backgroundColor: getBorderColor(themeColors.secondary, '15')
-                      }
+                      border: `1px solid ${getBorderColor(themeColors.accent, '30')}`
                     }}
                     onMouseEnter={(e) => {
                       e.currentTarget.style.backgroundColor = getBorderColor(themeColors.secondary, '15')

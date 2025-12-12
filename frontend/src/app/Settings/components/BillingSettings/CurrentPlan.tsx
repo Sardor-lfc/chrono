@@ -4,11 +4,19 @@ import { Badge } from '@/components/ui/badge'
 import { Crown } from 'lucide-react'
 import { BillingInfo } from '../../types'
 
-interface CurrentPlanProps {
-  billingInfo: BillingInfo
+interface ThemeColors {
+  primary: string
+  secondary: string
+  background: string
+  accent: string
 }
 
- 
+export interface CurrentPlanProps {
+  billingInfo: BillingInfo
+  themeColors?: ThemeColors
+}
+
+
 const CurrentPlan: React.FC<CurrentPlanProps> = ({ billingInfo }) => {
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-US', {

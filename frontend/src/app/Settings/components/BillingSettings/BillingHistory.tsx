@@ -11,8 +11,16 @@ import {
 } from 'lucide-react'
 import { BillingInfo } from '../../types'
 
-interface BillingHistoryProps {
+interface ThemeColors {
+  primary: string
+  secondary: string
+  background: string
+  accent: string
+}
+
+export interface BillingHistoryProps {
   billingInfo: BillingInfo
+  themeColors?: ThemeColors
 }
 
  

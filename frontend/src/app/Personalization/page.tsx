@@ -88,9 +88,9 @@ const PersonalizationTabTrigger: React.FC<{
 
 const PersonalizationPage = () => {
   // keeping track of all settings here
-  const [activeTab, setActiveTab] = useState(TABS.THEMES)
+  const [activeTab, setActiveTab] = useState<string>(TABS.THEMES)
   const [selectedTheme, setSelectedTheme] = useState('default-light')
-  const [fontSize, setFontSize] = useState(FONT_SIZE.DEFAULT)
+  const [fontSize, setFontSize] = useState<number>(FONT_SIZE.DEFAULT)
   const [animationsEnabled, setAnimationsEnabled] = useState(true)
   const [soundEnabled, setSoundEnabled] = useState(true)
   const [selectedLanguage, setSelectedLanguage] = useState('en')
@@ -128,7 +128,8 @@ const PersonalizationPage = () => {
             secondary: ct.secondaryColor,
             background: ct.backgroundColor,
             accent: ct.accentColor
-          }
+          },
+          category: 'custom' as const
         }))
 
         // Merge default themes with custom themes
@@ -286,7 +287,8 @@ const PersonalizationPage = () => {
         secondary: themeData.secondary,
         background: themeData.background,
         accent: themeData.accent
-      }
+      },
+      category: 'custom'
     }
 
     try {

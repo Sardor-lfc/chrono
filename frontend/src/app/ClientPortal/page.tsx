@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useEffect } from 'react'
+import React, { useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
@@ -32,7 +32,7 @@ import { useTimesheets } from './hooks/useTimesheets'
 import { useTheme } from '@/contexts/ThemeContext'
 import { getTextColor, getSubtextColor, getBorderColor } from '@/app/Settings/utils/themeUtils'
 
-const ClientPortalPage = () => {
+const ClientPortalContent = () => {
   const searchParams = useSearchParams()
   // get theme colors from context
   const { themeColors } = useTheme()
@@ -89,6 +89,8 @@ const ClientPortalPage = () => {
 
   // Auto-open comment modal when navigating from notification
   useEffect(() => {
+    if (!searchParams) return
+
     const projectId = searchParams.get('projectId')
     const timesheetId = searchParams.get('timesheetId')
     const openComments = searchParams.get('openComments')
@@ -378,4 +380,12 @@ const ClientPortalPage = () => {
   )
 }
 
-export default ClientPortalPage 
+const ClientPortalPage = () => {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading...</div>}>
+      <ClientPortalContent />
+    </Suspense>
+  )
+}
+
+export default ClientPortalPage

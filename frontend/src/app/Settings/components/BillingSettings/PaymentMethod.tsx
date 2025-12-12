@@ -7,8 +7,16 @@ import AddPaymentMethodForm from './AddPaymentMethodForm'
 import UpdatePaymentMethodForm from './UpdatePaymentMethodForm'
 import { fetchPaymentMethods, deletePaymentMethod, type PaymentMethodDTO } from '@/lib/api/payment/paymentApi'
 
-interface PaymentMethodProps {
+interface ThemeColors {
+  primary: string
+  secondary: string
+  background: string
+  accent: string
+}
+
+export interface PaymentMethodProps {
   billingInfo: BillingInfo
+  themeColors?: ThemeColors
 }
 
  

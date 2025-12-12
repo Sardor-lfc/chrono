@@ -166,14 +166,14 @@ export const DEFAULT_WEEKLY_DATA = {
   labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
   workTime: [0, 0, 0, 0, 0, 0, 0],
   freeTime: [24, 24, 24, 24, 24, 24, 24],
-} as const;
+};
 
 // fallback productivity data
 export const DEFAULT_PRODUCTIVITY_DATA = {
   labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
   focusHours: [0, 0, 0, 0],
   unfocusedHours: [0, 0, 0, 0],
-} as const;
+};
 
 // sample data for testing/demo purposes (will be replaced with real API data later)
 export const SAMPLE_DAILY_STATS = {
