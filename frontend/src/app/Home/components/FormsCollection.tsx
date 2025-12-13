@@ -187,12 +187,38 @@ export const ProjectEntryForm = ({ onClose, onSubmit, editingProject }: {
   editingProject?: EntryFormData | null;
 }) => {
   const { themeColors } = useTheme();
+  const [availableProjects, setAvailableProjects] = useState<string[]>([]);
+  const [loading, setLoading] = useState(true);
   const [formData, setFormData] = useState<EntryFormData>({
     startTime: editingProject?.startTime || '',
     endTime: editingProject?.endTime || '',
-    project: editingProject?.project || PROJECTS[0],
+    project: editingProject?.project || '',
     description: editingProject?.description || ''
   });
+
+  // fetch projects from API on mount
+  useEffect(() => {
+    const fetchProjects = async () => {
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/projects?paginated=false`);
+        if (response.ok) {
+          const projects = await response.json();
+          // get unique project names
+          const projectNames = [...new Set(projects.map((p: any) => p.name))].filter(Boolean) as string[];
+          setAvailableProjects(projectNames);
+        } else {
+          // fallback to constants if API fails
+          setAvailableProjects(PROJECTS);
+        }
+      } catch (error) {
+        console.error('Error fetching projects:', error);
+        setAvailableProjects(PROJECTS);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProjects();
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -276,10 +302,12 @@ export const ProjectEntryForm = ({ onClose, onSubmit, editingProject }: {
                 color: themeColors.primary,
                 backgroundColor: themeColors.background
               }}
+              value={formData.project}
               onChange={(e) => setFormData({ ...formData, project: e.target.value })}
+              disabled={loading}
             >
-              <option value="">Select a project</option>
-              {PROJECTS.map((project) => (
+              <option value="">{loading ? 'Loading projects...' : 'Select a project'}</option>
+              {availableProjects.map((project) => (
                 <option key={project} value={project}>{project}</option>
               ))}
             </select>
@@ -366,16 +394,25 @@ export const ClientEntryForm = ({
     description: editingClient?.description || '',
   });
 
+  // fetch client names from projects
   useEffect(() => {
     const fetchClients = async () => {
       try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/clients`);
+        // first try to get clients from projects endpoint
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/projects/clients`);
         if (response.ok) {
-          const clients = await response.json();
-          const clientNames = [...new Set(clients.map((client: any) => client.clientName))].filter(Boolean) as string[];
-          setAvailableClients(clientNames);
+          const clientNames = await response.json();
+          setAvailableClients(clientNames.filter(Boolean));
         } else {
-          setAvailableClients(CLIENTS);
+          // fallback: fetch all projects and extract client names
+          const projectsResponse = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/projects?paginated=false`);
+          if (projectsResponse.ok) {
+            const projects = await projectsResponse.json();
+            const clientNames = [...new Set(projects.map((p: any) => p.client))].filter(Boolean) as string[];
+            setAvailableClients(clientNames);
+          } else {
+            setAvailableClients(CLIENTS);
+          }
         }
       } catch (error) {
         console.error('Error fetching clients:', error);
@@ -548,6 +585,8 @@ export const TaskEntryForm = ({ onClose, onSubmit, editingTask }: {
   editingTask?: TaskEntryFormData | null;
 }) => {
   const { themeColors } = useTheme();
+  const [availableProjects, setAvailableProjects] = useState<string[]>([]);
+  const [loadingProjects, setLoadingProjects] = useState(true);
   const [formData, setFormData] = useState<TaskEntryFormData>({
     startTime: editingTask?.startTime || '',
     endTime: editingTask?.endTime || '',
@@ -559,6 +598,28 @@ export const TaskEntryForm = ({ onClose, onSubmit, editingTask }: {
     team: editingTask?.team || '',
     status: editingTask?.status || ''
   });
+
+  // fetch projects from API
+  useEffect(() => {
+    const fetchProjects = async () => {
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/projects?paginated=false`);
+        if (response.ok) {
+          const projects = await response.json();
+          const projectNames = [...new Set(projects.map((p: any) => p.name))].filter(Boolean) as string[];
+          setAvailableProjects(projectNames);
+        } else {
+          setAvailableProjects(PROJECTS);
+        }
+      } catch (error) {
+        console.error('Error fetching projects:', error);
+        setAvailableProjects(PROJECTS);
+      } finally {
+        setLoadingProjects(false);
+      }
+    };
+    fetchProjects();
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -716,10 +777,11 @@ export const TaskEntryForm = ({ onClose, onSubmit, editingTask }: {
                 }}
                 value={formData.project}
                 onChange={(e) => setFormData({ ...formData, project: e.target.value })}
+                disabled={loadingProjects}
                 required
               >
-                <option value="">Select a project</option>
-                {PROJECTS.map((project) => (
+                <option value="">{loadingProjects ? 'Loading projects...' : 'Select a project'}</option>
+                {availableProjects.map((project) => (
                   <option key={project} value={project}>{project}</option>
                 ))}
               </select>
