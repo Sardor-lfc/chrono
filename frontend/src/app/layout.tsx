@@ -63,6 +63,25 @@ const bottomSidebarItems = [
   { icon: Settings, label: "Settings", href: "/Settings" },
 ]
 
+// Themed wrapper that applies background color from theme context
+function ThemedWrapper({ children, isLandingPage }: { children: React.ReactNode; isLandingPage: boolean }) {
+  const { themeColors } = useTheme();
+
+  // landing page uses its own styling
+  if (isLandingPage) {
+    return <div className="min-h-screen">{children}</div>;
+  }
+
+  return (
+    <div
+      className="min-h-screen transition-colors duration-300"
+      style={{ backgroundColor: themeColors.background }}
+    >
+      {children}
+    </div>
+  );
+}
+
 // Sidebar component without memo so it can respond to theme changes
 function Sidebar() {
   const pathname = usePathname();
@@ -146,7 +165,7 @@ function RootLayoutClient({ children }: { children: React.ReactNode }) {
           <DataProvider>
             <NotificationProvider>
               <MessagesProvider>
-              <div className="min-h-screen bg-gray-50">
+              <ThemedWrapper isLandingPage={isLandingPage}>
                 {!isLandingPage && <Header />}
                 <div className="flex">
                   {!isLandingPage && <Sidebar />}
@@ -162,7 +181,7 @@ function RootLayoutClient({ children }: { children: React.ReactNode }) {
 
                 {/* Command Palette */}
                 <CommandPalette />
-              </div>
+              </ThemedWrapper>
               <Toaster richColors position="top-right" />
               </MessagesProvider>
             </NotificationProvider>

@@ -68,13 +68,18 @@ function Header() {
               <Menu className="h-5 w-5" />
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="w-64">
+          <SheetContent
+            side="left"
+            className="w-64"
+            style={{ backgroundColor: themeColors.background }}
+          >
             <nav className="flex flex-col gap-4 pt-4">
               {mainSidebarItems.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="flex items-center gap-2 rounded-lg px-3 py-2 text-gray-500 transition-colors hover:text-gray-900 hover:bg-gray-100"
+                  className="flex items-center gap-2 rounded-lg px-3 py-2 transition-colors"
+                  style={{ color: themeColors.secondary }}
                 >
                   <item.icon className="h-5 w-5" />
                   <span>{item.label}</span>
