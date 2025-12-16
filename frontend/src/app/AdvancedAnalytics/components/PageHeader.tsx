@@ -2,16 +2,22 @@ import React from 'react'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { LineChart } from 'lucide-react'
+import { TimeRangeValue } from '../types'
 
 interface PageHeaderProps {
-  timeRange: string
-  onTimeRangeChange: (value: string) => void
+  timeRange: TimeRangeValue
+  onTimeRangeChange: (value: TimeRangeValue) => void
 }
 
 const PageHeader: React.FC<PageHeaderProps> = ({
   timeRange,
   onTimeRangeChange
 }) => {
+  // Cast needed because Select returns string, but we know it's always a valid TimeRangeValue
+  const handleChange = (value: string) => {
+    onTimeRangeChange(value as TimeRangeValue)
+  }
+
   return (
     <div className="mb-8">
       <div className="flex items-center justify-between">
@@ -24,9 +30,9 @@ const PageHeader: React.FC<PageHeaderProps> = ({
             All data comes directly from your project management system.
           </p>
         </div>
-        
+
         <div className="flex items-center gap-3">
-          <Select value={timeRange} onValueChange={onTimeRangeChange}>
+          <Select value={timeRange} onValueChange={handleChange}>
             <SelectTrigger className="w-40">
               <SelectValue />
             </SelectTrigger>
@@ -37,17 +43,15 @@ const PageHeader: React.FC<PageHeaderProps> = ({
               <SelectItem value="year">This Year</SelectItem>
             </SelectContent>
           </Select>
-          
+
           <Button className="gap-2">
             <LineChart className="h-4 w-4" />
             Export Report
           </Button>
         </div>
       </div>
-      
-     
     </div>
   )
 }
 
-export default PageHeader 
+export default PageHeader
