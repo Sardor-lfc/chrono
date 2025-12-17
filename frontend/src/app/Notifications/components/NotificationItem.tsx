@@ -1,89 +1,86 @@
 'use client'
 
 import React from 'react'
-import { Notification, NotificationType } from '../types'
-import {
-  MessageCircle,
-  Reply,
-  AtSign,
-  FolderKanban,
-  FileText,
-  Clock
-} from 'lucide-react'
+import { Clock } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
+import { useTheme } from '@/contexts/ThemeContext'
+import { Notification } from '../types'
+import {
+  NOTIFICATION_ICONS,
+  DEFAULT_ICON
+} from '../constants'
 
 interface NotificationItemProps {
   notification: Notification
   onClick: (notification: Notification) => void
 }
 
-// Get icon based on notification type
-const getNotificationIcon = (type: NotificationType) => {
-  switch (type) {
-    case 'COMMENT':
-      return MessageCircle
-    case 'REPLY':
-      return Reply
-    case 'MENTION':
-      return AtSign
-    case 'PROJECT_UPDATE':
-      return FolderKanban
-    case 'TIMESHEET_UPDATE':
-      return FileText
-    default:
-      return MessageCircle
-  }
-}
-
-// Get color based on notification type
-const getNotificationColor = (type: NotificationType) => {
-  switch (type) {
-    case 'COMMENT':
-      return 'text-blue-600'
-    case 'REPLY':
-      return 'text-green-600'
-    case 'MENTION':
-      return 'text-purple-600'
-    case 'PROJECT_UPDATE':
-      return 'text-orange-600'
-    case 'TIMESHEET_UPDATE':
-      return 'text-indigo-600'
-    default:
-      return 'text-gray-600'
-  }
-}
-
+// a single notification row
+// shows icon, title, message, and time
 const NotificationItem: React.FC<NotificationItemProps> = ({ notification, onClick }) => {
-  const Icon = getNotificationIcon(notification.type)
-  const iconColor = getNotificationColor(notification.type)
+  const { themeColors } = useTheme()
 
-  // Format timestamp
+  // grab icon from constants, use default if type is weird
+  const Icon = NOTIFICATION_ICONS[notification.type] || DEFAULT_ICON
+
+  // turn timestamp into "2 hours ago" format
   const timeAgo = notification.createdAt
     ? formatDistanceToNow(new Date(notification.createdAt), { addSuffix: true })
     : 'Recently'
 
+  // unread notifications get a tinted background using the accent color
+  const bgStyle: React.CSSProperties = notification.read
+    ? { backgroundColor: themeColors.background }
+    : { backgroundColor: `${themeColors.accent}10` }
+
   return (
     <div
       onClick={() => onClick(notification)}
-      className={`border-b last:border-b-0 px-4 py-3 hover:bg-gray-50 cursor-pointer transition-colors ${
-        !notification.read ? 'bg-blue-50' : ''
-      }`}
+      className="border-b last:border-b-0 px-4 py-3 cursor-pointer transition-all hover:opacity-90"
+      style={{
+        ...bgStyle,
+        borderColor: `${themeColors.secondary}20`
+      }}
     >
       <div className="flex gap-3">
-        <div className={`flex-shrink-0 ${iconColor}`}>
+        {/* icon on the left - uses primary color */}
+        <div className="flex-shrink-0" style={{ color: themeColors.primary }}>
           <Icon className="h-5 w-5" />
         </div>
+
+        {/* main content */}
         <div className="flex-1 min-w-0">
+          {/* title row with unread dot */}
           <div className="flex items-start justify-between gap-2">
-            <p className={`text-sm font-medium ${!notification.read ? 'text-gray-900' : 'text-gray-700'}`}>
+            <p
+              className="text-sm font-medium"
+              style={{
+                color: notification.read ? themeColors.secondary : themeColors.primary
+              }}
+            >
               {notification.title}
             </p>
             {!notification.read && (
-              <span className="flex-shrink-0 h-2 w-2 bg-blue-500 rounded-full mt-1"></span>
+              <span
+                className="flex-shrink-0 h-2 w-2 rounded-full mt-1"
+                style={{ backgroundColor: themeColors.accent }}
+              />
             )}
           </div>
-          <p className="text-sm text-gray-600 mt-1 line-clamp-2">{notification.message}</p>
-          <div className="flex items-center gap-1 text-xs text-gray-400 mt-1">
+
+          {/* message preview */}
+          <p
+            className="text-sm mt-1 line-clamp-2"
+            style={{ color: themeColors.secondary }}
+          >
+            {notification.message}
+          </p>
+
+          {/* timestamp */}
+          <div
+            className="flex items-center gap-1 text-xs mt-1"
+            style={{ color: `${themeColors.secondary}80` }}
+          >
             <Clock className="h-3 w-3" />
             <span>{timeAgo}</span>
           </div>
