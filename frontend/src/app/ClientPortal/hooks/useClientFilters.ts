@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react'
-import { Client } from '@/types/Client'
+import { Client } from '../types/Client'
 
 export const useClientFilters = (clients: Client[]) => {
   const [activeTab, setActiveTab] = useState<'active' | 'archived'>('active')

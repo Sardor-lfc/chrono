@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Client, CreateClientData } from '@/types/Client'
+import { Client, CreateClientData } from '../types/Client'
 
 interface SuccessModalState {
   isOpen: boolean

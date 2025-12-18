@@ -1,4 +1,4 @@
-import { Client, CreateClientData } from '@/types/Client';
+import { Client, CreateClientData } from '../types/Client';
 import { ClientEntryDTO } from '../../../lib/api';
 
 export function mapClientEntryToClient(clientEntry: ClientEntryDTO): Client {

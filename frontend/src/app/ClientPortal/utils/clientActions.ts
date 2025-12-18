@@ -1,4 +1,4 @@
-import { Client, CreateClientData } from '@/types/Client'
+import { Client, CreateClientData } from '../types/Client'
 
 export const createSuccessData = (client: Client) => ({
   name: client.name,

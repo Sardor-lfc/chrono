@@ -1,4 +1,4 @@
-import { ClientStatus, Project, Team } from '@/types/Client'
+import { ClientStatus, Project, Team } from '../types/Client'
 
 /**
  * Get the display name for a team by its ID

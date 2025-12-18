@@ -14,7 +14,7 @@ import {
   Users,
   Calendar
 } from 'lucide-react'
-import { Client, ClientStatus } from '@/types/Client'
+import { Client, ClientStatus } from '../types/Client'
 
 interface ClientCardProps {
   client: Client

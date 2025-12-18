@@ -8,7 +8,7 @@ import {
   DollarSign, 
   Activity
 } from 'lucide-react'
-import { Client } from '@/types/Client'
+import { Client } from '../types/Client'
 
 interface ClientStatsProps {
   clients: Client[]

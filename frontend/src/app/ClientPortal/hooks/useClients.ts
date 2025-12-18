@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Client, CreateClientData, Project, ClientStatus } from '@/types/Client'
+import { Client, CreateClientData, Project, ClientStatus } from '../types/Client'
 import { fetchClients, createClient, updateClient, deleteClient } from '@/lib/api'
 import { mapClientEntryToClient, mapCreateClientToClientEntry } from '../utils/clientMapper'
 
