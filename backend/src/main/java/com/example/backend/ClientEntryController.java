@@ -1,5 +1,6 @@
 package com.example.backend;
 
+import com.example.backend.exception.ResourceNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -13,7 +14,6 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @RestController
@@ -137,39 +137,32 @@ public class ClientEntryController {
     @PutMapping("/{id}")
     public ResponseEntity<ClientEntryDTO> updateClientEntry(@PathVariable Long id, @RequestBody ClientEntryDTO updatedEntry) {
         logger.info("Updating client entry with ID: {}", id);
-        
-        Optional<ClientEntry> existingEntry = clientEntryRepository.findById(id);
-        
-        if (existingEntry.isPresent()) {
-            ClientEntry entity = convertToEntity(updatedEntry);
-            entity.setId(id); // Ensure the ID is set for update
-            
-            // Preserve original creation timestamp
-            entity.setCreatedAt(existingEntry.get().getCreatedAt());
-            entity.setUpdatedAt(LocalDateTime.now());
-            
-            ClientEntry savedEntity = clientEntryRepository.save(entity);
-            ClientEntryDTO savedDTO = convertToDTO(savedEntity);
-            
-            logger.info("Client entry updated: {} at {}", savedDTO.getClientName(), savedDTO.getUpdatedAt());
-            return ResponseEntity.ok(savedDTO);
-        } else {
-            logger.info("Client entry not found with ID: {}", id);
-            return ResponseEntity.notFound().build();
-        }
+
+        ClientEntry existingEntry = clientEntryRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Client", "id", id));
+
+        ClientEntry entity = convertToEntity(updatedEntry);
+        entity.setId(id);
+        entity.setCreatedAt(existingEntry.getCreatedAt());
+        entity.setUpdatedAt(LocalDateTime.now());
+
+        ClientEntry savedEntity = clientEntryRepository.save(entity);
+        ClientEntryDTO savedDTO = convertToDTO(savedEntity);
+
+        logger.info("Client entry updated: {}", savedDTO.getClientName());
+        return ResponseEntity.ok(savedDTO);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteClientEntry(@PathVariable Long id) {
+    public ResponseEntity<Map<String, String>> deleteClientEntry(@PathVariable Long id) {
         logger.info("Deleting client entry with ID: {}", id);
-        
-        if (clientEntryRepository.existsById(id)) {
-            clientEntryRepository.deleteById(id);
-            logger.info("Client entry deleted successfully");
-            return ResponseEntity.ok("Client entry deleted successfully");
-        } else {
-            logger.info("Client entry not found with ID: {}", id);
-            return ResponseEntity.notFound().build();
+
+        if (!clientEntryRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Client", "id", id);
         }
+
+        clientEntryRepository.deleteById(id);
+        logger.info("Client entry deleted successfully");
+        return ResponseEntity.ok(Map.of("message", "Client deleted successfully"));
     }
 }

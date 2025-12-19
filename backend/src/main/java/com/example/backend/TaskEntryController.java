@@ -1,5 +1,6 @@
 package com.example.backend;
 
+import com.example.backend.exception.ResourceNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -7,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @RestController
@@ -103,60 +104,48 @@ public class TaskEntryController {
     @PutMapping("/{id}")
     public ResponseEntity<TaskEntryDTO> updateTaskEntry(@PathVariable Long id, @RequestBody TaskEntryDTO updatedEntry) {
         logger.info("Updating task entry with ID: {}", id);
-        
-        Optional<TaskEntry> existingEntry = taskEntryRepository.findById(id);
-        
-        if (existingEntry.isPresent()) {
-            TaskEntry existingEntity = existingEntry.get();
-            TaskEntry entity = convertToEntity(updatedEntry);
-            entity.setId(id); // Ensure the ID is set for update
-            // Preserve createdAt timestamp
-            entity.setCreatedAt(existingEntity.getCreatedAt());
-            // Set updatedAt timestamp
-            entity.setUpdatedAt(LocalDateTime.now());
-            
-            TaskEntry savedEntity = taskEntryRepository.save(entity);
-            TaskEntryDTO savedDTO = convertToDTO(savedEntity);
-            
-            logger.info("Task entry updated: {} at: {}", savedDTO.getTaskName(), savedDTO.getUpdatedAt());
-            return ResponseEntity.ok(savedDTO);
-        } else {
-            logger.info("Task entry not found with ID: {}", id);
-            return ResponseEntity.notFound().build();
-        }
+
+        TaskEntry existingEntity = taskEntryRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Task", "id", id));
+
+        TaskEntry entity = convertToEntity(updatedEntry);
+        entity.setId(id);
+        entity.setCreatedAt(existingEntity.getCreatedAt());
+        entity.setUpdatedAt(LocalDateTime.now());
+
+        TaskEntry savedEntity = taskEntryRepository.save(entity);
+        TaskEntryDTO savedDTO = convertToDTO(savedEntity);
+
+        logger.info("Task entry updated: {}", savedDTO.getTaskName());
+        return ResponseEntity.ok(savedDTO);
     }
 
     @PatchMapping("/{id}/status")
     public ResponseEntity<TaskEntryDTO> updateTaskStatus(@PathVariable Long id, @RequestParam String status) {
         logger.info("Updating task status for ID: {} to: {}", id, status);
-        
-        Optional<TaskEntry> existingEntry = taskEntryRepository.findById(id);
-        
-        if (existingEntry.isPresent()) {
-            TaskEntry entity = existingEntry.get();
-            entity.setStatus(status);
-            TaskEntry savedEntity = taskEntryRepository.save(entity);
-            TaskEntryDTO savedDTO = convertToDTO(savedEntity);
-            
-            logger.info("Task status updated successfully");
-            return ResponseEntity.ok(savedDTO);
-        } else {
-            logger.info("Task entry not found with ID: {}", id);
-            return ResponseEntity.notFound().build();
-        }
+
+        TaskEntry entity = taskEntryRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Task", "id", id));
+
+        entity.setStatus(status);
+        entity.setUpdatedAt(LocalDateTime.now());
+        TaskEntry savedEntity = taskEntryRepository.save(entity);
+        TaskEntryDTO savedDTO = convertToDTO(savedEntity);
+
+        logger.info("Task status updated successfully");
+        return ResponseEntity.ok(savedDTO);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteTaskEntry(@PathVariable Long id) {
+    public ResponseEntity<Map<String, String>> deleteTaskEntry(@PathVariable Long id) {
         logger.info("Deleting task entry with ID: {}", id);
-        
-        if (taskEntryRepository.existsById(id)) {
-            taskEntryRepository.deleteById(id);
-            logger.info("Task entry deleted successfully");
-            return ResponseEntity.ok("Task entry deleted successfully");
-        } else {
-            logger.info("Task entry not found with ID: {}", id);
-            return ResponseEntity.notFound().build();
+
+        if (!taskEntryRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Task", "id", id);
         }
+
+        taskEntryRepository.deleteById(id);
+        logger.info("Task entry deleted successfully");
+        return ResponseEntity.ok(Map.of("message", "Task deleted successfully"));
     }
 }

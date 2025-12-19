@@ -1,5 +1,6 @@
 package com.example.backend;
 
+import com.example.backend.exception.ResourceNotFoundException;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
@@ -24,7 +25,6 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @RestController
@@ -162,40 +162,33 @@ public class ProjectEntryController {
     @CacheEvict(value = {"projects", "distinctClients"}, allEntries = true)
     public ResponseEntity<ProjectDTO> updateProjectEntry(@PathVariable Long id, @RequestBody ProjectDTO updatedEntryDTO) {
         logger.info("Updating project entry with ID: {}", id);
-        
-        Optional<ProjectEntry> existingEntry = projectEntryRepository.findById(id);
-        
-        if (existingEntry.isPresent()) {
-            // Convert DTO to Entity for database
-            ProjectEntry entity = convertToEntity(updatedEntryDTO);
-            entity.setId(id); // Ensure ID is preserved
-            entity.setUpdatedAt(LocalDateTime.now());
-            entity.setLastActivity(LocalDateTime.now().toString());
-            ProjectEntry savedEntity = projectEntryRepository.save(entity);
-            
-            // Convert saved Entity back to DTO for response
-            ProjectDTO savedDTO = convertToDTO(savedEntity);
-            
-            logger.info("Project entry updated: {}", savedDTO.getName());
-            return ResponseEntity.ok(savedDTO);
-        } else {
-            logger.info("Project entry not found with ID: {}", id);
-            return ResponseEntity.notFound().build();
-        }
+
+        ProjectEntry existingEntry = projectEntryRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Project", "id", id));
+
+        // Convert DTO to Entity for database
+        ProjectEntry entity = convertToEntity(updatedEntryDTO);
+        entity.setId(id);
+        entity.setUpdatedAt(LocalDateTime.now());
+        entity.setLastActivity(LocalDateTime.now().toString());
+        ProjectEntry savedEntity = projectEntryRepository.save(entity);
+
+        ProjectDTO savedDTO = convertToDTO(savedEntity);
+        logger.info("Project entry updated: {}", savedDTO.getName());
+        return ResponseEntity.ok(savedDTO);
     }
 
     @DeleteMapping("/{id}")
     @CacheEvict(value = {"projects", "distinctClients"}, allEntries = true)
-    public ResponseEntity<String> deleteProjectEntry(@PathVariable Long id) {
+    public ResponseEntity<Map<String, String>> deleteProjectEntry(@PathVariable Long id) {
         logger.info("Deleting project entry with ID: {}", id);
-        
-        if (projectEntryRepository.existsById(id)) {
-            projectEntryRepository.deleteById(id);
-            logger.info("Project entry deleted successfully");
-            return ResponseEntity.ok("Project entry deleted successfully");
-        } else {
-            logger.info("Project entry not found with ID: {}", id);
-            return ResponseEntity.notFound().build();
+
+        if (!projectEntryRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Project", "id", id);
         }
+
+        projectEntryRepository.deleteById(id);
+        logger.info("Project entry deleted successfully");
+        return ResponseEntity.ok(Map.of("message", "Project deleted successfully"));
     }
 }

@@ -1,37 +1,56 @@
 package com.example.demo.controller;
 
+import com.example.backend.exception.ConflictException;
+import com.example.backend.exception.ValidationException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import com.example.demo.model.User;
 import com.example.demo.repository.UserRepository;
+
 import java.time.LocalDate;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api")
 @CrossOrigin(origins = "*")
 public class RegisterController {
-    
+
+    private static final Logger logger = LoggerFactory.getLogger(RegisterController.class);
+
     @Autowired
     private UserRepository userRepo;
-    
+
     @Autowired
     private PasswordEncoder passwordEncoder;
 
     @PostMapping("/auth/register")
     public ResponseEntity<?> register(@RequestBody RegisterDto dto) {
+        // Validate required fields
+        if (dto.getEmail() == null || dto.getEmail().isBlank()) {
+            throw new ValidationException("email", "Email is required");
+        }
+        if (dto.getPassword() == null || dto.getPassword().length() < 8) {
+            throw new ValidationException("password", "Password must be at least 8 characters");
+        }
+        if (dto.getName() == null || dto.getName().isBlank()) {
+            throw new ValidationException("name", "Name is required");
+        }
+
+        // Check for duplicate email
         if (userRepo.existsByEmail(dto.getEmail())) {
-            return ResponseEntity.badRequest().body("Email already in use");
+            throw new ConflictException("email", "An account with this email already exists");
         }
 
         User user = new User();
         user.setEmail(dto.getEmail());
         user.setName(dto.getName());
-        // Hash password with BCrypt
         user.setPassword(passwordEncoder.encode(dto.getPassword()));
-        
-        // Set new fields
+
+        // Set optional fields
         user.setPhotoId(dto.getPhotoId());
         user.setJobTitle(dto.getJobTitle());
         user.setJoinedDate(dto.getJoinedDate() != null ? dto.getJoinedDate() : LocalDate.now());
@@ -39,10 +58,14 @@ public class RegisterController {
         user.setPhoneNumber(dto.getPhoneNumber());
         user.setTimezone(dto.getTimezone() != null ? dto.getTimezone() : "America/New_York");
         user.setBio(dto.getBio());
-        
+
         userRepo.save(user);
 
-        return ResponseEntity.ok("User registered successfully");
+        logger.info("New user registered: {}", dto.getEmail());
+        return ResponseEntity.ok(Map.of(
+            "message", "User registered successfully",
+            "email", user.getEmail()
+        ));
     }
 
     // DTO class for registration

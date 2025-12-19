@@ -7,13 +7,16 @@ import com.example.demo.service.TotpService;
 import com.example.demo.service.SessionService;
 import com.example.demo.service.SessionInfoFactory;
 import com.example.demo.dto.SessionInfo;
+import com.example.backend.exception.ResourceNotFoundException;
+import com.example.backend.exception.UnauthorizedException;
+import com.example.backend.exception.BadRequestException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
@@ -26,7 +29,9 @@ import jakarta.servlet.http.HttpServletRequest;
 @RequestMapping("/api")
 @CrossOrigin(origins = "*")
 public class LoginController {
-    
+
+    private static final Logger logger = LoggerFactory.getLogger(LoginController.class);
+
     @Autowired
     private UserRepository userRepo;
     
@@ -50,158 +55,126 @@ public class LoginController {
 
     @PostMapping("/auth/login")
     public ResponseEntity<?> login(@RequestBody LoginDto dto, HttpServletRequest request) {
-        try {
-            System.out.println("=== LOGIN ATTEMPT ===");
-            System.out.println("Email: " + dto.getEmail());
-            System.out.println("Password length: " + (dto.getPassword() != null ? dto.getPassword().length() : "null"));
-            
-            User user = userRepo.findByEmail(dto.getEmail()).orElse(null);
-            if (user == null) {
-                System.out.println("User not found in database for email: " + dto.getEmail());
-                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("User not found");
-            }
-            
-            System.out.println("User found: " + user.getEmail() + ", ID: " + user.getId());
-            System.out.println("Stored password hash: " + user.getPassword().substring(0, 10) + "...");
-            
-            // Test password matching directly
-            boolean passwordMatches = passwordEncoder.matches(dto.getPassword(), user.getPassword());
-            System.out.println("Password matches: " + passwordMatches);
-            
-            Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(dto.getEmail(), dto.getPassword())
-            );
-            
-            System.out.println("Authentication successful");
-            UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-            
-            boolean has2FA = user.isTwoFactorEnabled() != null && user.isTwoFactorEnabled();
-            System.out.println("User " + user.getEmail() + " 2FA status: " + has2FA);
-            
-            if (has2FA) {
-                System.out.println("Redirecting to 2FA verification for: " + user.getEmail());
-                return ResponseEntity.ok(Map.of(
-                    "requiresTwoFactor", true,
-                    "email", user.getEmail(),
-                    "message", "2FA verification required"
-                ));
-            }
-            
-            System.out.println("Direct login (no 2FA) for: " + user.getEmail());
-            String token = jwtService.generateToken(userDetails);
-            
-            SessionInfo sessionInfo = createSessionInfo(dto, request);
-            String sessionId = sessionService.createOrUpdateSession(
-                user.getId(), 
-                sessionInfo.getDevice(), 
-                sessionInfo.getBrowser(), 
-                sessionInfo.getIpAddress(), 
-                sessionInfo.getLocation()
-            );
-            
+        logger.info("Login attempt for email: {}", dto.getEmail());
+
+        // Find user first
+        User user = userRepo.findByEmail(dto.getEmail())
+            .orElseThrow(() -> new UnauthorizedException("Invalid email or password"));
+
+        // Authenticate with Spring Security (this will throw AuthenticationException if fails)
+        Authentication authentication = authenticationManager.authenticate(
+            new UsernamePasswordAuthenticationToken(dto.getEmail(), dto.getPassword())
+        );
+
+        logger.info("Authentication successful for: {}", user.getEmail());
+        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+
+        // Check if 2FA is enabled
+        boolean has2FA = user.isTwoFactorEnabled() != null && user.isTwoFactorEnabled();
+
+        if (has2FA) {
+            logger.info("2FA required for user: {}", user.getEmail());
             return ResponseEntity.ok(Map.of(
-                "id", user.getId(),
+                "requiresTwoFactor", true,
                 "email", user.getEmail(),
-                "name", user.getName(),
-                "accessToken", token,
-                "sessionId", sessionId,
-                "requiresTwoFactor", false
+                "message", "2FA verification required"
             ));
-            
-        } catch (AuthenticationException e) {
-            System.out.println("Authentication failed: " + e.getClass().getSimpleName() + " - " + e.getMessage());
-            e.printStackTrace();
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid email or password");
-        } catch (Exception e) {
-            System.out.println("Unexpected error during login: " + e.getMessage());
-            e.printStackTrace();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Login failed");
         }
+
+        // Generate token and create session
+        String token = jwtService.generateToken(userDetails);
+
+        SessionInfo sessionInfo = createSessionInfo(dto, request);
+        String sessionId = sessionService.createOrUpdateSession(
+            user.getId(),
+            sessionInfo.getDevice(),
+            sessionInfo.getBrowser(),
+            sessionInfo.getIpAddress(),
+            sessionInfo.getLocation()
+        );
+
+        logger.info("Login successful for: {}", user.getEmail());
+        return ResponseEntity.ok(Map.of(
+            "id", user.getId(),
+            "email", user.getEmail(),
+            "name", user.getName(),
+            "accessToken", token,
+            "sessionId", sessionId,
+            "requiresTwoFactor", false
+        ));
     }
 
     @PostMapping("/auth/verify-2fa")
     public ResponseEntity<?> verifyTwoFactorLogin(@RequestBody TwoFactorLoginDto dto) {
-        try {
-            User user = userRepo.findByEmail(dto.getEmail()).orElse(null);
-            if (user == null) {
-                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("User not found");
-            }
-            
-            if (user.isTwoFactorEnabled() == null || !user.isTwoFactorEnabled()) {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("2FA not enabled for this user");
-            }
-            
-            if (totpService.verifyCode(user.getTotpSecret(), dto.getCode())) {
-                UserDetails userDetails = new org.springframework.security.core.userdetails.User(
-                    user.getEmail(), 
-                    user.getPassword(), 
-                    new ArrayList<>()
-                );
-                String token = jwtService.generateToken(userDetails);
-                
-                return ResponseEntity.ok(Map.of(
-                    "id", user.getId(),
-                    "email", user.getEmail(),
-                    "name", user.getName(),
-                    "accessToken", token
-                ));
-            } else {
-                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid 2FA code");
-            }
-            
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("2FA verification failed");
+        User user = userRepo.findByEmail(dto.getEmail())
+            .orElseThrow(() -> new ResourceNotFoundException("User", "email", dto.getEmail()));
+
+        if (user.isTwoFactorEnabled() == null || !user.isTwoFactorEnabled()) {
+            throw new BadRequestException("2FA is not enabled for this account");
         }
+
+        if (!totpService.verifyCode(user.getTotpSecret(), dto.getCode())) {
+            throw new UnauthorizedException("Invalid 2FA code. Please try again.");
+        }
+
+        UserDetails userDetails = new org.springframework.security.core.userdetails.User(
+            user.getEmail(),
+            user.getPassword(),
+            new ArrayList<>()
+        );
+        String token = jwtService.generateToken(userDetails);
+
+        logger.info("2FA verification successful for: {}", user.getEmail());
+        return ResponseEntity.ok(Map.of(
+            "id", user.getId(),
+            "email", user.getEmail(),
+            "name", user.getName(),
+            "accessToken", token
+        ));
     }
 
     @PostMapping("/auth/change-password")
-    public ResponseEntity<?> changePassword(@RequestBody ChangePasswordDto dto, 
+    public ResponseEntity<?> changePassword(@RequestBody ChangePasswordDto dto,
                                          @RequestHeader("Authorization") String authHeader) {
-        try {
-            // Extract token from Authorization header
-            String token = authHeader.substring(7); // Remove "Bearer " prefix
-            
-            // Validate token and get user email
-            String userEmail = jwtService.extractUsername(token);
-            if (userEmail == null) {
-                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid token");
-            }
-            
-            // Find user by email
-            User user = userRepo.findByEmail(userEmail).orElse(null);
-            if (user == null) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
-            }
-            
-            // Verify current password
-            if (!passwordEncoder.matches(dto.getCurrentPassword(), user.getPassword())) {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Current password is incorrect");
-            }
-            
-            // Validate new password
-            if (dto.getNewPassword() == null || dto.getNewPassword().length() < 8) {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("New password must be at least 8 characters long");
-            }
-            
-            // Update password and timestamp
-            user.setPassword(passwordEncoder.encode(dto.getNewPassword()));
-            java.time.OffsetDateTime changedAt;
-            try {
-                changedAt = dto.getChangedAt() != null ? java.time.OffsetDateTime.parse(dto.getChangedAt()) : java.time.OffsetDateTime.now();
-            } catch (Exception parseEx) {
-                changedAt = java.time.OffsetDateTime.now();
-            }
-            user.setPasswordLastChanged(changedAt);
-            userRepo.save(user);
-            
-            return ResponseEntity.ok(Map.of(
-                "message", "Password updated successfully",
-                "passwordLastChanged", user.getPasswordLastChanged().toString()
-            ));
-            
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to update password");
+        // Extract token from Authorization header
+        String token = authHeader.substring(7); // Remove "Bearer " prefix
+
+        // Validate token and get user email
+        String userEmail = jwtService.extractUsername(token);
+        if (userEmail == null) {
+            throw new UnauthorizedException("Invalid or expired token");
         }
+
+        // Find user by email
+        User user = userRepo.findByEmail(userEmail)
+            .orElseThrow(() -> new ResourceNotFoundException("User", "email", userEmail));
+
+        // Verify current password
+        if (!passwordEncoder.matches(dto.getCurrentPassword(), user.getPassword())) {
+            throw new BadRequestException("currentPassword", "Current password is incorrect");
+        }
+
+        // Validate new password
+        if (dto.getNewPassword() == null || dto.getNewPassword().length() < 8) {
+            throw new BadRequestException("newPassword", "Password must be at least 8 characters long");
+        }
+
+        // Update password and timestamp
+        user.setPassword(passwordEncoder.encode(dto.getNewPassword()));
+        java.time.OffsetDateTime changedAt;
+        try {
+            changedAt = dto.getChangedAt() != null ? java.time.OffsetDateTime.parse(dto.getChangedAt()) : java.time.OffsetDateTime.now();
+        } catch (Exception parseEx) {
+            changedAt = java.time.OffsetDateTime.now();
+        }
+        user.setPasswordLastChanged(changedAt);
+        userRepo.save(user);
+
+        logger.info("Password changed successfully for: {}", userEmail);
+        return ResponseEntity.ok(Map.of(
+            "message", "Password updated successfully",
+            "passwordLastChanged", user.getPasswordLastChanged().toString()
+        ));
     }
 
     private SessionInfo createSessionInfo(LoginDto dto, HttpServletRequest request) {
