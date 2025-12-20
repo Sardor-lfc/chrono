@@ -53,6 +53,7 @@ export function BasicInfoStep({
           placeholder="Create a strong password"
           showPassword={showPassword}
           onToggleVisibility={togglePassword}
+          showStrengthIndicator={true}
         />
 
         <PasswordField

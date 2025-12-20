@@ -1,6 +1,7 @@
 import { Input } from '@/components/ui/input'
 import { Eye, EyeOff } from 'lucide-react'
 import { INPUT_STYLES } from '../constants'
+import { PasswordStrengthIndicator } from './PasswordStrengthIndicator'
 
 interface PasswordFieldProps {
   id: string
@@ -10,9 +11,10 @@ interface PasswordFieldProps {
   placeholder?: string
   showPassword: boolean
   onToggleVisibility: () => void
+  showStrengthIndicator?: boolean  // show the strength bar and checklist
 }
 
-// Password input with show/hide toggle button
+// Password input with show/hide toggle and optional strength indicator
 export function PasswordField({
   id,
   label,
@@ -20,7 +22,8 @@ export function PasswordField({
   onChange,
   placeholder,
   showPassword,
-  onToggleVisibility
+  onToggleVisibility,
+  showStrengthIndicator = false
 }: PasswordFieldProps) {
   return (
     <div className="space-y-2">
@@ -45,6 +48,11 @@ export function PasswordField({
           {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
         </button>
       </div>
+
+      {/* Real-time password strength feedback */}
+      {showStrengthIndicator && (
+        <PasswordStrengthIndicator password={value} />
+      )}
     </div>
   )
 }

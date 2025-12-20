@@ -1,13 +1,14 @@
 import { RegisterFormData } from './types'
+import { isPasswordAcceptable } from './passwordStrength'
 
-// Check if passwords match and are long enough
+// Check if passwords match and are strong enough
 // Returns error message or null if valid
 export function validatePasswords(password: string, confirmPassword: string): string | null {
   if (password !== confirmPassword) {
     return 'Passwords do not match'
   }
-  if (password.length < 6) {
-    return 'Password must be at least 6 characters long'
+  if (!isPasswordAcceptable(password)) {
+    return 'Password is too weak. Please meet at least 3 requirements.'
   }
   return null
 }

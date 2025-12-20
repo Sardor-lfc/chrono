@@ -4,12 +4,14 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
-import { 
+import {
   Key,
   Eye,
   EyeOff,
   Loader2
 } from 'lucide-react'
+import { PasswordStrengthIndicator } from '@/features/register/components/PasswordStrengthIndicator'
+import { isPasswordAcceptable } from '@/features/register/passwordStrength'
 
 interface ChangePasswordDialogProps {
   open: boolean
@@ -42,8 +44,9 @@ const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({ open, onOpe
       return;
     }
 
-    if (newPassword.length < 8) {
-      setPasswordError("New password must be at least 8 characters long");
+    // Check if password meets strength requirements (at least 3 of 5 rules)
+    if (!isPasswordAcceptable(newPassword)) {
+      setPasswordError("Password is too weak. Please meet at least 3 requirements.");
       return;
     }
 
@@ -181,6 +184,8 @@ const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({ open, onOpe
                 )}
               </Button>
             </div>
+            {/* Real-time password strength feedback */}
+            <PasswordStrengthIndicator password={newPassword} />
           </div>
           
           <div className="space-y-2">
