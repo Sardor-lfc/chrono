@@ -1,75 +1,119 @@
 /**
- * Fetch wrapper with automatic retry logic for failed API calls.
+ * Fetch wrapper with retry logic and toast notifications.
+ *
+ * Features:
+ * - Automatic retries with exponential backoff
+ * - Toast notifications on errors
+ * - Proper error parsing from backend
+ * - Shorthand methods for common HTTP verbs
  */
 
+import { showApiError } from './apiToast';
+
 export interface RetryConfig {
-  maxRetries?: number;      // How many times to retry (default: 3)
-  baseDelay?: number;       // Starting delay in ms (default: 1000)
-  maxDelay?: number;        // Max delay cap in ms (default: 10000)
+  maxRetries?: number;
+  baseDelay?: number;
+  maxDelay?: number;
+  showToast?: boolean;
+  toastMessage?: string;
 }
 
 export interface ApiError extends Error {
   status?: number;
   statusText?: string;
-  data?: {
-    message?: string;
-    error?: string;
-    fieldErrors?: Array<{ field: string; message: string }>;
-  };
+  data?: ApiErrorData;
 }
 
-const DEFAULT_CONFIG: Required<RetryConfig> = {
+export interface ApiErrorData {
+  message?: string;
+  error?: string;
+  fieldErrors?: FieldError[];
+}
+
+export interface FieldError {
+  field: string;
+  message: string;
+}
+
+type ResolvedConfig = Required<RetryConfig>;
+
+const DEFAULT_CONFIG: ResolvedConfig = {
   maxRetries: 3,
   baseDelay: 1000,
   maxDelay: 10000,
+  showToast: true,
+  toastMessage: '',
 };
 
-// Status codes that we should retry
-const RETRYABLE_STATUS_CODES = [408, 429, 500, 502, 503, 504];
+const DEFAULT_HEADERS = {
+  'Content-Type': 'application/json',
+  'Accept': 'application/json',
+};
 
-// Check if error is worth retrying
-function shouldRetry(error: unknown, response?: Response): boolean {
-  // Network error (no response) - retry
-  if (!response && error instanceof Error) {
-    return true;
-  }
+// these status codes are temporary issues, worth retrying
+const RETRYABLE_STATUS_CODES = new Set([
+  408, // Request Timeout
+  429, // Too Many Requests
+  500, // Internal Server Error
+  502, // Bad Gateway
+  503, // Service Unavailable
+  504, // Gateway Timeout
+]);
 
-  // Server errors (5xx) and rate limiting (429) - retry
-  if (response && RETRYABLE_STATUS_CODES.includes(response.status)) {
-    return true;
-  }
+const JITTER_MAX_MS = 500;
 
-  // Client errors (4xx except 408, 429) - don't retry
-  return false;
-}
-
-// Calculate delay with exponential backoff + jitter
-function getRetryDelay(attempt: number, config: Required<RetryConfig>): number {
-  // Exponential backoff: 1s, 2s, 4s, 8s...
-  const exponentialDelay = config.baseDelay * Math.pow(2, attempt);
-
-  // Add random jitter (0-500ms) to prevent thundering herd
-  const jitter = Math.random() * 500;
-
-  // Cap at maxDelay
-  return Math.min(exponentialDelay + jitter, config.maxDelay);
-}
-
-// Sleep helper
 function sleep(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-// Parse error response from backend
+function isNetworkError(error: unknown): boolean {
+  return error instanceof TypeError && error.message.includes('fetch');
+}
+
+function isRetryableResponse(response: Response): boolean {
+  return RETRYABLE_STATUS_CODES.has(response.status);
+}
+
+function shouldRetryError(error: unknown, response?: Response): boolean {
+  // network errors are always retryable
+  if (!response && error instanceof Error) {
+    return true;
+  }
+  // only retry specific server errors
+  if (response) {
+    return isRetryableResponse(response);
+  }
+  return false;
+}
+
+function calculateDelay(attempt: number, config: ResolvedConfig): number {
+  // exponential backoff: 1s, 2s, 4s, 8s...
+  const exponential = config.baseDelay * Math.pow(2, attempt);
+  // add jitter to avoid thundering herd
+  const jitter = Math.random() * JITTER_MAX_MS;
+  // cap at max delay
+  return Math.min(exponential + jitter, config.maxDelay);
+}
+
+function logRetry(url: string, attempt: number, delayMs: number, reason: string): void {
+  console.warn(
+    `[API] ${reason} for ${url}. Attempt ${attempt + 1} failed. Retrying in ${Math.round(delayMs)}ms...`
+  );
+}
+
+function createApiError(message: string, status?: number, statusText?: string): ApiError {
+  const error = new Error(message) as ApiError;
+  error.status = status;
+  error.statusText = statusText;
+  return error;
+}
+
 async function parseErrorResponse(response: Response): Promise<ApiError> {
-  const error = new Error() as ApiError;
-  error.status = response.status;
-  error.statusText = response.statusText;
+  const error = createApiError('', response.status, response.statusText);
 
   try {
     const data = await response.json();
     error.data = data;
-    // Use backend's error message if available
     error.message = data.message || data.error || `HTTP ${response.status}: ${response.statusText}`;
   } catch {
     error.message = `HTTP ${response.status}: ${response.statusText}`;
@@ -78,131 +122,195 @@ async function parseErrorResponse(response: Response): Promise<ApiError> {
   return error;
 }
 
+function createNetworkError(): ApiError {
+  return createApiError('Network error. Please check your internet connection.');
+}
+
+function notifyError(error: ApiError, config: ResolvedConfig): void {
+  if (config.showToast) {
+    showApiError(error, config.toastMessage || undefined);
+  }
+}
+
+function throwWithNotification(error: ApiError, config: ResolvedConfig): never {
+  notifyError(error, config);
+  throw error;
+}
+
+async function parseSuccessResponse<T>(response: Response): Promise<T> {
+  const text = await response.text();
+  // handle empty responses (common for DELETE)
+  if (!text) {
+    return {} as T;
+  }
+  return JSON.parse(text) as T;
+}
+
+async function executeWithRetry<T>(
+  url: string,
+  options: RequestInit,
+  config: ResolvedConfig
+): Promise<T> {
+  let lastError: ApiError | null = null;
+
+  for (let attempt = 0; attempt <= config.maxRetries; attempt++) {
+    try {
+      const result = await attemptFetch<T>(url, options, attempt, config);
+      return result;
+    } catch (error) {
+      lastError = error as ApiError;
+
+      // if it's the last attempt, we're done
+      if (attempt === config.maxRetries) {
+        break;
+      }
+
+      // check if we should retry
+      const shouldRetry = await handleRetryableError(error, url, attempt, config);
+      if (!shouldRetry) {
+        throw error;
+      }
+    }
+  }
+
+  // all retries exhausted
+  if (lastError) {
+    throwWithNotification(lastError, config);
+  }
+  throw new Error('Request failed after retries');
+}
+
+async function attemptFetch<T>(
+  url: string,
+  options: RequestInit,
+  attempt: number,
+  config: ResolvedConfig
+): Promise<T> {
+  const response = await fetch(url, options);
+
+  if (response.ok) {
+    return parseSuccessResponse<T>(response);
+  }
+
+  const error = await parseErrorResponse(response);
+
+  // non-retryable error (like 400, 401, 403, 404)
+  if (!shouldRetryError(error, response)) {
+    throwWithNotification(error, config);
+  }
+
+  // last attempt
+  if (attempt === config.maxRetries) {
+    throwWithNotification(error, config);
+  }
+
+  // wait and let the caller retry
+  const delay = calculateDelay(attempt, config);
+  logRetry(url, attempt, delay, 'Request failed');
+  await sleep(delay);
+
+  throw error;
+}
+
+async function handleRetryableError(
+  error: unknown,
+  url: string,
+  attempt: number,
+  config: ResolvedConfig
+): Promise<boolean> {
+  if (isNetworkError(error)) {
+    const delay = calculateDelay(attempt, config);
+    logRetry(url, attempt, delay, 'Network error');
+    await sleep(delay);
+    return true;
+  }
+
+  // if it has a status, it was already handled in attemptFetch
+  if ((error as ApiError).status !== undefined) {
+    return true;
+  }
+
+  // unknown error, notify and don't retry
+  if (error instanceof Error) {
+    notifyError(error as ApiError, config);
+  }
+  return false;
+}
+
 /**
  * Fetch with automatic retry for failed requests.
  *
- * Usage:
- * const data = await fetchWithRetry('/api/projects');
- * const data = await fetchWithRetry('/api/projects', { method: 'POST', body: JSON.stringify(payload) });
- * const data = await fetchWithRetry('/api/projects', {}, { maxRetries: 5 });
+ * @example
+ * // basic GET
+ * const projects = await fetchWithRetry('/api/projects');
+ *
+ * @example
+ * // POST with body
+ * const newProject = await fetchWithRetry('/api/projects', {
+ *   method: 'POST',
+ *   body: JSON.stringify({ name: 'New Project' })
+ * });
+ *
+ * @example
+ * // custom retry config
+ * const data = await fetchWithRetry('/api/data', {}, { maxRetries: 5, showToast: false });
  */
 export async function fetchWithRetry<T = unknown>(
   url: string,
   options: RequestInit = {},
   retryConfig: RetryConfig = {}
 ): Promise<T> {
-  const config = { ...DEFAULT_CONFIG, ...retryConfig };
+  const config: ResolvedConfig = { ...DEFAULT_CONFIG, ...retryConfig };
 
-  // Default headers
-  const headers = {
-    'Content-Type': 'application/json',
-    'Accept': 'application/json',
-    ...options.headers,
+  const requestOptions: RequestInit = {
+    ...options,
+    headers: {
+      ...DEFAULT_HEADERS,
+      ...options.headers,
+    },
   };
 
-  let lastError: ApiError | null = null;
-
-  for (let attempt = 0; attempt <= config.maxRetries; attempt++) {
-    try {
-      const response = await fetch(url, { ...options, headers });
-
-      // Success
-      if (response.ok) {
-        // Handle empty responses (like DELETE)
-        const text = await response.text();
-        if (!text) return {} as T;
-        return JSON.parse(text) as T;
-      }
-
-      // Parse error response
-      lastError = await parseErrorResponse(response);
-
-      // Check if we should retry this error
-      if (!shouldRetry(lastError, response)) {
-        throw lastError;
-      }
-
-      // Last attempt - don't retry
-      if (attempt === config.maxRetries) {
-        throw lastError;
-      }
-
-      // Wait before retry
-      const delay = getRetryDelay(attempt, config);
-      console.warn(`[fetchWithRetry] Attempt ${attempt + 1} failed for ${url}. Retrying in ${Math.round(delay)}ms...`);
-      await sleep(delay);
-
-    } catch (error) {
-      // Network error (fetch itself failed)
-      if (error instanceof TypeError && error.message.includes('fetch')) {
-        lastError = error as ApiError;
-        lastError.message = 'Network error. Please check your internet connection.';
-
-        if (attempt < config.maxRetries) {
-          const delay = getRetryDelay(attempt, config);
-          console.warn(`[fetchWithRetry] Network error for ${url}. Retrying in ${Math.round(delay)}ms...`);
-          await sleep(delay);
-          continue;
-        }
-      }
-
-      // Re-throw if it's already our ApiError or last attempt
-      throw error;
-    }
-  }
-
-  // Should never reach here, but just in case
-  throw lastError || new Error('Request failed after retries');
+  return executeWithRetry<T>(url, requestOptions, config);
 }
 
 /**
- * Shorthand for GET requests
+ * GET request
+ * @example const users = await fetchGet<User[]>('/api/users');
  */
-export async function fetchGet<T = unknown>(
-  url: string,
-  retryConfig?: RetryConfig
-): Promise<T> {
-  return fetchWithRetry<T>(url, { method: 'GET' }, retryConfig);
+export function fetchGet<T = unknown>(url: string, config?: RetryConfig): Promise<T> {
+  return fetchWithRetry<T>(url, { method: 'GET' }, config);
 }
 
 /**
- * Shorthand for POST requests
+ * POST request
+ * @example const user = await fetchPost<User>('/api/users', { name: 'John' });
  */
-export async function fetchPost<T = unknown>(
-  url: string,
-  body: unknown,
-  retryConfig?: RetryConfig
-): Promise<T> {
-  return fetchWithRetry<T>(
-    url,
-    { method: 'POST', body: JSON.stringify(body) },
-    retryConfig
-  );
+export function fetchPost<T = unknown>(url: string, body: unknown, config?: RetryConfig): Promise<T> {
+  return fetchWithRetry<T>(url, { method: 'POST', body: JSON.stringify(body) }, config);
 }
 
 /**
- * Shorthand for PUT requests
+ * PUT request
+ * @example await fetchPut('/api/users/1', { name: 'Jane' });
  */
-export async function fetchPut<T = unknown>(
-  url: string,
-  body: unknown,
-  retryConfig?: RetryConfig
-): Promise<T> {
-  return fetchWithRetry<T>(
-    url,
-    { method: 'PUT', body: JSON.stringify(body) },
-    retryConfig
-  );
+export function fetchPut<T = unknown>(url: string, body: unknown, config?: RetryConfig): Promise<T> {
+  return fetchWithRetry<T>(url, { method: 'PUT', body: JSON.stringify(body) }, config);
 }
 
 /**
- * Shorthand for DELETE requests
+ * PATCH request
+ * @example await fetchPatch('/api/users/1', { name: 'Jane' });
  */
-export async function fetchDelete<T = unknown>(
-  url: string,
-  retryConfig?: RetryConfig
-): Promise<T> {
-  return fetchWithRetry<T>(url, { method: 'DELETE' }, retryConfig);
+export function fetchPatch<T = unknown>(url: string, body: unknown, config?: RetryConfig): Promise<T> {
+  return fetchWithRetry<T>(url, { method: 'PATCH', body: JSON.stringify(body) }, config);
+}
+
+/**
+ * DELETE request
+ * @example await fetchDelete('/api/users/1');
+ */
+export function fetchDelete<T = unknown>(url: string, config?: RetryConfig): Promise<T> {
+  return fetchWithRetry<T>(url, { method: 'DELETE' }, config);
 }
 
 export default fetchWithRetry;

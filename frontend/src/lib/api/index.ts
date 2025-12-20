@@ -1,12 +1,8 @@
-// =================================
 // MAIN API EXPORTS
-// =================================
 // This file exports all API functions from different modules
 // Use this for easy imports: import { fetchClients, fetchProjects } from '@/lib/api';
 
-// -------------------------
 // CLIENTS PAGE APIs
-// -------------------------
 export {
   fetchClients,
   createClient,
@@ -14,9 +10,7 @@ export {
   deleteClient
 } from './clients/clientsApi';
 
-// -------------------------
 // PROJECTS PAGE APIs
-// -------------------------
 export {
   fetchProjects,
   createProject,
@@ -25,9 +19,7 @@ export {
   getProjectById
 } from './projects/projectsApi';
 
-// -------------------------
 // TEAM DASHBOARD APIs
-// -------------------------
 export {
   fetchTeamMembers,
   createTeamMember,
@@ -35,9 +27,7 @@ export {
   deleteTeamMember
 } from './team/teamApi';
 
-// -------------------------
 // ANALYTICS PAGE APIs
-// -------------------------
 export {
   fetchActivities,
   createActivity,
@@ -59,9 +49,7 @@ export {
   createSession as createCalendarSession
 } from './calendar/calendarApi';
 
-// -------------------------
 // GAMIFICATION APIs
-// -------------------------
 export {
   fetchUserStats,
   fetchAchievements,
@@ -69,9 +57,7 @@ export {
   fetchLeaderboard,
 } from './gamification/gamificationApi';
 
-// -------------------------
 // AUTHENTICATION APIs
-// -------------------------
 export {
   fetchWithAuth,
   checkAuth,
@@ -79,9 +65,7 @@ export {
   logoutUser
 } from './auth/authApi';
 
-// -------------------------
 // SHARED TYPES
-// -------------------------
 export type {
   ClientEntryDTO,
   TeamMemberDTO,
@@ -92,22 +76,30 @@ export type {
   SessionWithToken
 } from './shared/types';
 
-// -------------------------
-// USAGE EXAMPLES
-// -------------------------
-/*
-// For Clients page:
-import { fetchClients, createClient, ClientEntryDTO } from '@/lib/api';
+// TOAST NOTIFICATIONS
 
-// For Projects page:
-import { fetchProjects, updateProject, ProjectEntryDTO } from '@/lib/api';
+export {
+  showApiError,
+  showApiSuccess,
+  showApiLoading,
+  dismissToast
+} from './apiToast';
 
-// For Team Dashboard:
-import { fetchTeamMembers, deleteTeamMember, TeamMemberDTO } from '@/lib/api';
+// Re-export types from fetchWithRetry
+export type {
+  ApiError,
+  ApiErrorData,
+  FieldError,
+  RetryConfig
+} from './fetchWithRetry';
 
-// For Analytics page:
-import { fetchTimeCategories, getDailyActivitySummary } from '@/lib/api';
+// Re-export fetch helpers for direct use
+export {
+  fetchWithRetry,
+  fetchGet,
+  fetchPost,
+  fetchPut,
+  fetchPatch,
+  fetchDelete
+} from './fetchWithRetry';
 
-// For Authentication:
-import { fetchWithAuth, checkAuth } from '@/lib/api';
-*/ 
