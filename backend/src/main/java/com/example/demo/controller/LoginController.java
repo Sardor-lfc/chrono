@@ -6,10 +6,13 @@ import com.example.demo.service.JwtService;
 import com.example.demo.service.TotpService;
 import com.example.demo.service.SessionService;
 import com.example.demo.service.SessionInfoFactory;
+import com.example.demo.service.RateLimitService;
+import com.example.demo.service.RateLimitService.RateLimitResult;
 import com.example.demo.dto.SessionInfo;
 import com.example.backend.exception.ResourceNotFoundException;
 import com.example.backend.exception.UnauthorizedException;
 import com.example.backend.exception.BadRequestException;
+import com.example.backend.exception.RateLimitExceededException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,63 +52,96 @@ public class LoginController {
     
     @Autowired
     private SessionService sessionService;
-    
+
     @Autowired
     private SessionInfoFactory sessionInfoFactory;
 
+    @Autowired
+    private RateLimitService rateLimitService;
+
     @PostMapping("/auth/login")
     public ResponseEntity<?> login(@RequestBody LoginDto dto, HttpServletRequest request) {
-        logger.info("Login attempt for email: {}", dto.getEmail());
+        String clientIp = getClientIp(request);
+        logger.info("Login attempt for email: {} from IP: {}", dto.getEmail(), clientIp);
 
-        // Find user first
-        User user = userRepo.findByEmail(dto.getEmail())
-            .orElseThrow(() -> new UnauthorizedException("Invalid email or password"));
-
-        // Authenticate with Spring Security (this will throw AuthenticationException if fails)
-        Authentication authentication = authenticationManager.authenticate(
-            new UsernamePasswordAuthenticationToken(dto.getEmail(), dto.getPassword())
-        );
-
-        logger.info("Authentication successful for: {}", user.getEmail());
-        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-
-        // Check if 2FA is enabled
-        boolean has2FA = user.isTwoFactorEnabled() != null && user.isTwoFactorEnabled();
-
-        if (has2FA) {
-            logger.info("2FA required for user: {}", user.getEmail());
-            return ResponseEntity.ok(Map.of(
-                "requiresTwoFactor", true,
-                "email", user.getEmail(),
-                "message", "2FA verification required"
-            ));
+        // Check rate limit before processing
+        RateLimitResult rateLimitResult = rateLimitService.checkLoginAttempt(clientIp, dto.getEmail());
+        if (!rateLimitResult.isAllowed()) {
+            throw new RateLimitExceededException(
+                "Too many login attempts. Please try again later.",
+                rateLimitResult.getRetryAfterSeconds(),
+                "login"
+            );
         }
 
-        // Generate token and create session
-        String token = jwtService.generateToken(userDetails);
+        try {
+            // Find user first
+            User user = userRepo.findByEmail(dto.getEmail())
+                .orElseThrow(() -> new UnauthorizedException("Invalid email or password"));
 
-        SessionInfo sessionInfo = createSessionInfo(dto, request);
-        String sessionId = sessionService.createOrUpdateSession(
-            user.getId(),
-            sessionInfo.getDevice(),
-            sessionInfo.getBrowser(),
-            sessionInfo.getIpAddress(),
-            sessionInfo.getLocation()
-        );
+            // Authenticate with Spring Security (this will throw AuthenticationException if fails)
+            Authentication authentication = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(dto.getEmail(), dto.getPassword())
+            );
 
-        logger.info("Login successful for: {}", user.getEmail());
-        return ResponseEntity.ok(Map.of(
-            "id", user.getId(),
-            "email", user.getEmail(),
-            "name", user.getName(),
-            "accessToken", token,
-            "sessionId", sessionId,
-            "requiresTwoFactor", false
-        ));
+            logger.info("Authentication successful for: {}", user.getEmail());
+            UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+
+            // Reset rate limit on successful login
+            rateLimitService.resetLoginLimit(clientIp, dto.getEmail());
+
+            // Check if 2FA is enabled
+            boolean has2FA = user.isTwoFactorEnabled() != null && user.isTwoFactorEnabled();
+
+            if (has2FA) {
+                logger.info("2FA required for user: {}", user.getEmail());
+                return ResponseEntity.ok(Map.of(
+                    "requiresTwoFactor", true,
+                    "email", user.getEmail(),
+                    "message", "2FA verification required"
+                ));
+            }
+
+            // Generate token and create session
+            String token = jwtService.generateToken(userDetails);
+
+            SessionInfo sessionInfo = createSessionInfo(dto, request);
+            String sessionId = sessionService.createOrUpdateSession(
+                user.getId(),
+                sessionInfo.getDevice(),
+                sessionInfo.getBrowser(),
+                sessionInfo.getIpAddress(),
+                sessionInfo.getLocation()
+            );
+
+            logger.info("Login successful for: {}", user.getEmail());
+            return ResponseEntity.ok(Map.of(
+                "id", user.getId(),
+                "email", user.getEmail(),
+                "name", user.getName(),
+                "accessToken", token,
+                "sessionId", sessionId,
+                "requiresTwoFactor", false
+            ));
+        } catch (Exception e) {
+            // Record failed attempt for rate limiting
+            rateLimitService.recordFailedLogin(clientIp, dto.getEmail());
+            throw e;
+        }
     }
 
     @PostMapping("/auth/verify-2fa")
-    public ResponseEntity<?> verifyTwoFactorLogin(@RequestBody TwoFactorLoginDto dto) {
+    public ResponseEntity<?> verifyTwoFactorLogin(@RequestBody TwoFactorLoginDto dto, HttpServletRequest request) {
+        // Check rate limit for 2FA attempts
+        RateLimitResult rateLimitResult = rateLimitService.checkTwoFaAttempt(dto.getEmail());
+        if (!rateLimitResult.isAllowed()) {
+            throw new RateLimitExceededException(
+                "Too many 2FA attempts. Please try again later.",
+                rateLimitResult.getRetryAfterSeconds(),
+                "2fa"
+            );
+        }
+
         User user = userRepo.findByEmail(dto.getEmail())
             .orElseThrow(() -> new ResourceNotFoundException("User", "email", dto.getEmail()));
 
@@ -114,8 +150,12 @@ public class LoginController {
         }
 
         if (!totpService.verifyCode(user.getTotpSecret(), dto.getCode())) {
+            rateLimitService.recordFailedTwoFa(dto.getEmail());
             throw new UnauthorizedException("Invalid 2FA code. Please try again.");
         }
+
+        // Reset rate limit on successful 2FA
+        rateLimitService.resetTwoFaLimit(dto.getEmail());
 
         UserDetails userDetails = new org.springframework.security.core.userdetails.User(
             user.getEmail(),
@@ -187,8 +227,27 @@ public class LoginController {
     }
     
     private boolean hasClientProvidedSessionInfo(LoginDto dto) {
-        return dto.getDevice() != null || dto.getBrowser() != null || 
+        return dto.getDevice() != null || dto.getBrowser() != null ||
                dto.getIpAddress() != null || dto.getLocation() != null;
+    }
+
+    /**
+     * Extract real client IP, handling proxies and load balancers.
+     * Checks X-Forwarded-For and X-Real-IP headers first.
+     */
+    private String getClientIp(HttpServletRequest request) {
+        String xForwardedFor = request.getHeader("X-Forwarded-For");
+        if (xForwardedFor != null && !xForwardedFor.isEmpty()) {
+            // X-Forwarded-For can contain multiple IPs, first one is the real client
+            return xForwardedFor.split(",")[0].trim();
+        }
+
+        String xRealIp = request.getHeader("X-Real-IP");
+        if (xRealIp != null && !xRealIp.isEmpty()) {
+            return xRealIp.trim();
+        }
+
+        return request.getRemoteAddr();
     }
 
     // DTO class for login

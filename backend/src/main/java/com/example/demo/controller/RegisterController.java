@@ -2,6 +2,9 @@ package com.example.demo.controller;
 
 import com.example.backend.exception.ConflictException;
 import com.example.backend.exception.ValidationException;
+import com.example.backend.exception.RateLimitExceededException;
+import com.example.demo.service.RateLimitService;
+import com.example.demo.service.RateLimitService.RateLimitResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,6 +13,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import com.example.demo.model.User;
 import com.example.demo.repository.UserRepository;
+import jakarta.servlet.http.HttpServletRequest;
 
 import java.time.LocalDate;
 import java.util.Map;
@@ -27,8 +31,22 @@ public class RegisterController {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private RateLimitService rateLimitService;
+
     @PostMapping("/auth/register")
-    public ResponseEntity<?> register(@RequestBody RegisterDto dto) {
+    public ResponseEntity<?> register(@RequestBody RegisterDto dto, HttpServletRequest request) {
+        String clientIp = getClientIp(request);
+
+        // Check rate limit before processing
+        RateLimitResult rateLimitResult = rateLimitService.checkRegistrationAttempt(clientIp);
+        if (!rateLimitResult.isAllowed()) {
+            throw new RateLimitExceededException(
+                "Too many registration attempts. Please try again later.",
+                rateLimitResult.getRetryAfterSeconds(),
+                "registration"
+            );
+        }
         // Validate required fields
         if (dto.getEmail() == null || dto.getEmail().isBlank()) {
             throw new ValidationException("email", "Email is required");
@@ -61,11 +79,28 @@ public class RegisterController {
 
         userRepo.save(user);
 
-        logger.info("New user registered: {}", dto.getEmail());
+        logger.info("New user registered: {} from IP: {}", dto.getEmail(), clientIp);
         return ResponseEntity.ok(Map.of(
             "message", "User registered successfully",
             "email", user.getEmail()
         ));
+    }
+
+    /**
+     * Extract real client IP, handling proxies and load balancers.
+     */
+    private String getClientIp(HttpServletRequest request) {
+        String xForwardedFor = request.getHeader("X-Forwarded-For");
+        if (xForwardedFor != null && !xForwardedFor.isEmpty()) {
+            return xForwardedFor.split(",")[0].trim();
+        }
+
+        String xRealIp = request.getHeader("X-Real-IP");
+        if (xRealIp != null && !xRealIp.isEmpty()) {
+            return xRealIp.trim();
+        }
+
+        return request.getRemoteAddr();
     }
 
     // DTO class for registration

@@ -18,6 +18,7 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.web.servlet.NoHandlerFoundException;
 
 import java.util.ArrayList;
@@ -41,10 +42,6 @@ import java.util.Map;
 public class GlobalExceptionHandler {
 
     private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
-
-    // ============================================
-    // CUSTOM EXCEPTIONS (the ones we created)
-    // ============================================
 
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleResourceNotFound(
@@ -120,9 +117,29 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
     }
 
-    // ============================================
-    // SPRING SECURITY EXCEPTIONS
-    // ============================================
+    @ExceptionHandler(RateLimitExceededException.class)
+    public ResponseEntity<ErrorResponse> handleRateLimitExceeded(
+            RateLimitExceededException ex, HttpServletRequest request) {
+
+        logger.warn("Rate limit exceeded: {} - Path: {} - Retry after: {}s",
+            ex.getMessage(), request.getRequestURI(), ex.getRetryAfterSeconds());
+
+        ErrorResponse error = new ErrorResponse(
+            429,
+            "Too Many Requests",
+            ex.getMessage(),
+            request.getRequestURI()
+        );
+        error.setDetails(Map.of(
+            "retryAfterSeconds", ex.getRetryAfterSeconds(),
+            "limitType", ex.getLimitType()
+        ));
+
+        return ResponseEntity
+            .status(HttpStatus.TOO_MANY_REQUESTS)
+            .header("Retry-After", String.valueOf(ex.getRetryAfterSeconds()))
+            .body(error);
+    }
 
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<ErrorResponse> handleAuthenticationException(
@@ -151,10 +168,6 @@ public class GlobalExceptionHandler {
         );
         return new ResponseEntity<>(error, HttpStatus.FORBIDDEN);
     }
-
-    // ============================================
-    // SPRING VALIDATION EXCEPTIONS
-    // ============================================
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleMethodArgumentNotValid(
@@ -195,10 +208,6 @@ public class GlobalExceptionHandler {
 
         return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
     }
-
-    // ============================================
-    // HTTP/REQUEST EXCEPTIONS
-    // ============================================
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handleHttpMessageNotReadable(
@@ -275,10 +284,6 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
     }
 
-    // ============================================
-    // DATABASE EXCEPTIONS
-    // ============================================
-
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(
             DataIntegrityViolationException ex, HttpServletRequest request) {
@@ -300,10 +305,6 @@ public class GlobalExceptionHandler {
         ErrorResponse error = ErrorResponse.conflict(message, request.getRequestURI());
         return new ResponseEntity<>(error, HttpStatus.CONFLICT);
     }
-
-    // ============================================
-    // CATCH-ALL FOR UNEXPECTED EXCEPTIONS
-    // ============================================
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleAllOtherExceptions(
