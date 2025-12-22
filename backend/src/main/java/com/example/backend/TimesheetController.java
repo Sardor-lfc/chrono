@@ -1,7 +1,6 @@
 package com.example.backend;
 
 import com.example.backend.gamification.service.GamificationService;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;

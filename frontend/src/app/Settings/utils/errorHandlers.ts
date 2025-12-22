@@ -18,11 +18,6 @@ export const getErrorMessage = (error: unknown): string => {
  */
 export const logError = (context: string, error: unknown): void => {
   console.error(`[${context}]`, error)
-
-  // Future: Send to error tracking service like Sentry
-  // if (process.env.NODE_ENV === 'production') {
-  //   Sentry.captureException(error)
-  // }
 }
 
 /**
