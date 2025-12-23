@@ -5,21 +5,7 @@
 
 import { toast } from 'sonner';
 import type { ApiError } from './fetchWithRetry';
-
-// maps HTTP status codes to user-friendly messages
-const STATUS_MESSAGES: Record<number, string> = {
-  400: 'Invalid request',
-  401: 'Please log in to continue',
-  403: 'You don\'t have permission to do this',
-  404: 'Not found',
-  409: 'This already exists',
-  422: 'Invalid data',
-  429: 'Too many requests, slow down',
-  500: 'Server error',
-  502: 'Server is down',
-  503: 'Service unavailable',
-  504: 'Server timeout',
-};
+import { STATUS_CODE_MESSAGES, ERROR_MESSAGES } from '../constants';
 
 /**
  * Shows an error toast for API failures.
@@ -49,13 +35,13 @@ export function showApiError(error: ApiError, customMessage?: string): void {
   }
 
   // fallback to status code message
-  if (error.status && STATUS_MESSAGES[error.status]) {
-    toast.error(STATUS_MESSAGES[error.status]);
+  if (error.status && STATUS_CODE_MESSAGES[error.status]) {
+    toast.error(STATUS_CODE_MESSAGES[error.status]);
     return;
   }
 
   // last resort - use error message or generic
-  toast.error(error.message || 'Something went wrong');
+  toast.error(error.message || ERROR_MESSAGES.GENERIC_ERROR);
 }
 
 /**

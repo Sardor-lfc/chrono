@@ -1,6 +1,6 @@
-
 import { getSession } from "next-auth/react";
 import { SessionWithToken } from '../shared/types';
+import { AUTH_ENDPOINTS, PROFILE_ENDPOINTS, ERROR_MESSAGES, API_DEFAULTS } from '../../constants';
 
 // Extend the session type to include accessToken
 declare module "next-auth" {
@@ -58,7 +58,7 @@ export async function getUserSession(): Promise<SessionWithToken | null> {
 export async function logoutUser(): Promise<void> {
   try {
     // Clear session and redirect to login
-    await fetch('/api/auth/signout', {
+    await fetch(AUTH_ENDPOINTS.LOGIN, {
       method: 'POST',
     });
   } catch (error) {
@@ -73,16 +73,16 @@ export async function logoutUser(): Promise<void> {
 export async function deleteAccount(): Promise<{ success: boolean; message: string }> {
   try {
     const session = await getSession();
-    
+
     if (!session?.accessToken) {
-      throw new Error('No authentication token found');
+      throw new Error(ERROR_MESSAGES.NO_AUTH_TOKEN);
     }
 
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/profile`, {
+    const response = await fetch(PROFILE_ENDPOINTS.DELETE, {
       method: 'DELETE',
       headers: {
         'Authorization': `Bearer ${session.accessToken}`,
-        'Content-Type': 'application/json',
+        'Content-Type': API_DEFAULTS.CONTENT_TYPE,
       },
     });
 
@@ -91,13 +91,13 @@ export async function deleteAccount(): Promise<{ success: boolean; message: stri
       return { success: true, message };
     } else {
       const errorMessage = await response.text();
-      throw new Error(errorMessage || 'Failed to delete account');
+      throw new Error(errorMessage || ERROR_MESSAGES.ACCOUNT_DELETE_FAILED);
     }
   } catch (error) {
     console.error('Error deleting account:', error);
-    return { 
-      success: false, 
-      message: error instanceof Error ? error.message : 'Failed to delete account' 
+    return {
+      success: false,
+      message: error instanceof Error ? error.message : ERROR_MESSAGES.ACCOUNT_DELETE_FAILED
     };
   }
 } 

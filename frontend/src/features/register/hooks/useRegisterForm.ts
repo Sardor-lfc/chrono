@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { RegisterFormData, RegistrationStep } from '../types'
 import { INITIAL_FORM_DATA } from '../constants'
 import { validatePasswords, registerUser } from '../utils'
+import { ERROR_MESSAGES } from '@/lib/constants'
 
 // Handles all the form state and logic for registration
 export function useRegisterForm() {
@@ -60,7 +61,7 @@ export function useRegisterForm() {
         resetForm()
       }
     } catch {
-      setMessage('Network error. Please try again.')
+      setMessage(ERROR_MESSAGES.NETWORK_ERROR)
     } finally {
       setLoading(false)
     }

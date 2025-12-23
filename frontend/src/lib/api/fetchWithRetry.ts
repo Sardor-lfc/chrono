@@ -9,6 +9,7 @@
  */
 
 import { showApiError } from './apiToast';
+import { RETRY_TIMING, ERROR_MESSAGES } from '../constants';
 
 export interface RetryConfig {
   maxRetries?: number;
@@ -38,9 +39,9 @@ export interface FieldError {
 type ResolvedConfig = Required<RetryConfig>;
 
 const DEFAULT_CONFIG: ResolvedConfig = {
-  maxRetries: 3,
-  baseDelay: 1000,
-  maxDelay: 10000,
+  maxRetries: RETRY_TIMING.MAX_RETRIES,
+  baseDelay: RETRY_TIMING.BASE_DELAY,
+  maxDelay: RETRY_TIMING.MAX_DELAY,
   showToast: true,
   toastMessage: '',
 };
@@ -60,7 +61,7 @@ const RETRYABLE_STATUS_CODES = new Set([
   504, // Gateway Timeout
 ]);
 
-const JITTER_MAX_MS = 500;
+const JITTER_MAX_MS = RETRY_TIMING.JITTER_MAX;
 
 function sleep(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));
@@ -123,7 +124,7 @@ async function parseErrorResponse(response: Response): Promise<ApiError> {
 }
 
 function createNetworkError(): ApiError {
-  return createApiError('Network error. Please check your internet connection.');
+  return createApiError(ERROR_MESSAGES.NETWORK_CHECK);
 }
 
 function notifyError(error: ApiError, config: ResolvedConfig): void {

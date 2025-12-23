@@ -14,6 +14,19 @@ import {
   Timer,
   Clock
 } from "lucide-react";
+import {
+  SUCCESS_MESSAGES,
+  ERROR_MESSAGES,
+  INFO_MESSAGES,
+  LOADING_MESSAGES,
+  BUTTON_TEXT,
+  PAGE_TITLES,
+  PAGE_SUBTITLES,
+  PLACEHOLDERS,
+  LINK_TEXT,
+  BRANDING,
+  REDIRECT_TIMING,
+} from "@/lib/constants";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -37,21 +50,21 @@ export default function LoginPage() {
       });
 
       if (result?.ok) {
-        setMessage("Login successful! Redirecting...");
+        setMessage(SUCCESS_MESSAGES.LOGIN_SUCCESS);
         setTimeout(() => {
           window.location.href = "/Home";
-        }, 1000);
+        }, REDIRECT_TIMING.AFTER_LOGIN);
       } else if (result?.error?.startsWith("2FA_REQUIRED:")) {
         const userEmail = result.error.split(":")[1];
-        setMessage("2FA required. Redirecting to verification...");
+        setMessage(INFO_MESSAGES.TWO_FA_REQUIRED);
         setTimeout(() => {
           router.push(`/verify-2fa?email=${encodeURIComponent(userEmail)}`);
-        }, 1000);
+        }, REDIRECT_TIMING.AFTER_LOGIN);
       } else {
-        setMessage("Invalid email or password");
+        setMessage(ERROR_MESSAGES.INVALID_CREDENTIALS);
       }
     } catch (error) {
-      setMessage("Network error. Please try again.");
+      setMessage(ERROR_MESSAGES.NETWORK_ERROR);
     } finally {
       setLoading(false);
     }
@@ -63,7 +76,7 @@ export default function LoginPage() {
       <div className="absolute top-6 left-6">
         <Link href="/" className="flex items-center space-x-2">
           <Clock className="h-6 w-6 text-gray-900" />
-          <span className="text-lg font-semibold text-gray-900">Chrono</span>
+          <span className="text-lg font-semibold text-gray-900">{BRANDING.APP_NAME}</span>
         </Link>
       </div>
 
@@ -76,10 +89,10 @@ export default function LoginPage() {
 
           <div className="space-y-2">
             <h1 className="text-3xl font-bold text-gray-900">
-              Welcome back
+              {PAGE_TITLES.LOGIN}
             </h1>
             <p className="text-gray-600">
-              Sign in to your account
+              {PAGE_SUBTITLES.LOGIN}
             </p>
           </div>
         </div>
@@ -98,7 +111,7 @@ export default function LoginPage() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter your email"
+                  placeholder={PLACEHOLDERS.ENTER_EMAIL}
                   className="h-12 px-4 text-base border border-gray-300 rounded-lg focus:border-gray-900 focus:ring-2 focus:ring-gray-900/10 transition-colors"
                   required
                 />
@@ -115,7 +128,7 @@ export default function LoginPage() {
                     type={showPassword ? "text" : "password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter your password"
+                    placeholder={PLACEHOLDERS.ENTER_PASSWORD}
                     className="h-12 px-4 pr-12 text-base border border-gray-300 rounded-lg focus:border-gray-900 focus:ring-2 focus:ring-gray-900/10 transition-colors"
                     required
                   />
@@ -138,10 +151,10 @@ export default function LoginPage() {
                 {loading ? (
                   <div className="flex items-center space-x-2">
                     <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                    <span>Signing in...</span>
+                    <span>{LOADING_MESSAGES.SIGNING_IN}</span>
                   </div>
                 ) : (
-                  <span>Sign in</span>
+                  <span>{BUTTON_TEXT.SIGN_IN}</span>
                 )}
               </Button>
 
@@ -163,16 +176,16 @@ export default function LoginPage() {
                 <div className="w-full border-t border-gray-200"></div>
               </div>
               <div className="relative flex justify-center">
-                <span className="bg-white px-4 text-sm text-gray-500">or</span>
+                <span className="bg-white px-4 text-sm text-gray-500">{LINK_TEXT.OR}</span>
               </div>
             </div>
 
             {/* Register Link */}
             <div className="text-center">
               <p className="text-sm text-gray-600 mb-4">
-                Don't have an account?{' '}
+                {LINK_TEXT.DONT_HAVE_ACCOUNT}{' '}
                 <Link href="/register" className="text-gray-900 font-medium hover:underline">
-                  Sign up
+                  {BUTTON_TEXT.SIGN_UP}
                 </Link>
               </p>
             </div>
@@ -182,7 +195,7 @@ export default function LoginPage() {
         {/* Simple Footer */}
         <div className="text-center mt-8">
           <p className="text-sm text-gray-500">
-            © 2024 Chrono
+            © {BRANDING.COPYRIGHT}
           </p>
         </div>
       </div>

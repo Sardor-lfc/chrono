@@ -1,14 +1,15 @@
 import { RegisterFormData } from './types'
 import { isPasswordAcceptable } from './passwordStrength'
+import { VALIDATION_ERRORS, SUCCESS_MESSAGES, AUTH_ENDPOINTS } from '@/lib/constants'
 
 // Check if passwords match and are strong enough
 // Returns error message or null if valid
 export function validatePasswords(password: string, confirmPassword: string): string | null {
   if (password !== confirmPassword) {
-    return 'Passwords do not match'
+    return VALIDATION_ERRORS.PASSWORDS_DONT_MATCH
   }
   if (!isPasswordAcceptable(password)) {
-    return 'Password is too weak. Please meet at least 3 requirements.'
+    return VALIDATION_ERRORS.PASSWORD_TOO_WEAK
   }
   return null
 }
@@ -35,7 +36,7 @@ export function buildRegistrationPayload(formData: RegisterFormData) {
 export async function registerUser(formData: RegisterFormData): Promise<{ success: boolean; message: string }> {
   const payload = buildRegistrationPayload(formData)
 
-  const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/register`, {
+  const response = await fetch(AUTH_ENDPOINTS.REGISTER, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload)
@@ -44,7 +45,7 @@ export async function registerUser(formData: RegisterFormData): Promise<{ succes
   const result = await response.text()
 
   if (response.ok) {
-    return { success: true, message: 'Registration successful! You can now login.' }
+    return { success: true, message: SUCCESS_MESSAGES.REGISTER_SUCCESS }
   }
   return { success: false, message: result || 'Registration failed' }
 }
