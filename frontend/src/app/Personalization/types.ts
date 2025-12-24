@@ -1,5 +1,7 @@
 import React from 'react'
 
+// These are specific to Personalization page, not shared
+
 export interface Theme {
   id: string
   name: string
