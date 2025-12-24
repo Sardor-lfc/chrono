@@ -1,8 +1,8 @@
-// 
+//
 // GAMIFICATION API FUNCTIONS
-// 
+//
 
-import { Achievement, Challenge, LeaderboardEntry, UserStats } from '@/app/Gamification/types'
+import type { Achievement, Challenge, LeaderboardEntry, UserStats } from '@/types'
 import { fetchWithRetry } from '../fetchWithRetry'
 
 const BASE_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/gamification`

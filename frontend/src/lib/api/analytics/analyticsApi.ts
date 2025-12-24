@@ -2,7 +2,7 @@
 // ANALYTICS API FUNCTIONS
 //
 
-import { ActivityDTO, TimeCategoryDTO } from '../shared/types';
+import type { ActivityDTO, TimeCategoryDTO } from '@/types';
 import { fetchGet, fetchPost } from '../fetchWithRetry';
 
 // Backend API endpoint for activities

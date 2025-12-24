@@ -1,5 +1,5 @@
 import { getSession } from "next-auth/react";
-import { SessionWithToken } from '../shared/types';
+import type { SessionWithToken } from '@/types';
 import { AUTH_ENDPOINTS, PROFILE_ENDPOINTS, ERROR_MESSAGES, API_DEFAULTS } from '../../constants';
 
 // Extend the session type to include accessToken

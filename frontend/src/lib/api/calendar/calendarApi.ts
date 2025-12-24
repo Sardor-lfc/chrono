@@ -1,4 +1,4 @@
-import { ActivityDTO, ClientEntryDTO, ProjectEntryDTO, TaskEntryDTO, SessionDTO } from '../shared/types';
+import type { ActivityDTO, ClientEntryDTO, ProjectEntryDTO, TaskEntryDTO, SessionDTO } from '@/types';
 
 const ACTIVITIES_API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/activities`;
 const CLIENTS_API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/clients`;

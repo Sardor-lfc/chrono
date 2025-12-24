@@ -1,8 +1,8 @@
-// 
+//
 // PROJECTS PAGE API FUNCTIONS
-// 
+//
 
-import { ProjectEntryDTO } from '../shared/types';
+import type { ProjectEntryDTO } from '@/types';
 import { fetchGet, fetchPost, fetchPut, fetchDelete } from '../fetchWithRetry';
 
 // Backend API endpoint for projects

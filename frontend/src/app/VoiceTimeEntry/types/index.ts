@@ -1,35 +1,16 @@
-// Types for voice recording and transcription
+// Voice types - re-exported from shared types
+// kept here for backward compatibility, new code should import from @/types
 
-export interface Transcription {
-  filename: string;
-  key: string;
-  text: string;
-  timestamp: string;
-  size: number;
-}
+export type { VoiceTranscription as Transcription } from '@/types/task';
 
-export interface VoiceAnalytics {
-  commandsThisWeek: number;
-  totalCommands: number;
-  webmFiles: number;
-  txtFiles: number;
-  averageAccuracy: number;
-  avgProcessingTime: string;
-  timeSaved: string;
-  totalSize: number;
-}
+export type { VoiceAnalytics } from '@/types/analytics';
 
+export type { RecordingState } from '@/types/forms';
+
+// Voice-specific types
 export interface DeleteDialogState {
   open: boolean;
-  transcription?: Transcription;
-}
-
-export interface RecordingState {
-  isRecording: boolean;
-  isProcessing: boolean;
-  currentTranscript: string;
-  recordingDuration: string;
-  error: string | null;
+  transcription?: import('@/types/task').VoiceTranscription;
 }
 
 export interface CommandExample {

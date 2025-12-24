@@ -1,5 +1,5 @@
 import { getSession } from "next-auth/react";
-import { NotificationSettings, BackupSettings, DataPrivacySettings, TeamSettings } from '@/app/Settings/types';
+import type { NotificationSettings, BackupSettings, DataPrivacySettings, TeamSettings } from '@/types';
 
 // Helper function to get auth headers
 async function getAuthHeaders() {

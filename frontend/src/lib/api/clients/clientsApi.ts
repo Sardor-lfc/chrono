@@ -1,10 +1,10 @@
-// 
+//
 // CLIENTS PAGE API FUNCTIONS
-// 
+//
 // This file contains all API functions used in the Clients page
 // Import this file in: src/app/Clients/
 
-import { ClientEntryDTO } from '../shared/types';
+import type { ClientEntryDTO } from '@/types';
 import { fetchGet, fetchPost, fetchPut, fetchDelete } from '../fetchWithRetry';
 
 // Backend API endpoint for clients
