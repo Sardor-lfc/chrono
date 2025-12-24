@@ -1,40 +1,11 @@
-export interface Project {
-  id: string
-  name: string
-  description: string
-  progress: number
-  budget: number
-  spent: number
-  timeline: string
-  status: 'on-track' | 'delayed' | 'completed'
-  nextMilestone: string
-  team: { name: string, role: string, avatar: string }[]
-}
+// ClientPortal types - re-exported from shared types
+// kept here for backward compatibility, new code should import from @/types
 
-export interface Timesheet {
-  id: string
-  week: string
-  projectName: string
-  totalHours: number
-  hourlyRate: number
-  status: 'pending' | 'approved' | 'rejected'
-  breakdown: { date: string, hours: number, task: string }[]
-  submittedBy: string
-}
+export type { ClientPortalProject as Project } from '@/types/project';
 
-export interface Invoice {
-  id: string
-  number: string
-  amount: number
-  dueDate: string
-  status: 'draft' | 'sent' | 'approved' | 'paid' | 'overdue'
-  projectName: string
-  items: { description: string, hours: number, rate: number, amount: number }[]
-}
+export type { Timesheet, Invoice } from '@/types/client';
 
-export interface CommentContext {
-  type: 'timesheet' | 'invoice' | 'project'
-  id: string
-}
+export type { CommentContext } from '@/types/messaging';
 
-export type TabType = 'projects' | 'timesheets' | 'milestones' | 'invoices' | 'client-active' | 'client-archived' 
+// Client portal specific tab type
+export type TabType = 'projects' | 'timesheets' | 'milestones' | 'invoices' | 'client-active' | 'client-archived'; 

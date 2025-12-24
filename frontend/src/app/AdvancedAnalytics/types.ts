@@ -1,25 +1,8 @@
-// Shared types for the AdvancedAnalytics feature
+// AdvancedAnalytics types - re-exported from shared types
+// kept here for backward compatibility, new code should import from @/types
 
-export interface ProjectProfitability {
-  name: string
-  client: string
-  revenue: number
-  cost: number
-  profit: number
-  margin: number
-  status: 'in-progress' | 'completed'
-  budgetHours: number
-  timeSpent: number
-  hourlyRate: number
-}
+export type { ProjectProfitability } from '@/types/project';
 
-export interface OverallMetrics {
-  totalRevenue: number
-  totalCost: number
-  totalProfit: number
-  overallMargin: number
-  projects: ProjectProfitability[]
-}
+export type { OverallMetrics } from '@/types/analytics';
 
-// Props for the time range selector
-export type TimeRangeValue = 'week' | 'month' | 'quarter' | 'year'
+export type { TimeRange as TimeRangeValue } from '@/types/common';

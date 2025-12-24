@@ -1,34 +1,10 @@
-export interface Client {
-  id: string;
-  name: string;
-  hours: number; // Maximum hours dedicated
-  hourlyRate: number;
-  projects: string[];
-  team: string;
-  status: 'active' | 'archived';
-  lastActivity: string;
-  timeSpent: number; // in hours
-  billableAmount: number;
-  createdAt: string;
-  updatedAt: string;
-}
+// Client types - re-exported from shared types
+// kept here for backward compatibility, new code should import from @/types
 
-export interface CreateClientData {
-  name: string;
-  hours: number;
-  hourlyRate: number;
-  projects: string[];
-  team: string;
-}
+export type { Client, CreateClientData } from '@/types/client';
 
-export interface Project {
-  id: string;
-  name: string;
-}
+export type { ProjectRef as Project, TeamProject } from '@/types/project';
 
-export interface Team {
-  id: string;
-  name: string;
-}
+export type { TeamRef as Team } from '@/types/team';
 
-export type ClientStatus = 'active' | 'archived';
+export type { EntityStatus as ClientStatus } from '@/types/common';

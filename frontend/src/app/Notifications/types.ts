@@ -1,32 +1,8 @@
-export type NotificationType =
-  | 'COMMENT'
-  | 'REPLY'
-  | 'MENTION'
-  | 'PROJECT_UPDATE'
-  | 'TIMESHEET_UPDATE';
+// Notification types - re-exported from shared types
+// kept here for backward compatibility, new code should import from @/types
 
-export interface Notification {
-  id: number;
-  type: NotificationType;
-  title: string;
-  message: string;
-  entityType?: string;
-  entityId?: number;
-  commentId?: number;
-  read: boolean;
-  createdAt: string;
-  readAt?: string;
-  authorName?: string;
-  authorAvatar?: string;
-}
-
-export interface NotificationContextType {
-  notifications: Notification[];
-  unreadCount: number;
-  loading: boolean;
-  error: string | null;
-  fetchNotifications: () => Promise<void>;
-  markAsRead: (notificationId: number) => Promise<void>;
-  markAllAsRead: () => Promise<void>;
-  navigateToNotification: (notification: Notification) => void;
-}
+export type {
+  NotificationType,
+  Notification,
+  NotificationContextType,
+} from '@/types/notification';

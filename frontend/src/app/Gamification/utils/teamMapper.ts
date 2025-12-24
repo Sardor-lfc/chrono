@@ -1,4 +1,4 @@
-import { TeamMember as TeamDashboardMember } from '@/app/TeamDashboard/types'
+import type { TeamMember as TeamDashboardMember } from '@/types'
 
 interface GamificationTeamMember {
   id: string

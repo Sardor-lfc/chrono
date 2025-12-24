@@ -1,5 +1,5 @@
 import { ActivityFormData, ClientEntryFormData, EntryFormData, TaskEntryFormData, SessionFormData } from '@/app/Home/types';
-import { ActivityDTO, ClientEntryDTO, ProjectEntryDTO, TaskEntryDTO } from '@/lib/api/shared/types';
+import type { ActivityDTO, ClientEntryDTO, ProjectEntryDTO, TaskEntryDTO } from '@/types';
 
 // converts backend response objects to our frontend calendar types
 export function mapBackendDataToCalendarFormat(data: any) {

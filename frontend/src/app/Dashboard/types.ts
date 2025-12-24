@@ -1,22 +1,6 @@
-export interface DailyStats {
-  totalMinutes: {
-    work: number;
-    focus: number;
-    meetings: number;
-    breaks: number;
-    other: number;
-  };
-  clientStats: { [key: string]: number };
-  projectStats: { [key: string]: number };
-  taskStats: { [key: string]: number };
-  categoryStats: { [key: string]: number };
-  customCategories: { [key: string]: number };
-}
+// Dashboard types - re-exported from shared types
+// kept here for backward compatibility, new code should import from @/types
 
-export interface WeeklyData {
-  labels: string[];
-  workTime: number[];
-  freeTime: number[];
-}
+export type { DailyStats, WeeklyData } from '@/types/analytics';
 
-export type PeriodType = 'today' | 'week' | 'month'; 
+export type { PeriodType } from '@/types/common'; 
