@@ -1,29 +1,4 @@
-export interface ProjectEntry {
-  id?: number;
-  name: string;
-  budgetHours: number;
-  client: string;
-  tasks: string[];
-  hourlyRate: number;
-  team: string;
-  status: 'in-progress' | 'completed';
-  lastActivity: string;
-  timeSpent: number; // in hours
-  budgetUsed: number; // in currency
-  createdAt?: string;
-  updatedAt?: string;
-  // Legacy fields for backward compatibility
-  startTime?: string;
-  endTime?: string;
-  project?: string;
-  description?: string;
-}
+// Project types - re-exported from shared types
+// kept here for backward compatibility, new code should import from @/types
 
-export interface CreateProjectData {
-  name: string;
-  budgetHours: number;
-  client: string;
-  tasks: string[];
-  hourlyRate: number;
-  team: string;
-} 
+export type { Project as ProjectEntry, CreateProjectData } from '@/types/project'; 
