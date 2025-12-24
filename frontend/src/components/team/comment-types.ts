@@ -1,55 +1,15 @@
-export interface CommentAttachment {
-  id: string
-  name: string
-  type: 'image' | 'file'
-  size: string
-  url: string
-}
+// Comment types - re-exported from shared types
+// kept here for backward compatibility, new code should import from @/types
 
-export interface CommentAuthor {
-  name: string
-  avatar: string
-  role: string
-}
+export type {
+  CommentAttachment,
+  CommentAuthor,
+  Comment,
+  CommentSystemProps,
+  ProjectCommentApi,
+} from '@/types/messaging';
 
-export interface Comment {
-  id: string
-  author: CommentAuthor
-  content: string
-  timestamp: Date
-  mentions: string[]
-  attachments?: CommentAttachment[]
-  replies?: Comment[]
-  likes: number
-  isLiked: boolean
-}
-
-export interface CommentSystemProps {
-  projectId: string
-  taskId?: string
-}
-
-export interface ProjectCommentApi {
-  id: number
-  projectId: number
-  parentId?: number | null
-  content: string
-  authorName: string
-  authorRole?: string | null
-  authorAvatar?: string | null
-  mentions?: string[] | null
-  likes?: number
-  liked?: boolean
-  createdAt?: string
-  updatedAt?: string
-  replies?: ProjectCommentApi[]
-}
-
-export interface TeamMember {
-  id: string
-  name: string
-  avatar: string
-}
+export type { UserBasic as TeamMember } from '@/types/user';
 
 
 

@@ -4,7 +4,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
 import { Pie } from 'react-chartjs-2';
 import { fetchActivities } from '@/lib/api/analytics/analyticsApi';
-import { ActivityDTO } from '@/lib/api/shared/types';
+import type { ActivityDTO } from '@/types';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 

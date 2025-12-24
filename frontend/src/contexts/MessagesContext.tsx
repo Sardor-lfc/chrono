@@ -1,7 +1,7 @@
 'use client'
 
 import React, { createContext, useContext, useState, useEffect } from 'react'
-import { Conversation, AvailableUser, Message } from '@/components/GlobalMessagesModal/types'
+import type { Conversation, AvailableUser, Message } from '@/types'
 
 interface MessagesContextType {
   showMessagesModal: boolean

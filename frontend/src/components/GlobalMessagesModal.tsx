@@ -13,7 +13,7 @@ import { useMessages } from '@/contexts/MessagesContext'
 import ConversationsList from './GlobalMessagesModal/components/ConversationsList'
 import ChatArea from './GlobalMessagesModal/components/ChatArea'
 import NewConversationModal from './GlobalMessagesModal/components/NewConversationModal'
-import { Conversation, AvailableUser } from './GlobalMessagesModal/types'
+import type { Conversation, AvailableUser } from '@/types'
 import { useTheme } from '@/contexts/ThemeContext'
 import { getBorderColor } from '@/app/Settings/utils/themeUtils'
 

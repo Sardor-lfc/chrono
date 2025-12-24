@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useCallback } from 'react'
 import useSWR from 'swr'
 import { API_KEYS, fetcher } from '@/lib/swr-config'
-import { ClientEntryDTO, ProjectEntryDTO, TeamMemberDTO } from '@/lib/api/shared/types'
+import type { ClientEntryDTO, ProjectEntryDTO, TeamMemberDTO } from '@/types'
 
 interface DataContextType {
   // Clients

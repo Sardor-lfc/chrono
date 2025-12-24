@@ -1,35 +1,6 @@
-// Types for messaging system
+// Messaging types - re-exported from shared types
+// kept here for backward compatibility, new code should import from @/types
 
-// Single message in a conversation
-export interface Message {
-  id: string
-  senderId: string
-  senderName: string
-  senderAvatar?: string
-  content: string
-  timestamp: string
-  isRead: boolean
-}
+export type { Message, Conversation } from '@/types/messaging';
 
-// Conversation with user and messages
-export interface Conversation {
-  id: string
-  name: string
-  avatar?: string
-  lastMessage: string
-  lastMessageTime: string
-  unreadCount: number
-  isOnline: boolean
-  messages: Message[]
-}
-
-// User available for starting conversations
-export interface AvailableUser {
-  id: string
-  name: string
-  avatar?: string
-  email: string
-  role: string
-  isOnline: boolean
-  department?: string
-}
+export type { AvailableUser } from '@/types/user';

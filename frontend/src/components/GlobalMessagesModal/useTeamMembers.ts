@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { fetchTeamMembers } from '@/lib/api/team/teamApi'
-import { TeamMemberDTO } from '@/lib/api/shared/types'
+import type { TeamMemberDTO } from '@/types'
 import { AvailableUser } from './types'
 import { getErrorMessage, logError } from './utils'
 import { ERROR_MESSAGES } from './constants'

@@ -1,8 +1,8 @@
-// 
+//
 // TEAM PAGE API FUNCTIONS
-// 
+//
 
-import { TeamMemberDTO } from '../shared/types';
+import type { TeamMemberDTO } from '@/types';
 import { fetchGet, fetchPost, fetchPut, fetchDelete } from '../fetchWithRetry';
 
 // Backend API endpoint for team members
