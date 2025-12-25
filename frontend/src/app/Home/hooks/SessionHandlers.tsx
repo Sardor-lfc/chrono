@@ -13,80 +13,111 @@ export function useSessionHandlers(
   setEditingSession: React.Dispatch<React.SetStateAction<SessionFormData | null>>
 ) {
 
+  // loads all sessions from the backend
   const fetchSessions = async () => {
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/sessions`);
-      if (response.ok) {
-        const sessionsData = await response.json();
-        setSessions(sessionsData);
+
+      // check if request was successful before parsing
+      if (!response.ok) {
+        throw new Error(`Failed to fetch sessions: ${response.status}`);
       }
+
+      const sessionsData = await response.json();
+      setSessions(sessionsData);
     } catch (error) {
       console.error('Error fetching sessions:', error);
+      setSuccessModal({
+        isOpen: true,
+        title: 'Error',
+        data: { message: 'Could not load sessions. Please try again.' }
+      });
     }
   };
 
+  // creates or updates a session
   const handleSessionSubmit = async (data: SessionFormData) => {
     try {
       if (data.id) {
+        // updating existing session
         const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/sessions/${data.id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(data),
         });
 
-        if (response.ok) {
-          await fetchSessions();
-          setSuccessModal({
-            isOpen: true,
-            title: 'Session Updated Successfully',
-            data: { message: 'Session has been updated successfully' },
-          });
+        if (!response.ok) {
+          throw new Error(`Failed to update session: ${response.status}`);
         }
+
+        await fetchSessions();
+        setSuccessModal({
+          isOpen: true,
+          title: 'Session Updated Successfully',
+          data: { message: 'Session has been updated successfully' },
+        });
       } else {
+        // creating new session
         const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/sessions`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(data),
         });
 
-        if (response.ok) {
-          await fetchSessions();
-          setSuccessModal({
-            isOpen: true,
-            title: 'Session Added Successfully',
-            data: { message: 'Session has been added successfully' },
-          });
+        if (!response.ok) {
+          throw new Error(`Failed to create session: ${response.status}`);
         }
+
+        await fetchSessions();
+        setSuccessModal({
+          isOpen: true,
+          title: 'Session Added Successfully',
+          data: { message: 'Session has been added successfully' },
+        });
       }
 
       setShowSessionForm(false);
       setEditingSession(null);
     } catch (error) {
       console.error('Error submitting session:', error);
+      setSuccessModal({
+        isOpen: true,
+        title: 'Error',
+        data: { message: 'Could not save session. Please try again.' }
+      });
     }
   };
 
+  // opens the form with session data for editing
   const handleEditSession = (session: SessionFormData) => {
     setEditingSession(session);
     setShowSessionForm(true);
   };
 
+  // removes a session from the system
   const handleDeleteSession = async (sessionId: number) => {
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/sessions/${sessionId}`, {
         method: 'DELETE',
       });
 
-      if (response.ok) {
-        await fetchSessions();
-        setSuccessModal({
-          isOpen: true,
-          title: 'Session Deleted Successfully',
-          data: { message: 'Session has been removed from your calendar' },
-        });
+      if (!response.ok) {
+        throw new Error(`Failed to delete session: ${response.status}`);
       }
+
+      await fetchSessions();
+      setSuccessModal({
+        isOpen: true,
+        title: 'Session Deleted Successfully',
+        data: { message: 'Session has been removed from your calendar' },
+      });
     } catch (error) {
       console.error('Error deleting session:', error);
+      setSuccessModal({
+        isOpen: true,
+        title: 'Error',
+        data: { message: 'Could not delete session. Please try again.' }
+      });
     }
   };
 

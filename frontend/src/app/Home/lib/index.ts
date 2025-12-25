@@ -9,6 +9,5 @@ export {
   PROJECTS,
   CLIENTS,
   TASKS,
-  SESSION_TYPES,
-  refreshClientNames
+  SESSION_TYPES
 } from './constants';
