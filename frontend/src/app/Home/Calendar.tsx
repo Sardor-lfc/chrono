@@ -5,10 +5,8 @@ import "@/app/globals.css";
 import { addDays, subDays } from "date-fns";
 import { useTheme } from "@/contexts/ThemeContext";
 
-// Import types from local types file
 import { CalendarProps } from "./types";
 
-// Import components from local components folder
 import {
   CalendarHeader,
   ProductivityTabs,
@@ -20,18 +18,23 @@ import {
 import { DayView, WeekView, MonthView } from "./components/CalendarViews";
 import SuccessModal from "./components/SuccessModal";
 import PDFReportsModal from "./components/PDFReportsModal";
+import ConfirmModal from "./components/ConfirmModal";
 
-// Import utils from local lib folder
 import { generateCalendarEvents } from "./lib";
 
 const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
   const { themeColors } = useTheme();
   const [view, setView] = useState<'day' | 'week' | 'month'>('week');
 
-  // Use custom hooks for state management
+  // state for delete confirmation modal
+  const [deleteConfirm, setDeleteConfirm] = useState<{
+    isOpen: boolean;
+    eventId: number | null;
+    eventType: string;
+  }>({ isOpen: false, eventId: null, eventType: '' });
+
   const state = useCalendarState();
 
-  // Memoize handlers to prevent unnecessary recreations
   const handlers = useMemo(() => useCalendarHandlers(
     state.setActivities,
     state.setClientEntries,
@@ -90,12 +93,13 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
     handlers.loadInitialData
   ]);
 
-  // Load initial data when component mounts
+  // load data on mount
   useEffect(() => {
     handlers.loadInitialData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Generate calendar events from all data sources
+  // generate events from all data
   const events = useMemo(() =>
     generateCalendarEvents(
       state.activities,
@@ -108,7 +112,6 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
     [state.activities, state.clientEntries, state.projectEntries, state.taskEntries, state.sessions, state.useCreatedAtDate]
   );
 
-  // Send stats to parent component when they change
   const handleStatsChange = useCallback((stats: any) => {
     if (onStatsChange) {
       onStatsChange(stats);
@@ -117,9 +120,8 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
 
   useEffect(() => {
     handleStatsChange({});
-  }, []);
+  }, [handleStatsChange]);
 
-  // Listen for PDF reports modal open event
   useEffect(() => {
     const handleOpenPDFReports = () => {
       state.setShowPDFReports(true);
@@ -130,7 +132,6 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
     };
   }, [state.setShowPDFReports]);
 
-  // Refresh data when success modal is closed
   useEffect(() => {
     if (!state.successModal.isOpen) {
       const timeoutId = setTimeout(() => {
@@ -138,9 +139,9 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
       }, 100);
       return () => clearTimeout(timeoutId);
     }
-  }, [state.successModal.isOpen]);
+  }, [state.successModal.isOpen, handlers]);
 
-  // Handle edit event action
+  // opens the edit form for an event
   const handleEditEvent = (data: any) => {
     const originalData = data.resource?.data;
     const eventType = data.resource?.type;
@@ -176,24 +177,34 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
     }
   };
 
-  // Handle delete event action
-  const handleDeleteEvent = async (id: number) => {
+  // shows the delete confirmation modal
+  const handleDeleteEvent = (id: number) => {
     const event = events.find(e => e.id === id);
     if (!event) {
       console.error('Event not found for deletion');
       return;
     }
 
+    const eventType = event.resource?.type || 'event';
+    setDeleteConfirm({ isOpen: true, eventId: id, eventType });
+  };
+
+  // actually deletes the event after confirmation
+  const confirmDelete = async () => {
+    const { eventId } = deleteConfirm;
+    if (!eventId) return;
+
+    const event = events.find(e => e.id === eventId);
+    if (!event) return;
+
     const eventType = event.resource?.type;
     const originalData = event.resource?.data;
 
     if (!originalData || !originalData.id) {
       console.error('No valid data found for deletion');
+      setDeleteConfirm({ isOpen: false, eventId: null, eventType: '' });
       return;
     }
-
-    const confirmed = window.confirm(`Are you sure you want to delete this ${eventType}?`);
-    if (!confirmed) return;
 
     try {
       switch (eventType) {
@@ -221,8 +232,8 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
 
       state.setSuccessModal({
         isOpen: true,
-        title: 'Success',
-        data: { message: `${eventType} deleted successfully` }
+        title: 'Deleted',
+        data: { message: `${eventType} has been deleted successfully` }
       });
     } catch (error) {
       console.error('Error deleting event:', error);
@@ -232,9 +243,11 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
         data: { message: `Failed to delete ${eventType}` }
       });
     }
+
+    setDeleteConfirm({ isOpen: false, eventId: null, eventType: '' });
   };
 
-  // Handle menu actions from productivity tabs
+  // handles menu actions from tabs
   const handleMenuAction = (action: string) => {
     switch (action) {
       case 'addActivity':
@@ -281,7 +294,6 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
     }
   };
 
-  // Handle navigation actions
   const handleNavigate = (action: 'PREV' | 'NEXT' | 'TODAY') => {
     if (action === 'PREV') {
       const newDate = subDays(state.date, view === 'day' ? 1 : view === 'week' ? 7 : 30);
@@ -294,7 +306,6 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
     }
   };
 
-  // Handle view change
   const handleViewChange = (newView: 'day' | 'week' | 'month') => {
     setView(newView);
   };
@@ -302,7 +313,6 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
   return (
     <div className="flex flex-col h-full" style={{ backgroundColor: themeColors.background }}>
 
-      {/* Calendar Header */}
       <CalendarHeader
         date={state.date}
         selectedView={view}
@@ -311,14 +321,12 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
         onExportPDF={() => state.setShowPDFReports(true)}
       />
 
-      {/* Productivity Tabs */}
       <ProductivityTabs
         activeTab={state.activeTab}
         onTabChange={state.setActiveTab}
         onMenuAction={handleMenuAction}
       />
 
-      {/* Main Calendar View */}
       <div
         className="flex-1 rounded-lg shadow-sm border overflow-hidden"
         style={{
@@ -350,7 +358,18 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
         )}
       </div>
 
-      {/* Success Modal */}
+      {/* delete confirmation modal */}
+      <ConfirmModal
+        isOpen={deleteConfirm.isOpen}
+        title="Delete Event"
+        message={`Are you sure you want to delete this ${deleteConfirm.eventType}? This action cannot be undone.`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteConfirm({ isOpen: false, eventId: null, eventType: '' })}
+        type="danger"
+      />
+
       <SuccessModal
         isOpen={state.successModal.isOpen}
         onClose={() => state.setSuccessModal(prev => ({ ...prev, isOpen: false }))}
@@ -358,7 +377,6 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
         data={state.successModal.data}
       />
 
-      {/* PDF Reports Modal */}
       <PDFReportsModal
         isOpen={state.showPDFReports}
         onClose={() => state.setShowPDFReports(false)}
@@ -369,7 +387,6 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
         sessions={state.sessions}
       />
 
-      {/* Form Modals */}
       <FormModals
         showActivityForm={state.showActivityForm}
         showProjectForm={state.showProjectForm}

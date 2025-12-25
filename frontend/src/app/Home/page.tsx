@@ -4,15 +4,25 @@ import React, { useState, useCallback } from 'react'
 import dynamic from 'next/dynamic'
 import ProtectedRoute from '@/components/auth/ProtectedRoute'
 
-// Use local Calendar component instead of importing from pages folder
+// lazy load the calendar to improve initial page load
 const Calendar = dynamic(() => import('./Calendar'), {
   ssr: false
 })
 
-export default function HomePage() {
-  const [dailyStats, setDailyStats] = useState<any>(null)
+// stats that get passed from calendar to parent
+interface DailyStats {
+  totalHours?: number;
+  activitiesCount?: number;
+  tasksCount?: number;
+  sessionsCount?: number;
+}
 
-  const handleStatsChange = useCallback((stats: any) => {
+export default function HomePage() {
+  // tracks daily productivity stats from the calendar
+  const [dailyStats, setDailyStats] = useState<DailyStats | null>(null)
+
+  // updates stats when calendar data changes
+  const handleStatsChange = useCallback((stats: DailyStats) => {
     setDailyStats(stats);
   }, []);
 
@@ -29,4 +39,4 @@ export default function HomePage() {
       </div>
     </ProtectedRoute>
   )
-} 
+}

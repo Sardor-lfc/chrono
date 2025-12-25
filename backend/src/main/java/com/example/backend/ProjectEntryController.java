@@ -59,6 +59,11 @@ public class ProjectEntryController {
         dto.setCreatedAt(entity.getCreatedAt());
         dto.setUpdatedAt(entity.getUpdatedAt());
 
+        // time tracking fields for calendar display
+        dto.setStartTime(entity.getStartTime());
+        dto.setEndTime(entity.getEndTime());
+        dto.setDescription(entity.getDescription());
+
         return dto;
     }
 
@@ -81,6 +86,11 @@ public class ProjectEntryController {
         entity.setBudgetUsed(dto.getBudgetUsed());
         entity.setCreatedAt(dto.getCreatedAt());
         entity.setUpdatedAt(dto.getUpdatedAt());
+
+        // time tracking fields for calendar display
+        entity.setStartTime(dto.getStartTime());
+        entity.setEndTime(dto.getEndTime());
+        entity.setDescription(dto.getDescription());
 
         return entity;
     }
