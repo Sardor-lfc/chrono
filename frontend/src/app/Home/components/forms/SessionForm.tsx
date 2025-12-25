@@ -23,7 +23,9 @@ export const SessionForm = ({
   onSubmit,
   editingSession
 }: SessionFormProps) => {
+  // include id if editing so handler knows to update not create
   const [formData, setFormData] = useState<SessionFormData>({
+    id: editingSession?.id,
     startTime: editingSession?.startTime || '',
     endTime: editingSession?.endTime || '',
     type: editingSession?.type || SESSION_TYPES[0]

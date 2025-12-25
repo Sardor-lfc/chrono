@@ -44,7 +44,9 @@ export const TaskEntryForm = ({
   const { projects, loading: loadingProjects } = useProjectOptions();
   const styles = useFormStyles();
 
+  // include id if editing so handler knows to update not create
   const [formData, setFormData] = useState<TaskEntryFormData>({
+    id: editingTask?.id,
     startTime: editingTask?.startTime || '',
     endTime: editingTask?.endTime || '',
     taskName: editingTask?.taskName || '',

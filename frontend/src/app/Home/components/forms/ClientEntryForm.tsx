@@ -25,7 +25,9 @@ export const ClientEntryForm = ({
 }: ClientEntryFormProps) => {
   const { clients, loading } = useClientOptions();
 
+  // include id if we're editing so the handler knows to update not create
   const [formData, setFormData] = useState<ClientEntryFormData>({
+    id: editingClient?.id,
     startTime: editingClient?.startTime || '',
     endTime: editingClient?.endTime || '',
     client: editingClient?.client || '',

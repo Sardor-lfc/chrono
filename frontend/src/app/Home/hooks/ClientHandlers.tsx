@@ -13,6 +13,7 @@ export function useClientHandlers(
   setEditingClient: React.Dispatch<React.SetStateAction<ClientEntryFormData | null>>
 ) {
 
+  // fetches all clients from backend
   const fetchClients = async () => {
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/clients?paginated=false`, {
@@ -27,6 +28,7 @@ export function useClientHandlers(
       }
 
       const clients = await response.json();
+      console.log('=== RAW CLIENTS FROM BACKEND ===', clients);
 
       if (!Array.isArray(clients)) {
         console.warn('Clients response is not an array:', clients);
@@ -34,28 +36,45 @@ export function useClientHandlers(
         return;
       }
 
+      // map backend fields to frontend fields
       const formattedClients = clients.map((client: any) => ({
         id: client.id,
         startTime: client.startTime || '',
         endTime: client.endTime || '',
-        client: client.clientName || client.client || '',
+        client: client.clientName || '', // backend uses clientName
         description: client.description || '',
+        createdAt: client.createdAt,
       }));
 
+      console.log('=== FORMATTED CLIENTS ===', formattedClients);
       setClientEntries(formattedClients);
     } catch (error) {
       console.error('Error fetching clients:', error);
+      setSuccessModal({
+        isOpen: true,
+        title: 'Error',
+        data: { message: 'Could not load clients. Please try again.' }
+      });
     }
   };
 
+  // creates a new client entry
   const createClient = async (clientData: Omit<ClientEntryFormData, 'id'>) => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/client-entries`, {
+      // map frontend fields to backend fields
+      const backendData = {
+        clientName: clientData.client, // backend expects clientName not client
+        startTime: clientData.startTime,
+        endTime: clientData.endTime,
+        description: clientData.description,
+      };
+
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/clients`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(clientData),
+        body: JSON.stringify(backendData),
       });
 
       if (!response.ok) {
@@ -64,10 +83,8 @@ export function useClientHandlers(
 
       const newClient = await response.json();
 
-      setClientEntries(prev => [...prev, {
-        ...clientData,
-        id: newClient.id
-      }]);
+      // refresh the list to get updated data
+      await fetchClients();
 
       setSuccessModal({
         isOpen: true,
@@ -80,33 +97,44 @@ export function useClientHandlers(
 
     } catch (error) {
       console.error('Error creating client:', error);
+      setSuccessModal({
+        isOpen: true,
+        title: 'Error',
+        data: { message: 'Could not save client. Please try again.' }
+      });
     }
   };
 
+  // updates an existing client entry
   const updateClient = async (clientData: ClientEntryFormData) => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/client-entries/${clientData.id}`, {
+      // map frontend fields to backend fields
+      const backendData = {
+        clientName: clientData.client, // backend expects clientName
+        startTime: clientData.startTime,
+        endTime: clientData.endTime,
+        description: clientData.description,
+      };
+
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/clients/${clientData.id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(clientData),
+        body: JSON.stringify(backendData),
       });
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 
-      const updatedClient = await response.json();
-
-      setClientEntries(prev => prev.map(client =>
-        client.id === clientData.id ? clientData : client
-      ));
+      // refresh the list
+      await fetchClients();
 
       setSuccessModal({
         isOpen: true,
         title: 'Client Entry Updated',
-        data: updatedClient
+        data: { message: 'Client entry updated successfully' }
       });
 
       setShowClientForm(false);
@@ -114,12 +142,18 @@ export function useClientHandlers(
 
     } catch (error) {
       console.error('Error updating client:', error);
+      setSuccessModal({
+        isOpen: true,
+        title: 'Error',
+        data: { message: 'Could not update client. Please try again.' }
+      });
     }
   };
 
+  // removes a client entry
   const deleteClient = async (clientId: number) => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/client-entries/${clientId}`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/clients/${clientId}`, {
         method: 'DELETE',
       });
 
@@ -127,7 +161,8 @@ export function useClientHandlers(
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 
-      setClientEntries(prev => prev.filter(client => client.id !== clientId));
+      // refresh the list
+      await fetchClients();
 
       setSuccessModal({
         isOpen: true,
@@ -137,14 +172,20 @@ export function useClientHandlers(
 
     } catch (error) {
       console.error('Error deleting client:', error);
+      setSuccessModal({
+        isOpen: true,
+        title: 'Error',
+        data: { message: 'Could not delete client. Please try again.' }
+      });
     }
   };
 
-  const handleClientSubmit = (formData: ClientEntryFormData | Omit<ClientEntryFormData, 'id'>) => {
+  // handles form submit - figures out if create or update
+  const handleClientSubmit = async (formData: ClientEntryFormData | Omit<ClientEntryFormData, 'id'>) => {
     if ('id' in formData && formData.id) {
-      updateClient(formData);
+      await updateClient(formData as ClientEntryFormData);
     } else {
-      createClient(formData);
+      await createClient(formData);
     }
   };
 

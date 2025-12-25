@@ -1,6 +1,6 @@
 "use client";
 
-import React from 'react';
+import React, { useCallback } from 'react';
 import { Button } from "@/components/ui/button";
 import { MoreVertical } from "lucide-react";
 import { PRODUCTIVITY_TABS, TAB_MENU_ITEMS } from './constants';
@@ -13,6 +13,7 @@ interface ProductivityTabsProps {
   onMenuAction: (action: string) => void;
 }
 
+// tabs that let you switch between activity, client, project, task, session views
 export default function ProductivityTabs({
   activeTab,
   onTabChange,
@@ -22,41 +23,49 @@ export default function ProductivityTabs({
   const [showPopup, setShowPopup] = React.useState(false);
   const [activePopupTab, setActivePopupTab] = React.useState<string | null>(null);
 
-  const handleTabClick = (tabId: string) => {
+  // closes the dropdown menu
+  const closePopupMenu = useCallback(() => {
+    setShowPopup(false);
+    setActivePopupTab(null);
+  }, []);
+
+  // opens the dropdown menu for a specific tab
+  const openPopupMenu = useCallback((tabId: string) => {
+    setActivePopupTab(tabId);
+    setShowPopup(true);
+  }, []);
+
+  // when you click a tab, switch to it and close any open menu
+  const handleTabClick = useCallback((tabId: string) => {
     onTabChange(tabId);
     closePopupMenu();
-  };
+  }, [onTabChange, closePopupMenu]);
 
-  const handleMenuClick = (tabId: string, e: React.MouseEvent) => {
+  // toggle the menu when clicking the three dots
+  const handleMenuClick = useCallback((tabId: string, e: React.MouseEvent) => {
     e.stopPropagation();
     if (activePopupTab === tabId && showPopup) {
       closePopupMenu();
     } else {
       openPopupMenu(tabId);
     }
-  };
+  }, [activePopupTab, showPopup, closePopupMenu, openPopupMenu]);
 
-  const handleMenuItemClick = (action: string) => {
+  // when you pick an item from the menu
+  const handleMenuItemClick = useCallback((action: string) => {
     closePopupMenu();
     onMenuAction(action);
-  };
+  }, [closePopupMenu, onMenuAction]);
 
-  const openPopupMenu = (tabId: string) => {
-    setActivePopupTab(tabId);
-    setShowPopup(true);
-  };
-
-  const closePopupMenu = () => {
-    setShowPopup(false);
-    setActivePopupTab(null);
-  };
-
+  // close menu when clicking anywhere outside
   React.useEffect(() => {
     if (!showPopup) return;
+
     const handleClickOutside = () => closePopupMenu();
     document.addEventListener('click', handleClickOutside);
+
     return () => document.removeEventListener('click', handleClickOutside);
-  }, [showPopup]);
+  }, [showPopup, closePopupMenu]);
 
   return (
     <div className="px-4 py-2">
@@ -112,7 +121,7 @@ export default function ProductivityTabs({
                         }}
                         onClick={(e) => e.stopPropagation()}
                       >
-                        {menuItems.map((item, index) => {
+                        {menuItems.map((item) => {
                           const ItemIcon = item.icon;
                           return (
                             <button

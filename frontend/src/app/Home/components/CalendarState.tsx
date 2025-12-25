@@ -9,11 +9,16 @@ import {
   SessionFormData
 } from "../types";
 
+// manages all the state for the calendar component
+// keeps things organized instead of having 20+ useState calls in Calendar.tsx
 export function useCalendarState() {
-  // Calendar state
+  // which view is currently active (day/week/month)
   const [selectedView, setSelectedView] = useState<'day' | 'week' | 'month'>('week');
   const [date, setDate] = useState(new Date());
   const [activeTab, setActiveTab] = useState('Activity');
+
+  // when true, events show on the day they were created
+  // when false, events show on today
   const [useCreatedAtDate, setUseCreatedAtDate] = useState(true);
 
   // Data state
@@ -50,7 +55,7 @@ export function useCalendarState() {
   });
 
   return {
-    // Calendar state
+    // calendar view state
     selectedView,
     setSelectedView,
     date,
@@ -58,8 +63,9 @@ export function useCalendarState() {
     activeTab,
     setActiveTab,
     useCreatedAtDate,
+    setUseCreatedAtDate,
 
-    // Data state
+    // data from the backend
     activities,
     setActivities,
     clientEntries,

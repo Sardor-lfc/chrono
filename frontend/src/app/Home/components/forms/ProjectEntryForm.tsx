@@ -25,7 +25,9 @@ export const ProjectEntryForm = ({
 }: ProjectEntryFormProps) => {
   const { projects, loading } = useProjectOptions();
 
+  // include id if we're editing so the handler knows to update not create
   const [formData, setFormData] = useState<EntryFormData>({
+    id: editingProject?.id,
     startTime: editingProject?.startTime || '',
     endTime: editingProject?.endTime || '',
     project: editingProject?.project || '',

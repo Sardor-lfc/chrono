@@ -6,10 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Pencil, Trash2 } from "lucide-react";
 import { CalendarEvent } from "../types";
 import { useTheme } from "@/contexts/ThemeContext";
 
-// Day View Component
+// Day View - shows all events for a single day
 export function DayView({
   events,
   currentDate,
@@ -23,10 +24,6 @@ export function DayView({
 }) {
   const { themeColors } = useTheme();
   const dayEvents = events.filter(event => isSameDay(new Date(event.start), currentDate));
-
-  const getEventColor = (type: string) => {
-    return themeColors.accent;
-  };
 
   return (
     <div className="flex-1 p-4">
@@ -60,17 +57,17 @@ export function DayView({
                       <div className="flex items-center gap-2 mb-2">
                         <div
                           className="w-3 h-3 rounded-full"
-                          style={{ backgroundColor: getEventColor(event.resource?.type || 'default') }}
+                          style={{ backgroundColor: themeColors.accent }}
                         />
                         <h3 className="font-medium" style={{ color: themeColors.primary }}>
-                          {event.title}
+                          {event.title?.split('\n')[0] || 'Untitled'}
                         </h3>
                         <Badge
                           variant="secondary"
                           className="text-xs"
                           style={{
-                            backgroundColor: themeColors.secondary + '20',
-                            color: themeColors.secondary
+                            backgroundColor: themeColors.accent + '20',
+                            color: themeColors.accent
                           }}
                         >
                           {event.resource?.type || 'event'}
@@ -88,26 +85,33 @@ export function DayView({
                       )}
                     </div>
 
-                    <div className="flex gap-1">
+                    {/* edit and delete buttons */}
+                    <div className="flex gap-2 ml-4">
                       <Button
-                        variant="ghost"
+                        variant="outline"
                         size="sm"
                         onClick={() => onEditEvent(event)}
-                        className="h-8 w-8 p-0"
-                        title="Edit this event"
-                        style={{ color: themeColors.primary }}
+                        className="flex items-center gap-1.5 px-3 py-1.5 h-auto rounded-lg border transition-colors hover:bg-blue-50"
+                        style={{
+                          borderColor: themeColors.primary + '40',
+                          color: themeColors.primary
+                        }}
                       >
-                        Edit
+                        <Pencil className="h-3.5 w-3.5" />
+                        <span className="text-xs font-medium">Edit</span>
                       </Button>
                       <Button
-                        variant="ghost"
+                        variant="outline"
                         size="sm"
                         onClick={() => onDeleteEvent(event.id || 0)}
-                        className="h-8 w-8 p-0"
-                        title="Delete this event"
-                        style={{ color: '#EF4444' }}
+                        className="flex items-center gap-1.5 px-3 py-1.5 h-auto rounded-lg border transition-colors hover:bg-red-50"
+                        style={{
+                          borderColor: '#EF4444' + '40',
+                          color: '#EF4444'
+                        }}
                       >
-                        Delete
+                        <Trash2 className="h-3.5 w-3.5" />
+                        <span className="text-xs font-medium">Delete</span>
                       </Button>
                     </div>
                   </div>
@@ -121,7 +125,7 @@ export function DayView({
   );
 }
 
-// Week View Component
+// Week View - shows 7 days with events
 export function WeekView({
   events,
   currentDate,
@@ -150,7 +154,7 @@ export function WeekView({
           return (
             <div key={index} className="flex flex-col">
               <div
-                className="p-2 text-center border-b"
+                className="p-2 text-center border-b rounded-t-lg"
                 style={{
                   backgroundColor: isToday ? themeColors.primary + '20' : 'transparent',
                   borderColor: isToday ? themeColors.primary + '40' : themeColors.secondary + '40'
@@ -172,19 +176,19 @@ export function WeekView({
                   {dayEvents.slice(0, 3).map((event, eventIndex) => (
                     <div
                       key={eventIndex}
-                      className="p-2 rounded text-xs text-white cursor-pointer hover:opacity-80 transition-opacity"
+                      className="p-2 rounded-lg text-xs text-white cursor-pointer hover:opacity-80 transition-all hover:scale-[1.02]"
                       style={{ backgroundColor: themeColors.accent }}
                       onClick={() => onEditEvent(event)}
                       title={event.title}
                     >
-                      <div className="font-medium truncate">{event.title}</div>
+                      <div className="font-medium truncate">{event.title?.split('\n')[0]}</div>
                       <div className="text-xs opacity-90">
                         {format(new Date(event.start), "HH:mm")}
                       </div>
                     </div>
                   ))}
                   {dayEvents.length > 3 && (
-                    <div className="text-xs text-center py-1" style={{ color: themeColors.secondary }}>
+                    <div className="text-xs text-center py-1 font-medium" style={{ color: themeColors.secondary }}>
                       +{dayEvents.length - 3} more
                     </div>
                   )}
@@ -198,7 +202,7 @@ export function WeekView({
   );
 }
 
-// Month View Component
+// Month View - shows full month grid
 export function MonthView({
   events,
   currentDate,
@@ -249,7 +253,7 @@ export function MonthView({
             return (
               <div
                 key={`${weekIndex}-${dayIndex}`}
-                className="min-h-[80px] p-1 border-r border-b"
+                className="min-h-[80px] p-1 border-r border-b rounded-sm"
                 style={{
                   backgroundColor: isToday
                     ? themeColors.primary + '20'
@@ -281,11 +285,11 @@ export function MonthView({
                       onClick={() => onEditEvent(event)}
                       title={event.title}
                     >
-                      <div className="truncate">{event.title}</div>
+                      <div className="truncate">{event.title?.split('\n')[0]}</div>
                     </div>
                   ))}
                   {dayEvents.length > 2 && (
-                    <div className="text-xs text-center" style={{ color: themeColors.secondary }}>
+                    <div className="text-xs text-center font-medium" style={{ color: themeColors.secondary }}>
                       +{dayEvents.length - 2}
                     </div>
                   )}

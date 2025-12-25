@@ -23,7 +23,9 @@ export const ActivityForm = ({
   onSubmit,
   editingActivity
 }: ActivityFormProps) => {
+  // include id if editing so handler knows to update not create
   const [formData, setFormData] = useState<ActivityFormData>({
+    id: editingActivity?.id,
     startTime: editingActivity?.startTime || '',
     endTime: editingActivity?.endTime || '',
     category: editingActivity?.category || ACTIVITY_CATEGORIES[0]
