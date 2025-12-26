@@ -55,8 +55,11 @@ export const generateCalendarEvents = (
       return;
     }
 
+    // use entryDate if available (preferred), fall back to createdAt, then today
     let baseDate = today;
-    if (useCreatedAtDate && activity.createdAt) {
+    if (activity.entryDate) {
+      baseDate = new Date(activity.entryDate + 'T00:00:00');
+    } else if (useCreatedAtDate && activity.createdAt) {
       baseDate = new Date(activity.createdAt);
     }
 
@@ -84,8 +87,11 @@ export const generateCalendarEvents = (
       return;
     }
 
+    // use entryDate if available (preferred), fall back to createdAt, then today
     let baseDate = today;
-    if (useCreatedAtDate && client.createdAt) {
+    if (client.entryDate) {
+      baseDate = new Date(client.entryDate + 'T00:00:00');
+    } else if (useCreatedAtDate && client.createdAt) {
       baseDate = new Date(client.createdAt);
     }
 
@@ -113,8 +119,11 @@ export const generateCalendarEvents = (
       return;
     }
 
+    // use entryDate if available (preferred), fall back to createdAt, then today
     let baseDate = today;
-    if (useCreatedAtDate && project.createdAt) {
+    if (project.entryDate) {
+      baseDate = new Date(project.entryDate + 'T00:00:00');
+    } else if (useCreatedAtDate && project.createdAt) {
       baseDate = new Date(project.createdAt);
     }
 
@@ -142,16 +151,19 @@ export const generateCalendarEvents = (
       return;
     }
 
+    // use entryDate if available (preferred), fall back to createdAt, then today
     let baseDate = today;
-    if (useCreatedAtDate && task.createdAt) {
+    if (task.entryDate) {
+      baseDate = new Date(task.entryDate + 'T00:00:00');
+    } else if (useCreatedAtDate && task.createdAt) {
       baseDate = new Date(task.createdAt);
     }
 
-    // tasks show as all-day by default (9am-5pm)
-    const taskStart = new Date(baseDate);
-    taskStart.setHours(9, 0, 0, 0);
-    const taskEnd = new Date(baseDate);
-    taskEnd.setHours(17, 0, 0, 0);
+    // use startTime/endTime if available, otherwise default to 9am-5pm
+    const startTime = getTimeOrDefault(task.startTime, '09:00');
+    const endTime = getTimeOrDefault(task.endTime, '17:00');
+    const taskStart = timeStringToDate(startTime, baseDate);
+    const taskEnd = timeStringToDate(endTime, baseDate);
 
     events.push({
       id: task.id ?? getFallbackId('task'),
@@ -174,8 +186,11 @@ export const generateCalendarEvents = (
       return;
     }
 
+    // use entryDate if available (preferred), fall back to createdAt, then today
     let baseDate = today;
-    if (useCreatedAtDate && session.createdAt) {
+    if (session.entryDate) {
+      baseDate = new Date(session.entryDate + 'T00:00:00');
+    } else if (useCreatedAtDate && session.createdAt) {
       baseDate = new Date(session.createdAt);
     }
 

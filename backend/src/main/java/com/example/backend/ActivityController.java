@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -40,6 +41,10 @@ public class ActivityController {
         dto.setCategory(entity.getCategory());
         dto.setCreatedAt(entity.getCreatedAt());
         dto.setUpdatedAt(entity.getUpdatedAt());
+        // convert LocalDate to String for frontend
+        if (entity.getEntryDate() != null) {
+            dto.setEntryDate(entity.getEntryDate().toString());
+        }
         return dto;
     }
 
@@ -50,6 +55,10 @@ public class ActivityController {
         entity.setStartTime(dto.getStartTime());
         entity.setEndTime(dto.getEndTime());
         entity.setCategory(dto.getCategory());
+        // convert String to LocalDate for database
+        if (dto.getEntryDate() != null && !dto.getEntryDate().isEmpty()) {
+            entity.setEntryDate(LocalDate.parse(dto.getEntryDate()));
+        }
         if (dto.getCreatedAt() != null) {
             entity.setCreatedAt(dto.getCreatedAt());
         }

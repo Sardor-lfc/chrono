@@ -1,9 +1,11 @@
 package com.example.backend;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public class ActivityDTO {
     private Long id;
+    private String entryDate;  // YYYY-MM-DD format from frontend
     private String startTime;
     private String endTime;
     private String category;
@@ -52,5 +54,13 @@ public class ActivityDTO {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public String getEntryDate() {
+        return entryDate;
+    }
+
+    public void setEntryDate(String entryDate) {
+        this.entryDate = entryDate;
     }
 }

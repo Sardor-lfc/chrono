@@ -5,6 +5,7 @@ import { Timestamps } from './common';
 // Activity form
 export interface ActivityFormData extends Timestamps {
   id?: number;
+  entryDate: string;  // YYYY-MM-DD format - the actual date this entry belongs to
   startTime: string;
   endTime: string;
   category: string;
@@ -13,6 +14,7 @@ export interface ActivityFormData extends Timestamps {
 // Project entry form
 export interface EntryFormData extends Timestamps {
   id?: number;
+  entryDate: string;  // YYYY-MM-DD format - the actual date this entry belongs to
   startTime: string;
   endTime: string;
   project: string;
@@ -22,6 +24,7 @@ export interface EntryFormData extends Timestamps {
 // Client entry form
 export interface ClientEntryFormData extends Timestamps {
   id?: number;
+  entryDate: string;  // YYYY-MM-DD format - the actual date this entry belongs to
   startTime: string;
   endTime: string;
   client: string;
@@ -31,6 +34,7 @@ export interface ClientEntryFormData extends Timestamps {
 // Task entry form
 export interface TaskEntryFormData extends Timestamps {
   id?: number;
+  entryDate: string;  // YYYY-MM-DD format - the actual date this entry belongs to
   startTime: string;
   endTime: string;
   taskName: string;
@@ -45,6 +49,7 @@ export interface TaskEntryFormData extends Timestamps {
 // Session form
 export interface SessionFormData extends Timestamps {
   id?: number;
+  entryDate: string;  // YYYY-MM-DD format - the actual date this entry belongs to
   startTime: string;
   endTime: string;
   type: string;

@@ -8,6 +8,7 @@ import { FormWrapper } from "./FormWrapper";
 import { FormHeader } from "./FormHeader";
 import { FormButtons } from "./FormButtons";
 import {
+  DateInput,
   TimeInput,
   TextInput,
   NumberInput,
@@ -25,6 +26,7 @@ interface TaskEntryFormProps {
   onClose: () => void;
   onSubmit: (data: TaskEntryFormData) => void;
   editingTask?: TaskEntryFormData | null;
+  selectedDate?: Date;  // the date currently selected on the calendar
 }
 
 // status options for tasks
@@ -39,14 +41,22 @@ const STATUS_LABELS: Record<string, string> = {
 export const TaskEntryForm = ({
   onClose,
   onSubmit,
-  editingTask
+  editingTask,
+  selectedDate
 }: TaskEntryFormProps) => {
   const { projects, loading: loadingProjects } = useProjectOptions();
   const styles = useFormStyles();
 
+  // get default date: use selectedDate from calendar, or fall back to today
+  const getDefaultDate = () => {
+    const dateToUse = selectedDate || new Date();
+    return dateToUse.toISOString().split('T')[0];
+  };
+
   // include id if editing so handler knows to update not create
   const [formData, setFormData] = useState<TaskEntryFormData>({
     id: editingTask?.id,
+    entryDate: editingTask?.entryDate || getDefaultDate(),
     startTime: editingTask?.startTime || '',
     endTime: editingTask?.endTime || '',
     taskName: editingTask?.taskName || '',
@@ -75,6 +85,13 @@ export const TaskEntryForm = ({
       <FormHeader icon={CheckSquare} title={title} onClose={onClose} />
 
       <form onSubmit={handleSubmit} className="space-y-4">
+        {/* date input */}
+        <DateInput
+          label="Date"
+          value={formData.entryDate}
+          onChange={(val) => setFormData({ ...formData, entryDate: val })}
+        />
+
         {/* time inputs */}
         <TimeInput
           label="Start Time"
