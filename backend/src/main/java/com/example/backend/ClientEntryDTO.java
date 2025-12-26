@@ -10,6 +10,7 @@ public class ClientEntryDTO {
     private String projects; // Comma-separated string
     private String team;
     private String status = "active";
+    private String entryDate;  // YYYY-MM-DD format
     private String startTime;
     private String endTime;
     private String description;
@@ -111,5 +112,13 @@ public class ClientEntryDTO {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public String getEntryDate() {
+        return entryDate;
+    }
+
+    public void setEntryDate(String entryDate) {
+        this.entryDate = entryDate;
     }
 }

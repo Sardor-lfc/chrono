@@ -10,6 +10,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
@@ -44,6 +45,10 @@ public class ClientEntryController {
         dto.setDescription(entity.getDescription());
         dto.setCreatedAt(entity.getCreatedAt());
         dto.setUpdatedAt(entity.getUpdatedAt());
+        // convert LocalDate to String for frontend
+        if (entity.getEntryDate() != null) {
+            dto.setEntryDate(entity.getEntryDate().toString());
+        }
         return dto;
     }
 
@@ -60,6 +65,10 @@ public class ClientEntryController {
         entity.setStartTime(dto.getStartTime());
         entity.setEndTime(dto.getEndTime());
         entity.setDescription(dto.getDescription());
+        // convert String to LocalDate for database
+        if (dto.getEntryDate() != null && !dto.getEntryDate().isEmpty()) {
+            entity.setEntryDate(LocalDate.parse(dto.getEntryDate()));
+        }
         if (dto.getCreatedAt() != null) {
             entity.setCreatedAt(dto.getCreatedAt());
         }

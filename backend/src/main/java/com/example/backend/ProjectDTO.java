@@ -19,6 +19,7 @@ public class ProjectDTO {
     private LocalDateTime updatedAt;
 
     // time tracking fields for calendar display
+    private String entryDate;  // YYYY-MM-DD format
     private String startTime;
     private String endTime;
     private String description;
@@ -74,4 +75,7 @@ public class ProjectDTO {
 
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
+
+    public String getEntryDate() { return entryDate; }
+    public void setEntryDate(String entryDate) { this.entryDate = entryDate; }
 }

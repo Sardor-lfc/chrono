@@ -29,6 +29,9 @@ interface FormModalsProps {
   showPlannedSessionForm: boolean;
   showPlanScheduleForm: boolean;
 
+  // the currently selected date on the calendar - forms will use this as default
+  selectedDate?: Date;
+
   editingActivity: ActivityFormData | null;
   editingClient: ClientEntryFormData | null;
   editingProject: EntryFormData | null;
@@ -61,6 +64,8 @@ export default function FormModals({
   showPlannedSessionForm,
   showPlanScheduleForm,
 
+  selectedDate,
+
   editingActivity,
   editingClient,
   editingProject,
@@ -90,6 +95,7 @@ export default function FormModals({
           onClose={onCloseActivityForm}
           onSubmit={onActivitySubmit}
           editingActivity={editingActivity}
+          selectedDate={selectedDate}
         />
       )}
 
@@ -98,6 +104,7 @@ export default function FormModals({
           onClose={onCloseProjectForm}
           onSubmit={onProjectSubmit}
           editingProject={editingProject}
+          selectedDate={selectedDate}
         />
       )}
 
@@ -106,6 +113,7 @@ export default function FormModals({
           onClose={onCloseClientForm}
           onSubmit={onClientSubmit}
           editingClient={editingClient}
+          selectedDate={selectedDate}
         />
       )}
 
@@ -114,6 +122,7 @@ export default function FormModals({
           onClose={onCloseTaskForm}
           onSubmit={onTaskSubmit}
           editingTask={editingTask}
+          selectedDate={selectedDate}
         />
       )}
 
@@ -122,6 +131,7 @@ export default function FormModals({
           onClose={onCloseSessionForm}
           onSubmit={onSessionSubmit}
           editingSession={editingSession}
+          selectedDate={selectedDate}
         />
       )}
 

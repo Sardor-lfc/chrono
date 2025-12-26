@@ -396,6 +396,8 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
         showPlannedSessionForm={false}
         showPlanScheduleForm={false}
 
+        selectedDate={state.date}
+
         editingActivity={state.editingActivity}
         editingClient={state.editingClient}
         editingProject={state.editingProject}

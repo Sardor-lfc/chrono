@@ -7,7 +7,7 @@ import { ACTIVITY_CATEGORIES } from "../../lib/constants";
 import { FormWrapper } from "./FormWrapper";
 import { FormHeader } from "./FormHeader";
 import { FormButtons } from "./FormButtons";
-import { TimeInput, SelectWithCustomInput } from "./FormInputs";
+import { DateInput, TimeInput, SelectWithCustomInput } from "./FormInputs";
 
 // form for adding/editing activities
 // activities are simple time blocks with a category (like "Meeting" or "Coding")
@@ -16,16 +16,25 @@ interface ActivityFormProps {
   onClose: () => void;
   onSubmit: (data: ActivityFormData) => void;
   editingActivity?: ActivityFormData | null;
+  selectedDate?: Date;  // the date currently selected on the calendar
 }
 
 export const ActivityForm = ({
   onClose,
   onSubmit,
-  editingActivity
+  editingActivity,
+  selectedDate
 }: ActivityFormProps) => {
+  // get default date: use selectedDate from calendar, or fall back to today
+  const getDefaultDate = () => {
+    const dateToUse = selectedDate || new Date();
+    return dateToUse.toISOString().split('T')[0];
+  };
+
   // include id if editing so handler knows to update not create
   const [formData, setFormData] = useState<ActivityFormData>({
     id: editingActivity?.id,
+    entryDate: editingActivity?.entryDate || getDefaultDate(),
     startTime: editingActivity?.startTime || '',
     endTime: editingActivity?.endTime || '',
     category: editingActivity?.category || ACTIVITY_CATEGORIES[0]
@@ -46,6 +55,12 @@ export const ActivityForm = ({
       <FormHeader icon={Activity} title={title} onClose={onClose} />
 
       <form onSubmit={handleSubmit} className="space-y-4">
+        <DateInput
+          label="Date"
+          value={formData.entryDate}
+          onChange={(val) => setFormData({ ...formData, entryDate: val })}
+        />
+
         <TimeInput
           label="Start Time"
           value={formData.startTime}
