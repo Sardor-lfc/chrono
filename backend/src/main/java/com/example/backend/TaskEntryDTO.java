@@ -11,6 +11,9 @@ public class TaskEntryDTO {
     private String team;
     private String status; // "In Progress" or "Completed"
     private String description;
+    private String entryDate;  // YYYY-MM-DD format
+    private String startTime;
+    private String endTime;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
@@ -44,4 +47,13 @@ public class TaskEntryDTO {
 
     public LocalDateTime getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
+
+    public String getEntryDate() { return entryDate; }
+    public void setEntryDate(String entryDate) { this.entryDate = entryDate; }
+
+    public String getStartTime() { return startTime; }
+    public void setStartTime(String startTime) { this.startTime = startTime; }
+
+    public String getEndTime() { return endTime; }
+    public void setEndTime(String endTime) { this.endTime = endTime; }
 }

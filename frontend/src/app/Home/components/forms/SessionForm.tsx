@@ -7,7 +7,7 @@ import { SESSION_TYPES } from "../../lib/constants";
 import { FormWrapper } from "./FormWrapper";
 import { FormHeader } from "./FormHeader";
 import { FormButtons } from "./FormButtons";
-import { TimeInput, SelectWithCustomInput } from "./FormInputs";
+import { DateInput, TimeInput, SelectWithCustomInput } from "./FormInputs";
 
 // form for logging sessions (like video calls, meetings)
 // simple form with time and session type
@@ -16,16 +16,25 @@ interface SessionFormProps {
   onClose: () => void;
   onSubmit: (data: SessionFormData) => void;
   editingSession?: SessionFormData | null;
+  selectedDate?: Date;  // the date currently selected on the calendar
 }
 
 export const SessionForm = ({
   onClose,
   onSubmit,
-  editingSession
+  editingSession,
+  selectedDate
 }: SessionFormProps) => {
+  // get default date: use selectedDate from calendar, or fall back to today
+  const getDefaultDate = () => {
+    const dateToUse = selectedDate || new Date();
+    return dateToUse.toISOString().split('T')[0];
+  };
+
   // include id if editing so handler knows to update not create
   const [formData, setFormData] = useState<SessionFormData>({
     id: editingSession?.id,
+    entryDate: editingSession?.entryDate || getDefaultDate(),
     startTime: editingSession?.startTime || '',
     endTime: editingSession?.endTime || '',
     type: editingSession?.type || SESSION_TYPES[0]
@@ -46,6 +55,12 @@ export const SessionForm = ({
       <FormHeader icon={Video} title={title} onClose={onClose} />
 
       <form onSubmit={handleSubmit} className="space-y-4">
+        <DateInput
+          label="Date"
+          value={formData.entryDate}
+          onChange={(val) => setFormData({ ...formData, entryDate: val })}
+        />
+
         <TimeInput
           label="Start Time"
           value={formData.startTime}

@@ -6,6 +6,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -35,8 +36,14 @@ public class TaskEntryController {
         dto.setTeam(entity.getTeam());
         dto.setStatus(entity.getStatus());
         dto.setDescription(entity.getDescription());
+        dto.setStartTime(entity.getStartTime());
+        dto.setEndTime(entity.getEndTime());
         dto.setCreatedAt(entity.getCreatedAt());
         dto.setUpdatedAt(entity.getUpdatedAt());
+        // convert LocalDate to String for frontend
+        if (entity.getEntryDate() != null) {
+            dto.setEntryDate(entity.getEntryDate().toString());
+        }
         return dto;
     }
 
@@ -51,6 +58,12 @@ public class TaskEntryController {
         entity.setTeam(dto.getTeam());
         entity.setStatus(dto.getStatus());
         entity.setDescription(dto.getDescription());
+        entity.setStartTime(dto.getStartTime());
+        entity.setEndTime(dto.getEndTime());
+        // convert String to LocalDate for database
+        if (dto.getEntryDate() != null && !dto.getEntryDate().isEmpty()) {
+            entity.setEntryDate(LocalDate.parse(dto.getEntryDate()));
+        }
         entity.setCreatedAt(dto.getCreatedAt());
         entity.setUpdatedAt(dto.getUpdatedAt());
         return entity;

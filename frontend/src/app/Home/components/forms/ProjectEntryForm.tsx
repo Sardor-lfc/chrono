@@ -6,7 +6,7 @@ import { EntryFormData } from "../../types";
 import { FormWrapper } from "./FormWrapper";
 import { FormHeader } from "./FormHeader";
 import { FormButtons } from "./FormButtons";
-import { TimeInput, TextArea, SelectWithCustomInput } from "./FormInputs";
+import { DateInput, TimeInput, TextArea, SelectWithCustomInput } from "./FormInputs";
 import { useProjectOptions } from "./useFormData";
 
 // form for logging time spent on a project
@@ -16,18 +16,27 @@ interface ProjectEntryFormProps {
   onClose: () => void;
   onSubmit: (data: EntryFormData) => void;
   editingProject?: EntryFormData | null;
+  selectedDate?: Date;  // the date currently selected on the calendar
 }
 
 export const ProjectEntryForm = ({
   onClose,
   onSubmit,
-  editingProject
+  editingProject,
+  selectedDate
 }: ProjectEntryFormProps) => {
   const { projects, loading } = useProjectOptions();
+
+  // get default date: use selectedDate from calendar, or fall back to today
+  const getDefaultDate = () => {
+    const dateToUse = selectedDate || new Date();
+    return dateToUse.toISOString().split('T')[0];
+  };
 
   // include id if we're editing so the handler knows to update not create
   const [formData, setFormData] = useState<EntryFormData>({
     id: editingProject?.id,
+    entryDate: editingProject?.entryDate || getDefaultDate(),
     startTime: editingProject?.startTime || '',
     endTime: editingProject?.endTime || '',
     project: editingProject?.project || '',
@@ -49,6 +58,12 @@ export const ProjectEntryForm = ({
       <FormHeader icon={FolderKanban} title={title} onClose={onClose} />
 
       <form onSubmit={handleSubmit} className="space-y-4">
+        <DateInput
+          label="Date"
+          value={formData.entryDate}
+          onChange={(val) => setFormData({ ...formData, entryDate: val })}
+        />
+
         <TimeInput
           label="Start Time"
           value={formData.startTime}
