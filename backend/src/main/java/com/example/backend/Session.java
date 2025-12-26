@@ -1,6 +1,7 @@
 package com.example.backend;
 
 import jakarta.persistence.*;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -19,6 +20,9 @@ public class Session {
     @Column(name = "type")
     private String type;
 
+    @Column(name = "entry_date")
+    private LocalDate entryDate;
+
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
@@ -29,6 +33,7 @@ public class Session {
     public Session() {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
+        this.entryDate = LocalDate.now();
     }
 
     // All-arguments constructor
@@ -89,5 +94,13 @@ public class Session {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public LocalDate getEntryDate() {
+        return entryDate;
+    }
+
+    public void setEntryDate(LocalDate entryDate) {
+        this.entryDate = entryDate;
     }
 }

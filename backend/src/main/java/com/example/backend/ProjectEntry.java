@@ -1,5 +1,6 @@
 package com.example.backend;
 import jakarta.persistence.*;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -57,6 +58,9 @@ public class ProjectEntry {
     private String project;
     private String description;
 
+    @Column(name = "entry_date")
+    private LocalDate entryDate;
+
     public ProjectEntry() {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
@@ -64,6 +68,7 @@ public class ProjectEntry {
         this.timeSpent = 0.0;
         this.budgetUsed = 0.0;
         this.lastActivity = LocalDateTime.now().toString();
+        this.entryDate = LocalDate.now();
     }
 
     public ProjectEntry(String name, Integer budgetHours, String client, String tasks,
@@ -271,5 +276,13 @@ public class ProjectEntry {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public LocalDate getEntryDate() {
+        return entryDate;
+    }
+
+    public void setEntryDate(LocalDate entryDate) {
+        this.entryDate = entryDate;
     }
 }

@@ -21,6 +21,34 @@ export const useFormStyles = () => {
   };
 };
 
+// date input field - for selecting which date an entry belongs to
+interface DateInputProps {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  required?: boolean;
+}
+
+export const DateInput = ({ label, value, onChange, required = true }: DateInputProps) => {
+  const styles = useFormStyles();
+
+  return (
+    <div className="space-y-2">
+      <label className="text-sm font-medium" style={styles.label}>
+        {label}
+      </label>
+      <input
+        type="date"
+        className="w-full px-3 py-2 border rounded-md"
+        style={styles.input}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        required={required}
+      />
+    </div>
+  );
+};
+
 // time input field (start time, end time)
 interface TimeInputProps {
   label: string;

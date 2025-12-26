@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
@@ -63,6 +64,10 @@ public class ProjectEntryController {
         dto.setStartTime(entity.getStartTime());
         dto.setEndTime(entity.getEndTime());
         dto.setDescription(entity.getDescription());
+        // convert LocalDate to String for frontend
+        if (entity.getEntryDate() != null) {
+            dto.setEntryDate(entity.getEntryDate().toString());
+        }
 
         return dto;
     }
@@ -91,6 +96,10 @@ public class ProjectEntryController {
         entity.setStartTime(dto.getStartTime());
         entity.setEndTime(dto.getEndTime());
         entity.setDescription(dto.getDescription());
+        // convert String to LocalDate for database
+        if (dto.getEntryDate() != null && !dto.getEntryDate().isEmpty()) {
+            entity.setEntryDate(LocalDate.parse(dto.getEntryDate()));
+        }
 
         return entity;
     }

@@ -6,7 +6,7 @@ import { ClientEntryFormData } from "../../types";
 import { FormWrapper } from "./FormWrapper";
 import { FormHeader } from "./FormHeader";
 import { FormButtons } from "./FormButtons";
-import { TimeInput, TextArea, SelectWithCustomInput } from "./FormInputs";
+import { DateInput, TimeInput, TextArea, SelectWithCustomInput } from "./FormInputs";
 import { useClientOptions } from "./useFormData";
 
 // form for logging time spent with a client
@@ -16,18 +16,27 @@ interface ClientEntryFormProps {
   onClose: () => void;
   onSubmit: (data: ClientEntryFormData) => void;
   editingClient?: ClientEntryFormData | null;
+  selectedDate?: Date;  // the date currently selected on the calendar
 }
 
 export const ClientEntryForm = ({
   onClose,
   onSubmit,
-  editingClient
+  editingClient,
+  selectedDate
 }: ClientEntryFormProps) => {
   const { clients, loading } = useClientOptions();
+
+  // get default date: use selectedDate from calendar, or fall back to today
+  const getDefaultDate = () => {
+    const dateToUse = selectedDate || new Date();
+    return dateToUse.toISOString().split('T')[0];
+  };
 
   // include id if we're editing so the handler knows to update not create
   const [formData, setFormData] = useState<ClientEntryFormData>({
     id: editingClient?.id,
+    entryDate: editingClient?.entryDate || getDefaultDate(),
     startTime: editingClient?.startTime || '',
     endTime: editingClient?.endTime || '',
     client: editingClient?.client || '',
@@ -49,6 +58,12 @@ export const ClientEntryForm = ({
       <FormHeader icon={Users} title={title} onClose={onClose} />
 
       <form onSubmit={handleSubmit} className="space-y-4">
+        <DateInput
+          label="Date"
+          value={formData.entryDate}
+          onChange={(val) => setFormData({ ...formData, entryDate: val })}
+        />
+
         <TimeInput
           label="Start Time"
           value={formData.startTime}
