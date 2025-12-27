@@ -1,6 +1,6 @@
 'use client'
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react'
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react'
 import { useSession } from 'next-auth/react'
 import { getUserThemePreference, getUserCustomThemes } from '@/services/themePreferenceService'
 
@@ -15,6 +15,7 @@ interface ThemeColors {
 interface ThemeContextType {
   themeColors: ThemeColors
   setThemeColors: (colors: ThemeColors) => void
+  themeVersion: number  // used to force re-renders when theme changes
 }
 
 // default theme colors (light theme)
@@ -27,7 +28,8 @@ const defaultColors: ThemeColors = {
 
 const ThemeContext = createContext<ThemeContextType>({
   themeColors: defaultColors,
-  setThemeColors: () => {}
+  setThemeColors: () => {},
+  themeVersion: 0
 })
 
 // hook to use the theme in any component
@@ -97,13 +99,18 @@ const defaultThemes: Record<string, ThemeColors> = {
 // provider that wraps the app
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [themeColors, setThemeColors] = useState<ThemeColors>(getInitialTheme)
+  const [themeVersion, setThemeVersion] = useState(0)
   const [isLoaded, setIsLoaded] = useState(false)
   const { data: session, status } = useSession()
   const userEmail = session?.user?.email
 
-  // stable setter that saves to localStorage
+  // track if we already loaded theme for this user to avoid duplicate fetches
+  const loadedForUserRef = useRef<string | null>(null)
+
+  // stable setter that saves to localStorage and bumps version to trigger re-renders
   const setThemeColorsWithStorage = useCallback((colors: ThemeColors) => {
     setThemeColors(colors)
+    setThemeVersion(v => v + 1)  // bump version to force all consumers to re-render
     if (typeof window !== 'undefined') {
       localStorage.setItem('chrono-theme-colors', JSON.stringify(colors))
     }
@@ -118,11 +125,20 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
 
       if (!userEmail) {
+        loadedForUserRef.current = null
         setIsLoaded(true)
         return
       }
 
+      // skip if we already loaded for this user
+      if (loadedForUserRef.current === userEmail) {
+        return
+      }
+
       try {
+        // mark that we're loading for this user
+        loadedForUserRef.current = userEmail
+
         // fetch user's theme preference from database
         const prefs = await getUserThemePreference(userEmail)
         const selectedThemeId = prefs.selectedThemeId
@@ -155,10 +171,10 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
 
     loadThemeFromDatabase()
-  }, [userEmail, status])
+  }, [userEmail, status, setThemeColorsWithStorage])
 
   return (
-    <ThemeContext.Provider value={{ themeColors, setThemeColors: setThemeColorsWithStorage }}>
+    <ThemeContext.Provider value={{ themeColors, setThemeColors: setThemeColorsWithStorage, themeVersion }}>
       {/* show children immediately - we have initial theme from localStorage */}
       {children}
     </ThemeContext.Provider>

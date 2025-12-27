@@ -42,13 +42,13 @@ const mainSidebarItems = [
   { icon: UserSquare2, label: "Clients", href: "/Clients" },
 ]
 
-// Header component without memo so it can respond to theme changes
+// Header component - uses themeVersion to ensure re-render when theme changes
 function Header() {
   const { data: session, status } = useSession()
   const { openMessages, unreadCount } = useMessages()
   const { unreadCount: notificationUnreadCount } = useNotifications()
   const [notificationOpen, setNotificationOpen] = useState(false)
-  const { themeColors } = useTheme()
+  const { themeColors, themeVersion } = useTheme()
 
   // Backend verification removed - NextAuth handles session validation
 
@@ -58,6 +58,7 @@ function Header() {
 
   return (
     <header
+      key={`header-${themeVersion}`}
       className="sticky top-0 z-50 flex h-16 items-center justify-between border-b px-4 shadow-sm transition-colors duration-300"
       style={{ backgroundColor: themeColors.background, borderColor: themeColors.secondary }}
     >
