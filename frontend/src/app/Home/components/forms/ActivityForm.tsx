@@ -54,7 +54,7 @@ export const ActivityForm = ({
     <FormWrapper onClose={onClose}>
       <FormHeader icon={Activity} title={title} onClose={onClose} />
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-2.5">
         <DateInput
           label="Date"
           value={formData.entryDate}

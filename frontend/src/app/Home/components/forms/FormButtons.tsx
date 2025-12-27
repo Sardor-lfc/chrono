@@ -20,12 +20,12 @@ export const FormButtons = ({
   const { themeColors } = useTheme();
 
   return (
-    <div className="flex gap-3 pt-4">
+    <div className="flex gap-2 pt-3">
       <Button
         variant="outline"
         type="button"
         onClick={onCancel}
-        className="flex-1"
+        className="flex-1 h-8 text-sm"
         style={{
           borderColor: themeColors.secondary + '60',
           color: themeColors.secondary
@@ -35,14 +35,14 @@ export const FormButtons = ({
       </Button>
       <Button
         type="submit"
-        className="flex-1"
+        className="flex-1 h-8 text-sm"
         disabled={isSubmitting}
         style={{
           backgroundColor: themeColors.primary,
           color: '#FFFFFF'
         }}
       >
-        <Icon className="h-4 w-4 mr-2" />
+        <Icon className="h-3.5 w-3.5 mr-1.5" />
         {submitText}
       </Button>
     </div>

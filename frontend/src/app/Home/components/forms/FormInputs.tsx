@@ -33,13 +33,13 @@ export const DateInput = ({ label, value, onChange, required = true }: DateInput
   const styles = useFormStyles();
 
   return (
-    <div className="space-y-2">
-      <label className="text-sm font-medium" style={styles.label}>
+    <div className="space-y-1">
+      <label className="text-xs font-medium" style={styles.label}>
         {label}
       </label>
       <input
         type="date"
-        className="w-full px-3 py-2 border rounded-md"
+        className="w-full px-2.5 py-1.5 border rounded-md text-sm"
         style={styles.input}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -61,13 +61,13 @@ export const TimeInput = ({ label, value, onChange, required = true }: TimeInput
   const styles = useFormStyles();
 
   return (
-    <div className="space-y-2">
-      <label className="text-sm font-medium" style={styles.label}>
+    <div className="space-y-1">
+      <label className="text-xs font-medium" style={styles.label}>
         {label}
       </label>
       <input
         type="time"
-        className="w-full px-3 py-2 border rounded-md"
+        className="w-full px-2.5 py-1.5 border rounded-md text-sm"
         style={styles.input}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -98,13 +98,13 @@ export const TextInput = ({
   const styles = useFormStyles();
 
   return (
-    <div className="space-y-2">
-      <label className="text-sm font-medium" style={styles.label}>
+    <div className="space-y-1">
+      <label className="text-xs font-medium" style={styles.label}>
         {label}
       </label>
       <input
         type={type}
-        className="w-full px-3 py-2 border rounded-md"
+        className="w-full px-2.5 py-1.5 border rounded-md text-sm"
         style={styles.input}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -136,15 +136,15 @@ export const NumberInput = ({
   const styles = useFormStyles();
 
   return (
-    <div className="space-y-2">
-      <label className="text-sm font-medium" style={styles.label}>
+    <div className="space-y-1">
+      <label className="text-xs font-medium" style={styles.label}>
         {label}
       </label>
       <input
         type="number"
         min={min}
         step={step}
-        className="w-full px-3 py-2 border rounded-md"
+        className="w-full px-2.5 py-1.5 border rounded-md text-sm"
         style={styles.input}
         value={value}
         onChange={(e) => onChange(parseFloat(e.target.value) || 0)}
@@ -169,18 +169,18 @@ export const TextArea = ({
   value,
   onChange,
   placeholder = "",
-  rows = 4,
+  rows = 2,
   required = true
 }: TextAreaProps) => {
   const styles = useFormStyles();
 
   return (
-    <div className="space-y-2">
-      <label className="text-sm font-medium" style={styles.label}>
+    <div className="space-y-1">
+      <label className="text-xs font-medium" style={styles.label}>
         {label}
       </label>
       <textarea
-        className="w-full px-3 py-2 border rounded-md resize-none"
+        className="w-full px-2.5 py-1.5 border rounded-md resize-none text-sm"
         style={styles.input}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -217,12 +217,12 @@ export const SelectInput = ({
   const styles = useFormStyles();
 
   return (
-    <div className="space-y-2">
-      <label className="text-sm font-medium" style={styles.label}>
+    <div className="space-y-1">
+      <label className="text-xs font-medium" style={styles.label}>
         {label}
       </label>
       <select
-        className="w-full px-3 py-2 border rounded-md"
+        className="w-full px-2.5 py-1.5 border rounded-md text-sm"
         style={styles.input}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -235,7 +235,7 @@ export const SelectInput = ({
         ))}
       </select>
       {hint && (
-        <div className="text-sm" style={styles.hint}>{hint}</div>
+        <div className="text-xs" style={styles.hint}>{hint}</div>
       )}
     </div>
   );
@@ -266,31 +266,32 @@ export const SelectWithCustomInput = ({
   const styles = useFormStyles();
 
   return (
-    <div className="space-y-2">
-      <label className="text-sm font-medium" style={styles.label}>
+    <div className="space-y-1">
+      <label className="text-xs font-medium" style={styles.label}>
         {label}
       </label>
-      <select
-        className="w-full px-3 py-2 border rounded-md"
-        style={styles.input}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        disabled={disabled || loading}
-      >
-        <option value="">{loading ? 'Loading...' : placeholder}</option>
-        {options.map((option) => (
-          <option key={option} value={option}>{option}</option>
-        ))}
-      </select>
-      <div className="text-sm" style={styles.hint}>Or type a custom value below</div>
-      <input
-        type="text"
-        placeholder={customPlaceholder}
-        className="w-full px-3 py-2 border rounded-md"
-        style={styles.input}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      />
+      <div className="flex gap-2">
+        <select
+          className="flex-1 px-2.5 py-1.5 border rounded-md text-sm"
+          style={styles.input}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          disabled={disabled || loading}
+        >
+          <option value="">{loading ? 'Loading...' : placeholder}</option>
+          {options.map((option) => (
+            <option key={option} value={option}>{option}</option>
+          ))}
+        </select>
+        <input
+          type="text"
+          placeholder={customPlaceholder}
+          className="flex-1 px-2.5 py-1.5 border rounded-md text-sm"
+          style={styles.input}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      </div>
     </div>
   );
 };
