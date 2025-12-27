@@ -41,9 +41,9 @@ export const PlannedSessionForm = ({
     <FormWrapper onClose={onClose} maxWidth="max-w-lg">
       <FormHeader icon={Video} title="Add Planned Session" onClose={onClose} />
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-2.5">
         {/* time inputs side by side */}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-2">
           <TimeInput
             label="Start Time"
             value={formData.startTime}

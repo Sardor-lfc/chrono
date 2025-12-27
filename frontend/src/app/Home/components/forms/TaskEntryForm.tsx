@@ -84,7 +84,7 @@ export const TaskEntryForm = ({
     <FormWrapper onClose={onClose}>
       <FormHeader icon={CheckSquare} title={title} onClose={onClose} />
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-2.5">
         {/* date input */}
         <DateInput
           label="Date"
@@ -116,7 +116,7 @@ export const TaskEntryForm = ({
         />
 
         {/* hours row */}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-2">
           <NumberInput
             label="Hours to Spend"
             value={formData.hoursToSpend}
@@ -130,7 +130,7 @@ export const TaskEntryForm = ({
         </div>
 
         {/* project and team row */}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-2">
           <SelectInput
             label="Project"
             value={formData.project}
@@ -150,10 +150,10 @@ export const TaskEntryForm = ({
         </div>
 
         {/* status dropdown */}
-        <div className="space-y-2">
-          <label className="text-sm font-medium" style={styles.label}>Status</label>
+        <div className="space-y-1">
+          <label className="text-xs font-medium" style={styles.label}>Status</label>
           <select
-            className="w-full px-3 py-2 border rounded-md"
+            className="w-full px-2.5 py-1.5 border rounded-md text-sm"
             style={styles.input}
             value={formData.status}
             onChange={(e) => setFormData({ ...formData, status: e.target.value })}

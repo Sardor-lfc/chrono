@@ -34,13 +34,13 @@ export const PlanScheduleForm = ({
     <FormWrapper onClose={onClose}>
       <FormHeader icon={CalendarIcon} title="Add Plan Schedule" onClose={onClose} />
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-2.5">
         <TextArea
           label="Schedule Description"
           value={formData.description}
           onChange={(val) => setFormData({ ...formData, description: val })}
-          placeholder="Describe your schedule plan in detail..."
-          rows={6}
+          placeholder="Describe your schedule plan..."
+          rows={3}
         />
 
         <FormButtons
