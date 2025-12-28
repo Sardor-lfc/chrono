@@ -21,6 +21,9 @@ export function useCalendarState() {
   // when false, events show on today
   const [useCreatedAtDate, setUseCreatedAtDate] = useState(true);
 
+  // tracks if initial data is loading
+  const [isLoading, setIsLoading] = useState(true);
+
   // Data state
   const [activities, setActivities] = useState<ActivityFormData[]>([]);
   const [clientEntries, setClientEntries] = useState<ClientEntryFormData[]>([]);
@@ -64,6 +67,8 @@ export function useCalendarState() {
     setActiveTab,
     useCreatedAtDate,
     setUseCreatedAtDate,
+    isLoading,
+    setIsLoading,
 
     // data from the backend
     activities,

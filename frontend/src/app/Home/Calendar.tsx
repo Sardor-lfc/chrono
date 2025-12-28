@@ -95,7 +95,12 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
 
   // load data on mount
   useEffect(() => {
-    handlers.loadInitialData();
+    const loadData = async () => {
+      state.setIsLoading(true);
+      await handlers.loadInitialData();
+      state.setIsLoading(false);
+    };
+    loadData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

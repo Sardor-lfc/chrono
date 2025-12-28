@@ -39,6 +39,7 @@ export function useClientHandlers(
       // map backend fields to frontend fields
       const formattedClients = clients.map((client: any) => ({
         id: client.id,
+        entryDate: client.entryDate || '',
         startTime: client.startTime || '',
         endTime: client.endTime || '',
         client: client.clientName || '', // backend uses clientName

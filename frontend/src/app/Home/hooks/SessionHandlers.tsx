@@ -24,7 +24,26 @@ export function useSessionHandlers(
       }
 
       const sessionsData = await response.json();
-      setSessions(sessionsData);
+      console.log('=== RAW SESSIONS FROM BACKEND ===', sessionsData);
+
+      if (!Array.isArray(sessionsData)) {
+        console.warn('Sessions response is not an array:', sessionsData);
+        setSessions([]);
+        return;
+      }
+
+      // map backend fields to frontend format
+      const formattedSessions = sessionsData.map((session: any) => ({
+        id: session.id,
+        entryDate: session.entryDate || '',
+        startTime: session.startTime || '',
+        endTime: session.endTime || '',
+        type: session.type || '',
+        createdAt: session.createdAt,
+      }));
+
+      console.log('=== FORMATTED SESSIONS ===', formattedSessions);
+      setSessions(formattedSessions);
     } catch (error) {
       console.error('Error fetching sessions:', error);
       setSuccessModal({
