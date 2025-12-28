@@ -23,8 +23,17 @@ export function useTaskHandlers(
       }
 
       const tasksData = await response.json();
+      console.log('=== RAW TASKS FROM BACKEND ===', tasksData);
+
+      if (!Array.isArray(tasksData)) {
+        console.warn('Tasks response is not an array:', tasksData);
+        setTaskEntries([]);
+        return;
+      }
+
       const transformedTasks = tasksData.map((task: any) => ({
         id: task.id,
+        entryDate: task.entryDate || '',
         startTime: task.startTime || '09:00',
         endTime: task.endTime || '10:00',
         taskName: task.taskName || 'Unnamed Task',
@@ -33,8 +42,11 @@ export function useTaskHandlers(
         project: task.project || '',
         team: task.team || '',
         status: task.status || '',
-        description: task.description || ''
+        description: task.description || '',
+        createdAt: task.createdAt,
       }));
+
+      console.log('=== FORMATTED TASKS ===', transformedTasks);
       setTaskEntries(transformedTasks);
     } catch (error) {
       console.error('Error fetching tasks:', error);

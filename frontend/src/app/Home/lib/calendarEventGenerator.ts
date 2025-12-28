@@ -39,13 +39,19 @@ export const generateCalendarEvents = (
   const events: CalendarEvent[] = [];
   const today = new Date();
 
-  // DEBUG: log what we received
-  console.log('=== Calendar Event Generator ===');
-  console.log('Activities:', activities?.length || 0, activities);
-  console.log('Clients:', clientEntries?.length || 0, clientEntries);
-  console.log('Projects:', projectEntries?.length || 0, projectEntries);
-  console.log('Tasks:', taskEntries?.length || 0, taskEntries);
-  console.log('Sessions:', sessions?.length || 0, sessions);
+  // only log when there's actual data to show
+  const totalItems = (activities?.length || 0) + (clientEntries?.length || 0) +
+                     (projectEntries?.length || 0) + (taskEntries?.length || 0) +
+                     (sessions?.length || 0);
+
+  if (totalItems > 0) {
+    console.log('=== Calendar Event Generator ===');
+    console.log('Activities:', activities?.length || 0);
+    console.log('Clients:', clientEntries?.length || 0);
+    console.log('Projects:', projectEntries?.length || 0);
+    console.log('Tasks:', taskEntries?.length || 0);
+    console.log('Sessions:', sessions?.length || 0);
+  }
 
   // convert activities to calendar events
   (activities || []).forEach((activity) => {
@@ -210,8 +216,10 @@ export const generateCalendarEvents = (
     });
   });
 
-  console.log('=== Generated Events ===');
-  console.log('Total events:', events.length, events);
+  if (events.length > 0) {
+    console.log('=== Generated Events ===');
+    console.log('Total events:', events.length);
+  }
 
   return events;
 };

@@ -34,6 +34,7 @@ export function useProjectHandlers(
       // map backend fields to frontend form fields
       const formattedProjects = projectsData.map((project: any) => ({
         id: project.id,
+        entryDate: project.entryDate || '',
         startTime: project.startTime || '',
         endTime: project.endTime || '',
         project: project.name || '', // backend uses 'name', frontend uses 'project'
