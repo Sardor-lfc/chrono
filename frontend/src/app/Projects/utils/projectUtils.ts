@@ -1,18 +1,11 @@
-
-
 import { ProjectEntry, CreateProjectData } from '@/types/ProjectEntry';
 
-// API Base URL - Change this if backend URL changes
+// Backend API URL - change this if your backend runs somewhere else
 const API_BASE_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/projects`;
 
-/**
- * API Functions - Handle all communication with the backend
- */
+// API functions for talking to the backend
 export const projectApi = {
-  /**
-   * Fetch all projects from the backend
-   * @returns Promise<ProjectEntry[]>
-   */
+  // Gets all projects
   async getProjects(): Promise<ProjectEntry[]> {
     const response = await fetch(`${API_BASE_URL}?paginated=false`);
     if (!response.ok) {
@@ -21,11 +14,7 @@ export const projectApi = {
     return response.json();
   },
 
-  /**
-   * Create a new project
-   * @param projectData - Project information to create
-   * @returns Promise<ProjectEntry>
-   */
+  // Creates a new project
   async createProject(projectData: CreateProjectData): Promise<ProjectEntry> {
     const response = await fetch(API_BASE_URL, {
       method: 'POST',
@@ -38,12 +27,7 @@ export const projectApi = {
     return response.json();
   },
 
-  /**
-   * Update an existing project
-   * @param id - Project ID to update
-   * @param projectData - Updated project information
-   * @returns Promise<ProjectEntry>
-   */
+  // Updates an existing project
   async updateProject(id: number, projectData: ProjectEntry): Promise<ProjectEntry> {
     const response = await fetch(`${API_BASE_URL}/${id}`, {
       method: 'PUT',
@@ -56,11 +40,7 @@ export const projectApi = {
     return response.json();
   },
 
-  /**
-   * Delete a project
-   * @param id - Project ID to delete
-   * @returns Promise<void>
-   */
+  // Deletes a project
   async deleteProject(id: number): Promise<void> {
     const response = await fetch(`${API_BASE_URL}/${id}`, {
       method: 'DELETE',
@@ -70,40 +50,27 @@ export const projectApi = {
     }
   },
 
-  /**
-   * Get unique list of clients from projects
-   * @returns Promise<string[]>
-   */
+  // Gets list of unique clients from all projects
   async getClients(): Promise<string[]> {
     const response = await fetch(`${API_BASE_URL}/clients`);
     if (!response.ok) {
       return [];
     }
     return response.json();
-  }
+  },
 };
 
-/**
- * Formatting Functions - Handle data display formatting
- */
+// Functions for formatting data for display
 export const formatters = {
-  /**
-   * Format currency amounts with proper locale and currency symbol
-   * @param amount - Number to format as currency
-   * @returns Formatted currency string (e.g., "$1,234.56")
-   */
+  // Formats number as USD currency (e.g. $1,234.56)
   currency: (amount: number): string => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
-      currency: 'USD'
+      currency: 'USD',
     }).format(amount);
   },
 
-  /**
-   * Format dates to readable format
-   * @param dateString - ISO date string or date-like string
-   * @returns Formatted date string (e.g., "12/25/2023")
-   */
+  // Formats date string to readable format (e.g. 12/25/2023)
   date: (dateString: string): string => {
     if (!dateString) return 'N/A';
     try {
@@ -113,146 +80,112 @@ export const formatters = {
     }
   },
 
-  /**
-   * Format project status for display
-   * @param status - Project status ('in-progress' or 'completed')
-   * @returns User-friendly status string
-   */
+  // Formats status for display
   status: (status: string): string => {
-    switch (status) {
-      case 'in-progress':
-        return 'In Progress';
-      case 'completed':
-        return 'Completed';
-      default:
-        return status;
-    }
-  }
+    if (status === 'in-progress') return 'In Progress';
+    if (status === 'completed') return 'Completed';
+    return status;
+  },
 };
 
-/**
- * Business Logic Helpers
- */
+// Helper functions for project calculations
 export const projectHelpers = {
-  /**
-   * Calculate project completion percentage based on time spent vs budget
-   * @param timeSpent - Hours spent on project
-   * @param budgetHours - Total budgeted hours
-   * @returns Completion percentage (0-100)
-   */
+  // Calculates how much of the budget has been used (0-100%)
   calculateCompletion: (timeSpent: number, budgetHours: number): number => {
     if (budgetHours <= 0) return 0;
     return Math.min(Math.round((timeSpent / budgetHours) * 100), 100);
   },
 
-  /**
-   * Calculate remaining budget amount
-   * @param budgetHours - Total budgeted hours
-   * @param timeSpent - Hours already spent
-   * @param hourlyRate - Rate per hour
-   * @returns Remaining budget amount
-   */
-  calculateRemainingBudget: (budgetHours: number, timeSpent: number, hourlyRate: number): number => {
+  // Calculates remaining budget in dollars
+  calculateRemainingBudget: (
+    budgetHours: number,
+    timeSpent: number,
+    hourlyRate: number
+  ): number => {
     const remainingHours = Math.max(budgetHours - timeSpent, 0);
     return remainingHours * hourlyRate;
   },
 
-  /**
-   * Check if project is over budget
-   * @param timeSpent - Hours spent on project
-   * @param budgetHours - Total budgeted hours
-   * @returns True if over budget
-   */
+  // Checks if project has gone over budget
   isOverBudget: (timeSpent: number, budgetHours: number): boolean => {
     return timeSpent > budgetHours;
   },
 
-  /**
-   * Generate project summary for reports
-   * @param project - Project data
-   * @returns Summary object with key metrics
-   */
+  // Creates a summary object with all key project metrics
   generateSummary: (project: ProjectEntry) => {
-    const completion = projectHelpers.calculateCompletion(project.timeSpent || 0, project.budgetHours);
+    const timeSpent = project.timeSpent || 0;
+    const completion = projectHelpers.calculateCompletion(timeSpent, project.budgetHours);
     const remainingBudget = projectHelpers.calculateRemainingBudget(
-      project.budgetHours, 
-      project.timeSpent || 0, 
+      project.budgetHours,
+      timeSpent,
       project.hourlyRate
     );
-    const isOverBudget = projectHelpers.isOverBudget(project.timeSpent || 0, project.budgetHours);
 
     return {
       name: project.name,
       client: project.client,
       status: project.status,
       completion: `${completion}%`,
-      timeSpent: `${project.timeSpent || 0}h`,
+      timeSpent: `${timeSpent}h`,
       budgetHours: `${project.budgetHours}h`,
       remainingBudget: formatters.currency(remainingBudget),
-      isOverBudget,
+      isOverBudget: projectHelpers.isOverBudget(timeSpent, project.budgetHours),
       hourlyRate: formatters.currency(project.hourlyRate),
-      totalBudget: formatters.currency(project.budgetHours * project.hourlyRate)
+      totalBudget: formatters.currency(project.budgetHours * project.hourlyRate),
     };
-  }
+  },
 };
 
-/**
- * Constants and Configuration
- */
+// Constants used throughout the Projects feature
 export const PROJECT_CONSTANTS = {
-  // Predefined team options
+  // Team options for the dropdown
   TEAM_OPTIONS: [
     'Development Team',
     'Design Team',
     'Marketing Team',
     'QA Team',
-    'DevOps Team'
+    'DevOps Team',
   ],
 
-  // Available task types
+  // Task types that can be assigned to projects
   TASK_TYPES: [
     'Design',
-    'Development', 
+    'Development',
     'Testing',
     'Deployment',
     'Documentation',
-    'Code Review'
+    'Code Review',
   ],
 
-  // Status options
+  // Status options with display labels and colors
   STATUS_OPTIONS: [
     { value: 'in-progress', label: 'In Progress', color: 'bg-blue-100 text-blue-800' },
-    { value: 'completed', label: 'Completed', color: 'bg-green-100 text-green-800' }
+    { value: 'completed', label: 'Completed', color: 'bg-green-100 text-green-800' },
   ],
 
-  // Default form values
+  // Default values when creating a new project
   DEFAULT_PROJECT: {
     name: '',
     budgetHours: 40,
     client: '',
     tasks: [] as string[],
     hourlyRate: 75,
-    team: 'Development Team'
+    team: 'Development Team',
   } as CreateProjectData,
 
+  // Filter dropdown options
   FILTER_OPTIONS: {
     STATUS: [
       { value: 'all', label: 'All Status' },
       { value: 'in-progress', label: 'In Progress' },
-      { value: 'completed', label: 'Completed' }
-    ]
-  }
+      { value: 'completed', label: 'Completed' },
+    ],
+  },
 };
 
-/**
- * Validation Functions
- */
+// Validation functions for form data
 export const validators = {
-  /**
-   * Validate project form data
-   * @param data - Project form data to validate
-   * @returns Object with validation results
-   */
+  // Validates project form data before submission
   validateProject: (data: CreateProjectData) => {
     const errors: string[] = [];
 
@@ -278,7 +211,7 @@ export const validators = {
 
     return {
       isValid: errors.length === 0,
-      errors
+      errors,
     };
-  }
-}; 
+  },
+};
