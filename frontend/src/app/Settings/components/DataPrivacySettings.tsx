@@ -264,15 +264,30 @@ const DataPrivacySettings: React.FC<DataPrivacySettingsProps> = ({
           <CardTitle>Data Export & Account Management</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="p-4 bg-blue-50 rounded-lg">
+          <div
+            className="p-4 rounded-lg transition-colors"
+            style={{
+              backgroundColor: `${themeColors.primary}15`,
+              borderWidth: '1px',
+              borderStyle: 'solid',
+              borderColor: `${themeColors.primary}30`
+            }}
+          >
             <div className="flex items-center gap-3 mb-3">
-              <Download className="h-5 w-5 text-blue-600" />
+              <Download className="h-5 w-5" style={{ color: themeColors.primary }} />
               <div>
-                <p className="font-medium">Export Your Data</p>
-                <p className="text-sm text-gray-600">Download a copy of all your data</p>
+                <p className="font-medium" style={{ color: textColor }}>Export Your Data</p>
+                <p className="text-sm" style={{ color: subtextColor }}>Download a copy of all your data</p>
               </div>
             </div>
-            <Button onClick={onExportData} className="w-full">
+            <Button
+              onClick={onExportData}
+              className="w-full hover:opacity-90"
+              style={{
+                backgroundColor: themeColors.primary,
+                color: '#fff'
+              }}
+            >
               <Download className="h-4 w-4 mr-2" />
               Export Data
             </Button>

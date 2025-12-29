@@ -127,10 +127,11 @@ const SettingsHeader: React.FC<SettingsHeaderProps> = ({
                 variant="outline"
                 size="sm"
                 onClick={onExport}
-                className="gap-2 transition-colors"
+                className="gap-2 transition-colors hover:opacity-80"
                 style={{
                   borderColor: themeColors.accent,
-                  color: textColor
+                  color: textColor,
+                  backgroundColor: `${themeColors.background}99`
                 }}
               >
                 <Download className="h-4 w-4" />
@@ -140,10 +141,11 @@ const SettingsHeader: React.FC<SettingsHeaderProps> = ({
                 variant="outline"
                 size="sm"
                 onClick={onImport}
-                className="gap-2 transition-colors"
+                className="gap-2 transition-colors hover:opacity-80"
                 style={{
                   borderColor: themeColors.accent,
-                  color: textColor
+                  color: textColor,
+                  backgroundColor: `${themeColors.background}99`
                 }}
               >
                 <Upload className="h-4 w-4" />

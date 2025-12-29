@@ -118,9 +118,11 @@ const PasswordSection: React.FC<PasswordSectionProps> = ({ securitySettings, onU
                 variant="outline"
                 size="sm"
                 onClick={() => setShowChangePasswordDialog(true)}
+                className="hover:opacity-80"
                 style={{
                   borderColor: themeColors.accent,
-                  color: textColor
+                  color: textColor,
+                  backgroundColor: `${themeColors.background}99`
                 }}
               >
                 Change Password
