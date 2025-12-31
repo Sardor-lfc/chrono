@@ -2,48 +2,56 @@ import { ActivityFormData, ClientEntryFormData, EntryFormData, TaskEntryFormData
 import type { ActivityDTO, ClientEntryDTO, ProjectEntryDTO, TaskEntryDTO } from '@/types';
 
 // converts backend response objects to our frontend calendar types
+// we pass through createdAt so date filtering works correctly
 export function mapBackendDataToCalendarFormat(data: any) {
-  const activities: ActivityFormData[] = data.activities.map((activity: ActivityDTO) => ({
+  const activities: (ActivityFormData & { createdAt?: string })[] = (data.activities || []).map((activity: ActivityDTO) => ({
     id: activity.id,
-    startTime: activity.startTime,
-    endTime: activity.endTime,
-    category: activity.category,
+    startTime: activity.startTime || '',
+    endTime: activity.endTime || '',
+    category: activity.category || 'Uncategorized',
+    createdAt: activity.createdAt,
   }));
 
-  const clients: ClientEntryFormData[] = data.clients.map((client: ClientEntryDTO) => ({
+  const clients: (ClientEntryFormData & { createdAt?: string })[] = (data.clients || []).map((client: ClientEntryDTO) => ({
     id: client.id,
-    startTime: client.startTime,
-    endTime: client.endTime,
-    client: client.clientName,
-    description: client.description,
+    startTime: client.startTime || '',
+    endTime: client.endTime || '',
+    client: client.clientName || '',
+    description: client.description || '',
+    createdAt: client.createdAt,
   }));
 
-  const projects: EntryFormData[] = data.projects.map((project: ProjectEntryDTO) => ({
+  // projects dont have startTime/endTime in the API, so we skip them for time calculations
+  // they're used for other purposes like project lists
+  const projects: (EntryFormData & { createdAt?: string })[] = (data.projects || []).map((project: ProjectEntryDTO) => ({
     id: project.id,
-    startTime: '',
+    startTime: '', // projects dont track time directly
     endTime: '',
-    project: project.name,
+    project: project.name || '',
     description: '',
+    createdAt: project.createdAt,
   }));
 
-  const tasks: TaskEntryFormData[] = data.tasks.map((task: TaskEntryDTO) => ({
+  const tasks: (TaskEntryFormData & { createdAt?: string })[] = (data.tasks || []).map((task: TaskEntryDTO) => ({
     id: task.id,
     startTime: task.startTime || '',
     endTime: task.endTime || '',
-    taskName: task.taskName,
+    taskName: task.taskName || '',
     hoursToSpend: task.hoursToSpend || 0,
     budgetHours: task.budgetHours || 0,
     project: task.project || '',
     team: task.team || '',
     status: task.status || '',
     description: task.description || '',
+    createdAt: task.createdAt,
   }));
 
-  const sessions: SessionFormData[] = data.sessions.map((session: any) => ({
+  const sessions: (SessionFormData & { createdAt?: string })[] = (data.sessions || []).map((session: any) => ({
     id: session.id,
-    startTime: session.startTime,
-    endTime: session.endTime,
-    type: session.type,
+    startTime: session.startTime || '',
+    endTime: session.endTime || '',
+    type: session.type || 'Work',
+    createdAt: session.createdAt,
   }));
 
   return { activities, clients, projects, tasks, sessions };
