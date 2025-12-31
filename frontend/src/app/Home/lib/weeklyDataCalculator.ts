@@ -1,4 +1,4 @@
-import { format } from "date-fns";
+import { format, startOfWeek, addDays, isSameDay, parseISO } from "date-fns";
 import {
   ActivityFormData,
   ClientEntryFormData,
@@ -6,7 +6,47 @@ import {
   TaskEntryFormData,
   SessionFormData
 } from "../types";
-import { timeStringToDate, calculateDuration } from "./timeHelpers";
+import { calculateDuration } from "./timeHelpers";
+
+// helper to get date from createdAt or entry date field
+const getEntryDate = (entry: any): Date | null => {
+  // try createdAt first (most reliable)
+  if (entry.createdAt) {
+    try {
+      return parseISO(entry.createdAt);
+    } catch {
+      // fall through
+    }
+  }
+
+  // try entryDate field
+  if (entry.entryDate) {
+    try {
+      return parseISO(entry.entryDate);
+    } catch {
+      // fall through
+    }
+  }
+
+  // try date field
+  if (entry.date) {
+    try {
+      return parseISO(entry.date);
+    } catch {
+      // fall through
+    }
+  }
+
+  return null;
+};
+
+// calculate duration from start/end time strings
+const getEntryDuration = (entry: any): number => {
+  if (!entry.startTime || !entry.endTime) {
+    return 0;
+  }
+  return calculateDuration(entry.startTime, entry.endTime);
+};
 
 export const calculateWeeklyData = (
   activities: ActivityFormData[],
@@ -16,77 +56,60 @@ export const calculateWeeklyData = (
   sessions: SessionFormData[]
 ) => {
   const today = new Date();
-  const startOfWeek = new Date(today);
-  startOfWeek.setDate(today.getDate() - today.getDay());
+  const weekStart = startOfWeek(today, { weekStartsOn: 0 }); // Sunday
 
   const labels: string[] = [];
   const workTime: number[] = [];
   const freeTime: number[] = [];
 
-  for (let i = 6; i >= 0; i--) {
-    const date = new Date(startOfWeek);
-    date.setDate(startOfWeek.getDate() + i);
-
-    const dayLabel = format(date, 'EEE');
+  // loop through each day of the week (Sun to Sat)
+  for (let i = 0; i < 7; i++) {
+    const currentDate = addDays(weekStart, i);
+    const dayLabel = format(currentDate, 'EEE');
     labels.push(dayLabel);
 
     let dayWorkMinutes = 0;
 
-    activities.forEach((activity) => {
-      if (!activity.startTime || !activity.endTime) return;
-
-      const activityDate = timeStringToDate(activity.startTime, date);
-      if (activityDate.toDateString() === date.toDateString()) {
-        const duration = calculateDuration(activity.startTime, activity.endTime);
-        dayWorkMinutes += duration;
+    // count activities for this day
+    activities.forEach((activity: any) => {
+      const activityDate = getEntryDate(activity);
+      if (activityDate && isSameDay(activityDate, currentDate)) {
+        dayWorkMinutes += getEntryDuration(activity);
       }
     });
 
-    clientEntries.forEach((client) => {
-      if (!client.startTime || !client.endTime) return;
-
-      const clientDate = timeStringToDate(client.startTime, date);
-      if (clientDate.toDateString() === date.toDateString()) {
-        const duration = calculateDuration(client.startTime, client.endTime);
-        dayWorkMinutes += duration;
+    // count client entries for this day
+    clientEntries.forEach((client: any) => {
+      const clientDate = getEntryDate(client);
+      if (clientDate && isSameDay(clientDate, currentDate)) {
+        dayWorkMinutes += getEntryDuration(client);
       }
     });
 
-    projectEntries.forEach((project) => {
-      if (!project.startTime || !project.endTime) return;
+    // skip project entries - they dont have time tracking
 
-      const projectDate = timeStringToDate(project.startTime, date);
-      if (projectDate.toDateString() === date.toDateString()) {
-        const duration = calculateDuration(project.startTime, project.endTime);
-        dayWorkMinutes += duration;
+    // count task entries for this day
+    taskEntries.forEach((task: any) => {
+      const taskDate = getEntryDate(task);
+      if (taskDate && isSameDay(taskDate, currentDate)) {
+        dayWorkMinutes += getEntryDuration(task);
       }
     });
 
-    taskEntries.forEach((task) => {
-      if (!task.startTime || !task.endTime) return;
-
-      const taskDate = timeStringToDate(task.startTime, date);
-      if (taskDate.toDateString() === date.toDateString()) {
-        const duration = calculateDuration(task.startTime, task.endTime);
-        dayWorkMinutes += duration;
-      }
-    });
-
-    sessions.forEach((session) => {
-      if (!session.startTime || !session.endTime) return;
-
-      const sessionDate = timeStringToDate(session.startTime, date);
-      if (sessionDate.toDateString() === date.toDateString()) {
-        const duration = calculateDuration(session.startTime, session.endTime);
-
+    // count sessions for this day (excluding breaks)
+    sessions.forEach((session: any) => {
+      const sessionDate = getEntryDate(session);
+      if (sessionDate && isSameDay(sessionDate, currentDate)) {
+        const duration = getEntryDuration(session);
+        // only count non-break sessions as work
         if (session.type !== 'Break') {
           dayWorkMinutes += duration;
         }
       }
     });
 
-    const workHours = dayWorkMinutes / 60;
-    const freeHours = 24 - workHours;
+    const workHours = Math.round((dayWorkMinutes / 60) * 10) / 10; // round to 1 decimal
+    const freeHours = Math.max(0, 24 - workHours);
 
     workTime.push(workHours);
     freeTime.push(freeHours);
