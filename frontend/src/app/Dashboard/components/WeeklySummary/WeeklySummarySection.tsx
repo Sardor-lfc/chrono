@@ -16,8 +16,8 @@ import AchievementsCard from './AchievementsCard'
 import StreakCard from './StreakCard'
 import TeamComparisonCard from './TeamComparisonCard'
 
-// mock data - swap this for real API calls later
-import { MOCK_WEEKLY_SUMMARY } from './mockData'
+// hook for real data
+import { useWeeklySummary } from '../../hooks/useWeeklySummary'
 
 interface WeeklySummarySectionProps {
   themeColors: ThemeColors
@@ -27,8 +27,33 @@ interface WeeklySummarySectionProps {
 export default function WeeklySummarySection({ themeColors }: WeeklySummarySectionProps) {
   const [isExpanded, setIsExpanded] = useState(true)
 
-  // in a real app, this would come from an API call
-  const data = MOCK_WEEKLY_SUMMARY as WeeklySummaryData
+  // fetch real data from API
+  const { weeklySummary, loading, error } = useWeeklySummary()
+
+  // loading state
+  if (loading) {
+    return (
+      <div className="rounded-xl shadow-sm overflow-hidden p-8 text-center"
+        style={{ backgroundColor: themeColors.background, border: `1px solid ${themeColors.secondary}30` }}>
+        <div className="animate-pulse">
+          <div className="h-4 bg-gray-200 rounded w-1/4 mx-auto mb-2"></div>
+          <div className="h-8 bg-gray-200 rounded w-1/2 mx-auto"></div>
+        </div>
+      </div>
+    )
+  }
+
+  // error state
+  if (error || !weeklySummary) {
+    return (
+      <div className="rounded-xl shadow-sm overflow-hidden p-8 text-center"
+        style={{ backgroundColor: themeColors.background, border: `1px solid ${themeColors.secondary}30` }}>
+        <p className="text-gray-500">Unable to load weekly summary</p>
+      </div>
+    )
+  }
+
+  const data = weeklySummary as WeeklySummaryData
 
   return (
     <div
