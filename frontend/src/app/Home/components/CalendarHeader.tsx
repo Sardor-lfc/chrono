@@ -18,7 +18,8 @@ interface CalendarHeaderProps {
 const CALENDAR_VIEWS: Array<{ id: CalendarView; label: string }> = [
   { id: 'day', label: 'Day' },
   { id: 'week', label: 'Week' },
-  { id: 'month', label: 'Month' }
+  { id: 'month', label: 'Month' },
+  { id: 'gantt', label: 'Gantt' }
 ];
 
 export default function CalendarHeader({

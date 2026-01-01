@@ -16,6 +16,7 @@ import {
   useCalendarNavigation
 } from "./components";
 import { DayView, WeekView, MonthView } from "./components/CalendarViews";
+import { GanttView } from "./components/Gantt";
 import SuccessModal from "./components/SuccessModal";
 import PDFReportsModal from "./components/PDFReportsModal";
 import ConfirmModal from "./components/ConfirmModal";
@@ -24,7 +25,7 @@ import { generateCalendarEvents } from "./lib";
 
 const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
   const { themeColors } = useTheme();
-  const [view, setView] = useState<'day' | 'week' | 'month'>('week');
+  const [view, setView] = useState<'day' | 'week' | 'month' | 'gantt'>('week');
 
   // state for delete confirmation modal
   const [deleteConfirm, setDeleteConfirm] = useState<{
@@ -311,7 +312,7 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
     }
   };
 
-  const handleViewChange = (newView: 'day' | 'week' | 'month') => {
+  const handleViewChange = (newView: 'day' | 'week' | 'month' | 'gantt') => {
     setView(newView);
   };
 
@@ -356,6 +357,13 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
         )}
         {view === 'month' && (
           <MonthView
+            events={events}
+            currentDate={state.date}
+            onEditEvent={handleEditEvent}
+          />
+        )}
+        {view === 'gantt' && (
+          <GanttView
             events={events}
             currentDate={state.date}
             onEditEvent={handleEditEvent}

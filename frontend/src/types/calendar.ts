@@ -25,7 +25,7 @@ export interface TimeIndicator {
 }
 
 // Calendar view modes
-export type CalendarView = 'day' | 'week' | 'month';
+export type CalendarView = 'day' | 'week' | 'month' | 'gantt';
 
 // Navigation actions
 export type NavigationAction = 'PREV' | 'NEXT' | 'TODAY';
