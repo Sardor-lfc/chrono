@@ -94,6 +94,22 @@ export const TAB_COLORS = {
   },
 } as const;
 
+// Colors for each entry type shown in calendar
+// Each type gets its own color so you can easily see what's what
+export const ENTRY_TYPE_COLORS: Record<string, string> = {
+  activity: '#3B82F6',  // blue - for activities
+  client: '#10B981',    // emerald/green - for client meetings
+  project: '#8B5CF6',   // purple - for projects
+  task: '#F59E0B',      // amber/orange - for tasks
+  session: '#F43F5E',   // rose/pink - for sessions
+};
+
+// helper function to get color for an entry type
+export const getEntryTypeColor = (type: string | undefined): string => {
+  if (!type) return '#6B7280'; // gray fallback if no type
+  return ENTRY_TYPE_COLORS[type] || '#6B7280';
+};
+
 export const DEFAULT_CALENDAR_VIEW = 'week' as const;
 export const DEFAULT_ACTIVE_TAB: TabType = 'Activity';
 

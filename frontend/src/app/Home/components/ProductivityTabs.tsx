@@ -3,9 +3,18 @@
 import React, { useCallback } from 'react';
 import { Button } from "@/components/ui/button";
 import { MoreVertical } from "lucide-react";
-import { PRODUCTIVITY_TABS, TAB_MENU_ITEMS } from './constants';
+import { PRODUCTIVITY_TABS, TAB_MENU_ITEMS, ENTRY_TYPE_COLORS } from './constants';
 import { TabType } from '../types';
 import { useTheme } from "@/contexts/ThemeContext";
+
+// maps tab id to entry type for color lookup
+const TAB_TO_ENTRY_TYPE: Record<string, string> = {
+  'Activity': 'activity',
+  'Clients': 'client',
+  'Projects': 'project',
+  'Tasks': 'task',
+  'Sessions': 'session',
+};
 
 interface ProductivityTabsProps {
   activeTab: string;
@@ -88,7 +97,7 @@ export default function ProductivityTabs({
                 <div key={tab.id} className="relative flex items-center">
                   <button
                     onClick={() => handleTabClick(tab.id)}
-                    className="flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-xl transition-all duration-300"
+                    className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl transition-all duration-300"
                     style={{
                       backgroundColor: isActive ? themeColors.primary : 'transparent',
                       color: isActive ? '#FFFFFF' : themeColors.secondary,
@@ -96,6 +105,11 @@ export default function ProductivityTabs({
                     }}
                     title={`Switch to ${tab.label} view`}
                   >
+                    {/* colored dot showing entry type color */}
+                    <div
+                      className="w-2.5 h-2.5 rounded-full flex-shrink-0"
+                      style={{ backgroundColor: ENTRY_TYPE_COLORS[TAB_TO_ENTRY_TYPE[tab.id]] }}
+                    />
                     <IconComponent className="h-4 w-4" />
                     {tab.label}
                   </button>

@@ -1,7 +1,6 @@
-import { calculateDailyStats, timeStringToDate } from '@/app/Home/lib';
+import { startOfWeek, addDays, parseISO, subWeeks } from 'date-fns';
 import { ActivityFormData, ClientEntryFormData, EntryFormData, TaskEntryFormData, SessionFormData } from '@/app/Home/types';
-import { DEFAULT_TIME_VALUES } from '../constants';
-import { getWeekStartDate, generateWeekLabel, isSameDay } from '../helpers';
+import { calculateDuration } from '@/app/Home/lib/timeHelpers';
 
 export interface ProductivityData {
   labels: string[];
@@ -9,39 +8,56 @@ export interface ProductivityData {
   unfocusedHours: number[];
 }
 
-// filters entries to only get ones from a specific date
-function filterEntriesForDate(entries: any[], targetDate: Date, timeField: 'startTime' | 'endTime' = 'startTime'): any[] {
-  return entries.filter((entry) => {
-    if (!entry[timeField]) return false;
-    const entryDate = timeStringToDate(entry[timeField], targetDate);
-    return isSameDay(entryDate, targetDate);
-  });
-}
+// helper to get date from createdAt or entry date field
+const getEntryDate = (entry: any): Date | null => {
+  if (entry.createdAt) {
+    try {
+      return parseISO(entry.createdAt);
+    } catch {
+      // fall through
+    }
+  }
 
-// calculates focus vs unfocused time for one day
-function calculateDayProductivity(
-  date: Date,
-  activities: ActivityFormData[],
-  clients: ClientEntryFormData[],
-  projects: EntryFormData[],
-  tasks: TaskEntryFormData[],
-  sessions: SessionFormData[]
-): { focusMinutes: number; unfocusedMinutes: number } {
-  const dayActivities = filterEntriesForDate(activities, date);
-  const dayClients = filterEntriesForDate(clients, date);
-  const dayProjects = filterEntriesForDate(projects, date);
-  const dayTasks = filterEntriesForDate(tasks, date);
-  const daySessions = filterEntriesForDate(sessions, date);
+  if (entry.entryDate) {
+    try {
+      return parseISO(entry.entryDate);
+    } catch {
+      // fall through
+    }
+  }
 
-  const dailyStats = calculateDailyStats(dayActivities, dayClients, dayProjects, dayTasks, daySessions);
+  if (entry.date) {
+    try {
+      return parseISO(entry.date);
+    } catch {
+      // fall through
+    }
+  }
 
-  const focusMinutes = dailyStats.totalMinutes.focus;
-  const unfocusedMinutes = dailyStats.totalMinutes.breaks + dailyStats.totalMinutes.other;
+  return null;
+};
 
-  return { focusMinutes, unfocusedMinutes };
-}
+// get duration from entry
+const getEntryDuration = (entry: any): number => {
+  if (!entry.startTime || !entry.endTime) {
+    return 0;
+  }
+  return calculateDuration(entry.startTime, entry.endTime);
+};
 
-// adds up all 7 days to get weekly productivity totals
+// check if a date falls within a week range
+const isDateInWeek = (date: Date, weekStart: Date): boolean => {
+  const weekEnd = addDays(weekStart, 6);
+  return date >= weekStart && date <= weekEnd;
+};
+
+// check if an activity category is considered "focus work"
+const isFocusCategory = (category: string): boolean => {
+  const focusCategories = ['Coding', 'Work', 'Study', 'Design', 'Testing', 'Research', 'Development', 'Programming'];
+  return focusCategories.some(fc => category.toLowerCase().includes(fc.toLowerCase()));
+};
+
+// calculates focus vs unfocused time for one week
 function calculateWeekProductivity(
   weekStart: Date,
   activities: ActivityFormData[],
@@ -49,24 +65,64 @@ function calculateWeekProductivity(
   projects: EntryFormData[],
   tasks: TaskEntryFormData[],
   sessions: SessionFormData[]
-): { focusHours: number; unfocusedHours: number } {
-  let weekFocusMinutes = 0;
-  let weekUnfocusedMinutes = 0;
+): { focusMinutes: number; unfocusedMinutes: number } {
+  let focusMinutes = 0;
+  let unfocusedMinutes = 0;
 
-  for (let day = 0; day < DEFAULT_TIME_VALUES.DAYS_PER_WEEK; day++) {
-    const date = new Date(weekStart);
-    date.setDate(weekStart.getDate() + day);
+  // process activities
+  activities.forEach((activity: any) => {
+    const date = getEntryDate(activity);
+    if (!date || !isDateInWeek(date, weekStart)) return;
 
-    const dayProductivity = calculateDayProductivity(date, activities, clients, projects, tasks, sessions);
+    const duration = getEntryDuration(activity);
+    if (duration <= 0) return;
 
-    weekFocusMinutes += dayProductivity.focusMinutes;
-    weekUnfocusedMinutes += dayProductivity.unfocusedMinutes;
-  }
+    if (isFocusCategory(activity.category || '')) {
+      focusMinutes += duration;
+    } else {
+      unfocusedMinutes += duration;
+    }
+  });
 
-  return {
-    focusHours: weekFocusMinutes / DEFAULT_TIME_VALUES.MINUTES_PER_HOUR,
-    unfocusedHours: weekUnfocusedMinutes / DEFAULT_TIME_VALUES.MINUTES_PER_HOUR,
-  };
+  // process client entries (counted as focus work)
+  clients.forEach((client: any) => {
+    const date = getEntryDate(client);
+    if (!date || !isDateInWeek(date, weekStart)) return;
+
+    const duration = getEntryDuration(client);
+    if (duration > 0) {
+      focusMinutes += duration;
+    }
+  });
+
+  // process task entries (counted as focus work)
+  tasks.forEach((task: any) => {
+    const date = getEntryDate(task);
+    if (!date || !isDateInWeek(date, weekStart)) return;
+
+    const duration = getEntryDuration(task);
+    if (duration > 0) {
+      focusMinutes += duration;
+    }
+  });
+
+  // process sessions
+  sessions.forEach((session: any) => {
+    const date = getEntryDate(session);
+    if (!date || !isDateInWeek(date, weekStart)) return;
+
+    const duration = getEntryDuration(session);
+    if (duration <= 0) return;
+
+    // breaks and other non-work sessions go to unfocused
+    if (session.type === 'Break' || session.type === 'Other') {
+      unfocusedMinutes += duration;
+    } else {
+      focusMinutes += duration;
+    }
+  });
+
+  return { focusMinutes, unfocusedMinutes };
 }
 
 // generates productivity data for the past 4 weeks
@@ -81,16 +137,26 @@ export function calculateWeeklyProductivityData(
   const focusHours: number[] = [];
   const unfocusedHours: number[] = [];
 
-  // go through each of the last 4 weeks
-  for (let week = DEFAULT_TIME_VALUES.WEEKS_TO_DISPLAY - 1; week >= 0; week--) {
-    const weekStart = getWeekStartDate(week);
-    const weekLabel = generateWeekLabel(DEFAULT_TIME_VALUES.WEEKS_TO_DISPLAY - week);
+  const today = new Date();
+  const WEEKS_TO_DISPLAY = 4;
 
-    const weekProductivity = calculateWeekProductivity(weekStart, activities, clientEntries, projectEntries, taskEntries, sessions);
+  // go through each of the last 4 weeks (oldest to newest)
+  for (let week = WEEKS_TO_DISPLAY - 1; week >= 0; week--) {
+    const weekStart = startOfWeek(subWeeks(today, week), { weekStartsOn: 0 });
+    const weekLabel = `Week ${WEEKS_TO_DISPLAY - week}`;
+
+    const weekProductivity = calculateWeekProductivity(
+      weekStart,
+      activities,
+      clientEntries,
+      projectEntries,
+      taskEntries,
+      sessions
+    );
 
     labels.push(weekLabel);
-    focusHours.push(weekProductivity.focusHours);
-    unfocusedHours.push(weekProductivity.unfocusedHours);
+    focusHours.push(Math.round((weekProductivity.focusMinutes / 60) * 10) / 10);
+    unfocusedHours.push(Math.round((weekProductivity.unfocusedMinutes / 60) * 10) / 10);
   }
 
   return {
@@ -98,4 +164,4 @@ export function calculateWeeklyProductivityData(
     focusHours,
     unfocusedHours,
   };
-} 
+}

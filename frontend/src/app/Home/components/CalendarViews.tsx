@@ -9,6 +9,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Pencil, Trash2 } from "lucide-react";
 import { CalendarEvent } from "../types";
 import { useTheme } from "@/contexts/ThemeContext";
+import { getEntryTypeColor } from "./constants";
 
 // Day View - shows all events for a single day
 export function DayView({
@@ -55,19 +56,21 @@ export function DayView({
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-2">
+                        {/* colored dot - shows entry type color */}
                         <div
                           className="w-3 h-3 rounded-full"
-                          style={{ backgroundColor: themeColors.accent }}
+                          style={{ backgroundColor: getEntryTypeColor(event.resource?.type) }}
                         />
                         <h3 className="font-medium" style={{ color: themeColors.primary }}>
                           {event.title?.split('\n')[0] || 'Untitled'}
                         </h3>
+                        {/* badge showing entry type with matching color */}
                         <Badge
                           variant="secondary"
                           className="text-xs"
                           style={{
-                            backgroundColor: themeColors.accent + '20',
-                            color: themeColors.accent
+                            backgroundColor: getEntryTypeColor(event.resource?.type) + '20',
+                            color: getEntryTypeColor(event.resource?.type)
                           }}
                         >
                           {event.resource?.type || 'event'}
@@ -136,6 +139,9 @@ export function WeekView({
   onEditEvent: (event: CalendarEvent) => void;
 }) {
   const { themeColors } = useTheme();
+  // tracks which day's popup is open (null = none open)
+  const [expandedDay, setExpandedDay] = React.useState<string | null>(null);
+
   const weekStart = startOfWeek(currentDate, { weekStartsOn: 1 });
   const weekEnd = endOfWeek(currentDate, { weekStartsOn: 1 });
   const weekDays = eachDayOfInterval({ start: weekStart, end: weekEnd });
@@ -144,15 +150,20 @@ export function WeekView({
     return events.filter(event => isSameDay(new Date(event.start), date));
   };
 
+  // close popup when clicking outside
+  const handleClosePopup = () => setExpandedDay(null);
+
   return (
     <div className="flex-1 p-4">
       <div className="grid grid-cols-7 gap-2 h-full">
         {weekDays.map((day, index) => {
           const dayEvents = getEventsForDate(day);
           const isToday = isSameDay(day, new Date());
+          const dayKey = format(day, 'yyyy-MM-dd');
+          const isExpanded = expandedDay === dayKey;
 
           return (
-            <div key={index} className="flex flex-col">
+            <div key={index} className="flex flex-col relative">
               <div
                 className="p-2 text-center border-b rounded-t-lg"
                 style={{
@@ -173,11 +184,12 @@ export function WeekView({
 
               <ScrollArea className="flex-1 p-2">
                 <div className="space-y-1">
+                  {/* show first 3 events normally */}
                   {dayEvents.slice(0, 3).map((event, eventIndex) => (
                     <div
                       key={eventIndex}
                       className="p-2 rounded-lg text-xs text-white cursor-pointer hover:opacity-80 transition-all hover:scale-[1.02]"
-                      style={{ backgroundColor: themeColors.accent }}
+                      style={{ backgroundColor: getEntryTypeColor(event.resource?.type) }}
                       onClick={() => onEditEvent(event)}
                       title={event.title}
                     >
@@ -187,10 +199,32 @@ export function WeekView({
                       </div>
                     </div>
                   ))}
-                  {dayEvents.length > 3 && (
-                    <div className="text-xs text-center py-1 font-medium" style={{ color: themeColors.secondary }}>
-                      +{dayEvents.length - 3} more
+
+                  {/* show remaining events when expanded */}
+                  {isExpanded && dayEvents.slice(3).map((event, eventIndex) => (
+                    <div
+                      key={`extra-${eventIndex}`}
+                      className="p-2 rounded-lg text-xs text-white cursor-pointer hover:opacity-80 transition-all hover:scale-[1.02]"
+                      style={{ backgroundColor: getEntryTypeColor(event.resource?.type) }}
+                      onClick={() => onEditEvent(event)}
+                      title={event.title}
+                    >
+                      <div className="font-medium truncate">{event.title?.split('\n')[0]}</div>
+                      <div className="text-xs opacity-90">
+                        {format(new Date(event.start), "HH:mm")}
+                      </div>
                     </div>
+                  ))}
+
+                  {/* button to show/hide extra events */}
+                  {dayEvents.length > 3 && (
+                    <button
+                      className="w-full text-xs text-center py-1 font-medium rounded hover:bg-gray-100 transition-colors cursor-pointer"
+                      style={{ color: themeColors.primary }}
+                      onClick={() => setExpandedDay(isExpanded ? null : dayKey)}
+                    >
+                      {isExpanded ? 'Show less' : `+${dayEvents.length - 3} more`}
+                    </button>
                   )}
                 </div>
               </ScrollArea>
@@ -213,6 +247,9 @@ export function MonthView({
   onEditEvent: (event: CalendarEvent) => void;
 }) {
   const { themeColors } = useTheme();
+  // tracks which day's events are expanded (null = none)
+  const [expandedDay, setExpandedDay] = React.useState<string | null>(null);
+
   const monthStart = startOfMonth(currentDate);
   const monthEnd = endOfMonth(currentDate);
   const startDate = startOfWeek(monthStart, { weekStartsOn: 1 });
@@ -249,6 +286,8 @@ export function MonthView({
             const dayEvents = getEventsForDate(day);
             const isToday = isSameDay(day, new Date());
             const isCurrentMonth = isSameMonth(day, currentDate);
+            const dayKey = format(day, 'yyyy-MM-dd');
+            const isExpanded = expandedDay === dayKey;
 
             return (
               <div
@@ -277,21 +316,41 @@ export function MonthView({
                 </div>
 
                 <div className="space-y-1">
+                  {/* show first 2 events normally */}
                   {dayEvents.slice(0, 2).map((event, eventIndex) => (
                     <div
                       key={eventIndex}
                       className="p-1 rounded text-xs text-white cursor-pointer hover:opacity-80 transition-opacity"
-                      style={{ backgroundColor: themeColors.accent }}
+                      style={{ backgroundColor: getEntryTypeColor(event.resource?.type) }}
                       onClick={() => onEditEvent(event)}
                       title={event.title}
                     >
                       <div className="truncate">{event.title?.split('\n')[0]}</div>
                     </div>
                   ))}
-                  {dayEvents.length > 2 && (
-                    <div className="text-xs text-center font-medium" style={{ color: themeColors.secondary }}>
-                      +{dayEvents.length - 2}
+
+                  {/* show remaining events when expanded */}
+                  {isExpanded && dayEvents.slice(2).map((event, eventIndex) => (
+                    <div
+                      key={`extra-${eventIndex}`}
+                      className="p-1 rounded text-xs text-white cursor-pointer hover:opacity-80 transition-opacity"
+                      style={{ backgroundColor: getEntryTypeColor(event.resource?.type) }}
+                      onClick={() => onEditEvent(event)}
+                      title={event.title}
+                    >
+                      <div className="truncate">{event.title?.split('\n')[0]}</div>
                     </div>
+                  ))}
+
+                  {/* button to show/hide extra events */}
+                  {dayEvents.length > 2 && (
+                    <button
+                      className="w-full text-xs text-center font-medium rounded hover:bg-gray-100 transition-colors cursor-pointer py-0.5"
+                      style={{ color: themeColors.primary }}
+                      onClick={() => setExpandedDay(isExpanded ? null : dayKey)}
+                    >
+                      {isExpanded ? 'Less' : `+${dayEvents.length - 2} more`}
+                    </button>
                   )}
                 </div>
               </div>
