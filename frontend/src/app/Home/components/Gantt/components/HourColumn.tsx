@@ -1,7 +1,7 @@
 // shows 24 hours on the left side for day and week views
 // helps users see what time of day events are scheduled
 
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useState, useEffect } from 'react';
 import { GanttConfig } from '../types';
 
 interface HourColumnProps {
@@ -14,6 +14,23 @@ const HOURS = Array.from({ length: 24 }, (_, i) => i);
 
 export const HourColumn = forwardRef<HTMLDivElement, HourColumnProps>(
   function HourColumn({ themeColors, config }, ref) {
+    const [now, setNow] = useState(new Date());
+
+    // update every minute to keep time accurate
+    useEffect(() => {
+      const interval = setInterval(() => {
+        setNow(new Date());
+      }, 60000);
+
+      return () => clearInterval(interval);
+    }, []);
+
+    const currentHour = now.getHours();
+    const currentMinutes = now.getMinutes();
+
+    // position of current time line
+    const currentTimeTop = (currentHour + currentMinutes / 60) * config.rowHeight;
+
     return (
       <div
         ref={ref}
@@ -38,25 +55,42 @@ export const HourColumn = forwardRef<HTMLDivElement, HourColumnProps>(
           </span>
         </div>
 
-        {/* 24 hour rows */}
-        <div>
-          {HOURS.map(hour => (
-            <div
-              key={hour}
-              className="flex items-center justify-center border-b"
-              style={{
-                height: config.rowHeight,
-                borderColor: themeColors.secondary + '15'
-              }}
-            >
-              <span
-                className="text-xs font-medium"
-                style={{ color: themeColors.secondary }}
+        {/* 24 hour rows with current time indicator */}
+        <div className="relative">
+          {HOURS.map(hour => {
+            const isCurrentHour = hour === currentHour;
+
+            return (
+              <div
+                key={hour}
+                className="flex items-center justify-center border-b"
+                style={{
+                  height: config.rowHeight,
+                  borderColor: themeColors.secondary + '15',
+                  backgroundColor: isCurrentHour ? themeColors.primary + '10' : 'transparent'
+                }}
               >
-                {formatHour(hour)}
-              </span>
-            </div>
-          ))}
+                <span
+                  className="text-xs font-medium"
+                  style={{
+                    color: isCurrentHour ? themeColors.primary : themeColors.secondary
+                  }}
+                >
+                  {formatHour(hour)}
+                </span>
+              </div>
+            );
+          })}
+
+          {/* current time marker - small dot on the left edge */}
+          <div
+            className="absolute right-0 w-2 h-2 rounded-full z-10"
+            style={{
+              top: currentTimeTop - 4,
+              backgroundColor: themeColors.primary,
+              boxShadow: `0 0 4px ${themeColors.primary}`
+            }}
+          />
         </div>
       </div>
     );

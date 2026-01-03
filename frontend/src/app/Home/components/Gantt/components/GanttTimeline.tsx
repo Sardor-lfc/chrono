@@ -113,7 +113,14 @@ export function GanttTimeline({
 
       {/* timeline body with grid and bars */}
       <div style={{ width: timelineWidth, position: 'relative' }}>
-        <TodayLine days={days} dayWidth={effectiveDayWidth} themeColors={themeColors} />
+        {/* current time indicator - updates in real-time */}
+        <CurrentTimeIndicator
+          days={days}
+          dayWidth={effectiveDayWidth}
+          config={config}
+          themeColors={themeColors}
+          isHourBasedView={isHourBasedView}
+        />
 
         {isHourBasedView ? (
           // hour-based view for day/week - shows 24 hour rows
@@ -223,7 +230,95 @@ function DayHeaders({
   );
 }
 
-// vertical line marking today
+// real-time current time indicator
+// shows both vertical line (current day) and horizontal line (current hour)
+// updates every minute to stay in sync
+function CurrentTimeIndicator({
+  days,
+  dayWidth,
+  config,
+  themeColors,
+  isHourBasedView
+}: {
+  days: Date[];
+  dayWidth: number;
+  config: GanttConfig;
+  themeColors: { primary: string };
+  isHourBasedView: boolean;
+}) {
+  const [now, setNow] = useState(new Date());
+
+  // update every minute to keep time accurate
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setNow(new Date());
+    }, 60000); // 60 seconds
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const todayIndex = days.findIndex(d => isDayToday(d));
+  if (todayIndex === -1) return null;
+
+  const currentHour = now.getHours();
+  const currentMinutes = now.getMinutes();
+
+  // horizontal position - current time within today's column
+  const timeProgress = (currentHour * 60 + currentMinutes) / (24 * 60);
+  const verticalLineLeft = isHourBasedView
+    ? todayIndex * dayWidth + 2  // left edge of today's column for hour view
+    : todayIndex * dayWidth + dayWidth * timeProgress;  // proportional for month view
+
+  // vertical position - based on current hour and minutes
+  const horizontalLineTop = (currentHour + currentMinutes / 60) * config.rowHeight;
+
+  return (
+    <>
+      {/* vertical line - marks current day */}
+      <div
+        className="absolute top-0 bottom-0 w-0.5 z-20 pointer-events-none"
+        style={{
+          left: todayIndex * dayWidth + dayWidth / 2,
+          backgroundColor: themeColors.primary,
+          boxShadow: `0 0 8px ${themeColors.primary}40`
+        }}
+      />
+
+      {/* horizontal line - marks current time (only in hour-based view) */}
+      {isHourBasedView && (
+        <div
+          className="absolute left-0 right-0 z-20 pointer-events-none flex items-center"
+          style={{
+            top: horizontalLineTop,
+            height: 2
+          }}
+        >
+          {/* time bubble on the left */}
+          <div
+            className="flex-shrink-0 px-1 py-0.5 rounded text-xs font-medium text-white"
+            style={{
+              backgroundColor: themeColors.primary,
+              fontSize: 10,
+              marginLeft: -2
+            }}
+          >
+            {format(now, 'HH:mm')}
+          </div>
+          {/* horizontal line across the timeline */}
+          <div
+            className="flex-1 h-0.5"
+            style={{
+              backgroundColor: themeColors.primary,
+              boxShadow: `0 0 4px ${themeColors.primary}60`
+            }}
+          />
+        </div>
+      )}
+    </>
+  );
+}
+
+// old simple today line for month view fallback
 function TodayLine({
   days,
   dayWidth,
