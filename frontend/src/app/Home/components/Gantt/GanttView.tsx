@@ -15,7 +15,8 @@ import {
   GanttSidebar,
   GanttTimeline,
   GanttDetailsPanel,
-  GanttTooltip
+  GanttTooltip,
+  HourColumn
 } from './components';
 
 export default function GanttView({ events, currentDate, onEditEvent }: GanttViewProps) {
@@ -97,6 +98,14 @@ export default function GanttView({ events, currentDate, onEditEvent }: GanttVie
           onToggleGroup={toggleGroup}
           onSelectItem={handleBarClick}
         />
+
+        {/* hour column - only show for day and week views */}
+        {(viewMode === 'day' || viewMode === 'week') && (
+          <HourColumn
+            themeColors={themeColors}
+            config={config}
+          />
+        )}
 
         {/* center timeline */}
         <GanttTimeline
