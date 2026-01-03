@@ -4,7 +4,7 @@
 // shows calendar events as a timeline with groups, filters, and details panel
 // refactored into smaller components for better maintainability
 
-import React from 'react';
+import React, { useRef, useCallback } from 'react';
 import { useTheme } from '@/contexts/ThemeContext';
 import { GanttViewProps } from './types';
 import { useGanttState } from './hooks';
@@ -21,6 +21,14 @@ import {
 
 export default function GanttView({ events, currentDate, onEditEvent }: GanttViewProps) {
   const { themeColors } = useTheme();
+  const hourColumnRef = useRef<HTMLDivElement>(null);
+
+  // sync hour column scroll with timeline scroll
+  const handleTimelineScroll = useCallback((scrollTop: number) => {
+    if (hourColumnRef.current) {
+      hourColumnRef.current.scrollTop = scrollTop;
+    }
+  }, []);
 
   // all state management lives in this hook
   const {
@@ -102,6 +110,7 @@ export default function GanttView({ events, currentDate, onEditEvent }: GanttVie
         {/* hour column - only show for day and week views */}
         {(viewMode === 'day' || viewMode === 'week') && (
           <HourColumn
+            ref={hourColumnRef}
             themeColors={themeColors}
             config={config}
           />
@@ -116,9 +125,11 @@ export default function GanttView({ events, currentDate, onEditEvent }: GanttVie
           groups={groups}
           collapsedGroups={collapsedGroups}
           selectedItem={selectedItem}
+          viewMode={viewMode}
           onBarClick={handleBarClick}
           onBarHover={handleBarHover}
           onEditEvent={onEditEvent}
+          onVerticalScroll={handleTimelineScroll}
         />
 
         {/* right details panel - only visible when item selected */}

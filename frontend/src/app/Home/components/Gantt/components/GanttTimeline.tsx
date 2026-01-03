@@ -1,11 +1,14 @@
 // main timeline area with day headers, grid lines, and bars
 
 import React, { useRef, useEffect, useState } from 'react';
-import { format } from 'date-fns';
-import { GanttGroup, GanttItem, GanttConfig, DateRange } from '../types';
+import { format, isSameDay, differenceInMinutes } from 'date-fns';
+import { GanttGroup, GanttItem, GanttConfig, DateRange, GanttViewMode } from '../types';
 import { CalendarEvent } from '../../../types';
 import { isDayWeekend, isDayToday, calculateBarPosition } from '../utils';
 import { TimelineBar } from './TimelineBar';
+
+// all 24 hours for hour-based view
+const HOURS = Array.from({ length: 24 }, (_, i) => i);
 
 interface GanttTimelineProps {
   themeColors: { primary: string; secondary: string; background: string };
@@ -15,9 +18,11 @@ interface GanttTimelineProps {
   groups: GanttGroup[];
   collapsedGroups: Set<string>;
   selectedItem: GanttItem | null;
+  viewMode: GanttViewMode;
   onBarClick: (item: GanttItem) => void;
   onBarHover: (item: GanttItem | null, e?: React.MouseEvent) => void;
   onEditEvent: (event: CalendarEvent) => void;
+  onVerticalScroll?: (scrollTop: number) => void;
 }
 
 export function GanttTimeline({
@@ -28,13 +33,24 @@ export function GanttTimeline({
   groups,
   collapsedGroups,
   selectedItem,
+  viewMode,
   onBarClick,
   onBarHover,
-  onEditEvent
+  onEditEvent,
+  onVerticalScroll
 }: GanttTimelineProps) {
+  // use hour-based layout for day and week views
+  const isHourBasedView = viewMode === 'day' || viewMode === 'week';
   const timelineRef = useRef<HTMLDivElement>(null);
   const todayRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(0);
+
+  // sync scroll with hour column when in hour-based view
+  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    if (onVerticalScroll && isHourBasedView) {
+      onVerticalScroll(e.currentTarget.scrollTop);
+    }
+  };
 
   // watch container size changes so timeline can stretch to fill space
   useEffect(() => {
@@ -83,6 +99,7 @@ export function GanttTimeline({
       ref={timelineRef}
       className="flex-1 overflow-x-auto overflow-y-auto"
       style={{ backgroundColor: themeColors.background }}
+      onScroll={handleScroll}
     >
       {/* day column headers */}
       <DayHeaders
@@ -97,23 +114,39 @@ export function GanttTimeline({
       {/* timeline body with grid and bars */}
       <div style={{ width: timelineWidth, position: 'relative' }}>
         <TodayLine days={days} dayWidth={effectiveDayWidth} themeColors={themeColors} />
-        <GridLines days={days} dayWidth={effectiveDayWidth} themeColors={themeColors} />
 
-        {/* render bars for each group */}
-        {groups.map(group => (
-          <GroupBars
-            key={group.id}
-            group={group}
-            isCollapsed={collapsedGroups.has(group.id)}
-            dateRange={dateRange}
+        {isHourBasedView ? (
+          // hour-based view for day/week - shows 24 hour rows
+          <HourBasedGrid
+            days={days}
             dayWidth={effectiveDayWidth}
             config={config}
             themeColors={themeColors}
+            groups={groups}
             selectedItem={selectedItem}
             onBarClick={handleItemClick}
             onBarHover={onBarHover}
           />
-        ))}
+        ) : (
+          // group-based view for month
+          <>
+            <GridLines days={days} dayWidth={effectiveDayWidth} themeColors={themeColors} />
+            {groups.map(group => (
+              <GroupBars
+                key={group.id}
+                group={group}
+                isCollapsed={collapsedGroups.has(group.id)}
+                dateRange={dateRange}
+                dayWidth={effectiveDayWidth}
+                config={config}
+                themeColors={themeColors}
+                selectedItem={selectedItem}
+                onBarClick={handleItemClick}
+                onBarHover={onBarHover}
+              />
+            ))}
+          </>
+        )}
       </div>
     </div>
   );
@@ -303,4 +336,117 @@ function GroupBars({
       })}
     </div>
   );
+}
+
+// hour-based grid for day and week views
+// shows 24 rows (one per hour) with events positioned at their actual time
+function HourBasedGrid({
+  days,
+  dayWidth,
+  config,
+  themeColors,
+  groups,
+  selectedItem,
+  onBarClick,
+  onBarHover
+}: {
+  days: Date[];
+  dayWidth: number;
+  config: GanttConfig;
+  themeColors: { primary: string; secondary: string; background: string };
+  groups: GanttGroup[];
+  selectedItem: GanttItem | null;
+  onBarClick: (item: GanttItem) => void;
+  onBarHover: (item: GanttItem | null, e?: React.MouseEvent) => void;
+}) {
+  // get all items from all groups
+  const allItems = groups.flatMap(group => group.items);
+
+  return (
+    <div className="relative">
+      {/* horizontal hour lines and day column backgrounds */}
+      {HOURS.map(hour => (
+        <div
+          key={hour}
+          className="flex border-b"
+          style={{
+            height: config.rowHeight,
+            borderColor: themeColors.secondary + '15'
+          }}
+        >
+          {days.map((day, dayIndex) => (
+            <div
+              key={dayIndex}
+              className="border-r"
+              style={{
+                width: dayWidth,
+                backgroundColor: isDayWeekend(day) ? themeColors.secondary + '05' : 'transparent',
+                borderColor: themeColors.secondary + '15'
+              }}
+            />
+          ))}
+        </div>
+      ))}
+
+      {/* event bars positioned by their actual time */}
+      {allItems.map(item => {
+        const barInfo = calculateHourBasedPosition(item, days, dayWidth, config);
+        if (!barInfo) return null;
+
+        return (
+          <div
+            key={item.id}
+            className="absolute rounded px-1 cursor-pointer transition-all hover:brightness-110"
+            style={{
+              left: barInfo.left,
+              top: barInfo.top,
+              width: barInfo.width,
+              height: barInfo.height,
+              backgroundColor: item.color,
+              border: selectedItem?.id === item.id ? '2px solid white' : 'none',
+              boxShadow: selectedItem?.id === item.id ? '0 0 8px rgba(0,0,0,0.3)' : '0 1px 2px rgba(0,0,0,0.1)',
+              zIndex: selectedItem?.id === item.id ? 10 : 1
+            }}
+            onClick={() => onBarClick(item)}
+            onMouseEnter={e => onBarHover(item, e)}
+            onMouseLeave={() => onBarHover(null)}
+          >
+            <span className="text-xs text-white truncate block leading-tight pt-0.5">
+              {item.title}
+            </span>
+            <span className="text-xs text-white/80 truncate block leading-tight">
+              {format(item.startDate, 'HH:mm')}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// calculates where to place a bar based on its start hour and day
+function calculateHourBasedPosition(
+  item: GanttItem,
+  days: Date[],
+  dayWidth: number,
+  config: GanttConfig
+): { left: number; top: number; width: number; height: number } | null {
+  // find which day column this item belongs to
+  const dayIndex = days.findIndex(day => isSameDay(day, item.startDate));
+  if (dayIndex === -1) return null;
+
+  // calculate vertical position based on start hour
+  const startHour = item.startDate.getHours();
+  const startMinutes = item.startDate.getMinutes();
+  const top = (startHour + startMinutes / 60) * config.rowHeight;
+
+  // calculate height based on duration
+  const durationMinutes = differenceInMinutes(item.endDate, item.startDate);
+  const height = Math.max(20, (durationMinutes / 60) * config.rowHeight);
+
+  // horizontal position based on day column
+  const left = dayIndex * dayWidth + 2;
+  const width = dayWidth - 4;
+
+  return { left, top, width, height };
 }
