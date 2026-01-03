@@ -1,6 +1,6 @@
 // main timeline area with day headers, grid lines, and bars
 
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import { format } from 'date-fns';
 import { GanttGroup, GanttItem, GanttConfig, DateRange } from '../types';
 import { CalendarEvent } from '../../../types';
@@ -34,8 +34,35 @@ export function GanttTimeline({
 }: GanttTimelineProps) {
   const timelineRef = useRef<HTMLDivElement>(null);
   const todayRef = useRef<HTMLDivElement>(null);
+  const [containerWidth, setContainerWidth] = useState(0);
 
-  const timelineWidth = days.length * config.dayWidth;
+  // watch container size changes so timeline can stretch to fill space
+  useEffect(() => {
+    if (!timelineRef.current) return;
+
+    const updateWidth = () => {
+      if (timelineRef.current) {
+        setContainerWidth(timelineRef.current.clientWidth);
+      }
+    };
+
+    // get initial width
+    updateWidth();
+
+    // listen for resize
+    const resizeObserver = new ResizeObserver(updateWidth);
+    resizeObserver.observe(timelineRef.current);
+
+    return () => resizeObserver.disconnect();
+  }, []);
+
+  // calculate day width - stretch to fill container if needed
+  // if container is wider than minimum required, days expand to fill the space
+  const minTimelineWidth = days.length * config.dayWidth;
+  const effectiveDayWidth = containerWidth > minTimelineWidth
+    ? containerWidth / days.length
+    : config.dayWidth;
+  const timelineWidth = days.length * effectiveDayWidth;
 
   // scroll to today on mount or when view changes
   useEffect(() => {
@@ -60,6 +87,7 @@ export function GanttTimeline({
       {/* day column headers */}
       <DayHeaders
         days={days}
+        dayWidth={effectiveDayWidth}
         config={config}
         themeColors={themeColors}
         todayRef={todayRef}
@@ -68,8 +96,8 @@ export function GanttTimeline({
 
       {/* timeline body with grid and bars */}
       <div style={{ width: timelineWidth, position: 'relative' }}>
-        <TodayLine days={days} config={config} themeColors={themeColors} />
-        <GridLines days={days} config={config} themeColors={themeColors} />
+        <TodayLine days={days} dayWidth={effectiveDayWidth} themeColors={themeColors} />
+        <GridLines days={days} dayWidth={effectiveDayWidth} themeColors={themeColors} />
 
         {/* render bars for each group */}
         {groups.map(group => (
@@ -78,6 +106,7 @@ export function GanttTimeline({
             group={group}
             isCollapsed={collapsedGroups.has(group.id)}
             dateRange={dateRange}
+            dayWidth={effectiveDayWidth}
             config={config}
             themeColors={themeColors}
             selectedItem={selectedItem}
@@ -93,12 +122,14 @@ export function GanttTimeline({
 // sticky header row with day columns
 function DayHeaders({
   days,
+  dayWidth,
   config,
   themeColors,
   todayRef,
   timelineWidth
 }: {
   days: Date[];
+  dayWidth: number;
   config: GanttConfig;
   themeColors: { primary: string; secondary: string; background: string };
   todayRef: React.RefObject<HTMLDivElement>;
@@ -124,7 +155,7 @@ function DayHeaders({
             ref={isToday ? todayRef : undefined}
             className="flex flex-col items-center justify-center border-r"
             style={{
-              width: config.dayWidth,
+              width: dayWidth,
               minWidth: config.dayWidth,
               backgroundColor: isToday
                 ? themeColors.primary + '15'
@@ -162,11 +193,11 @@ function DayHeaders({
 // vertical line marking today
 function TodayLine({
   days,
-  config,
+  dayWidth,
   themeColors
 }: {
   days: Date[];
-  config: GanttConfig;
+  dayWidth: number;
   themeColors: { primary: string };
 }) {
   const todayIndex = days.findIndex(d => isDayToday(d));
@@ -176,7 +207,7 @@ function TodayLine({
     <div
       className="absolute top-0 bottom-0 w-0.5 z-20 pointer-events-none"
       style={{
-        left: todayIndex * config.dayWidth + config.dayWidth / 2,
+        left: todayIndex * dayWidth + dayWidth / 2,
         backgroundColor: themeColors.primary,
         boxShadow: `0 0 8px ${themeColors.primary}40`
       }}
@@ -187,11 +218,11 @@ function TodayLine({
 // vertical grid lines for each day
 function GridLines({
   days,
-  config,
+  dayWidth,
   themeColors
 }: {
   days: Date[];
-  config: GanttConfig;
+  dayWidth: number;
   themeColors: { secondary: string };
 }) {
   return (
@@ -201,8 +232,8 @@ function GridLines({
           key={index}
           className="absolute top-0 bottom-0 border-r"
           style={{
-            left: index * config.dayWidth,
-            width: config.dayWidth,
+            left: index * dayWidth,
+            width: dayWidth,
             backgroundColor: isDayWeekend(day) ? themeColors.secondary + '05' : 'transparent',
             borderColor: themeColors.secondary + '15'
           }}
@@ -217,6 +248,7 @@ function GroupBars({
   group,
   isCollapsed,
   dateRange,
+  dayWidth,
   config,
   themeColors,
   selectedItem,
@@ -226,12 +258,16 @@ function GroupBars({
   group: GanttGroup;
   isCollapsed: boolean;
   dateRange: DateRange;
+  dayWidth: number;
   config: GanttConfig;
   themeColors: { primary: string };
   selectedItem: GanttItem | null;
   onBarClick: (item: GanttItem) => void;
   onBarHover: (item: GanttItem | null, e?: React.MouseEvent) => void;
 }) {
+  // use stretched day width for bar position calculations
+  const effectiveConfig = { ...config, dayWidth };
+
   return (
     <div>
       {/* spacer for group header row */}
@@ -239,7 +275,7 @@ function GroupBars({
 
       {/* render bars when group is expanded */}
       {!isCollapsed && group.items.map(item => {
-        const barPos = calculateBarPosition(item, dateRange, config);
+        const barPos = calculateBarPosition(item, dateRange, effectiveConfig);
 
         // empty row placeholder if bar is outside visible range
         if (!barPos) {
