@@ -1,11 +1,13 @@
 // main timeline area with day headers, grid lines, and bars
+// supports drag and drop to move events around
 
-import React, { useRef, useEffect, useState } from 'react';
+import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { format, isSameDay, differenceInMinutes } from 'date-fns';
 import { GanttGroup, GanttItem, GanttConfig, DateRange, GanttViewMode } from '../types';
 import { CalendarEvent } from '../../../types';
 import { isDayWeekend, isDayToday, calculateBarPosition } from '../utils';
 import { TimelineBar } from './TimelineBar';
+import { useGanttDrag } from '../hooks';
 
 // all 24 hours for hour-based view
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
@@ -22,6 +24,7 @@ interface GanttTimelineProps {
   onBarClick: (item: GanttItem) => void;
   onBarHover: (item: GanttItem | null, e?: React.MouseEvent) => void;
   onEditEvent: (event: CalendarEvent) => void;
+  onEventUpdate?: (item: GanttItem, newStart: Date, newEnd: Date) => Promise<void>;
   onVerticalScroll?: (scrollTop: number) => void;
 }
 
@@ -37,6 +40,7 @@ export function GanttTimeline({
   onBarClick,
   onBarHover,
   onEditEvent,
+  onEventUpdate,
   onVerticalScroll
 }: GanttTimelineProps) {
   // use hour-based layout for day and week views
@@ -44,6 +48,13 @@ export function GanttTimeline({
   const timelineRef = useRef<HTMLDivElement>(null);
   const todayRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(0);
+
+  // dummy update handler if none provided
+  const handleEventUpdate = useCallback(async (item: GanttItem, newStart: Date, newEnd: Date) => {
+    if (onEventUpdate) {
+      await onEventUpdate(item, newStart, newEnd);
+    }
+  }, [onEventUpdate]);
 
   // sync scroll with hour column when in hour-based view
   const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
@@ -133,6 +144,7 @@ export function GanttTimeline({
             selectedItem={selectedItem}
             onBarClick={handleItemClick}
             onBarHover={onBarHover}
+            onEventUpdate={handleEventUpdate}
           />
         ) : (
           // group-based view for month
@@ -423,6 +435,7 @@ function GroupBars({
 
 // hour-based grid for day and week views
 // shows 24 rows (one per hour) with events positioned at their actual time
+// supports drag and drop to reschedule events
 function HourBasedGrid({
   days,
   dayWidth,
@@ -431,7 +444,8 @@ function HourBasedGrid({
   groups,
   selectedItem,
   onBarClick,
-  onBarHover
+  onBarHover,
+  onEventUpdate
 }: {
   days: Date[];
   dayWidth: number;
@@ -441,12 +455,21 @@ function HourBasedGrid({
   selectedItem: GanttItem | null;
   onBarClick: (item: GanttItem) => void;
   onBarHover: (item: GanttItem | null, e?: React.MouseEvent) => void;
+  onEventUpdate: (item: GanttItem, newStart: Date, newEnd: Date) => Promise<void>;
 }) {
   // get all items from all groups
   const allItems = groups.flatMap(group => group.items);
 
+  // set up drag and drop
+  const { isDragging, draggedItem, ghostPosition, containerRef, handleDragStart } = useGanttDrag({
+    days,
+    dayWidth,
+    config,
+    onEventUpdate
+  });
+
   return (
-    <div className="relative">
+    <div className="relative" ref={containerRef}>
       {/* horizontal hour lines and day column backgrounds */}
       {HOURS.map(hour => (
         <div
@@ -474,10 +497,12 @@ function HourBasedGrid({
         const barInfo = calculateHourBasedPosition(item, days, dayWidth, config);
         if (!barInfo) return null;
 
+        const isBeingDragged = draggedItem?.id === item.id;
+
         return (
           <div
             key={item.id}
-            className="absolute rounded px-1 cursor-pointer transition-all hover:brightness-110"
+            className="absolute rounded px-1 cursor-grab transition-all hover:brightness-110 select-none"
             style={{
               left: barInfo.left,
               top: barInfo.top,
@@ -486,11 +511,14 @@ function HourBasedGrid({
               backgroundColor: item.color,
               border: selectedItem?.id === item.id ? '2px solid white' : 'none',
               boxShadow: selectedItem?.id === item.id ? '0 0 8px rgba(0,0,0,0.3)' : '0 1px 2px rgba(0,0,0,0.1)',
-              zIndex: selectedItem?.id === item.id ? 10 : 1
+              zIndex: selectedItem?.id === item.id ? 10 : 1,
+              opacity: isBeingDragged ? 0.4 : 1,
+              cursor: isDragging ? 'grabbing' : 'grab'
             }}
-            onClick={() => onBarClick(item)}
-            onMouseEnter={e => onBarHover(item, e)}
-            onMouseLeave={() => onBarHover(null)}
+            onClick={() => !isDragging && onBarClick(item)}
+            onMouseDown={e => handleDragStart(e, item, barInfo.left, barInfo.top)}
+            onMouseEnter={e => !isDragging && onBarHover(item, e)}
+            onMouseLeave={() => !isDragging && onBarHover(null)}
           >
             <span className="text-xs text-white truncate block leading-tight pt-0.5">
               {item.title}
@@ -501,6 +529,27 @@ function HourBasedGrid({
           </div>
         );
       })}
+
+      {/* ghost preview while dragging */}
+      {isDragging && draggedItem && ghostPosition && (
+        <div
+          className="absolute rounded px-1 pointer-events-none"
+          style={{
+            left: ghostPosition.left,
+            top: ghostPosition.top,
+            width: dayWidth - 4,
+            height: Math.max(20, (differenceInMinutes(draggedItem.endDate, draggedItem.startDate) / 60) * config.rowHeight),
+            backgroundColor: draggedItem.color,
+            border: '2px dashed white',
+            opacity: 0.8,
+            zIndex: 100
+          }}
+        >
+          <span className="text-xs text-white truncate block leading-tight pt-0.5">
+            {draggedItem.title}
+          </span>
+        </div>
+      )}
     </div>
   );
 }

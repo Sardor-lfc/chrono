@@ -57,6 +57,7 @@ export interface GanttViewProps {
   events: CalendarEvent[];
   currentDate: Date;
   onEditEvent: (event: CalendarEvent) => void;
+  onRefresh?: () => void;
 }
 
 export interface TooltipData {

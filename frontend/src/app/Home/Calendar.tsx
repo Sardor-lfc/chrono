@@ -367,6 +367,7 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
             events={events}
             currentDate={state.date}
             onEditEvent={handleEditEvent}
+            onRefresh={handlers.loadInitialData}
           />
         )}
       </div>
