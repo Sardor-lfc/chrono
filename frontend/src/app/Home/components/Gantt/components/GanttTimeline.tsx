@@ -193,7 +193,7 @@ function DayHeaders({
           <div
             key={index}
             ref={isToday ? todayRef : undefined}
-            className="flex flex-col items-center justify-center border-r"
+            className="flex flex-col items-center justify-center"
             style={{
               width: dayWidth,
               minWidth: config.dayWidth,
@@ -201,8 +201,7 @@ function DayHeaders({
                 ? themeColors.primary + '15'
                 : isWeekend
                   ? themeColors.secondary + '08'
-                  : 'transparent',
-              borderColor: themeColors.secondary + '20'
+                  : 'transparent'
             }}
           >
             <span
@@ -274,16 +273,6 @@ function CurrentTimeIndicator({
 
   return (
     <>
-      {/* vertical line - marks current day */}
-      <div
-        className="absolute top-0 bottom-0 w-0.5 z-20 pointer-events-none"
-        style={{
-          left: todayIndex * dayWidth + dayWidth / 2,
-          backgroundColor: themeColors.primary,
-          boxShadow: `0 0 8px ${themeColors.primary}40`
-        }}
-      />
-
       {/* horizontal line - marks current time (only in hour-based view) */}
       {isHourBasedView && (
         <div
@@ -343,7 +332,7 @@ function TodayLine({
   );
 }
 
-// vertical grid lines for each day
+// background grid for each day (weekend shading, no vertical lines)
 function GridLines({
   days,
   dayWidth,
@@ -358,12 +347,11 @@ function GridLines({
       {days.map((day, index) => (
         <div
           key={index}
-          className="absolute top-0 bottom-0 border-r"
+          className="absolute top-0 bottom-0"
           style={{
             left: index * dayWidth,
             width: dayWidth,
-            backgroundColor: isDayWeekend(day) ? themeColors.secondary + '05' : 'transparent',
-            borderColor: themeColors.secondary + '15'
+            backgroundColor: isDayWeekend(day) ? themeColors.secondary + '05' : 'transparent'
           }}
         />
       ))}
@@ -472,11 +460,9 @@ function HourBasedGrid({
           {days.map((day, dayIndex) => (
             <div
               key={dayIndex}
-              className="border-r"
               style={{
                 width: dayWidth,
-                backgroundColor: isDayWeekend(day) ? themeColors.secondary + '05' : 'transparent',
-                borderColor: themeColors.secondary + '15'
+                backgroundColor: isDayWeekend(day) ? themeColors.secondary + '05' : 'transparent'
               }}
             />
           ))}
