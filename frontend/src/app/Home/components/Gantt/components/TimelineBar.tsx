@@ -1,5 +1,5 @@
 // single bar on the timeline
-// handles its own hover and click events
+// handles hover, click, and drag events
 
 import React from 'react';
 import { GanttItem, GanttConfig, BarPosition } from '../types';
@@ -10,10 +10,12 @@ interface TimelineBarProps {
   barPosition: BarPosition;
   config: GanttConfig;
   isSelected: boolean;
+  isDragging?: boolean;
   themeColors: { primary: string };
   onClick: () => void;
   onMouseEnter: (e: React.MouseEvent) => void;
   onMouseLeave: () => void;
+  onDragStart?: (e: React.MouseEvent, item: GanttItem, left: number, top: number) => void;
 }
 
 export function TimelineBar({
@@ -21,17 +23,25 @@ export function TimelineBar({
   barPosition,
   config,
   isSelected,
+  isDragging = false,
   themeColors,
   onClick,
   onMouseEnter,
-  onMouseLeave
+  onMouseLeave,
+  onDragStart
 }: TimelineBarProps) {
   const barHeight = config.rowHeight - 12;
   const showDuration = barPosition.width > 60;
 
+  const handleMouseDown = (e: React.MouseEvent) => {
+    // only left click starts drag
+    if (e.button !== 0) return;
+    onDragStart?.(e, item, barPosition.left, barPosition.top);
+  };
+
   return (
     <div
-      className="absolute rounded-md cursor-pointer transition-all hover:scale-[1.02] hover:shadow-lg"
+      className="absolute rounded-md cursor-grab transition-all hover:scale-[1.02] hover:shadow-lg"
       style={{
         left: barPosition.left,
         width: barPosition.width,
@@ -40,9 +50,12 @@ export function TimelineBar({
         border: isSelected ? `2px solid ${themeColors.primary}` : 'none',
         boxShadow: isSelected
           ? `0 4px 12px ${item.color}40`
-          : `0 2px 4px ${item.color}30`
+          : `0 2px 4px ${item.color}30`,
+        opacity: isDragging ? 0.5 : 1,
+        cursor: isDragging ? 'grabbing' : 'grab'
       }}
       onClick={onClick}
+      onMouseDown={handleMouseDown}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
     >

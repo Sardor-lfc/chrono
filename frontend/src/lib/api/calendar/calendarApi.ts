@@ -189,15 +189,122 @@ export async function createSession(sessionData: Omit<SessionDTO, 'id' | 'create
       },
       body: JSON.stringify(sessionData),
     });
-    
+
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
-    
+
     const savedSession = await response.json();
     return savedSession;
   } catch (error) {
     console.error('Error creating session:', error);
+    throw error;
+  }
+}
+
+// update functions for drag and drop
+
+export async function updateActivity(id: string | number, activityData: ActivityDTO): Promise<ActivityDTO> {
+  try {
+    const response = await fetch(`${ACTIVITIES_API_URL}/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(activityData),
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error('Error updating activity:', error);
+    throw error;
+  }
+}
+
+export async function updateTask(id: string | number, taskData: TaskEntryDTO): Promise<TaskEntryDTO> {
+  try {
+    const response = await fetch(`${TASKS_API_URL}/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(taskData),
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error('Error updating task:', error);
+    throw error;
+  }
+}
+
+export async function updateSession(id: string | number, sessionData: SessionDTO): Promise<SessionDTO> {
+  try {
+    const response = await fetch(`${SESSIONS_API_URL}/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(sessionData),
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error('Error updating session:', error);
+    throw error;
+  }
+}
+
+export async function updateProject(id: string | number, projectData: ProjectEntryDTO): Promise<ProjectEntryDTO> {
+  try {
+    const response = await fetch(`${PROJECTS_API_URL}/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(projectData),
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error('Error updating project:', error);
+    throw error;
+  }
+}
+
+export async function updateClient(id: string | number, clientData: ClientEntryDTO): Promise<ClientEntryDTO> {
+  try {
+    const response = await fetch(`${CLIENTS_API_URL}/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(clientData),
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error('Error updating client:', error);
     throw error;
   }
 } 
