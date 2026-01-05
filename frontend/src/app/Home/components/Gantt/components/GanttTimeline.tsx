@@ -534,6 +534,20 @@ function HourBasedGrid({
       {/* drop preview - shows the snapped position where item will land */}
       {isDragging && draggedItem && dropPreview && (
         <>
+          {/* vertical day column highlight - shows which day you're targeting */}
+          <div
+            className="absolute top-0 pointer-events-none"
+            style={{
+              left: dropPreview.dayIndex * dayWidth,
+              width: dayWidth,
+              height: 24 * config.rowHeight,
+              backgroundColor: draggedItem.color + '10',
+              borderLeft: `2px solid ${draggedItem.color}40`,
+              borderRight: `2px solid ${draggedItem.color}40`,
+              zIndex: 5
+            }}
+          />
+
           {/* target slot indicator - shows exact position with time */}
           <div
             className="absolute rounded pointer-events-none"
