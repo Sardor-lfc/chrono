@@ -460,12 +460,13 @@ function HourBasedGrid({
   // get all items from all groups
   const allItems = groups.flatMap(group => group.items);
 
-  // set up drag and drop
-  const { isDragging, draggedItem, ghostPosition, containerRef, handleDragStart } = useGanttDrag({
+  // set up drag and drop with snap preview
+  const { isDragging, draggedItem, ghostPosition, dropPreview, containerRef, handleDragStart } = useGanttDrag({
     days,
     dayWidth,
     config,
-    onEventUpdate
+    onEventUpdate,
+    snapMinutes: 5 // snap to 15 min intervals for cleaner positioning
   });
 
   return (
@@ -530,25 +531,55 @@ function HourBasedGrid({
         );
       })}
 
-      {/* ghost preview while dragging */}
-      {isDragging && draggedItem && ghostPosition && (
-        <div
-          className="absolute rounded px-1 pointer-events-none"
-          style={{
-            left: ghostPosition.left,
-            top: ghostPosition.top,
-            width: dayWidth - 4,
-            height: Math.max(20, (differenceInMinutes(draggedItem.endDate, draggedItem.startDate) / 60) * config.rowHeight),
-            backgroundColor: draggedItem.color,
-            border: '2px dashed white',
-            opacity: 0.8,
-            zIndex: 100
-          }}
-        >
-          <span className="text-xs text-white truncate block leading-tight pt-0.5">
-            {draggedItem.title}
-          </span>
-        </div>
+      {/* drop preview - shows the snapped position where item will land */}
+      {isDragging && draggedItem && dropPreview && (
+        <>
+          {/* target slot indicator - shows exact position with time */}
+          <div
+            className="absolute rounded pointer-events-none"
+            style={{
+              left: dropPreview.snappedLeft,
+              top: dropPreview.snappedTop,
+              width: dayWidth - 4,
+              height: dropPreview.height,
+              backgroundColor: draggedItem.color + '30',
+              border: `2px dashed ${draggedItem.color}`,
+              zIndex: 50
+            }}
+          >
+            {/* time label badge - shows "10:30 - 11:45" */}
+            <div
+              className="absolute -top-6 left-0 px-2 py-0.5 rounded text-xs font-medium whitespace-nowrap"
+              style={{
+                backgroundColor: draggedItem.color,
+                color: 'white',
+                boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
+              }}
+            >
+              {dropPreview.timeLabel}
+            </div>
+          </div>
+
+          {/* ghost following cursor - semi-transparent version of the bar */}
+          {ghostPosition && (
+            <div
+              className="absolute rounded px-1 pointer-events-none"
+              style={{
+                left: ghostPosition.left,
+                top: ghostPosition.top,
+                width: dayWidth - 4,
+                height: Math.max(20, (differenceInMinutes(draggedItem.endDate, draggedItem.startDate) / 60) * config.rowHeight),
+                backgroundColor: draggedItem.color,
+                opacity: 0.5,
+                zIndex: 100
+              }}
+            >
+              <span className="text-xs text-white truncate block leading-tight pt-0.5">
+                {draggedItem.title}
+              </span>
+            </div>
+          )}
+        </>
       )}
     </div>
   );
