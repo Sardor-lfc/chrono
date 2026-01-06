@@ -4,7 +4,8 @@ import React from 'react';
 import { ProjectEntry } from '@/types/ProjectEntry';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Trash2, Edit, CheckCircle, Clock } from 'lucide-react';
+import { Trash2, Edit, CheckCircle, Clock, ListTodo } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useTheme } from '@/contexts/ThemeContext';
 
 interface ProjectTableProps {
@@ -109,6 +110,7 @@ const ProjectTable: React.FC<ProjectTableProps> = ({
   formatDate,
 }) => {
   const { themeColors } = useTheme();
+  const router = useRouter();
 
   if (projects.length === 0) {
     return <EmptyState color={themeColors.secondary} />;
@@ -235,6 +237,18 @@ const ProjectTable: React.FC<ProjectTableProps> = ({
               {/* Action buttons */}
               <div className="col-span-1">
                 <div className="flex gap-1">
+                  {/* Planning button - task breakdown */}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => router.push(`/Projects/${project.id}/planning`)}
+                    className="h-8 w-8 p-0"
+                    style={{ color: themeColors.accent }}
+                    title="Task Planning"
+                  >
+                    <ListTodo className="w-4 h-4" />
+                  </Button>
+
                   {/* Toggle status button */}
                   <Button
                     variant="ghost"

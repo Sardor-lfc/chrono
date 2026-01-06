@@ -42,3 +42,6 @@ export * from './calendar';
 
 // API DTOs
 export * from './api';
+
+// Planning (Task Breakdown & Dependencies)
+export * from './planning';
