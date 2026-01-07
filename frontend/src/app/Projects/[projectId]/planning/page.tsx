@@ -14,7 +14,7 @@ export default function ProjectPlanningPage() {
   const router = useRouter();
   const { themeColors } = useTheme();
 
-  const projectId = Number(params.projectId);
+  const projectId = params?.projectId ? Number(params.projectId) : NaN;
 
   if (!projectId || isNaN(projectId)) {
     return (

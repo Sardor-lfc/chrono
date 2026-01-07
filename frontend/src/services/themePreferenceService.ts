@@ -20,6 +20,8 @@ export interface CustomTheme {
   secondaryColor: string;
   backgroundColor: string;
   accentColor: string;
+  cardBgColor?: string;
+  borderColor?: string;
 }
 
 // Get user theme preferences

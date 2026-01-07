@@ -9,7 +9,9 @@ export const themes: Theme[] = [
       primary: '#3B82F6',
       secondary: '#64748B',
       background: '#FFFFFF',
-      accent: '#10B981'
+      accent: '#10B981',
+      cardBg: '#F8FAFC',
+      border: '#E2E8F0'
     },
     category: 'light'
   },
@@ -21,7 +23,9 @@ export const themes: Theme[] = [
       primary: '#60A5FA',
       secondary: '#94A3B8',
       background: '#1E293B',
-      accent: '#34D399'
+      accent: '#34D399',
+      cardBg: '#334155',
+      border: '#475569'
     },
     category: 'dark'
   },
@@ -33,7 +37,9 @@ export const themes: Theme[] = [
       primary: '#0EA5E9',
       secondary: '#0284C7',
       background: '#F0F9FF',
-      accent: '#06B6D4'
+      accent: '#06B6D4',
+      cardBg: '#E0F2FE',
+      border: '#BAE6FD'
     },
     category: 'light'
   },
@@ -45,7 +51,9 @@ export const themes: Theme[] = [
       primary: '#059669',
       secondary: '#047857',
       background: '#F0FDF4',
-      accent: '#10B981'
+      accent: '#10B981',
+      cardBg: '#DCFCE7',
+      border: '#BBF7D0'
     },
     category: 'light'
   },
@@ -57,7 +65,9 @@ export const themes: Theme[] = [
       primary: '#8B5CF6',
       secondary: '#7C3AED',
       background: '#1E1B4B',
-      accent: '#A855F7'
+      accent: '#A855F7',
+      cardBg: '#312E81',
+      border: '#4338CA'
     },
     category: 'dark'
   },
@@ -69,8 +79,10 @@ export const themes: Theme[] = [
       primary: '#000000',
       secondary: '#4B5563',
       background: '#FFFFFF',
-      accent: '#DC2626'
+      accent: '#DC2626',
+      cardBg: '#F3F4F6',
+      border: '#D1D5DB'
     },
     category: 'high-contrast'
   }
-] 
+]

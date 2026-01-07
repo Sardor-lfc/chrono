@@ -15,7 +15,36 @@ interface CreateThemeModalProps {
     secondary: string
     background: string
     accent: string
+    cardBg: string
+    border: string
   }) => void
+}
+
+// derive cardBg and border from background color
+function deriveThemeColors(backgroundColor: string): { cardBg: string; border: string } {
+  // Parse hex color to RGB
+  const hex = backgroundColor.replace('#', '')
+  const r = parseInt(hex.substring(0, 2), 16)
+  const g = parseInt(hex.substring(2, 4), 16)
+  const b = parseInt(hex.substring(4, 6), 16)
+
+  // Check if dark (luminance < 128)
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b)
+  const isDark = luminance < 128
+
+  if (isDark) {
+    // For dark themes, cardBg is slightly lighter, border is even lighter
+    const lighten = (val: number, amount: number) => Math.min(255, val + amount)
+    const cardBg = `#${lighten(r, 30).toString(16).padStart(2, '0')}${lighten(g, 30).toString(16).padStart(2, '0')}${lighten(b, 30).toString(16).padStart(2, '0')}`
+    const border = `#${lighten(r, 50).toString(16).padStart(2, '0')}${lighten(g, 50).toString(16).padStart(2, '0')}${lighten(b, 50).toString(16).padStart(2, '0')}`
+    return { cardBg, border }
+  } else {
+    // For light themes, cardBg is slightly darker, border is even darker
+    const darken = (val: number, amount: number) => Math.max(0, val - amount)
+    const cardBg = `#${darken(r, 8).toString(16).padStart(2, '0')}${darken(g, 5).toString(16).padStart(2, '0')}${darken(b, 3).toString(16).padStart(2, '0')}`
+    const border = `#${darken(r, 30).toString(16).padStart(2, '0')}${darken(g, 24).toString(16).padStart(2, '0')}${darken(b, 15).toString(16).padStart(2, '0')}`
+    return { cardBg, border }
+  }
 }
 
 const CreateThemeModal: React.FC<CreateThemeModalProps> = ({ isOpen, onClose, onCreateTheme }) => {
@@ -32,13 +61,16 @@ const CreateThemeModal: React.FC<CreateThemeModalProps> = ({ isOpen, onClose, on
       return
     }
 
+    const derived = deriveThemeColors(backgroundColor)
     onCreateTheme({
       name: themeName,
       description: description || 'Custom theme',
       primary: primaryColor,
       secondary: secondaryColor,
       background: backgroundColor,
-      accent: accentColor
+      accent: accentColor,
+      cardBg: derived.cardBg,
+      border: derived.border
     })
 
     // reset form

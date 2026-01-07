@@ -10,6 +10,8 @@ interface ThemeColors {
   secondary: string
   background: string
   accent: string
+  cardBg: string
+  border: string
 }
 
 interface ThemeContextType {
@@ -23,7 +25,9 @@ const defaultColors: ThemeColors = {
   primary: '#3B82F6',
   secondary: '#64748B',
   background: '#FFFFFF',
-  accent: '#10B981'
+  accent: '#10B981',
+  cardBg: '#F8FAFC',
+  border: '#E2E8F0'
 }
 
 const ThemeContext = createContext<ThemeContextType>({
@@ -62,37 +66,49 @@ const defaultThemes: Record<string, ThemeColors> = {
     primary: '#3B82F6',
     secondary: '#64748B',
     background: '#FFFFFF',
-    accent: '#10B981'
+    accent: '#10B981',
+    cardBg: '#F8FAFC',
+    border: '#E2E8F0'
   },
   'default-dark': {
     primary: '#60A5FA',
     secondary: '#94A3B8',
     background: '#1F2937',
-    accent: '#34D399'
+    accent: '#34D399',
+    cardBg: '#374151',
+    border: '#4B5563'
   },
   'ocean-breeze': {
     primary: '#0EA5E9',
     secondary: '#06B6D4',
     background: '#F0F9FF',
-    accent: '#22D3EE'
+    accent: '#22D3EE',
+    cardBg: '#E0F2FE',
+    border: '#BAE6FD'
   },
   'sunset-glow': {
     primary: '#F59E0B',
     secondary: '#EF4444',
     background: '#FFF7ED',
-    accent: '#FB923C'
+    accent: '#FB923C',
+    cardBg: '#FFEDD5',
+    border: '#FED7AA'
   },
   'forest-calm': {
     primary: '#10B981',
     secondary: '#059669',
     background: '#F0FDF4',
-    accent: '#34D399'
+    accent: '#34D399',
+    cardBg: '#DCFCE7',
+    border: '#BBF7D0'
   },
   'purple-haze': {
     primary: '#A855F7',
     secondary: '#8B5CF6',
     background: '#FAF5FF',
-    accent: '#C084FC'
+    accent: '#C084FC',
+    cardBg: '#F3E8FF',
+    border: '#E9D5FF'
   }
 }
 
@@ -153,11 +169,13 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           const customTheme = customThemes.find(t => t.themeId === selectedThemeId)
 
           if (customTheme) {
-            const dbColors = {
+            const dbColors: ThemeColors = {
               primary: customTheme.primaryColor,
               secondary: customTheme.secondaryColor,
               background: customTheme.backgroundColor,
-              accent: customTheme.accentColor
+              accent: customTheme.accentColor,
+              cardBg: customTheme.cardBgColor || '#F8FAFC',
+              border: customTheme.borderColor || '#E2E8F0'
             }
             setThemeColorsWithStorage(dbColors)
           }

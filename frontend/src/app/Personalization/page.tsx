@@ -127,7 +127,9 @@ const PersonalizationPage = () => {
             primary: ct.primaryColor,
             secondary: ct.secondaryColor,
             background: ct.backgroundColor,
-            accent: ct.accentColor
+            accent: ct.accentColor,
+            cardBg: ct.cardBgColor || '#F8FAFC',
+            border: ct.borderColor || '#E2E8F0'
           },
           category: 'custom' as const
         }))
@@ -166,7 +168,9 @@ const PersonalizationPage = () => {
         primary: currentTheme.preview.primary,
         secondary: currentTheme.preview.secondary,
         background: currentTheme.preview.background,
-        accent: currentTheme.preview.accent
+        accent: currentTheme.preview.accent,
+        cardBg: currentTheme.preview.cardBg,
+        border: currentTheme.preview.border
       }
       setThemeColors(colors)
     }
@@ -269,6 +273,8 @@ const PersonalizationPage = () => {
     secondary: string
     background: string
     accent: string
+    cardBg: string
+    border: string
   }) => {
     if (!userEmail) {
       toast.error('Please log in to create custom themes')
@@ -286,7 +292,9 @@ const PersonalizationPage = () => {
         primary: themeData.primary,
         secondary: themeData.secondary,
         background: themeData.background,
-        accent: themeData.accent
+        accent: themeData.accent,
+        cardBg: themeData.cardBg,
+        border: themeData.border
       },
       category: 'custom'
     }

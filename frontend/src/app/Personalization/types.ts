@@ -11,6 +11,8 @@ export interface Theme {
     secondary: string
     background: string
     accent: string
+    cardBg: string
+    border: string
   }
   category: 'light' | 'dark' | 'high-contrast' | 'custom'
 }
