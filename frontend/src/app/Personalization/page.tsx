@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Palette, Accessibility, Keyboard, Brain, Globe } from 'lucide-react'
 import { toast } from 'sonner'
@@ -99,6 +99,9 @@ const PersonalizationPage = () => {
   const [isLoading, setIsLoading] = useState(true)
   const [hasUserMadeChanges, setHasUserMadeChanges] = useState(false)
 
+  // prevents duplicate fetches when component re-renders
+  const loadedForUserRef = useRef<string | null>(null)
+
   // get the global theme context
   const { setThemeColors, themeColors: contextThemeColors } = useTheme()
 
@@ -110,9 +113,18 @@ const PersonalizationPage = () => {
   useEffect(() => {
     const loadUserData = async () => {
       if (!userEmail) {
+        loadedForUserRef.current = null
         setIsLoading(false)
         return
       }
+
+      // skip if already loaded for this user (prevents duplicate API calls)
+      if (loadedForUserRef.current === userEmail) {
+        return
+      }
+
+      // mark loading to prevent duplicate fetches
+      loadedForUserRef.current = userEmail
 
       try {
         // Load custom themes first (fast, no flickering)

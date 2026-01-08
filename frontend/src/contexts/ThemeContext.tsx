@@ -123,10 +123,24 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // track if we already loaded theme for this user to avoid duplicate fetches
   const loadedForUserRef = useRef<string | null>(null)
 
+  // ref to track current colors for comparison (avoids stale closure issues)
+  const currentColorsRef = useRef<ThemeColors>(themeColors)
+  currentColorsRef.current = themeColors
+
   // stable setter that saves to localStorage and bumps version to trigger re-renders
   const setThemeColorsWithStorage = useCallback((colors: ThemeColors) => {
+    const prev = currentColorsRef.current
+    // skip update if colors haven't changed
+    const isSame = prev.primary === colors.primary &&
+      prev.secondary === colors.secondary &&
+      prev.background === colors.background &&
+      prev.accent === colors.accent &&
+      prev.cardBg === colors.cardBg &&
+      prev.border === colors.border
+    if (isSame) return
+
     setThemeColors(colors)
-    setThemeVersion(v => v + 1)  // bump version to force all consumers to re-render
+    setThemeVersion(v => v + 1)
     if (typeof window !== 'undefined') {
       localStorage.setItem('chrono-theme-colors', JSON.stringify(colors))
     }
