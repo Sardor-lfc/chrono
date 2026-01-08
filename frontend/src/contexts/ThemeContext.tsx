@@ -114,7 +114,7 @@ const defaultThemes: Record<string, ThemeColors> = {
 
 // provider that wraps the app
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [themeColors, setThemeColors] = useState<ThemeColors>(getInitialTheme)
+  const [themeColors, setThemeColors] = useState<ThemeColors>(defaultColors)
   const [themeVersion, setThemeVersion] = useState(0)
   const [isLoaded, setIsLoaded] = useState(false)
   const { data: session, status } = useSession()
@@ -122,6 +122,23 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   // track if we already loaded theme for this user to avoid duplicate fetches
   const loadedForUserRef = useRef<string | null>(null)
+
+  // track if we loaded from localStorage to avoid double-loading
+  const loadedFromLocalStorageRef = useRef(false)
+
+  // load theme from localStorage on client mount (SSR can't access localStorage)
+  useEffect(() => {
+    if (loadedFromLocalStorageRef.current) return
+    loadedFromLocalStorageRef.current = true
+
+    const savedTheme = getInitialTheme()
+    // check if we actually got a saved theme (not just defaults)
+    if (savedTheme.primary !== defaultColors.primary ||
+        savedTheme.background !== defaultColors.background) {
+      setThemeColors(savedTheme)
+      setThemeVersion(v => v + 1)
+    }
+  }, [])
 
   // ref to track current colors for comparison (avoids stale closure issues)
   const currentColorsRef = useRef<ThemeColors>(themeColors)
