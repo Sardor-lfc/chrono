@@ -5,11 +5,11 @@ import "./globals.css";
 import Header from "@/components/Header"
 import Link from "next/link"
 import { usePathname } from 'next/navigation'
-import { 
-  Home, 
+import {
+  Home,
   Clock,
   FolderKanban,
-  CheckSquare, 
+  CheckSquare,
   UserSquare2,
   Command,
   Settings,
@@ -24,6 +24,7 @@ import {
   Bot,
   Activity,
   Palette,
+  LayoutGrid,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Toaster } from 'sonner'
@@ -50,6 +51,7 @@ const mainSidebarItems = [
   { icon: Home, label: "Home", href: "/Home" },
   { icon: Activity, label: "Dashboard", href: "/Dashboard" },
   { icon: FolderKanban, label: "Projects", href: "/Projects" },
+  { icon: LayoutGrid, label: "Kanban", href: "/Kanban" },
   { icon: CheckSquare, label: "Tasks", href: "/Tasks" },
   { icon: Users, label: "Team", href: "/TeamDashboard" },
   { icon: BarChart3, label: "Analytics", href: "/AdvancedAnalytics" },
