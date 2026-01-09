@@ -57,6 +57,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/settings/**").permitAll()
                 .requestMatchers("/api/user-settings/**").permitAll()
                 .requestMatchers("/api/planning-tasks/**").permitAll()
+                .requestMatchers("/api/milestones/**").permitAll()
                 .anyRequest().authenticated()
             )
             .sessionManagement(session -> session
