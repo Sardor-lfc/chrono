@@ -45,3 +45,6 @@ export * from './api';
 
 // Planning (Task Breakdown & Dependencies)
 export * from './planning';
+
+// Milestones
+export * from './milestone';
