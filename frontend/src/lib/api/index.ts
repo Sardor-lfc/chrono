@@ -103,3 +103,15 @@ export {
   fetchDelete
 } from './fetchWithRetry';
 
+// ATTACHMENTS APIs
+export {
+  uploadAttachment,
+  getAttachment,
+  getProjectAttachments,
+  getTaskAttachments,
+  deleteAttachment,
+  getDownloadUrl,
+  formatFileSize,
+  getFileIcon
+} from './attachments/attachmentsApi';
+
