@@ -48,3 +48,6 @@ export * from './planning';
 
 // Milestones
 export * from './milestone';
+
+// Attachments
+export * from './attachment';
