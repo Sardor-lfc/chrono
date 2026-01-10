@@ -1,6 +1,5 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -9,16 +8,25 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useTheme } from '@/contexts/ThemeContext';
-import { X, AlertCircle, Link2 } from 'lucide-react';
+import { AlertCircle, Paperclip } from 'lucide-react';
+import { AttachmentsSection } from '@/components/attachments';
 import type {
   PlanningTask,
-  PlanningTaskStatus,
   CreatePlanningTaskRequest,
   UpdatePlanningTaskRequest,
 } from '@/types';
+
+import { useTaskForm } from './useTaskForm';
+import {
+  TitleField,
+  DescriptionField,
+  StatusField,
+  DateFields,
+  HoursAndAssigneeFields,
+} from './TaskEditorFields';
+import DependencyPicker, { DependentTasks } from './DependencyPicker';
 
 interface TaskEditorProps {
   open: boolean;
@@ -28,13 +36,6 @@ interface TaskEditorProps {
   onSave: (data: CreatePlanningTaskRequest | UpdatePlanningTaskRequest) => Promise<void>;
 }
 
-const STATUS_OPTIONS: { value: PlanningTaskStatus; label: string }[] = [
-  { value: 'TODO', label: 'To Do' },
-  { value: 'IN_PROGRESS', label: 'In Progress' },
-  { value: 'DONE', label: 'Done' },
-  { value: 'BLOCKED', label: 'Blocked' },
-];
-
 export default function TaskEditor({
   open,
   onOpenChange,
@@ -43,113 +44,16 @@ export default function TaskEditor({
   onSave,
 }: TaskEditorProps) {
   const { themeColors } = useTheme();
-  const isEditing = task !== null;
 
-  // Form state
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [status, setStatus] = useState<PlanningTaskStatus>('TODO');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
-  const [estimatedHours, setEstimatedHours] = useState('');
-  const [assigneeName, setAssigneeName] = useState('');
-  const [selectedDependencies, setSelectedDependencies] = useState<number[]>([]);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
-
-  // Reset form when task changes
-  useEffect(() => {
-    if (task) {
-      setTitle(task.title);
-      setDescription(task.description || '');
-      setStatus(task.status);
-      setStartDate(task.startDate || '');
-      setEndDate(task.endDate || '');
-      setEstimatedHours(task.estimatedHours?.toString() || '');
-      setAssigneeName(task.assigneeName || '');
-      setSelectedDependencies(task.dependsOnIds || []);
-    } else {
-      setTitle('');
-      setDescription('');
-      setStatus('TODO');
-      setStartDate('');
-      setEndDate('');
-      setEstimatedHours('');
-      setAssigneeName('');
-      setSelectedDependencies([]);
-    }
-    setError('');
-  }, [task, open]);
-
-  // Get available tasks for dependency selection (exclude self and descendants)
-  const getAvailableDependencies = () => {
-    if (!task) {
-      // New task - all tasks are available
-      return allTasks;
-    }
-
-    // Get all descendant IDs to exclude
-    const getDescendantIds = (taskId: number): number[] => {
-      const children = allTasks.filter(t => t.parentTaskId === taskId);
-      return children.flatMap(c => [c.id, ...getDescendantIds(c.id)]);
-    };
-
-    const excludeIds = new Set([task.id, ...getDescendantIds(task.id)]);
-
-    // Also exclude tasks that already depend on this task (would create cycle)
-    const dependentIds = new Set(task.dependentIds || []);
-
-    return allTasks.filter(t => !excludeIds.has(t.id) && !dependentIds.has(t.id));
-  };
-
-  // Toggle dependency selection
-  const toggleDependency = (taskId: number) => {
-    setSelectedDependencies(prev =>
-      prev.includes(taskId)
-        ? prev.filter(id => id !== taskId)
-        : [...prev, taskId]
-    );
-  };
-
-  // Handle save
-  const handleSave = async () => {
-    // Validate
-    if (!title.trim()) {
-      setError('Task title is required');
-      return;
-    }
-
-    const hours = estimatedHours ? parseFloat(estimatedHours) : null;
-    if (estimatedHours && (isNaN(hours!) || hours! < 0)) {
-      setError('Estimated hours must be a positive number');
-      return;
-    }
-
-    setSaving(true);
-    setError('');
-
-    try {
-      const data: CreatePlanningTaskRequest | UpdatePlanningTaskRequest = {
-        title: title.trim(),
-        description: description.trim() || undefined,
-        status,
-        startDate: startDate || null,
-        endDate: endDate || null,
-        estimatedHours: hours,
-        assigneeName: assigneeName.trim() || null,
-        dependsOnIds: selectedDependencies,
-      };
-
-      await onSave(data);
-    } catch (err: unknown) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to save task';
-      setError(errorMessage);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const availableDependencies = getAvailableDependencies();
+  const {
+    form,
+    updateField,
+    toggleDependency,
+    saving,
+    error,
+    isEditing,
+    handleSave,
+  } = useTaskForm(task, open, onSave);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -169,255 +73,77 @@ export default function TaskEditor({
         </DialogHeader>
 
         <div className="space-y-4 py-4">
-          {/* Error message */}
-          {error && (
-            <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700">
-              <AlertCircle className="w-4 h-4" />
-              {error}
-            </div>
+          {error && <ErrorBanner message={error} />}
+
+          <TitleField
+            value={form.title}
+            onChange={val => updateField('title', val)}
+            themeColors={themeColors}
+          />
+
+          <DescriptionField
+            value={form.description}
+            onChange={val => updateField('description', val)}
+            themeColors={themeColors}
+          />
+
+          <StatusField
+            value={form.status}
+            onChange={val => updateField('status', val)}
+            themeColors={themeColors}
+          />
+
+          <DateFields
+            startDate={form.startDate}
+            endDate={form.endDate}
+            onStartChange={val => updateField('startDate', val)}
+            onEndChange={val => updateField('endDate', val)}
+            themeColors={themeColors}
+          />
+
+          <HoursAndAssigneeFields
+            estimatedHours={form.estimatedHours}
+            assigneeName={form.assigneeName}
+            onHoursChange={val => updateField('estimatedHours', val)}
+            onAssigneeChange={val => updateField('assigneeName', val)}
+            themeColors={themeColors}
+          />
+
+          <DependencyPicker
+            task={task}
+            allTasks={allTasks}
+            selected={form.selectedDependencies}
+            onToggle={toggleDependency}
+            themeColors={themeColors}
+          />
+
+          {isEditing && task && (
+            <DependentTasks task={task} allTasks={allTasks} themeColors={themeColors} />
           )}
 
-          {/* Title */}
-          <div>
-            <Label htmlFor="title" style={{ color: themeColors.primary }}>
-              Task Title *
-            </Label>
-            <Input
-              id="title"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Enter task title"
-              style={{
-                backgroundColor: themeColors.background,
-                borderColor: themeColors.border,
-                color: themeColors.primary,
-              }}
-            />
-          </div>
-
-          {/* Description */}
-          <div>
-            <Label htmlFor="description" style={{ color: themeColors.primary }}>
-              Description
-            </Label>
-            <textarea
-              id="description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Enter task description (optional)"
-              rows={3}
-              className="w-full px-3 py-2 border rounded-md resize-none"
-              style={{
-                backgroundColor: themeColors.background,
-                borderColor: themeColors.border,
-                color: themeColors.primary,
-              }}
-            />
-          </div>
-
-          {/* Status */}
-          <div>
-            <Label htmlFor="status" style={{ color: themeColors.primary }}>
-              Status
-            </Label>
-            <select
-              id="status"
-              value={status}
-              onChange={(e) => setStatus(e.target.value as PlanningTaskStatus)}
-              className="w-full px-3 py-2 border rounded-md"
-              style={{
-                backgroundColor: themeColors.background,
-                borderColor: themeColors.border,
-                color: themeColors.primary,
-              }}
-            >
-              {STATUS_OPTIONS.map(opt => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Dates row */}
-          <div className="grid grid-cols-2 gap-4">
+          {isEditing && task && (
             <div>
-              <Label htmlFor="startDate" style={{ color: themeColors.primary }}>
-                Start Date
+              <Label style={{ color: themeColors.primary }}>
+                <Paperclip className="w-4 h-4 inline mr-1" />
+                Attachments
               </Label>
-              <Input
-                id="startDate"
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                style={{
-                  backgroundColor: themeColors.background,
-                  borderColor: themeColors.border,
-                  color: themeColors.primary,
-                }}
-              />
-            </div>
-            <div>
-              <Label htmlFor="endDate" style={{ color: themeColors.primary }}>
-                End Date
-              </Label>
-              <Input
-                id="endDate"
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                style={{
-                  backgroundColor: themeColors.background,
-                  borderColor: themeColors.border,
-                  color: themeColors.primary,
-                }}
-              />
-            </div>
-          </div>
-
-          {/* Estimated hours and Assignee row */}
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="estimatedHours" style={{ color: themeColors.primary }}>
-                Estimated Hours
-              </Label>
-              <Input
-                id="estimatedHours"
-                type="number"
-                min="0"
-                step="0.5"
-                value={estimatedHours}
-                onChange={(e) => setEstimatedHours(e.target.value)}
-                placeholder="0"
-                style={{
-                  backgroundColor: themeColors.background,
-                  borderColor: themeColors.border,
-                  color: themeColors.primary,
-                }}
-              />
-            </div>
-            <div>
-              <Label htmlFor="assigneeName" style={{ color: themeColors.primary }}>
-                Assignee
-              </Label>
-              <Input
-                id="assigneeName"
-                value={assigneeName}
-                onChange={(e) => setAssigneeName(e.target.value)}
-                placeholder="Enter assignee name"
-                style={{
-                  backgroundColor: themeColors.background,
-                  borderColor: themeColors.border,
-                  color: themeColors.primary,
-                }}
-              />
-            </div>
-          </div>
-
-          {/* Dependencies section */}
-          <div>
-            <Label style={{ color: themeColors.primary }}>
-              <Link2 className="w-4 h-4 inline mr-1" />
-              Dependencies (This task depends on:)
-            </Label>
-            <p className="text-xs mb-2" style={{ color: themeColors.secondary }}>
-              Select tasks that must be completed before this task can start
-            </p>
-
-            {availableDependencies.length > 0 ? (
-              <div
-                className="border rounded-md max-h-40 overflow-y-auto"
-                style={{ borderColor: themeColors.border }}
-              >
-                {availableDependencies.map(depTask => (
-                  <label
-                    key={depTask.id}
-                    className="flex items-center gap-2 px-3 py-2 hover:bg-opacity-50 cursor-pointer"
-                    style={{
-                      backgroundColor: selectedDependencies.includes(depTask.id)
-                        ? `${themeColors.primary}20`
-                        : 'transparent',
-                    }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={selectedDependencies.includes(depTask.id)}
-                      onChange={() => toggleDependency(depTask.id)}
-                      className="rounded"
-                    />
-                    <span style={{ color: themeColors.primary }}>{depTask.title}</span>
-                    {depTask.endDate && (
-                      <span className="text-xs" style={{ color: themeColors.secondary }}>
-                        (ends {depTask.endDate})
-                      </span>
-                    )}
-                  </label>
-                ))}
-              </div>
-            ) : (
-              <p className="text-sm p-3" style={{ color: themeColors.secondary }}>
-                No other tasks available for dependencies
-              </p>
-            )}
-
-            {/* Selected dependencies display */}
-            {selectedDependencies.length > 0 && (
-              <div className="flex flex-wrap gap-2 mt-2">
-                {selectedDependencies.map(depId => {
-                  const depTask = allTasks.find(t => t.id === depId);
-                  return depTask ? (
-                    <span
-                      key={depId}
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs"
-                      style={{
-                        backgroundColor: `${themeColors.primary}20`,
-                        color: themeColors.primary,
-                      }}
-                    >
-                      {depTask.title}
-                      <button
-                        type="button"
-                        onClick={() => toggleDependency(depId)}
-                        className="hover:opacity-70"
-                      >
-                        <X className="w-3 h-3" />
-                      </button>
-                    </span>
-                  ) : null;
-                })}
-              </div>
-            )}
-          </div>
-
-          {/* Tasks that depend on this (read-only, when editing) */}
-          {isEditing && task?.dependentIds && task.dependentIds.length > 0 && (
-            <div>
-              <Label style={{ color: themeColors.secondary }}>
-                Tasks depending on this task:
-              </Label>
-              <div className="flex flex-wrap gap-2 mt-1">
-                {task.dependentIds.map(depId => {
-                  const depTask = allTasks.find(t => t.id === depId);
-                  return depTask ? (
-                    <span
-                      key={depId}
-                      className="px-2 py-1 rounded-full text-xs"
-                      style={{
-                        backgroundColor: themeColors.cardBg,
-                        color: themeColors.secondary,
-                      }}
-                    >
-                      {depTask.title}
-                    </span>
-                  ) : null;
-                })}
+              <div className="mt-2">
+                <AttachmentsSection
+                  taskId={task.id}
+                  projectId={task.projectId}
+                  title="Task Files"
+                  collapsible={false}
+                  className="border-0 shadow-none"
+                />
               </div>
             </div>
           )}
         </div>
 
-        {/* Footer buttons */}
-        <div className="flex justify-end gap-2 pt-4 border-t" style={{ borderColor: themeColors.border }}>
+        <div
+          className="flex justify-end gap-2 pt-4 border-t"
+          style={{ borderColor: themeColors.border }}
+        >
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
@@ -436,5 +162,14 @@ export default function TaskEditor({
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function ErrorBanner({ message }: { message: string }) {
+  return (
+    <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700">
+      <AlertCircle className="w-4 h-4" />
+      {message}
+    </div>
   );
 }

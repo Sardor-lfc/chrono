@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { useTheme } from '@/contexts/ThemeContext';
 import TaskBreakdown from './components/TaskBreakdown';
+import { AttachmentsSection } from '@/components/attachments';
 
 // Project Planning page - task breakdown with hierarchy and dependencies
 export default function ProjectPlanningPage() {
@@ -41,6 +42,16 @@ export default function ProjectPlanningPage() {
 
           {/* Task breakdown component */}
           <TaskBreakdown projectId={projectId} />
+
+          {/* Project attachments section */}
+          <div className="mt-6">
+            <AttachmentsSection
+              projectId={projectId}
+              title="Project Attachments"
+              collapsible={true}
+              defaultExpanded={false}
+            />
+          </div>
         </div>
       </div>
     </ProtectedRoute>
