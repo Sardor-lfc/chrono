@@ -44,4 +44,6 @@ public interface UserSessionRepository extends JpaRepository<UserSession, Long> 
     @Transactional
     @Query("DELETE FROM UserSession s WHERE s.lastActiveAt < :cutoffDate OR s.revoked = true")
     void cleanupOldSessions(LocalDateTime cutoffDate);
+
+    void deleteByUserId(Long userId);
 }

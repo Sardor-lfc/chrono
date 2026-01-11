@@ -13,5 +13,7 @@ public interface UserAchievementProgressRepository extends JpaRepository<UserAch
     Optional<UserAchievementProgress> findByUserAndAchievement(User user, GamificationAchievement achievement);
 
     List<UserAchievementProgress> findByUser(User user);
+
+    void deleteByUser(User user);
 }
 

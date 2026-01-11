@@ -15,5 +15,7 @@ public interface UserChallengeProgressRepository extends JpaRepository<UserChall
     List<UserChallengeProgress> findByUser(User user);
 
     long countByChallenge(GamificationChallenge challenge);
+
+    void deleteByUser(User user);
 }
 

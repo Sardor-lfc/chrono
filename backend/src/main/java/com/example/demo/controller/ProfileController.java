@@ -7,6 +7,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import com.example.demo.model.User;
 import com.example.demo.repository.UserRepository;
+import com.example.demo.service.UserDataCleanupService;
 import java.time.LocalDate;
 import java.util.Optional;
 
@@ -17,6 +18,9 @@ public class ProfileController {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private UserDataCleanupService userDataCleanupService;
 
     @GetMapping("/profile")
     public ResponseEntity<?> getProfile() {
@@ -86,16 +90,11 @@ public class ProfileController {
         try {
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
             String email = authentication.getName();
-            
+
             Optional<User> userOpt = userRepository.findByEmail(email);
             if (userOpt.isPresent()) {
                 User user = userOpt.get();
-                
-                // TODO: Delete all associated data (projects, tasks, activities, etc.)
-                // This should be implemented based on your data model relationships
-                // For now, we'll just delete the user record
-                
-                userRepository.delete(user);
+                userDataCleanupService.deleteAllUserData(user);
                 return ResponseEntity.ok("Account deleted successfully");
             } else {
                 return ResponseEntity.notFound().build();

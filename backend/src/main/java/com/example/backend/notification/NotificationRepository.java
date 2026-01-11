@@ -29,4 +29,6 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     @Modifying
     @Query("UPDATE Notification n SET n.read = true, n.readAt = CURRENT_TIMESTAMP WHERE n.userEmail = :userEmail AND n.read = false")
     int markAllAsRead(@Param("userEmail") String userEmail);
+
+    void deleteByUserEmail(String userEmail);
 }

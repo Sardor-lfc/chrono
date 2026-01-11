@@ -25,4 +25,6 @@ public interface PaymentMethodRepository extends JpaRepository<PaymentMethod, Lo
     
     // Count active payment methods for a user
     Long countByUserIdAndIsActiveTrue(String userId);
+
+    void deleteByUserId(String userId);
 }
