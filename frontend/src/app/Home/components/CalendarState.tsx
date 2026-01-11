@@ -37,6 +37,8 @@ export function useCalendarState() {
   const [showClientForm, setShowClientForm] = useState(false);
   const [showTaskForm, setShowTaskForm] = useState(false);
   const [showSessionForm, setShowSessionForm] = useState(false);
+  const [showPlannedSessionForm, setShowPlannedSessionForm] = useState(false);
+  const [showPlanScheduleForm, setShowPlanScheduleForm] = useState(false);
 
   // Editing state
   const [editingActivity, setEditingActivity] = useState<ActivityFormData | null>(null);
@@ -93,6 +95,10 @@ export function useCalendarState() {
     setShowTaskForm,
     showSessionForm,
     setShowSessionForm,
+    showPlannedSessionForm,
+    setShowPlannedSessionForm,
+    showPlanScheduleForm,
+    setShowPlanScheduleForm,
 
     // Editing state
     editingActivity,

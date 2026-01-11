@@ -272,28 +272,16 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
         state.setShowSessionForm(true);
         break;
       case 'addPlannedSession':
-        state.setSuccessModal({
-          isOpen: true,
-          title: 'Coming Soon',
-          data: { message: 'Planned session scheduling is not available yet.' }
-        });
+        state.setShowPlannedSessionForm(true);
         break;
       case 'addPlanSchedule':
-        state.setSuccessModal({
-          isOpen: true,
-          title: 'Coming Soon',
-          data: { message: 'Plan schedule workflow is not available yet.' }
-        });
+        state.setShowPlanScheduleForm(true);
         break;
       case 'refreshSchedule':
-        handlers.loadInitialData();
+        handlers.handleRefreshSchedule();
         break;
       case 'clearSchedule':
-        state.setSuccessModal({
-          isOpen: true,
-          title: 'Not Implemented',
-          data: { message: 'Clearing the schedule will be implemented in a future update.' }
-        });
+        handlers.handleClearSchedule();
         break;
       default:
         console.error('Unknown menu action:', action);
@@ -407,8 +395,8 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
         showClientForm={state.showClientForm}
         showTaskForm={state.showTaskForm}
         showSessionForm={state.showSessionForm}
-        showPlannedSessionForm={false}
-        showPlanScheduleForm={false}
+        showPlannedSessionForm={state.showPlannedSessionForm}
+        showPlanScheduleForm={state.showPlanScheduleForm}
 
         selectedDate={state.date}
 
@@ -443,8 +431,12 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
           state.setEditingSession(null);
           state.setSuccessModal(prev => ({ ...prev, isOpen: false }));
         }}
-        onClosePlannedSessionForm={() => undefined}
-        onClosePlanScheduleForm={() => undefined}
+        onClosePlannedSessionForm={() => {
+          state.setShowPlannedSessionForm(false);
+        }}
+        onClosePlanScheduleForm={() => {
+          state.setShowPlanScheduleForm(false);
+        }}
 
         onActivitySubmit={async (data) => {
           await handlers.handleActivitySubmit(data);
@@ -466,8 +458,14 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
           await handlers.handleSessionSubmit(data);
           await handlers.loadInitialData();
         }}
-        onPlannedSessionSubmit={handlers.handlePlannedSessionSubmit}
-        onPlanScheduleSubmit={handlers.handlePlanScheduleSubmit}
+        onPlannedSessionSubmit={async (data) => {
+          await handlers.handlePlannedSessionSubmit(data);
+          state.setShowPlannedSessionForm(false);
+        }}
+        onPlanScheduleSubmit={async (data) => {
+          await handlers.handlePlanScheduleSubmit(data);
+          state.setShowPlanScheduleForm(false);
+        }}
       />
     </div>
   );

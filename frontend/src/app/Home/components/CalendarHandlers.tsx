@@ -74,7 +74,11 @@ export function useCalendarHandlers(
     setEditingSession
   );
 
-  const placeholderHandlers = usePlaceholderHandlers();
+  const placeholderHandlers = usePlaceholderHandlers({
+    setSessions,
+    setSuccessModal,
+    fetchSessions: sessionHandlers.fetchSessions
+  });
 
   const loadInitialData = async () => {
     try {
