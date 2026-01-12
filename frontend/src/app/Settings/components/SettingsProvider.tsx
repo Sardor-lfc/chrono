@@ -8,23 +8,50 @@ import { useData } from '@/contexts/DataProvider'
 import { settingsApi } from '@/lib/api/settings/settingsApi'
 import { toast } from 'sonner'
 
-import { mockNotificationSettings } from '../data/mockNotificationSettings'
-import { initialBillingInfo, subscriptionPlans } from '../data/billingData'
-import { mockTeamSettings } from '../data/mockTeamSettings'
-import { mockDataPrivacySettings } from '../data/mockDataPrivacy'
-import { mockBackupSettings } from '../data/mockBackupSettings'
+// default values used as fallback if API fails
+const defaultNotificationSettings = {
+  emailNotifications: { projectUpdates: true, timeReminders: true, teamInvitations: true, weeklyReports: false, security: true },
+  pushNotifications: { timerAlerts: true, breakReminders: true, taskDeadlines: true, teamMessages: false },
+  inAppNotifications: { mentions: true, comments: true, approvals: true, milestones: true },
+  frequency: 'immediate' as const
+};
 
-// Import types
-import { 
-  SecuritySettings, 
-  NotificationSettings, 
-  DataPrivacySettings, 
+const defaultBackupSettings = {
+  autoBackup: true,
+  backupFrequency: 'weekly' as const,
+  cloudSync: true,
+  lastBackup: undefined,
+  backupSize: '0 MB',
+  retentionPeriod: 90
+};
+
+const defaultDataPrivacySettings = {
+  dataRetention: 365,
+  autoDelete: false,
+  analytics: true,
+  crashReports: true,
+  usageData: true,
+  marketingEmails: false,
+  dataDownloadAvailable: true,
+  lastBackup: undefined
+};
+
+const defaultTeamSettings = {
+  isAdmin: false,
+  permissions: { addMembers: false, removeMembers: false, manageProjects: false, viewReports: false, manageSettings: false },
+  teamSize: 0,
+  invitations: [] as any[]
+};
+
+import {
+  SecuritySettings,
+  NotificationSettings,
+  DataPrivacySettings,
   BackupSettings,
   BillingInfo,
-  TeamSettings 
+  TeamSettings
 } from '../types'
 
-// Type for user profile data
 export interface UserProfileData {
   id: string;
   name: string;
@@ -133,12 +160,16 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
 
   // Settings states
   const [securitySettings, setSecuritySettings] = useState<SecuritySettings>(defaultSecuritySettings)
-  const [notificationSettings, setNotificationSettings] = useState<NotificationSettings>(mockNotificationSettings)
+  const [notificationSettings, setNotificationSettings] = useState<NotificationSettings>(defaultNotificationSettings)
 
-  const [billingInfo, setBillingInfo] = useState<BillingInfo>(initialBillingInfo)
-  const [teamSettings, setTeamSettings] = useState<TeamSettings>(mockTeamSettings)
-  const [dataPrivacySettings, setDataPrivacySettings] = useState<DataPrivacySettings>(mockDataPrivacySettings)
-  const [backupSettings, setBackupSettings] = useState<BackupSettings>(mockBackupSettings)
+  const [billingInfo, setBillingInfo] = useState<BillingInfo>({
+    currentPlan: { id: 'starter', name: 'Starter', price: 9, period: 'monthly', features: [], isActive: true },
+    usageStats: { projectsUsed: 0, projectsLimit: 5, teamMembersUsed: 0, teamMembersLimit: 3, storageUsed: 0, storageLimit: 10 },
+    invoiceHistory: []
+  })
+  const [teamSettings, setTeamSettings] = useState<TeamSettings>(defaultTeamSettings)
+  const [dataPrivacySettings, setDataPrivacySettings] = useState<DataPrivacySettings>(defaultDataPrivacySettings)
+  const [backupSettings, setBackupSettings] = useState<BackupSettings>(defaultBackupSettings)
 
   // Feedback state for save operations
   const [saveStatus, setSaveStatus] = useState<{type: 'success' | 'error', message: string} | null>(null)
@@ -230,22 +261,42 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
   const fetchAllSettings = async () => {
     try {
       // Fetch all settings in parallel
-      const [notifications, backup, privacy, team] = await Promise.all([
+      const [notifications, backup, privacy, team, invitations, teamSize, subscription, usage, invoices] = await Promise.all([
         settingsApi.getNotificationSettings().catch(err => {
           console.warn('Failed to fetch notification settings:', err)
-          return mockNotificationSettings
+          return defaultNotificationSettings
         }),
         settingsApi.getBackupSettings().catch(err => {
           console.warn('Failed to fetch backup settings:', err)
-          return mockBackupSettings
+          return defaultBackupSettings
         }),
         settingsApi.getDataPrivacySettings().catch(err => {
           console.warn('Failed to fetch privacy settings:', err)
-          return mockDataPrivacySettings
+          return defaultDataPrivacySettings
         }),
         settingsApi.getTeamSettings().catch(err => {
           console.warn('Failed to fetch team settings:', err)
-          return mockTeamSettings
+          return defaultTeamSettings
+        }),
+        settingsApi.getTeamInvitations().catch(err => {
+          console.warn('Failed to fetch team invitations:', err)
+          return []
+        }),
+        settingsApi.getTeamSize().catch(err => {
+          console.warn('Failed to fetch team size:', err)
+          return 0
+        }),
+        settingsApi.getCurrentSubscription().catch(err => {
+          console.warn('Failed to fetch subscription:', err)
+          return null
+        }),
+        settingsApi.getUsageStats().catch(err => {
+          console.warn('Failed to fetch usage stats:', err)
+          return null
+        }),
+        settingsApi.getInvoices().catch(err => {
+          console.warn('Failed to fetch invoices:', err)
+          return []
         }),
       ])
 
@@ -253,11 +304,45 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
       setBackupSettings(backup)
       setDataPrivacySettings(privacy)
 
-      // Merge team settings with mock data for invitations and teamSize
+      // Set team settings with real invitations and team size
       setTeamSettings(prev => ({
         ...prev,
         ...team,
+        invitations: invitations || [],
+        teamSize: teamSize || 0,
       }))
+
+      // Set billing info with real data
+      if (subscription || usage || invoices.length > 0) {
+        setBillingInfo(prev => ({
+          ...prev,
+          currentPlan: subscription ? {
+            id: subscription.planId,
+            name: subscription.planName || subscription.planId,
+            price: subscription.price || 0,
+            period: subscription.period || 'monthly',
+            features: [],
+            isActive: true,
+            renewalDate: subscription.renewalDate,
+          } : prev.currentPlan,
+          usageStats: usage ? {
+            projectsUsed: usage.projectsUsed || 0,
+            projectsLimit: usage.projectsLimit || 5,
+            teamMembersUsed: usage.teamMembersUsed || 0,
+            teamMembersLimit: usage.teamMembersLimit || 3,
+            storageUsed: usage.storageUsed || 0,
+            storageLimit: usage.storageLimit || 10,
+          } : prev.usageStats,
+          invoiceHistory: invoices.map((inv: any) => ({
+            id: inv.id,
+            date: inv.date,
+            amount: inv.amount,
+            status: inv.status,
+            description: inv.description,
+            downloadUrl: inv.downloadUrl,
+          })),
+        }))
+      }
     } catch (err) {
       console.error('Error fetching settings:', err)
     }
@@ -363,8 +448,30 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
 
 
 
-  const handlePlanChange = (planId: string) => {
-    notifyFeaturePending(`Changing plans to "${planId}" is not available yet.`)
+  const handlePlanChange = async (planId: string) => {
+    try {
+      await settingsApi.updateSubscription(planId)
+      // refetch subscription info
+      const subscription = await settingsApi.getCurrentSubscription()
+      if (subscription) {
+        setBillingInfo(prev => ({
+          ...prev,
+          currentPlan: {
+            id: subscription.planId,
+            name: subscription.planName || subscription.planId,
+            price: subscription.price || 0,
+            period: subscription.period || 'monthly',
+            features: [],
+            isActive: true,
+            renewalDate: subscription.renewalDate,
+          },
+        }))
+      }
+      toast.success(`Plan changed to ${planId}`)
+    } catch (err) {
+      console.error('Error changing plan:', err)
+      toast.error('Failed to change plan')
+    }
   }
 
   const handleExportData = () => {

@@ -1,21 +1,21 @@
 import { getSession } from "next-auth/react";
 import type { NotificationSettings, BackupSettings, DataPrivacySettings, TeamSettings } from '@/types';
 
-// Helper function to get auth headers
+// Re-export from smaller API modules
+export { billingApi } from './billingApi';
+export { teamApi } from './teamApi';
+
 async function getAuthHeaders() {
   const session = await getSession();
-
   if (!session?.accessToken) {
-    throw new Error('No authentication token found. Please login first.');
+    throw new Error('No authentication token found');
   }
-
   return {
     'Authorization': `Bearer ${session.accessToken}`,
     'Content-Type': 'application/json',
   };
 }
 
-// Transform backend notification data to frontend format
 function transformNotificationData(data: any): NotificationSettings {
   return {
     emailNotifications: {
@@ -41,111 +41,56 @@ function transformNotificationData(data: any): NotificationSettings {
   };
 }
 
-// Transform frontend notification data to backend format
-function transformNotificationToBackend(settings: NotificationSettings): any {
-  return {
-    emailProjectUpdates: settings.emailNotifications.projectUpdates,
-    emailTimeReminders: settings.emailNotifications.timeReminders,
-    emailTeamInvitations: settings.emailNotifications.teamInvitations,
-    emailWeeklyReports: settings.emailNotifications.weeklyReports,
-    emailSecurity: settings.emailNotifications.security,
-    pushTimerAlerts: settings.pushNotifications.timerAlerts,
-    pushBreakReminders: settings.pushNotifications.breakReminders,
-    pushTaskDeadlines: settings.pushNotifications.taskDeadlines,
-    pushTeamMessages: settings.pushNotifications.teamMessages,
-    inAppMentions: settings.inAppNotifications.mentions,
-    inAppComments: settings.inAppNotifications.comments,
-    inAppApprovals: settings.inAppNotifications.approvals,
-    inAppMilestones: settings.inAppNotifications.milestones,
-    frequency: settings.frequency,
-  };
-}
-
 export const settingsApi = {
-  // --- Notification Settings ---
+  // Notification Settings
   async getNotificationSettings(): Promise<NotificationSettings> {
     const headers = await getAuthHeaders();
-
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/settings/notifications`, {
-      method: 'GET',
-      headers,
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/settings/notifications`, {
+      method: 'GET', headers,
     });
-
-    if (!response.ok) {
-      if (response.status === 401) {
-        throw new Error('Authentication expired. Please login again.');
-      }
-      throw new Error('Failed to fetch notification settings');
-    }
-
-    const data = await response.json();
-    return transformNotificationData(data);
+    if (!res.ok) throw new Error('Failed to fetch notification settings');
+    return transformNotificationData(await res.json());
   },
 
   async updateNotificationSettings(settings: Partial<NotificationSettings>): Promise<void> {
     const headers = await getAuthHeaders();
-
-    // Convert partial settings to backend format
-    const backendData: any = {};
+    const body: any = {};
 
     if (settings.emailNotifications) {
-      backendData.emailProjectUpdates = settings.emailNotifications.projectUpdates;
-      backendData.emailTimeReminders = settings.emailNotifications.timeReminders;
-      backendData.emailTeamInvitations = settings.emailNotifications.teamInvitations;
-      backendData.emailWeeklyReports = settings.emailNotifications.weeklyReports;
-      backendData.emailSecurity = settings.emailNotifications.security;
+      body.emailProjectUpdates = settings.emailNotifications.projectUpdates;
+      body.emailTimeReminders = settings.emailNotifications.timeReminders;
+      body.emailTeamInvitations = settings.emailNotifications.teamInvitations;
+      body.emailWeeklyReports = settings.emailNotifications.weeklyReports;
+      body.emailSecurity = settings.emailNotifications.security;
     }
-
     if (settings.pushNotifications) {
-      backendData.pushTimerAlerts = settings.pushNotifications.timerAlerts;
-      backendData.pushBreakReminders = settings.pushNotifications.breakReminders;
-      backendData.pushTaskDeadlines = settings.pushNotifications.taskDeadlines;
-      backendData.pushTeamMessages = settings.pushNotifications.teamMessages;
+      body.pushTimerAlerts = settings.pushNotifications.timerAlerts;
+      body.pushBreakReminders = settings.pushNotifications.breakReminders;
+      body.pushTaskDeadlines = settings.pushNotifications.taskDeadlines;
+      body.pushTeamMessages = settings.pushNotifications.teamMessages;
     }
-
     if (settings.inAppNotifications) {
-      backendData.inAppMentions = settings.inAppNotifications.mentions;
-      backendData.inAppComments = settings.inAppNotifications.comments;
-      backendData.inAppApprovals = settings.inAppNotifications.approvals;
-      backendData.inAppMilestones = settings.inAppNotifications.milestones;
+      body.inAppMentions = settings.inAppNotifications.mentions;
+      body.inAppComments = settings.inAppNotifications.comments;
+      body.inAppApprovals = settings.inAppNotifications.approvals;
+      body.inAppMilestones = settings.inAppNotifications.milestones;
     }
+    if (settings.frequency) body.frequency = settings.frequency;
 
-    if (settings.frequency) {
-      backendData.frequency = settings.frequency;
-    }
-
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/settings/notifications`, {
-      method: 'PUT',
-      headers,
-      body: JSON.stringify(backendData),
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/settings/notifications`, {
+      method: 'PUT', headers, body: JSON.stringify(body),
     });
-
-    if (!response.ok) {
-      if (response.status === 401) {
-        throw new Error('Authentication expired. Please login again.');
-      }
-      const errorText = await response.text();
-      throw new Error(errorText || 'Failed to update notification settings');
-    }
+    if (!res.ok) throw new Error('Failed to update notification settings');
   },
 
-  // --- Backup Settings ---
+  // Backup Settings
   async getBackupSettings(): Promise<BackupSettings> {
     const headers = await getAuthHeaders();
-
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/settings/backup`, {
-      method: 'GET',
-      headers,
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/settings/backup`, {
+      method: 'GET', headers,
     });
-
-    if (!response.ok) {
-      if (response.status === 401) {
-        throw new Error('Authentication expired. Please login again.');
-      }
-      throw new Error('Failed to fetch backup settings');
-    }
-
-    const data = await response.json();
+    if (!res.ok) throw new Error('Failed to fetch backup settings');
+    const data = await res.json();
     return {
       autoBackup: data.autoBackup ?? true,
       backupFrequency: data.backupFrequency ?? 'weekly',
@@ -158,39 +103,20 @@ export const settingsApi = {
 
   async updateBackupSettings(settings: Partial<BackupSettings>): Promise<void> {
     const headers = await getAuthHeaders();
-
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/settings/backup`, {
-      method: 'PUT',
-      headers,
-      body: JSON.stringify(settings),
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/settings/backup`, {
+      method: 'PUT', headers, body: JSON.stringify(settings),
     });
-
-    if (!response.ok) {
-      if (response.status === 401) {
-        throw new Error('Authentication expired. Please login again.');
-      }
-      const errorText = await response.text();
-      throw new Error(errorText || 'Failed to update backup settings');
-    }
+    if (!res.ok) throw new Error('Failed to update backup settings');
   },
 
-  // --- Data Privacy Settings ---
+  // Privacy Settings
   async getDataPrivacySettings(): Promise<DataPrivacySettings> {
     const headers = await getAuthHeaders();
-
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/settings/privacy`, {
-      method: 'GET',
-      headers,
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/settings/privacy`, {
+      method: 'GET', headers,
     });
-
-    if (!response.ok) {
-      if (response.status === 401) {
-        throw new Error('Authentication expired. Please login again.');
-      }
-      throw new Error('Failed to fetch privacy settings');
-    }
-
-    const data = await response.json();
+    if (!res.ok) throw new Error('Failed to fetch privacy settings');
+    const data = await res.json();
     return {
       dataRetention: data.dataRetention ?? 365,
       autoDelete: data.autoDelete ?? false,
@@ -205,39 +131,20 @@ export const settingsApi = {
 
   async updateDataPrivacySettings(settings: Partial<DataPrivacySettings>): Promise<void> {
     const headers = await getAuthHeaders();
-
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/settings/privacy`, {
-      method: 'PUT',
-      headers,
-      body: JSON.stringify(settings),
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/settings/privacy`, {
+      method: 'PUT', headers, body: JSON.stringify(settings),
     });
-
-    if (!response.ok) {
-      if (response.status === 401) {
-        throw new Error('Authentication expired. Please login again.');
-      }
-      const errorText = await response.text();
-      throw new Error(errorText || 'Failed to update privacy settings');
-    }
+    if (!res.ok) throw new Error('Failed to update privacy settings');
   },
 
-  // --- Team Settings ---
+  // Team Settings (permissions only, invitations in teamApi)
   async getTeamSettings(): Promise<Partial<TeamSettings>> {
     const headers = await getAuthHeaders();
-
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/settings/team`, {
-      method: 'GET',
-      headers,
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/settings/team`, {
+      method: 'GET', headers,
     });
-
-    if (!response.ok) {
-      if (response.status === 401) {
-        throw new Error('Authentication expired. Please login again.');
-      }
-      throw new Error('Failed to fetch team settings');
-    }
-
-    const data = await response.json();
+    if (!res.ok) throw new Error('Failed to fetch team settings');
+    const data = await res.json();
     return {
       isAdmin: data.isAdmin ?? false,
       permissions: {
@@ -247,38 +154,33 @@ export const settingsApi = {
         viewReports: data.permViewReports ?? false,
         manageSettings: data.permManageSettings ?? false,
       },
-      // teamSize and invitations are not persisted in these settings
-      // they should come from actual team data
     };
   },
 
   async updateTeamSettings(settings: Partial<TeamSettings>): Promise<void> {
     const headers = await getAuthHeaders();
-
-    const backendData: any = {
-      isAdmin: settings.isAdmin,
-    };
-
+    const body: any = { isAdmin: settings.isAdmin };
     if (settings.permissions) {
-      backendData.permAddMembers = settings.permissions.addMembers;
-      backendData.permRemoveMembers = settings.permissions.removeMembers;
-      backendData.permManageProjects = settings.permissions.manageProjects;
-      backendData.permViewReports = settings.permissions.viewReports;
-      backendData.permManageSettings = settings.permissions.manageSettings;
+      body.permAddMembers = settings.permissions.addMembers;
+      body.permRemoveMembers = settings.permissions.removeMembers;
+      body.permManageProjects = settings.permissions.manageProjects;
+      body.permViewReports = settings.permissions.viewReports;
+      body.permManageSettings = settings.permissions.manageSettings;
     }
-
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/settings/team`, {
-      method: 'PUT',
-      headers,
-      body: JSON.stringify(backendData),
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/settings/team`, {
+      method: 'PUT', headers, body: JSON.stringify(body),
     });
-
-    if (!response.ok) {
-      if (response.status === 401) {
-        throw new Error('Authentication expired. Please login again.');
-      }
-      const errorText = await response.text();
-      throw new Error(errorText || 'Failed to update team settings');
-    }
+    if (!res.ok) throw new Error('Failed to update team settings');
   },
+
+  // Delegated to smaller APIs for backward compatibility
+  getTeamInvitations: () => import('./teamApi').then(m => m.teamApi.getInvitations()),
+  createTeamInvitation: (email: string, role: string) => import('./teamApi').then(m => m.teamApi.createInvitation(email, role)),
+  cancelTeamInvitation: (id: string) => import('./teamApi').then(m => m.teamApi.cancelInvitation(id)),
+  getTeamSize: () => import('./teamApi').then(m => m.teamApi.getSize()),
+  getSubscriptionPlans: () => import('./billingApi').then(m => m.billingApi.getPlans()),
+  getCurrentSubscription: () => import('./billingApi').then(m => m.billingApi.getSubscription()),
+  updateSubscription: (planId: string) => import('./billingApi').then(m => m.billingApi.updateSubscription(planId)),
+  getUsageStats: () => import('./billingApi').then(m => m.billingApi.getUsage()),
+  getInvoices: () => import('./billingApi').then(m => m.billingApi.getInvoices()),
 };
