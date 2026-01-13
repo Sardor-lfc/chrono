@@ -111,6 +111,16 @@ export const ANALYTICS_ENDPOINTS = {
   VOICE: 'http://localhost:8000/analytics',
 } as const;
 
+// Messaging endpoints
+export const MESSAGING_ENDPOINTS = {
+  CONVERSATIONS: `${API_BASE}/api/messages/conversations`,
+  CONVERSATION_BY_ID: (id: string) => `${API_BASE}/api/messages/conversations/${id}`,
+  SEND_MESSAGE: (id: string) => `${API_BASE}/api/messages/conversations/${id}/messages`,
+  MARK_READ: (id: string) => `${API_BASE}/api/messages/conversations/${id}/read`,
+  UNREAD_COUNT: `${API_BASE}/api/messages/unread-count`,
+  AVAILABLE_USERS: `${API_BASE}/api/messages/available-users`,
+} as const;
+
 // Default values
 export const API_DEFAULTS = {
   TIMEZONE: 'America/New_York',

@@ -14,6 +14,7 @@ export interface Message {
 // Conversation with messages
 export interface Conversation {
   id: string;
+  participantId: string;
   name: string;
   avatar?: string;
   lastMessage: string;
