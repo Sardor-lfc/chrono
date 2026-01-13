@@ -1,7 +1,7 @@
 import React from 'react'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { ArrowLeft, MoreVertical } from 'lucide-react'
+import { ArrowLeft, Trash2 } from 'lucide-react'
 import { Conversation } from '../types'
 import { getInitials } from '../utils'
 import { UI_TEXT, AVATAR_SIZES } from '../constants'
@@ -11,18 +11,20 @@ import { getTextColor, getSubtextColor, getBorderColor } from '@/app/Settings/ut
 interface ChatHeaderProps {
   conversation: Conversation
   onBack?: () => void
+  onDelete?: () => void
 }
 
 /**
  * Header for active chat showing user info
  */
-const ChatHeader: React.FC<ChatHeaderProps> = ({ conversation, onBack }) => {
-  // get theme colors from context
+const ChatHeader: React.FC<ChatHeaderProps> = ({ conversation, onBack, onDelete }) => {
   const { themeColors } = useTheme()
-
-  // calculate text colors based on background
   const textColor = getTextColor(themeColors.background)
   const subtextColor = getSubtextColor(themeColors.background)
+
+  const avatarSrc = conversation.avatar && !conversation.avatar.includes('/api/placeholder')
+    ? conversation.avatar
+    : undefined
 
   return (
     <div
@@ -33,7 +35,6 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({ conversation, onBack }) => {
       }}
     >
       <div className="flex items-center gap-3">
-        {/* Back button for mobile view */}
         {onBack && (
           <Button
             variant="ghost"
@@ -51,7 +52,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({ conversation, onBack }) => {
             border: `2px solid ${themeColors.primary}`
           }}
         >
-          <AvatarImage src={conversation.avatar} />
+          {avatarSrc && <AvatarImage src={avatarSrc} />}
           <AvatarFallback
             style={{
               backgroundColor: getBorderColor(themeColors.primary, '20'),
@@ -70,13 +71,16 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({ conversation, onBack }) => {
           </p>
         </div>
       </div>
-      <Button
-        variant="ghost"
-        size="sm"
-        style={{ color: themeColors.primary }}
-      >
-        <MoreVertical className="h-4 w-4" />
-      </Button>
+      {onDelete && (
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={onDelete}
+          className="text-red-500 hover:text-red-600 hover:bg-red-50"
+        >
+          <Trash2 className="h-4 w-4" />
+        </Button>
+      )}
     </div>
   )
 }

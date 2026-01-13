@@ -26,9 +26,11 @@ const GlobalMessagesModal: React.FC = () => {
     closeMessages,
     conversations,
     createNewConversation,
-    addMessageToConversation
+    addMessageToConversation,
+    markConversationAsRead,
+    deleteConversation
   } = useMessages()
-  const [selectedConversation, setSelectedConversation] = useState<Conversation | null>(null)
+  const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null)
   const [newMessage, setNewMessage] = useState('')
   const [searchTerm, setSearchTerm] = useState('')
   const [showNewConversationModal, setShowNewConversationModal] = useState(false)
@@ -37,11 +39,23 @@ const GlobalMessagesModal: React.FC = () => {
   // Use the custom hooks
   const { teamMembers, loading: teamLoading, error: teamError } = useTeamMembers()
 
+  // Derive selected conversation from conversations array so it updates when messages change
+  const selectedConversation = selectedConversationId
+    ? conversations.find(c => c.id === selectedConversationId) || null
+    : null
+
   const filteredAvailableUsers = teamMembers.filter(user =>
     user.name.toLowerCase().includes(userSearchTerm.toLowerCase()) ||
     user.email.toLowerCase().includes(userSearchTerm.toLowerCase()) ||
     user.role.toLowerCase().includes(userSearchTerm.toLowerCase())
   )
+
+  const handleSelectConversation = (conv: Conversation | null) => {
+    setSelectedConversationId(conv?.id || null)
+    if (conv) {
+      markConversationAsRead(conv.id)
+    }
+  }
 
   const handleSendMessage = () => {
     if (!newMessage.trim() || !selectedConversation) return
@@ -54,30 +68,36 @@ const GlobalMessagesModal: React.FC = () => {
       isRead: true
     }
 
-    // Add message to conversation using helper function
     addMessageToConversation(selectedConversation.id, messageData)
     setNewMessage('')
   }
 
-  const handleStartNewConversation = (user: AvailableUser) => {
-    // Check if conversation already exists
-    const existingConversation = conversations.find(conv => conv.id === user.id)
+  const handleStartNewConversation = async (user: AvailableUser) => {
+    const existingConversation = conversations.find(conv => conv.participantId === user.id)
     if (existingConversation) {
-      setSelectedConversation(existingConversation)
+      handleSelectConversation(existingConversation)
     } else {
-      const newConversation = createNewConversation(user)
-      setSelectedConversation(newConversation)
+      const newConversation = await createNewConversation(user)
+      if (newConversation) {
+        handleSelectConversation(newConversation)
+      }
     }
     setShowNewConversationModal(false)
     setUserSearchTerm('')
   }
 
+  const handleDeleteConversation = async () => {
+    if (!selectedConversation) return
+    await deleteConversation(selectedConversation.id)
+    setSelectedConversationId(null)
+  }
+
   const handleClose = () => {
-    setSelectedConversation(null) // Reset selected conversation
-    setSearchTerm('') // Reset search
-    setNewMessage('') // Reset message input
-    setShowNewConversationModal(false) // Close new conversation modal
-    setUserSearchTerm('') // Reset user search
+    setSelectedConversationId(null)
+    setSearchTerm('')
+    setNewMessage('')
+    setShowNewConversationModal(false)
+    setUserSearchTerm('')
     closeMessages()
   }
 
@@ -98,7 +118,7 @@ const GlobalMessagesModal: React.FC = () => {
               selectedConversation={selectedConversation}
               searchTerm={searchTerm}
               onSearchChange={setSearchTerm}
-              onConversationSelect={setSelectedConversation}
+              onConversationSelect={handleSelectConversation}
               onNewConversation={() => setShowNewConversationModal(true)}
               teamLoading={teamLoading}
             />
@@ -108,7 +128,8 @@ const GlobalMessagesModal: React.FC = () => {
               newMessage={newMessage}
               onNewMessageChange={setNewMessage}
               onSendMessage={handleSendMessage}
-              onBack={() => setSelectedConversation(null)}
+              onBack={() => setSelectedConversationId(null)}
+              onDelete={handleDeleteConversation}
             />
           </div>
         </DialogContent>

@@ -14,17 +14,16 @@ interface ChatAreaProps {
   onNewMessageChange: (value: string) => void
   onSendMessage: () => void
   onBack?: () => void
+  onDelete?: () => void
 }
 
-/**
- * Main chat area showing messages and input
- */
 const ChatArea: React.FC<ChatAreaProps> = ({
   selectedConversation,
   newMessage,
   onNewMessageChange,
   onSendMessage,
-  onBack
+  onBack,
+  onDelete
 }) => {
   // get theme colors from context
   const { themeColors } = useTheme()
@@ -42,6 +41,7 @@ const ChatArea: React.FC<ChatAreaProps> = ({
       <ChatHeader
         conversation={selectedConversation}
         onBack={onBack}
+        onDelete={onDelete}
       />
 
       {/* Messages area */}

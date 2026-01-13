@@ -11,14 +11,15 @@ interface ConversationItemProps {
   onClick: () => void
 }
 
-/**
- * Displays a conversation in the list
- */
 const ConversationItem: React.FC<ConversationItemProps> = ({
   conversation,
   isSelected,
   onClick
 }) => {
+  const avatarSrc = conversation.avatar && !conversation.avatar.includes('/api/placeholder')
+    ? conversation.avatar
+    : undefined
+
   return (
     <div
       onClick={onClick}
@@ -31,7 +32,7 @@ const ConversationItem: React.FC<ConversationItemProps> = ({
       <div className="flex items-start gap-3">
         <div className="relative">
           <Avatar className={AVATAR_SIZES.MEDIUM}>
-            <AvatarImage src={conversation.avatar} />
+            {avatarSrc && <AvatarImage src={avatarSrc} />}
             <AvatarFallback>{getInitials(conversation.name)}</AvatarFallback>
           </Avatar>
           {conversation.isOnline && (
