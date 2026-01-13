@@ -115,3 +115,15 @@ export {
   getFileIcon
 } from './attachments/attachmentsApi';
 
+// MESSAGING APIs
+export {
+  fetchConversations,
+  createConversation,
+  getConversation,
+  deleteConversation,
+  sendMessage,
+  markConversationAsRead,
+  getUnreadCount,
+  fetchAvailableUsers
+} from './messaging/messagingApi';
+

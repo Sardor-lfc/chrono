@@ -1,7 +1,15 @@
 'use client'
 
-import React, { createContext, useContext, useState, useEffect } from 'react'
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import type { Conversation, AvailableUser, Message } from '@/types'
+import {
+  fetchConversations,
+  createConversation as apiCreateConversation,
+  sendMessage as apiSendMessage,
+  markConversationAsRead as apiMarkAsRead,
+  deleteConversation as apiDeleteConversation,
+  getUnreadCount
+} from '@/lib/api'
 
 interface MessagesContextType {
   showMessagesModal: boolean
@@ -9,9 +17,12 @@ interface MessagesContextType {
   closeMessages: () => void
   unreadCount: number
   conversations: Conversation[]
-  createNewConversation: (user: any) => Conversation
-  addMessageToConversation: (conversationId: string, message: any) => void
+  createNewConversation: (user: AvailableUser) => Promise<Conversation | null>
+  addMessageToConversation: (conversationId: string, message: Omit<Message, 'id'>) => Promise<void>
   markConversationAsRead: (conversationId: string) => void
+  deleteConversation: (conversationId: string) => Promise<void>
+  refreshConversations: () => Promise<void>
+  isLoading: boolean
 }
 
 const MessagesContext = createContext<MessagesContextType | undefined>(undefined)
@@ -28,95 +39,105 @@ interface MessagesProviderProps {
   children: React.ReactNode
 }
 
-const CONVERSATIONS_STORAGE_KEY = 'chrono_conversations'
-
 export const MessagesProvider: React.FC<MessagesProviderProps> = ({ children }) => {
   const [showMessagesModal, setShowMessagesModal] = useState(false)
   const [conversations, setConversations] = useState<Conversation[]>([])
+  const [unreadCount, setUnreadCount] = useState(0)
+  const [isLoading, setIsLoading] = useState(false)
 
-  // Load conversations from localStorage on mount
-  useEffect(() => {
+  const refreshConversations = useCallback(async () => {
     try {
-      const stored = localStorage.getItem(CONVERSATIONS_STORAGE_KEY)
-      if (stored) {
-        const parsedConversations = JSON.parse(stored)
-        setConversations(parsedConversations)
-      }
-    } catch (error) {
-      console.error('Error loading conversations from localStorage:', error)
+      setIsLoading(true)
+      const [convs, count] = await Promise.all([
+        fetchConversations(),
+        getUnreadCount()
+      ])
+      setConversations(convs)
+      setUnreadCount(count)
+    } catch (err) {
+      console.error('Failed to fetch conversations:', err)
+    } finally {
+      setIsLoading(false)
     }
   }, [])
 
-  // Save conversations to localStorage whenever they change
   useEffect(() => {
-    try {
-      localStorage.setItem(CONVERSATIONS_STORAGE_KEY, JSON.stringify(conversations))
-    } catch (error) {
-      console.error('Error saving conversations to localStorage:', error)
-    }
-  }, [conversations])
-
-  // Calculate total unread count
-  const unreadCount = conversations.reduce((total, conv) => total + conv.unreadCount, 0)
+    refreshConversations()
+  }, [refreshConversations])
 
   const openMessages = () => {
     setShowMessagesModal(true)
+    refreshConversations()
   }
 
   const closeMessages = () => {
     setShowMessagesModal(false)
   }
 
-  const createNewConversation = (user: AvailableUser): Conversation => {
-    const newConversation: Conversation = {
-      id: user.id,
-      name: user.name,
-      avatar: user.avatar,
-      lastMessage: '',
-      lastMessageTime: 'now',
-      unreadCount: 0,
-      isOnline: user.isOnline,
-      messages: []
+  const createNewConversation = async (user: AvailableUser): Promise<Conversation | null> => {
+    try {
+      const conv = await apiCreateConversation(user.id)
+      await refreshConversations()
+      return conv
+    } catch (err: any) {
+      console.error('Failed to create conversation:', err?.message || err)
+      return null
     }
-
-    setConversations(prev => [newConversation, ...prev])
-    return newConversation
   }
 
-  const addMessageToConversation = (conversationId: string, message: Omit<Message, 'id'>): void => {
-    const newMessage: Message = {
-      ...message,
-      id: Date.now().toString()
-    }
+  const addMessageToConversation = async (conversationId: string, message: Omit<Message, 'id'>): Promise<void> => {
+    try {
+      const newMsg = await apiSendMessage(conversationId, message.content)
 
-    setConversations(prev =>
-      prev.map(conv => {
-        if (conv.id === conversationId) {
-          return {
-            ...conv,
-            messages: [...conv.messages, newMessage],
-            lastMessage: message.content,
-            lastMessageTime: 'now'
+      setConversations(prev =>
+        prev.map(conv => {
+          if (conv.id === conversationId) {
+            return {
+              ...conv,
+              messages: [...conv.messages, newMsg],
+              lastMessage: message.content,
+              lastMessageTime: 'now'
+            }
           }
-        }
-        return conv
-      })
-    )
+          return conv
+        })
+      )
+    } catch (err) {
+      console.error('Failed to send message:', err)
+    }
   }
 
-  const markConversationAsRead = (conversationId: string): void => {
-    setConversations(prev =>
-      prev.map(conv => {
-        if (conv.id === conversationId) {
-          return {
-            ...conv,
-            unreadCount: 0,
-            messages: conv.messages.map(msg => ({ ...msg, isRead: true }))
+  const markConversationAsRead = async (conversationId: string): Promise<void> => {
+    try {
+      await apiMarkAsRead(conversationId)
+
+      setConversations(prev =>
+        prev.map(conv => {
+          if (conv.id === conversationId) {
+            return {
+              ...conv,
+              unreadCount: 0,
+              messages: conv.messages.map(msg => ({ ...msg, isRead: true }))
+            }
           }
-        }
-        return conv
-      })
-    )
+          return conv
+        })
+      )
+
+      const count = await getUnreadCount()
+      setUnreadCount(count)
+    } catch (err) {
+      console.error('Failed to mark as read:', err)
+    }
+  }
+
+  const deleteConversation = async (conversationId: string): Promise<void> => {
+    try {
+      await apiDeleteConversation(conversationId)
+      setConversations(prev => prev.filter(conv => conv.id !== conversationId))
+    } catch (err) {
+      console.error('Failed to delete conversation:', err)
+    }
   }
 
   return (
@@ -128,7 +149,10 @@ export const MessagesProvider: React.FC<MessagesProviderProps> = ({ children }) 
       conversations,
       createNewConversation,
       addMessageToConversation,
-      markConversationAsRead
+      markConversationAsRead,
+      deleteConversation,
+      refreshConversations,
+      isLoading
     }}>
       {children}
     </MessagesContext.Provider>
