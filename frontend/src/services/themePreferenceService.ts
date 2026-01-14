@@ -28,13 +28,9 @@ export interface CustomTheme {
 export const getUserThemePreference = async (email: string): Promise<ThemePreference> => {
   try {
     const url = `${API_URL}?email=${encodeURIComponent(email)}`;
-    console.log('[ThemeService] GET theme preference:', url);
     const response = await axios.get(url);
-    console.log('[ThemeService] Got preference:', response.data);
     return response.data;
-  } catch (error) {
-    console.error('[ThemeService] Error getting theme preference:', error);
-    // return default if fetch fails
+  } catch (err) {
     return {
       userEmail: email,
       selectedThemeId: 'default-light',
@@ -47,15 +43,8 @@ export const getUserThemePreference = async (email: string): Promise<ThemePrefer
 
 // Save user theme preferences
 export const saveUserThemePreference = async (preference: ThemePreference): Promise<ThemePreference> => {
-  try {
-    console.log('[ThemeService] Saving preference for user:', preference.userEmail, 'theme:', preference.selectedThemeId);
-    const response = await axios.post(API_URL, preference);
-    console.log('[ThemeService] Save response:', response.data);
-    return response.data;
-  } catch (error) {
-    console.error('[ThemeService] Error saving theme preference:', error);
-    throw error;
-  }
+  const response = await axios.post(API_URL, preference);
+  return response.data;
 };
 
 // Get user custom themes
@@ -64,8 +53,7 @@ export const getUserCustomThemes = async (email: string): Promise<CustomTheme[]>
     const url = `${API_URL}/custom-themes?email=${encodeURIComponent(email)}`;
     const response = await axios.get(url);
     return response.data;
-  } catch (error) {
-    console.error('[ThemeService] Error getting custom themes:', error);
+  } catch (err) {
     return [];
   }
 };

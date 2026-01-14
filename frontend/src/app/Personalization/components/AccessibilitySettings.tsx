@@ -67,9 +67,8 @@ const QuickActionButton: React.FC<{
 )
 
 const AccessibilitySettings: React.FC<AccessibilitySettingsProps> = ({ accessibilityFeatures, themeColors }) => {
-  // This would normally connect to actual toggle logic
   const handleFeatureToggle = (featureId: string) => {
-    console.log('Toggle feature:', featureId)
+    // TODO: connect to actual toggle logic
   }
 
   return (

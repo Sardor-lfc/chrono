@@ -156,8 +156,7 @@ const PersonalizationPage = () => {
         setAnimationsEnabled(prefs.animationsEnabled)
         setSoundEnabled(prefs.soundEnabled)
 
-      } catch (error) {
-        console.error('Failed to load user preferences:', error)
+      } catch (err) {
         toast.error('Failed to load theme preferences')
       } finally {
         setIsLoading(false)
@@ -195,7 +194,6 @@ const PersonalizationPage = () => {
     if (!userEmail || isLoading || !hasUserMadeChanges) return
 
     const timeoutId = setTimeout(() => {
-      console.log('[Personalization] Saving theme preference:', selectedTheme)
       saveUserThemePreference({
         userEmail,
         selectedThemeId: selectedTheme,
@@ -203,13 +201,11 @@ const PersonalizationPage = () => {
         animationsEnabled,
         soundEnabled
       }).then(() => {
-        console.log('[Personalization] Theme saved successfully')
         toast.success('Theme preference saved')
-      }).catch(error => {
-        console.error('Failed to save theme preference:', error)
+      }).catch(() => {
         toast.error('Failed to save theme preference')
       })
-    }, 500) // wait 500ms after last change before saving
+    }, 500)
 
     return () => {
       clearTimeout(timeoutId)
@@ -269,8 +265,7 @@ const PersonalizationPage = () => {
       toast.success('Theme deleted successfully', {
         description: `"${deletedTheme?.name}" has been removed from your themes.`
       })
-    } catch (error) {
-      console.error('Failed to delete theme:', error)
+    } catch (err) {
       toast.error('Failed to delete theme', {
         description: 'Please try again later.'
       })
@@ -329,8 +324,7 @@ const PersonalizationPage = () => {
       toast.success('Theme created successfully', {
         description: `"${themeData.name}" has been added to your themes.`
       })
-    } catch (error) {
-      console.error('Failed to create theme:', error)
+    } catch (err) {
       toast.error('Failed to create theme', {
         description: 'Please try again later.'
       })
