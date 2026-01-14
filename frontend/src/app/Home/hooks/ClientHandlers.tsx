@@ -1,6 +1,12 @@
 "use client";
 
 import { ClientEntryFormData } from "../types";
+import {
+  fetchClients as apiFetchClients,
+  createClient as apiCreateClient,
+  updateClient as apiUpdateClient,
+  deleteClient as apiDeleteClient,
+} from "@/lib/api/clients/clientsApi";
 
 export function useClientHandlers(
   setClientEntries: React.Dispatch<React.SetStateAction<ClientEntryFormData[]>>,
@@ -12,45 +18,22 @@ export function useClientHandlers(
   setShowClientForm: React.Dispatch<React.SetStateAction<boolean>>,
   setEditingClient: React.Dispatch<React.SetStateAction<ClientEntryFormData | null>>
 ) {
-
-  // fetches all clients from backend
   const fetchClients = async () => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/clients?paginated=false`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
+      const clients = await apiFetchClients();
 
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      const clients = await response.json();
-      console.log('=== RAW CLIENTS FROM BACKEND ===', clients);
-
-      if (!Array.isArray(clients)) {
-        console.warn('Clients response is not an array:', clients);
-        setClientEntries([]);
-        return;
-      }
-
-      // map backend fields to frontend fields
       const formattedClients = clients.map((client: any) => ({
         id: client.id,
         entryDate: client.entryDate || '',
         startTime: client.startTime || '',
         endTime: client.endTime || '',
-        client: client.clientName || '', // backend uses clientName
+        client: client.clientName || '',
         description: client.description || '',
         createdAt: client.createdAt,
       }));
 
-      console.log('=== FORMATTED CLIENTS ===', formattedClients);
       setClientEntries(formattedClients);
-    } catch (error) {
-      console.error('Error fetching clients:', error);
+    } catch (err) {
       setSuccessModal({
         isOpen: true,
         title: 'Error',
@@ -59,32 +42,16 @@ export function useClientHandlers(
     }
   };
 
-  // creates a new client entry
   const createClient = async (clientData: Omit<ClientEntryFormData, 'id'>) => {
     try {
-      // map frontend fields to backend fields
       const backendData = {
-        clientName: clientData.client, // backend expects clientName not client
+        clientName: clientData.client,
         startTime: clientData.startTime,
         endTime: clientData.endTime,
         description: clientData.description,
       };
 
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/clients`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(backendData),
-      });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      const newClient = await response.json();
-
-      // refresh the list to get updated data
+      const newClient = await apiCreateClient(backendData as any);
       await fetchClients();
 
       setSuccessModal({
@@ -95,9 +62,7 @@ export function useClientHandlers(
 
       setShowClientForm(false);
       setEditingClient(null);
-
-    } catch (error) {
-      console.error('Error creating client:', error);
+    } catch (err) {
       setSuccessModal({
         isOpen: true,
         title: 'Error',
@@ -106,30 +71,16 @@ export function useClientHandlers(
     }
   };
 
-  // updates an existing client entry
   const updateClient = async (clientData: ClientEntryFormData) => {
     try {
-      // map frontend fields to backend fields
       const backendData = {
-        clientName: clientData.client, // backend expects clientName
+        clientName: clientData.client,
         startTime: clientData.startTime,
         endTime: clientData.endTime,
         description: clientData.description,
       };
 
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/clients/${clientData.id}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(backendData),
-      });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      // refresh the list
+      await apiUpdateClient(clientData.id as number, backendData as any);
       await fetchClients();
 
       setSuccessModal({
@@ -140,9 +91,7 @@ export function useClientHandlers(
 
       setShowClientForm(false);
       setEditingClient(null);
-
-    } catch (error) {
-      console.error('Error updating client:', error);
+    } catch (err) {
       setSuccessModal({
         isOpen: true,
         title: 'Error',
@@ -151,18 +100,9 @@ export function useClientHandlers(
     }
   };
 
-  // removes a client entry
   const deleteClient = async (clientId: number) => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/clients/${clientId}`, {
-        method: 'DELETE',
-      });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      // refresh the list
+      await apiDeleteClient(clientId);
       await fetchClients();
 
       setSuccessModal({
@@ -170,9 +110,7 @@ export function useClientHandlers(
         title: 'Client Entry Deleted',
         data: { id: clientId }
       });
-
-    } catch (error) {
-      console.error('Error deleting client:', error);
+    } catch (err) {
       setSuccessModal({
         isOpen: true,
         title: 'Error',
@@ -181,7 +119,6 @@ export function useClientHandlers(
     }
   };
 
-  // handles form submit - figures out if create or update
   const handleClientSubmit = async (formData: ClientEntryFormData | Omit<ClientEntryFormData, 'id'>) => {
     if ('id' in formData && formData.id) {
       await updateClient(formData as ClientEntryFormData);

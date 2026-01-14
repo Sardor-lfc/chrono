@@ -1,6 +1,12 @@
 "use client";
 
 import { TaskEntryFormData } from "../types";
+import {
+  fetchTasks as apiFetchTasks,
+  createTask as apiCreateTask,
+  updateTask as apiUpdateTask,
+  deleteTask as apiDeleteTask,
+} from "@/lib/api/tasks/tasksApi";
 
 export function useTaskHandlers(
   setTaskEntries: React.Dispatch<React.SetStateAction<TaskEntryFormData[]>>,
@@ -12,24 +18,9 @@ export function useTaskHandlers(
   setShowTaskForm: React.Dispatch<React.SetStateAction<boolean>>,
   setEditingTask: React.Dispatch<React.SetStateAction<TaskEntryFormData | null>>
 ) {
-
-  // loads all tasks from the backend
   const fetchTasks = async () => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/tasks`);
-
-      if (!response.ok) {
-        throw new Error(`Failed to fetch tasks: ${response.status}`);
-      }
-
-      const tasksData = await response.json();
-      console.log('=== RAW TASKS FROM BACKEND ===', tasksData);
-
-      if (!Array.isArray(tasksData)) {
-        console.warn('Tasks response is not an array:', tasksData);
-        setTaskEntries([]);
-        return;
-      }
+      const tasksData = await apiFetchTasks();
 
       const transformedTasks = tasksData.map((task: any) => ({
         id: task.id,
@@ -46,10 +37,8 @@ export function useTaskHandlers(
         createdAt: task.createdAt,
       }));
 
-      console.log('=== FORMATTED TASKS ===', transformedTasks);
       setTaskEntries(transformedTasks);
-    } catch (error) {
-      console.error('Error fetching tasks:', error);
+    } catch (err) {
       setSuccessModal({
         isOpen: true,
         title: 'Error',
@@ -58,17 +47,14 @@ export function useTaskHandlers(
     }
   };
 
-  // saves a task - creates new or updates existing
   const handleTaskSubmit = async (data: TaskEntryFormData) => {
     try {
-      // figure out how many hours based on start/end time
       const calculateHours = (startTime: string, endTime: string) => {
         const start = new Date(`2000-01-01T${startTime}`);
         const end = new Date(`2000-01-01T${endTime}`);
         return (end.getTime() - start.getTime()) / (1000 * 60 * 60);
       };
 
-      // format data for the backend
       const backendData = {
         taskName: data.taskName,
         description: data.description,
@@ -76,21 +62,10 @@ export function useTaskHandlers(
         budgetHours: calculateHours(data.startTime, data.endTime),
         project: data.project || "Default Project",
         team: data.team || "Default Team",
-        status: data.status || "In Progress"
       };
 
       if (data.id) {
-        // updating existing task - use backendData not raw data
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/tasks/${data.id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(backendData),
-        });
-
-        if (!response.ok) {
-          throw new Error(`Failed to update task: ${response.status}`);
-        }
-
+        await apiUpdateTask(data.id, backendData, data.status || "In Progress");
         await fetchTasks();
         setSuccessModal({
           isOpen: true,
@@ -98,17 +73,7 @@ export function useTaskHandlers(
           data: { message: 'Task entry has been updated successfully' },
         });
       } else {
-        // creating new task
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/tasks`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(backendData),
-        });
-
-        if (!response.ok) {
-          throw new Error(`Failed to create task: ${response.status}`);
-        }
-
+        await apiCreateTask(backendData);
         await fetchTasks();
         setSuccessModal({
           isOpen: true,
@@ -119,8 +84,7 @@ export function useTaskHandlers(
 
       setShowTaskForm(false);
       setEditingTask(null);
-    } catch (error) {
-      console.error('Error submitting task:', error);
+    } catch (err) {
       setSuccessModal({
         isOpen: true,
         title: 'Error',
@@ -129,31 +93,21 @@ export function useTaskHandlers(
     }
   };
 
-  // opens the form with task data for editing
   const handleEditTask = (task: TaskEntryFormData) => {
     setEditingTask(task);
     setShowTaskForm(true);
   };
 
-  // removes a task from the system
   const handleDeleteTask = async (taskId: number) => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/tasks/${taskId}`, {
-        method: 'DELETE',
-      });
-
-      if (!response.ok) {
-        throw new Error(`Failed to delete task: ${response.status}`);
-      }
-
+      await apiDeleteTask(taskId);
       await fetchTasks();
       setSuccessModal({
         isOpen: true,
         title: 'Task Entry Deleted Successfully',
         data: { message: 'Task entry has been removed from your calendar' },
       });
-    } catch (error) {
-      console.error('Error deleting task:', error);
+    } catch (err) {
       setSuccessModal({
         isOpen: true,
         title: 'Error',

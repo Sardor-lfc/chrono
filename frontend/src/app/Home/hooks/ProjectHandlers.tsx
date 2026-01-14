@@ -1,6 +1,12 @@
 "use client";
 
 import { EntryFormData } from "../types";
+import {
+  fetchProjects as apiFetchProjects,
+  createProject,
+  updateProject,
+  deleteProject,
+} from "@/lib/api/projects/projectsApi";
 
 export function useProjectHandlers(
   setProjectEntries: React.Dispatch<React.SetStateAction<EntryFormData[]>>,
@@ -12,40 +18,22 @@ export function useProjectHandlers(
   setShowProjectForm: React.Dispatch<React.SetStateAction<boolean>>,
   setEditingProject: React.Dispatch<React.SetStateAction<EntryFormData | null>>
 ) {
-
-  // loads all projects from backend
   const fetchProjects = async () => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/projects?paginated=false`);
+      const projectsData = await apiFetchProjects();
 
-      if (!response.ok) {
-        throw new Error(`Failed to fetch projects: ${response.status}`);
-      }
-
-      const projectsData = await response.json();
-      console.log('=== RAW PROJECTS FROM BACKEND ===', projectsData);
-
-      if (!Array.isArray(projectsData)) {
-        console.warn('Projects response is not an array:', projectsData);
-        setProjectEntries([]);
-        return;
-      }
-
-      // map backend fields to frontend form fields
       const formattedProjects = projectsData.map((project: any) => ({
         id: project.id,
         entryDate: project.entryDate || '',
         startTime: project.startTime || '',
         endTime: project.endTime || '',
-        project: project.name || '', // backend uses 'name', frontend uses 'project'
+        project: project.name || '',
         description: project.description || '',
         createdAt: project.createdAt,
       }));
 
-      console.log('=== FORMATTED PROJECTS ===', formattedProjects);
       setProjectEntries(formattedProjects);
-    } catch (error) {
-      console.error('Error fetching projects:', error);
+    } catch (err) {
       setSuccessModal({
         isOpen: true,
         title: 'Error',
@@ -54,16 +42,13 @@ export function useProjectHandlers(
     }
   };
 
-  // creates or updates a project entry
   const handleProjectSubmit = async (data: EntryFormData) => {
     try {
-      // map frontend fields to what backend expects
       const backendData = {
-        name: data.project, // backend expects 'name', not 'project'
+        name: data.project,
         startTime: data.startTime,
         endTime: data.endTime,
         description: data.description,
-        // backend also expects these - provide defaults
         budgetHours: 0,
         client: '',
         tasks: [],
@@ -73,17 +58,7 @@ export function useProjectHandlers(
       };
 
       if (data.id) {
-        // updating existing project
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/projects/${data.id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(backendData),
-        });
-
-        if (!response.ok) {
-          throw new Error(`Failed to update project: ${response.status}`);
-        }
-
+        await updateProject(data.id as number, backendData);
         await fetchProjects();
         setSuccessModal({
           isOpen: true,
@@ -91,17 +66,7 @@ export function useProjectHandlers(
           data: { message: 'Project entry has been updated successfully' },
         });
       } else {
-        // creating new project
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/projects`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(backendData),
-        });
-
-        if (!response.ok) {
-          throw new Error(`Failed to create project: ${response.status}`);
-        }
-
+        await createProject(backendData);
         await fetchProjects();
         setSuccessModal({
           isOpen: true,
@@ -112,8 +77,7 @@ export function useProjectHandlers(
 
       setShowProjectForm(false);
       setEditingProject(null);
-    } catch (error) {
-      console.error('Error submitting project:', error);
+    } catch (err) {
       setSuccessModal({
         isOpen: true,
         title: 'Error',
@@ -122,31 +86,21 @@ export function useProjectHandlers(
     }
   };
 
-  // opens form with project data for editing
   const handleEditProject = (project: EntryFormData) => {
     setEditingProject(project);
     setShowProjectForm(true);
   };
 
-  // removes a project
   const handleDeleteProject = async (projectId: number) => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/projects/${projectId}`, {
-        method: 'DELETE',
-      });
-
-      if (!response.ok) {
-        throw new Error(`Failed to delete project: ${response.status}`);
-      }
-
+      await deleteProject(projectId);
       await fetchProjects();
       setSuccessModal({
         isOpen: true,
         title: 'Project Entry Deleted',
         data: { message: 'Project entry has been removed' },
       });
-    } catch (error) {
-      console.error('Error deleting project:', error);
+    } catch (err) {
       setSuccessModal({
         isOpen: true,
         title: 'Error',
