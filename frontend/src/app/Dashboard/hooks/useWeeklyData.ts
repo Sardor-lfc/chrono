@@ -27,16 +27,8 @@ export function useWeeklyData() {
         calendarData.sessions || []
       );
 
-      // check if we got any actual data
-      const hasData = calculatedWeeklyData.workTime.some(h => h > 0);
-      if (!hasData) {
-        // still show the chart with zeros, just note there's no data yet
-        console.log('No work time data found for this week');
-      }
-
       setWeeklyData(calculatedWeeklyData);
     } catch (err) {
-      console.error('Error fetching weekly data:', err);
       setError(err instanceof Error ? err.message : 'Failed to fetch weekly data');
       // fallback to default so chart still renders
       setWeeklyData(DEFAULT_WEEKLY_DATA);

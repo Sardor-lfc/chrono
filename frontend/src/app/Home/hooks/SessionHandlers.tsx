@@ -24,10 +24,8 @@ export function useSessionHandlers(
       }
 
       const sessionsData = await response.json();
-      console.log('=== RAW SESSIONS FROM BACKEND ===', sessionsData);
 
       if (!Array.isArray(sessionsData)) {
-        console.warn('Sessions response is not an array:', sessionsData);
         setSessions([]);
         return;
       }
@@ -42,10 +40,8 @@ export function useSessionHandlers(
         createdAt: session.createdAt,
       }));
 
-      console.log('=== FORMATTED SESSIONS ===', formattedSessions);
       setSessions(formattedSessions);
-    } catch (error) {
-      console.error('Error fetching sessions:', error);
+    } catch (err) {
       setSuccessModal({
         isOpen: true,
         title: 'Error',
@@ -97,8 +93,7 @@ export function useSessionHandlers(
 
       setShowSessionForm(false);
       setEditingSession(null);
-    } catch (error) {
-      console.error('Error submitting session:', error);
+    } catch (err) {
       setSuccessModal({
         isOpen: true,
         title: 'Error',
@@ -130,8 +125,7 @@ export function useSessionHandlers(
         title: 'Session Deleted Successfully',
         data: { message: 'Session has been removed from your calendar' },
       });
-    } catch (error) {
-      console.error('Error deleting session:', error);
+    } catch (err) {
       setSuccessModal({
         isOpen: true,
         title: 'Error',

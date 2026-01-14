@@ -39,27 +39,9 @@ export const generateCalendarEvents = (
   const events: CalendarEvent[] = [];
   const today = new Date();
 
-  // only log when there's actual data to show
-  const totalItems = (activities?.length || 0) + (clientEntries?.length || 0) +
-                     (projectEntries?.length || 0) + (taskEntries?.length || 0) +
-                     (sessions?.length || 0);
-
-  if (totalItems > 0) {
-    console.log('=== Calendar Event Generator ===');
-    console.log('Activities:', activities?.length || 0);
-    console.log('Clients:', clientEntries?.length || 0);
-    console.log('Projects:', projectEntries?.length || 0);
-    console.log('Tasks:', taskEntries?.length || 0);
-    console.log('Sessions:', sessions?.length || 0);
-  }
-
   // convert activities to calendar events
   (activities || []).forEach((activity) => {
-    // need at least category to show something
-    if (!activity.category) {
-      console.warn('Skipping activity - no category:', activity);
-      return;
-    }
+    if (!activity.category) return;
 
     // use entryDate if available (preferred), fall back to createdAt, then today
     let baseDate = today;
@@ -87,11 +69,7 @@ export const generateCalendarEvents = (
 
   // convert client entries to calendar events
   (clientEntries || []).forEach((client) => {
-    // need at least client name to show something
-    if (!client.client) {
-      console.warn('Skipping client - no client name:', client);
-      return;
-    }
+    if (!client.client) return;
 
     // use entryDate if available (preferred), fall back to createdAt, then today
     let baseDate = today;
@@ -119,11 +97,7 @@ export const generateCalendarEvents = (
 
   // convert project entries to calendar events
   (projectEntries || []).forEach((project) => {
-    // need at least project name to show something
-    if (!project.project) {
-      console.warn('Skipping project - no project name:', project);
-      return;
-    }
+    if (!project.project) return;
 
     // use entryDate if available (preferred), fall back to createdAt, then today
     let baseDate = today;
@@ -151,11 +125,7 @@ export const generateCalendarEvents = (
 
   // convert task entries to calendar events
   (taskEntries || []).forEach((task) => {
-    // need at least task name
-    if (!task.taskName) {
-      console.warn('Skipping task - no name:', task);
-      return;
-    }
+    if (!task.taskName) return;
 
     // use entryDate if available (preferred), fall back to createdAt, then today
     let baseDate = today;
@@ -186,11 +156,7 @@ export const generateCalendarEvents = (
 
   // convert sessions to calendar events
   (sessions || []).forEach((session) => {
-    // need at least session type
-    if (!session.type) {
-      console.warn('Skipping session - no type:', session);
-      return;
-    }
+    if (!session.type) return;
 
     // use entryDate if available (preferred), fall back to createdAt, then today
     let baseDate = today;
@@ -215,11 +181,6 @@ export const generateCalendarEvents = (
       }
     });
   });
-
-  if (events.length > 0) {
-    console.log('=== Generated Events ===');
-    console.log('Total events:', events.length);
-  }
 
   return events;
 };

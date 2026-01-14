@@ -26,16 +26,8 @@ export function useProductivityData() {
         calendarData.sessions || []
       );
 
-      // check if we got any actual data
-      const hasData = calculatedProductivityData.focusHours.some(h => h > 0) ||
-                      calculatedProductivityData.unfocusedHours.some(h => h > 0);
-      if (!hasData) {
-        console.log('No productivity data found for the last 4 weeks');
-      }
-
       setProductivityData(calculatedProductivityData);
     } catch (err) {
-      console.error('Error loading productivity data:', err);
       setError(err instanceof Error ? err.message : 'Failed to load productivity data');
       // fallback to default so chart still renders
       setProductivityData(DEFAULT_PRODUCTIVITY_DATA);
