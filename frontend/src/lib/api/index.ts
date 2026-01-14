@@ -127,3 +127,67 @@ export {
   fetchAvailableUsers
 } from './messaging/messagingApi';
 
+// NOTIFICATIONS APIs
+export {
+  fetchNotifications,
+  markNotificationAsRead,
+  markAllNotificationsAsRead
+} from './notifications/notificationsApi';
+
+// TIMESHEETS APIs
+export {
+  fetchTimesheets,
+  createTimesheet,
+  updateTimesheetStatus,
+  deleteTimesheet
+} from './timesheets/timesheetsApi';
+
+// COMMENTS APIs
+export {
+  fetchComments,
+  createComment,
+  deleteComment
+} from './comments/commentsApi';
+
+export type {
+  CommentPayload,
+  CommentApiResponse
+} from './comments/commentsApi';
+
+// TASKS APIs
+export {
+  fetchTasks,
+  createTask,
+  updateTask,
+  updateTaskStatus,
+  deleteTask,
+  fetchProjectNames
+} from './tasks/tasksApi';
+
+export type {
+  TaskApiResponse,
+  TaskFormData
+} from './tasks/tasksApi';
+
+// VOICE/TRANSCRIPTION APIs
+export {
+  fetchTranscriptions,
+  deleteTranscription,
+  fetchVoiceAnalytics,
+  transcribeAudio
+} from './voice/voiceApi';
+
+export type {
+  Transcription,
+  VoiceAnalytics
+} from './voice/voiceApi';
+
+// SECURITY APIs (2FA, password change)
+export {
+  getTwoFactorStatus,
+  setupTwoFactor,
+  disableTwoFactor,
+  verifyTwoFactorCode,
+  changePassword
+} from './security/securityApi';
+

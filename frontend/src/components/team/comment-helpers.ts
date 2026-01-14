@@ -1,7 +1,5 @@
 import { Comment, ProjectCommentApi, TeamMember } from './comment-types'
 
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL
-
 export const FALLBACK_AVATAR = '/api/placeholder/32/32'
 
 export const TEAM_MEMBERS: TeamMember[] = [
