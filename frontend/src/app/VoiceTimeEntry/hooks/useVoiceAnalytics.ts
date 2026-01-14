@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { VoiceAnalytics } from '../types';
-import { API_ENDPOINTS } from '../constants';
+import { fetchVoiceAnalytics } from '@/lib/api/voice/voiceApi';
 
 interface UseVoiceAnalyticsReturn {
   analytics: VoiceAnalytics;
@@ -16,7 +16,7 @@ const INITIAL_ANALYTICS: VoiceAnalytics = {
   averageAccuracy: 0,
   avgProcessingTime: '0s',
   timeSaved: '0h',
-  totalSize: 0
+  totalSize: 0,
 };
 
 export const useVoiceAnalytics = (): UseVoiceAnalyticsReturn => {
@@ -25,36 +25,25 @@ export const useVoiceAnalytics = (): UseVoiceAnalyticsReturn => {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const fetchAnalytics = async () => {
+    const loadAnalytics = async () => {
       try {
         setLoading(true);
-        const response = await fetch(API_ENDPOINTS.ANALYTICS);
-
-        if (!response.ok) {
-          throw new Error(`Server error: ${response.status}`);
+        const data = await fetchVoiceAnalytics();
+        if (data) {
+          setAnalytics(data);
+          setError(null);
+        } else {
+          setError('Failed to fetch analytics');
         }
-
-        const data = await response.json();
-        if (data.error) {
-          throw new Error(data.error);
-        }
-
-        setAnalytics(data.analytics);
-        setError(null);
       } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : 'Failed to fetch analytics';
-        setError(errorMessage);
+        setError(err instanceof Error ? err.message : 'Failed to fetch analytics');
       } finally {
         setLoading(false);
       }
     };
 
-    fetchAnalytics();
+    loadAnalytics();
   }, []);
 
-  return {
-    analytics,
-    loading,
-    error,
-  };
+  return { analytics, loading, error };
 };

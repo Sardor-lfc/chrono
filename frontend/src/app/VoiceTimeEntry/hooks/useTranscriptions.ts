@@ -1,6 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Transcription } from '../types';
-import { API_ENDPOINTS } from '../constants';
+import {
+  fetchTranscriptions as apiFetchTranscriptions,
+  deleteTranscription as apiDeleteTranscription,
+} from '@/lib/api/voice/voiceApi';
 
 interface UseTranscriptionsReturn {
   transcriptions: Transcription[];
@@ -17,20 +20,13 @@ export const useTranscriptions = (): UseTranscriptionsReturn => {
   const [error, setError] = useState<string | null>(null);
   const [deletingItems, setDeletingItems] = useState<Set<string>>(new Set());
 
-  const fetchTranscriptions = useCallback(async () => {
+  const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const response = await fetch(API_ENDPOINTS.TRANSCRIPTIONS);
-      if (response.ok) {
-        const data = await response.json();
-        if (data.transcriptions) {
-          setTranscriptions(data.transcriptions);
-        }
-        setError(null);
-      } else {
-        setError(`Failed to fetch transcriptions: ${response.status}`);
-      }
-    } catch (err) {
+      const data = await apiFetchTranscriptions();
+      setTranscriptions(data);
+      setError(null);
+    } catch {
       setError('Failed to fetch transcriptions');
     } finally {
       setLoading(false);
@@ -39,46 +35,37 @@ export const useTranscriptions = (): UseTranscriptionsReturn => {
 
   const refreshTranscriptions = useCallback(async () => {
     try {
-      const response = await fetch(API_ENDPOINTS.TRANSCRIPTIONS);
-      if (response.ok) {
-        const data = await response.json();
-        if (data.transcriptions) {
-          setTranscriptions(data.transcriptions);
-        }
-      }
-    } catch (err) {
-      // Silent fail for refresh
+      const data = await apiFetchTranscriptions();
+      setTranscriptions(data);
+    } catch {
+      // silent fail for refresh
     }
   }, []);
 
   const deleteTranscription = useCallback(async (filename: string) => {
-    setDeletingItems(prev => new Set(Array.from(prev).concat(filename)));
+    setDeletingItems(prev => new Set([...prev, filename]));
 
     try {
-      const response = await fetch(`${API_ENDPOINTS.TRANSCRIPTIONS}/${filename}`, {
-        method: 'DELETE'
-      });
-
-      if (response.ok) {
+      const success = await apiDeleteTranscription(filename);
+      if (success) {
         setTranscriptions(prev => prev.filter(t => t.filename !== filename));
       } else {
-        setError(`Failed to delete transcription: ${response.status}`);
+        setError('Failed to delete transcription');
       }
-    } catch (err) {
+    } catch {
       setError('Failed to delete transcription');
     } finally {
       setDeletingItems(prev => {
-        const newSet = new Set(prev);
-        newSet.delete(filename);
-        return newSet;
+        const next = new Set(prev);
+        next.delete(filename);
+        return next;
       });
     }
   }, []);
 
-  // Fetch on mount
   useEffect(() => {
-    fetchTranscriptions();
-  }, [fetchTranscriptions]);
+    fetchData();
+  }, [fetchData]);
 
   return {
     transcriptions,
