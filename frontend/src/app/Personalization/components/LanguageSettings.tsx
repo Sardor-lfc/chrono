@@ -4,14 +4,9 @@ import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
 import { Check, Info } from 'lucide-react'
 import { Language } from '../types'
-import {
-  DATE_FORMATS,
-  TIME_FORMATS,
-  CURRENCIES,
-  TRANSLATION_STATUS,
-  MESSAGES
-} from '../constants'
+import { DATE_FORMATS, TIME_FORMATS, CURRENCIES, TRANSLATION_STATUS } from '../constants'
 import { getLanguageCardClasses, isLanguageSelected } from '../utils'
+import { useTranslation } from '../i18n/TranslationContext'
 
 interface LanguageSettingsProps {
   languages: Language[]
@@ -81,45 +76,58 @@ const TranslationProgress: React.FC<{
   </div>
 )
 
-// Regional settings card
-const RegionalSettingsCard: React.FC<{ backgroundColor: string; primaryColor: string }> = ({ backgroundColor, primaryColor }) => (
+const RegionalSettingsCard: React.FC<{
+  backgroundColor: string
+  primaryColor: string
+  labels: { title: string; dateFormat: string; timeFormat: string; currency: string }
+}> = ({ backgroundColor, primaryColor, labels }) => (
   <Card className="shadow-lg border-0" style={{ backgroundColor }}>
     <CardHeader>
-      <CardTitle style={{ color: primaryColor }}>Regional Settings</CardTitle>
+      <CardTitle style={{ color: primaryColor }}>{labels.title}</CardTitle>
     </CardHeader>
     <CardContent className="space-y-4">
-      <RegionalSettingDropdown label="Date Format" options={DATE_FORMATS} />
-      <RegionalSettingDropdown label="Time Format" options={TIME_FORMATS} />
-      <RegionalSettingDropdown label="Currency" options={CURRENCIES} />
+      <RegionalSettingDropdown label={labels.dateFormat} options={DATE_FORMATS} />
+      <RegionalSettingDropdown label={labels.timeFormat} options={TIME_FORMATS} />
+      <RegionalSettingDropdown label={labels.currency} options={CURRENCIES} />
     </CardContent>
   </Card>
 )
 
-// Translation status card
-const TranslationStatusCard: React.FC<{ backgroundColor: string; primaryColor: string; accentColor: string }> = ({ backgroundColor, primaryColor, accentColor }) => (
+const TranslationStatusCard: React.FC<{
+  backgroundColor: string
+  primaryColor: string
+  accentColor: string
+  labels: {
+    title: string
+    interface: string
+    documentation: string
+    emailTemplates: string
+    note: string
+  }
+}> = ({ backgroundColor, primaryColor, accentColor, labels }) => (
   <Card className="shadow-lg border-0" style={{ backgroundColor }}>
     <CardHeader>
-      <CardTitle style={{ color: primaryColor }}>Translation Status</CardTitle>
+      <CardTitle style={{ color: primaryColor }}>{labels.title}</CardTitle>
     </CardHeader>
     <CardContent>
       <div className="space-y-4">
         <TranslationProgress
-          label="Interface Translation"
+          label={labels.interface}
           percentage={TRANSLATION_STATUS.INTERFACE}
         />
         <TranslationProgress
-          label="Help Documentation"
+          label={labels.documentation}
           percentage={TRANSLATION_STATUS.DOCUMENTATION}
         />
         <TranslationProgress
-          label="Email Templates"
+          label={labels.emailTemplates}
           percentage={TRANSLATION_STATUS.EMAIL_TEMPLATES}
         />
 
         <div className="mt-4 p-3 rounded-lg" style={{ backgroundColor: `${accentColor}15` }}>
           <p className="text-sm" style={{ color: primaryColor }}>
             <Info className="h-4 w-4 inline mr-1" />
-            {MESSAGES.TRANSLATION_NOTE}
+            {labels.note}
           </p>
         </div>
       </div>
@@ -133,24 +141,26 @@ const LanguageSettings: React.FC<LanguageSettingsProps> = ({
   onLanguageSelect,
   themeColors
 }) => {
-  // Find the currently selected language for display
+  const { t } = useTranslation()
   const currentLanguage = languages.find(l => l.code === selectedLanguage)
 
   return (
     <div className="space-y-6">
-      {/* Header section */}
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold" style={{ color: themeColors.primary }}>{MESSAGES.LANGUAGE_HEADER}</h2>
+        <h2 className="text-2xl font-bold" style={{ color: themeColors.primary }}>
+          {t.headers.languageLocalization}
+        </h2>
         <Badge variant="outline" style={{ borderColor: themeColors.accent, color: themeColors.accent }}>
-          Current: {currentLanguage?.name}
+          {t.labels.current}: {currentLanguage?.name}
         </Badge>
       </div>
 
-      {/* Language selection card */}
       <Card className="shadow-lg border-0" style={{ backgroundColor: themeColors.background }}>
         <CardHeader>
-          <CardTitle style={{ color: themeColors.primary }}>Select Language</CardTitle>
-          <CardDescription style={{ color: themeColors.secondary }}>Choose your preferred language for the interface</CardDescription>
+          <CardTitle style={{ color: themeColors.primary }}>{t.headers.selectLanguage}</CardTitle>
+          <CardDescription style={{ color: themeColors.secondary }}>
+            {t.messages.chooseLanguage}
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -166,10 +176,29 @@ const LanguageSettings: React.FC<LanguageSettingsProps> = ({
         </CardContent>
       </Card>
 
-      {/* Regional settings and translation status grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <RegionalSettingsCard backgroundColor={themeColors.background} primaryColor={themeColors.primary} />
-        <TranslationStatusCard backgroundColor={themeColors.background} primaryColor={themeColors.primary} accentColor={themeColors.accent} />
+        <RegionalSettingsCard
+          backgroundColor={themeColors.background}
+          primaryColor={themeColors.primary}
+          labels={{
+            title: t.headers.regionalSettings,
+            dateFormat: t.labels.dateFormat,
+            timeFormat: t.labels.timeFormat,
+            currency: t.labels.currency,
+          }}
+        />
+        <TranslationStatusCard
+          backgroundColor={themeColors.background}
+          primaryColor={themeColors.primary}
+          accentColor={themeColors.accent}
+          labels={{
+            title: t.headers.translationStatus,
+            interface: t.labels.interfaceTranslation,
+            documentation: t.labels.helpDocumentation,
+            emailTemplates: t.labels.emailTemplates,
+            note: t.messages.translationNote,
+          }}
+        />
       </div>
     </div>
   )

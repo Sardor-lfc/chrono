@@ -3,13 +3,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button'
 import { Plus, RotateCcw, Check, Minus, Volume2, VolumeX, Trash2 } from 'lucide-react'
 import { Theme } from '../types'
-import { FONT_SIZE, MESSAGES, BUTTON_TEXT } from '../constants'
+import { FONT_SIZE } from '../constants'
 import {
   calculateFontSizePercentage,
   adjustFontSize,
   getThemeCardClasses,
   isThemeSelected
 } from '../utils'
+import { useTranslation } from '../i18n/TranslationContext'
 
 interface ThemeCustomizationProps {
   themes: Theme[]
@@ -32,14 +33,13 @@ interface ThemeCustomizationProps {
   onResetToDefault?: () => void
 }
 
-// component for each theme card
-// shows the theme name, description and color preview
 const ThemeCard: React.FC<{
   theme: Theme
   isSelected: boolean
   onSelect: () => void
   onDelete?: (themeId: string) => void
-}> = ({ theme, isSelected, onSelect, onDelete }) => (
+  colorLabels: { primary: string; secondary: string; accent: string }
+}> = ({ theme, isSelected, onSelect, onDelete, colorLabels }) => (
   <Card
     className={`${getThemeCardClasses(isSelected)} cursor-pointer`}
     onClick={onSelect}
@@ -72,7 +72,7 @@ const ThemeCard: React.FC<{
     <CardContent>
       <div className="space-y-3">
         <ColorPreviewBar preview={theme.preview} />
-        <ColorLegend preview={theme.preview} />
+        <ColorLegend preview={theme.preview} labels={colorLabels} />
       </div>
     </CardContent>
   </Card>
@@ -90,12 +90,14 @@ const ColorPreviewBar: React.FC<{ preview: Theme['preview'] }> = ({ preview }) =
   </div>
 )
 
-// shows labels for each color below the preview bar
-const ColorLegend: React.FC<{ preview: Theme['preview'] }> = ({ preview }) => (
+const ColorLegend: React.FC<{
+  preview: Theme['preview']
+  labels: { primary: string; secondary: string; accent: string }
+}> = ({ preview, labels }) => (
   <div className="flex gap-2">
-    <ColorLabel color={preview.primary} label="Primary" />
-    <ColorLabel color={preview.secondary} label="Secondary" />
-    <ColorLabel color={preview.accent} label="Accent" />
+    <ColorLabel color={preview.primary} label={labels.primary} />
+    <ColorLabel color={preview.secondary} label={labels.secondary} />
+    <ColorLabel color={preview.accent} label={labels.accent} />
   </div>
 )
 
@@ -107,22 +109,21 @@ const ColorLabel: React.FC<{ color: string; label: string }> = ({ color, label }
   </div>
 )
 
-// lets user adjust font size with plus/minus buttons
-// also shows a progress bar of current size
 const FontSizeControl: React.FC<{
   fontSize: number
   onChange: (size: number) => void
   primaryColor: string
   secondaryColor: string
   accentColor: string
-}> = ({ fontSize, onChange, primaryColor, secondaryColor, accentColor }) => {
+  label: string
+}> = ({ fontSize, onChange, primaryColor, secondaryColor, accentColor, label }) => {
   const handleDecrease = () => onChange(adjustFontSize(fontSize, -FONT_SIZE.STEP))
   const handleIncrease = () => onChange(adjustFontSize(fontSize, FONT_SIZE.STEP))
 
   return (
     <div>
       <label className="text-sm font-medium mb-2 block" style={{ color: primaryColor }}>
-        Font Size: {fontSize}px
+        {label}: {fontSize}px
       </label>
       <div className="flex items-center gap-4">
         <Button
@@ -156,7 +157,6 @@ const FontSizeControl: React.FC<{
   )
 }
 
-// toggle switch for turning animations and sound on/off
 const ToggleSetting: React.FC<{
   title: string
   description: string
@@ -165,7 +165,8 @@ const ToggleSetting: React.FC<{
   showIcon?: boolean
   primaryColor: string
   accentColor: string
-}> = ({ title, description, enabled, onToggle, showIcon = false, primaryColor, accentColor }) => (
+  buttonLabels: { on: string; off: string }
+}> = ({ title, description, enabled, onToggle, showIcon = false, primaryColor, accentColor, buttonLabels }) => (
   <div
     className="flex items-center justify-between p-4 rounded-lg transition-colors"
     style={{ backgroundColor: `${accentColor}15` }}
@@ -183,7 +184,7 @@ const ToggleSetting: React.FC<{
       {showIcon ? (
         enabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />
       ) : (
-        enabled ? BUTTON_TEXT.ON : BUTTON_TEXT.OFF
+        enabled ? buttonLabels.on : buttonLabels.off
       )}
     </Button>
   </div>
@@ -204,15 +205,24 @@ const ThemeCustomization: React.FC<ThemeCustomizationProps> = ({
   onCreateTheme,
   onResetToDefault
 }) => {
+  const { t } = useTranslation()
+
+  const colorLabels = {
+    primary: t.labels.primary,
+    secondary: t.labels.secondary,
+    accent: t.labels.accent,
+  }
+
+  const buttonLabels = { on: t.buttons.on, off: t.buttons.off }
+
   return (
     <div className="space-y-6" style={{ fontSize: `${fontSize}px` }}>
-      {/* top section with title and action buttons */}
       <div className="flex items-center justify-between">
         <h2
           className="text-2xl font-bold transition-colors"
           style={{ color: themeColors.primary }}
         >
-          {MESSAGES.THEME_HEADER}
+          {t.headers.themeCustomization}
         </h2>
         <div className="flex items-center gap-2">
           <Button
@@ -226,7 +236,7 @@ const ThemeCustomization: React.FC<ThemeCustomizationProps> = ({
             className="hover:opacity-80 transition-opacity"
           >
             <Plus className="h-4 w-4 mr-2" />
-            {MESSAGES.CREATE_THEME}
+            {t.buttons.createTheme}
           </Button>
           <Button
             variant="outline"
@@ -239,12 +249,11 @@ const ThemeCustomization: React.FC<ThemeCustomizationProps> = ({
             className="hover:opacity-80 transition-opacity"
           >
             <RotateCcw className="h-4 w-4 mr-2" />
-            {MESSAGES.RESET_DEFAULT}
+            {t.buttons.resetDefault}
           </Button>
         </div>
       </div>
 
-      {/* grid of all available theme cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {themes.map((theme) => (
           <ThemeCard
@@ -253,18 +262,18 @@ const ThemeCustomization: React.FC<ThemeCustomizationProps> = ({
             isSelected={isThemeSelected(theme.id, selectedTheme)}
             onSelect={() => onThemeSelect(theme.id)}
             onDelete={onDeleteTheme}
+            colorLabels={colorLabels}
           />
         ))}
       </div>
 
-      {/* card with extra settings like font size, animations etc */}
       <Card
         className="shadow-lg transition-colors border-2"
         style={{ borderColor: themeColors.accent, backgroundColor: themeColors.background }}
       >
         <CardHeader>
           <CardTitle style={{ color: themeColors.primary }}>
-            Additional Theme Settings
+            {t.headers.additionalThemeSettings}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -274,25 +283,28 @@ const ThemeCustomization: React.FC<ThemeCustomizationProps> = ({
             primaryColor={themeColors.primary}
             secondaryColor={themeColors.secondary}
             accentColor={themeColors.accent}
+            label={t.labels.fontSize}
           />
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <ToggleSetting
-              title={MESSAGES.ANIMATIONS_LABEL}
-              description={MESSAGES.ANIMATIONS_DESC}
+              title={t.labels.animations}
+              description={t.labels.animationsDesc}
               enabled={animationsEnabled}
               onToggle={onAnimationsToggle}
               primaryColor={themeColors.primary}
               accentColor={themeColors.accent}
+              buttonLabels={buttonLabels}
             />
             <ToggleSetting
-              title={MESSAGES.SOUND_LABEL}
-              description={MESSAGES.SOUND_DESC}
+              title={t.labels.soundEffects}
+              description={t.labels.soundDesc}
               enabled={soundEnabled}
               onToggle={onSoundToggle}
               showIcon
               primaryColor={themeColors.primary}
               accentColor={themeColors.accent}
+              buttonLabels={buttonLabels}
             />
           </div>
         </CardContent>

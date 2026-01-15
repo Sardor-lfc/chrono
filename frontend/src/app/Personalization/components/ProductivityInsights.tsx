@@ -15,8 +15,9 @@ import {
   Info
 } from 'lucide-react'
 import { ProductivityInsight } from '../types'
-import { PERFORMANCE_METRICS, MESSAGES, BUTTON_TEXT } from '../constants'
-import { getInsightColorClasses, formatImpactLevel } from '../utils'
+import { PERFORMANCE_METRICS } from '../constants'
+import { getInsightColorClasses } from '../utils'
+import { useTranslation } from '../i18n/TranslationContext'
 
 interface ProductivityInsightsProps {
   productivityInsights: ProductivityInsight[]
@@ -47,9 +48,17 @@ const getInsightIcon = (type: string) => {
   }
 }
 
-// Individual insight card component
-const InsightCard: React.FC<{ insight: ProductivityInsight }> = ({ insight }) => {
+const InsightCard: React.FC<{
+  insight: ProductivityInsight
+  impactLabels: { low: string; medium: string; high: string }
+  buttonLabels: { apply: string; learnMore: string; dismiss: string }
+}> = ({ insight, impactLabels, buttonLabels }) => {
   const colorClasses = getInsightColorClasses(insight.type)
+
+  const getImpactLabel = (impact: string) => {
+    const labels: Record<string, string> = impactLabels
+    return labels[impact] || impact
+  }
 
   return (
     <Card className={`shadow-lg border-2 ${colorClasses.border} ${colorClasses.bg}`}>
@@ -64,7 +73,7 @@ const InsightCard: React.FC<{ insight: ProductivityInsight }> = ({ insight }) =>
               <h3 className="font-semibold text-gray-900">{insight.title}</h3>
               <div className="flex items-center gap-2">
                 <Badge variant="outline" className="capitalize">
-                  {formatImpactLevel(insight.impact)}
+                  {getImpactLabel(insight.impact)}
                 </Badge>
                 <Badge variant="outline" className="capitalize">
                   {insight.category}
@@ -74,9 +83,9 @@ const InsightCard: React.FC<{ insight: ProductivityInsight }> = ({ insight }) =>
             <p className="text-gray-700 mb-4">{insight.description}</p>
 
             <div className="flex gap-2">
-              <Button size="sm">{BUTTON_TEXT.APPLY}</Button>
-              <Button variant="outline" size="sm">{BUTTON_TEXT.LEARN_MORE}</Button>
-              <Button variant="outline" size="sm">{BUTTON_TEXT.DISMISS}</Button>
+              <Button size="sm">{buttonLabels.apply}</Button>
+              <Button variant="outline" size="sm">{buttonLabels.learnMore}</Button>
+              <Button variant="outline" size="sm">{buttonLabels.dismiss}</Button>
             </div>
           </div>
         </div>
@@ -99,29 +108,23 @@ const PerformanceMetric: React.FC<{
   </div>
 )
 
-// Performance trends card
-const PerformanceTrendsCard: React.FC<{ backgroundColor: string; primaryColor: string }> = ({ backgroundColor, primaryColor }) => (
+const PerformanceTrendsCard: React.FC<{
+  backgroundColor: string
+  primaryColor: string
+  labels: { title: string; focus: string; time: string; balance: string }
+}> = ({ backgroundColor, primaryColor, labels }) => (
   <Card className="shadow-lg border-0" style={{ backgroundColor }}>
     <CardHeader>
       <CardTitle className="flex items-center gap-2" style={{ color: primaryColor }}>
         <TrendingUp className="h-5 w-5 text-green-500" />
-        Performance Trends
+        {labels.title}
       </CardTitle>
     </CardHeader>
     <CardContent>
       <div className="space-y-4">
-        <PerformanceMetric
-          label="Focus Score"
-          value={PERFORMANCE_METRICS.FOCUS_SCORE}
-        />
-        <PerformanceMetric
-          label="Time Management"
-          value={PERFORMANCE_METRICS.TIME_MANAGEMENT}
-        />
-        <PerformanceMetric
-          label="Work-Life Balance"
-          value={PERFORMANCE_METRICS.WORK_LIFE_BALANCE}
-        />
+        <PerformanceMetric label={labels.focus} value={PERFORMANCE_METRICS.FOCUS_SCORE} />
+        <PerformanceMetric label={labels.time} value={PERFORMANCE_METRICS.TIME_MANAGEMENT} />
+        <PerformanceMetric label={labels.balance} value={PERFORMANCE_METRICS.WORK_LIFE_BALANCE} />
       </div>
     </CardContent>
   </Card>
@@ -154,33 +157,44 @@ const WeeklyGoalItem: React.FC<{
   )
 }
 
-// Weekly goals card
-const WeeklyGoalsCard: React.FC<{ backgroundColor: string; primaryColor: string }> = ({ backgroundColor, primaryColor }) => (
+const WeeklyGoalsCard: React.FC<{
+  backgroundColor: string
+  primaryColor: string
+  labels: {
+    title: string
+    goal1: string
+    goal2: string
+    goal3: string
+    done: string
+    inProgress: string
+    pending: string
+  }
+}> = ({ backgroundColor, primaryColor, labels }) => (
   <Card className="shadow-lg border-0" style={{ backgroundColor }}>
     <CardHeader>
       <CardTitle className="flex items-center gap-2" style={{ color: primaryColor }}>
         <Target className="h-5 w-5 text-blue-500" />
-        Weekly Goals
+        {labels.title}
       </CardTitle>
     </CardHeader>
     <CardContent>
       <div className="space-y-4">
         <WeeklyGoalItem
           icon={<CheckCircle className="h-5 w-5 text-green-500" />}
-          label="Complete 40 hours of focused work"
-          badgeText="Done"
+          label={labels.goal1}
+          badgeText={labels.done}
           badgeVariant="completed"
         />
         <WeeklyGoalItem
           icon={<Clock className="h-5 w-5 text-blue-500" />}
-          label="Take breaks every 90 minutes"
-          badgeText="In Progress"
+          label={labels.goal2}
+          badgeText={labels.inProgress}
           badgeVariant="in-progress"
         />
         <WeeklyGoalItem
           icon={<Target className="h-5 w-5 text-gray-400" />}
-          label="Limit meetings to 4 hours/day"
-          badgeText="Pending"
+          label={labels.goal3}
+          badgeText={labels.pending}
           badgeVariant="pending"
         />
       </div>
@@ -189,28 +203,58 @@ const WeeklyGoalsCard: React.FC<{ backgroundColor: string; primaryColor: string 
 )
 
 const ProductivityInsights: React.FC<ProductivityInsightsProps> = ({ productivityInsights, themeColors }) => {
+  const { t } = useTranslation()
+
+  const impactLabels = { low: t.impact.low, medium: t.impact.medium, high: t.impact.high }
+  const insightButtonLabels = { apply: t.buttons.apply, learnMore: t.buttons.learnMore, dismiss: t.buttons.dismiss }
+
   return (
     <div className="space-y-6">
-      {/* Header section */}
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold" style={{ color: themeColors.primary }}>{MESSAGES.INSIGHTS_HEADER}</h2>
+        <h2 className="text-2xl font-bold" style={{ color: themeColors.primary }}>
+          {t.headers.productivityInsights}
+        </h2>
         <Button variant="outline" className="gap-2" style={{ borderColor: themeColors.primary, color: themeColors.primary }}>
           <Settings className="h-4 w-4" />
-          {MESSAGES.INSIGHT_SETTINGS}
+          {t.buttons.insightSettings}
         </Button>
       </div>
 
-      {/* Insights list */}
       <div className="space-y-4">
         {productivityInsights.map((insight) => (
-          <InsightCard key={insight.id} insight={insight} />
+          <InsightCard
+            key={insight.id}
+            insight={insight}
+            impactLabels={impactLabels}
+            buttonLabels={insightButtonLabels}
+          />
         ))}
       </div>
 
-      {/* Performance and goals grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <PerformanceTrendsCard backgroundColor={themeColors.background} primaryColor={themeColors.primary} />
-        <WeeklyGoalsCard backgroundColor={themeColors.background} primaryColor={themeColors.primary} />
+        <PerformanceTrendsCard
+          backgroundColor={themeColors.background}
+          primaryColor={themeColors.primary}
+          labels={{
+            title: t.headers.performanceTrends,
+            focus: t.labels.focusScore,
+            time: t.labels.timeManagement,
+            balance: t.labels.workLifeBalance,
+          }}
+        />
+        <WeeklyGoalsCard
+          backgroundColor={themeColors.background}
+          primaryColor={themeColors.primary}
+          labels={{
+            title: t.headers.weeklyGoals,
+            goal1: t.weeklyGoals.completeFocusedWork,
+            goal2: t.weeklyGoals.takeBreaks,
+            goal3: t.weeklyGoals.limitMeetings,
+            done: t.labels.done,
+            inProgress: t.labels.inProgress,
+            pending: t.labels.pending,
+          }}
+        />
       </div>
     </div>
   )

@@ -1,9 +1,10 @@
 import React from 'react'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Download, RotateCcw, Info, ArrowUp, ArrowDown, ArrowLeft, ArrowRight } from 'lucide-react'
 import { KeyboardShortcut } from '../types'
-import { SHORTCUT_CATEGORIES, MESSAGES, BUTTON_TEXT, KEY_SYMBOLS } from '../constants'
+import { SHORTCUT_CATEGORIES, KEY_SYMBOLS } from '../constants'
+import { useTranslation } from '../i18n/TranslationContext'
 
 interface KeyboardShortcutsProps {
   keyboardShortcuts: KeyboardShortcut[]
@@ -44,10 +45,10 @@ const KeyboardKey: React.FC<{ keyName: string }> = ({ keyName }) => {
   )
 }
 
-// Displays a single shortcut row with action and keys
 const ShortcutRow: React.FC<{
   shortcut: KeyboardShortcut
-}> = ({ shortcut }) => (
+  customizeLabel: string
+}> = ({ shortcut, customizeLabel }) => (
   <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
     <div>
       <h4 className="font-medium text-gray-900">{shortcut.action}</h4>
@@ -63,63 +64,58 @@ const ShortcutRow: React.FC<{
       </div>
       {shortcut.customizable && (
         <Button variant="outline" size="sm">
-          {BUTTON_TEXT.CUSTOMIZE}
+          {customizeLabel}
         </Button>
       )}
     </div>
   </div>
 )
 
-// Groups shortcuts by category and displays them in a card
 const ShortcutCategoryCard: React.FC<{
   category: string
   shortcuts: KeyboardShortcut[]
   backgroundColor: string
   primaryColor: string
-}> = ({ category, shortcuts, backgroundColor, primaryColor }) => (
+  categoryTitle: string
+  customizeLabel: string
+}> = ({ shortcuts, backgroundColor, primaryColor, categoryTitle, customizeLabel }) => (
   <Card className="shadow-lg border-0" style={{ backgroundColor }}>
     <CardHeader>
-      <CardTitle className="capitalize" style={{ color: primaryColor }}>{category} Shortcuts</CardTitle>
+      <CardTitle style={{ color: primaryColor }}>{categoryTitle}</CardTitle>
     </CardHeader>
     <CardContent>
       <div className="space-y-3">
         {shortcuts.map((shortcut) => (
-          <ShortcutRow key={shortcut.id} shortcut={shortcut} />
+          <ShortcutRow key={shortcut.id} shortcut={shortcut} customizeLabel={customizeLabel} />
         ))}
       </div>
     </CardContent>
   </Card>
 )
 
-// Tips section for keyboard navigation
-const NavigationTipsCard: React.FC<{ backgroundColor: string; primaryColor: string; accentColor: string }> = ({ backgroundColor, primaryColor, accentColor }) => (
+const NavigationTipsCard: React.FC<{
+  backgroundColor: string
+  primaryColor: string
+  accentColor: string
+  labels: {
+    title: string
+    generalTitle: string
+    advancedTitle: string
+    generalTips: string[]
+    advancedTips: string[]
+  }
+}> = ({ backgroundColor, primaryColor, accentColor, labels }) => (
   <Card className="shadow-lg border-2" style={{ backgroundColor, borderColor: accentColor }}>
     <CardHeader>
       <CardTitle className="flex items-center gap-2" style={{ color: primaryColor }}>
         <Info className="h-5 w-5" style={{ color: accentColor }} />
-        Keyboard Navigation Tips
+        {labels.title}
       </CardTitle>
     </CardHeader>
     <CardContent>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-        <TipsColumn
-          title="General Navigation"
-          tips={[
-            'Use Tab to move between elements',
-            'Use Shift+Tab to move backwards',
-            'Use Enter or Space to activate buttons',
-            'Use Escape to close dialogs',
-          ]}
-        />
-        <TipsColumn
-          title="Advanced Tips"
-          tips={[
-            'Hold Ctrl for multiple selections',
-            'Use arrow keys in lists and menus',
-            'Type to search in dropdown menus',
-            'Use F6 to cycle between page sections',
-          ]}
-        />
+        <TipsColumn title={labels.generalTitle} tips={labels.generalTips} />
+        <TipsColumn title={labels.advancedTitle} tips={labels.advancedTips} />
       </div>
     </CardContent>
   </Card>
@@ -138,29 +134,40 @@ const TipsColumn: React.FC<{ title: string; tips: string[] }> = ({ title, tips }
 )
 
 const KeyboardShortcuts: React.FC<KeyboardShortcutsProps> = ({ keyboardShortcuts, themeColors }) => {
-  // Filter shortcuts by category
+  const { t } = useTranslation()
+
   const getShortcutsByCategory = (category: string) => {
     return keyboardShortcuts.filter(shortcut => shortcut.category === category)
   }
 
+  const getCategoryTitle = (category: string) => {
+    const titles: Record<string, string> = {
+      navigation: t.shortcutCategories.navigation,
+      actions: t.shortcutCategories.actions,
+      editing: t.shortcutCategories.editing,
+      views: t.shortcutCategories.views,
+    }
+    return titles[category] || category
+  }
+
   return (
     <div className="space-y-6">
-      {/* Header section */}
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold" style={{ color: themeColors.primary }}>{MESSAGES.SHORTCUTS_HEADER}</h2>
+        <h2 className="text-2xl font-bold" style={{ color: themeColors.primary }}>
+          {t.headers.keyboardShortcuts}
+        </h2>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" style={{ borderColor: themeColors.primary, color: themeColors.primary }}>
             <Download className="h-4 w-4 mr-2" />
-            {MESSAGES.EXPORT_SHORTCUTS}
+            {t.buttons.exportShortcuts}
           </Button>
           <Button variant="outline" size="sm" style={{ borderColor: themeColors.accent, color: themeColors.accent }}>
             <RotateCcw className="h-4 w-4 mr-2" />
-            {MESSAGES.RESET_ALL}
+            {t.buttons.resetAll}
           </Button>
         </div>
       </div>
 
-      {/* Shortcut categories */}
       <div className="space-y-6">
         {SHORTCUT_CATEGORIES.map((category) => (
           <ShortcutCategoryCard
@@ -169,12 +176,34 @@ const KeyboardShortcuts: React.FC<KeyboardShortcutsProps> = ({ keyboardShortcuts
             shortcuts={getShortcutsByCategory(category)}
             backgroundColor={themeColors.background}
             primaryColor={themeColors.primary}
+            categoryTitle={getCategoryTitle(category)}
+            customizeLabel={t.buttons.customize}
           />
         ))}
       </div>
 
-      {/* Navigation tips card */}
-      <NavigationTipsCard backgroundColor={themeColors.background} primaryColor={themeColors.primary} accentColor={themeColors.accent} />
+      <NavigationTipsCard
+        backgroundColor={themeColors.background}
+        primaryColor={themeColors.primary}
+        accentColor={themeColors.accent}
+        labels={{
+          title: t.headers.keyboardNavigationTips,
+          generalTitle: t.headers.generalNavigation,
+          advancedTitle: t.headers.advancedTips,
+          generalTips: [
+            t.navigationTips.useTab,
+            t.navigationTips.useShiftTab,
+            t.navigationTips.useEnterSpace,
+            t.navigationTips.useEscape,
+          ],
+          advancedTips: [
+            t.navigationTips.holdCtrl,
+            t.navigationTips.useArrowKeys,
+            t.navigationTips.typeToSearch,
+            t.navigationTips.useF6,
+          ],
+        }}
+      />
     </div>
   )
 }

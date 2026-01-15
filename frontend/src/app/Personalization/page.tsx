@@ -30,38 +30,18 @@ import {
   createCustomTheme as createCustomThemeAPI,
   deleteCustomTheme as deleteCustomThemeAPI
 } from '@/services/themePreferenceService'
+import { TranslationProvider, useTranslation } from './i18n/TranslationContext'
+import { SupportedLanguage } from './i18n'
 
-// config for all the tabs we have
-// each tab has a value, icon and label to show
-const TAB_CONFIG = [
-  {
-    value: TABS.THEMES,
-    icon: Palette,
-    label: 'Themes',
-  },
-  {
-    value: TABS.ACCESSIBILITY,
-    icon: Accessibility,
-    label: 'Accessibility',
-  },
-  {
-    value: TABS.SHORTCUTS,
-    icon: Keyboard,
-    label: 'Shortcuts',
-  },
-  {
-    value: TABS.INSIGHTS,
-    icon: Brain,
-    label: 'Insights',
-  },
-  {
-    value: TABS.LANGUAGE,
-    icon: Globe,
-    label: 'Language',
-  },
-] as const
+// tab config - just icon and value, labels come from translations
+const TAB_ICONS = {
+  [TABS.THEMES]: Palette,
+  [TABS.ACCESSIBILITY]: Accessibility,
+  [TABS.SHORTCUTS]: Keyboard,
+  [TABS.INSIGHTS]: Brain,
+  [TABS.LANGUAGE]: Globe,
+} as const
 
-// small component for rendering each tab button
 const PersonalizationTabTrigger: React.FC<{
   value: string
   icon: React.ElementType
@@ -86,23 +66,21 @@ const PersonalizationTabTrigger: React.FC<{
   </TabsTrigger>
 )
 
-const PersonalizationPage = () => {
-  // keeping track of all settings here
+const PersonalizationContent = () => {
+  const { t, language, setLanguage } = useTranslation()
+
   const [activeTab, setActiveTab] = useState<string>(TABS.THEMES)
   const [selectedTheme, setSelectedTheme] = useState('default-light')
   const [fontSize, setFontSize] = useState<number>(FONT_SIZE.DEFAULT)
   const [animationsEnabled, setAnimationsEnabled] = useState(true)
   const [soundEnabled, setSoundEnabled] = useState(true)
-  const [selectedLanguage, setSelectedLanguage] = useState('en')
   const [availableThemes, setAvailableThemes] = useState(themes)
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [hasUserMadeChanges, setHasUserMadeChanges] = useState(false)
 
-  // prevents duplicate fetches when component re-renders
   const loadedForUserRef = useRef<string | null>(null)
 
-  // get the global theme context
   const { setThemeColors, themeColors: contextThemeColors } = useTheme()
 
   // get user session
@@ -157,7 +135,7 @@ const PersonalizationPage = () => {
         setSoundEnabled(prefs.soundEnabled)
 
       } catch (err) {
-        toast.error('Failed to load theme preferences')
+        toast.error(t.toasts.loadFailed)
       } finally {
         setIsLoading(false)
       }
@@ -201,9 +179,9 @@ const PersonalizationPage = () => {
         animationsEnabled,
         soundEnabled
       }).then(() => {
-        toast.success('Theme preference saved')
+        toast.success(t.toasts.preferenceSaved)
       }).catch(() => {
-        toast.error('Failed to save theme preference')
+        toast.error(t.toasts.preferenceFailed)
       })
     }, 500)
 
@@ -234,45 +212,39 @@ const PersonalizationPage = () => {
     setHasUserMadeChanges(true)
   }
 
-  // delete theme handler
   const handleDeleteTheme = async (themeId: string) => {
-    // don't allow deleting if it's the only theme or currently selected
     if (availableThemes.length <= 1) {
-      toast.error('Cannot delete the last theme!', {
-        description: 'You must have at least one theme available.'
+      toast.error(t.toasts.cannotDeleteLast, {
+        description: t.toasts.cannotDeleteLastDesc
       })
       return
     }
     if (themeId === selectedTheme) {
-      toast.error('Cannot delete active theme', {
-        description: 'Please select a different theme first before deleting this one.'
+      toast.error(t.toasts.cannotDeleteActive, {
+        description: t.toasts.cannotDeleteActiveDesc
       })
       return
     }
 
-    // find the theme name for the success message
     const deletedTheme = availableThemes.find(theme => theme.id === themeId)
 
     try {
-      // Delete from database if it's a custom theme and user is logged in
       if (userEmail && themeId.startsWith('custom-')) {
         await deleteCustomThemeAPI(userEmail, themeId)
       }
 
-      // remove the theme from available themes
       setAvailableThemes(availableThemes.filter(theme => theme.id !== themeId))
 
-      toast.success('Theme deleted successfully', {
-        description: `"${deletedTheme?.name}" has been removed from your themes.`
+      toast.success(t.toasts.themeDeleted, {
+        description: `"${deletedTheme?.name}" ${t.toasts.themeDeletedDesc}`
       })
     } catch (err) {
-      toast.error('Failed to delete theme', {
-        description: 'Please try again later.'
+      toast.error(t.toasts.deleteFailed, {
+        description: t.toasts.tryAgainLater
       })
     }
   }
 
-  // create custom theme handler
   const handleCreateTheme = async (themeData: {
     name: string
     description: string
@@ -284,13 +256,12 @@ const PersonalizationPage = () => {
     border: string
   }) => {
     if (!userEmail) {
-      toast.error('Please log in to create custom themes')
+      toast.error(t.toasts.loginRequired)
       return
     }
 
     const themeId = `custom-${Date.now()}`
 
-    // create a new theme object
     const newTheme: Theme = {
       id: themeId,
       name: themeData.name,
@@ -307,7 +278,6 @@ const PersonalizationPage = () => {
     }
 
     try {
-      // Save to database
       await createCustomThemeAPI(userEmail, {
         themeId,
         themeName: themeData.name,
@@ -318,33 +288,45 @@ const PersonalizationPage = () => {
         accentColor: themeData.accent
       })
 
-      // add the new theme to available themes
       setAvailableThemes([...availableThemes, newTheme])
 
-      toast.success('Theme created successfully', {
-        description: `"${themeData.name}" has been added to your themes.`
+      toast.success(t.toasts.themeCreated, {
+        description: `"${themeData.name}" ${t.toasts.themeCreatedDesc}`
       })
     } catch (err) {
-      toast.error('Failed to create theme', {
-        description: 'Please try again later.'
+      toast.error(t.toasts.createFailed, {
+        description: t.toasts.tryAgainLater
       })
     }
   }
 
-  // reset to default themes handler
   const handleResetToDefault = () => {
-    // reset to the original 6 default themes
     setAvailableThemes(themes)
 
-    // if current selected theme is not in default themes, switch to default-light
     const isCurrentThemeDefault = themes.some(theme => theme.id === selectedTheme)
     if (!isCurrentThemeDefault) {
       setSelectedTheme('default-light')
     }
 
-    toast.success('Themes reset successfully', {
-      description: 'All custom themes have been removed and defaults restored.'
+    toast.success(t.toasts.themesReset, {
+      description: t.toasts.themesResetDesc
     })
+  }
+
+  const handleLanguageSelect = (langCode: string) => {
+    setLanguage(langCode as SupportedLanguage)
+  }
+
+  // map tab values to their translated labels
+  const getTabLabel = (tabValue: string) => {
+    const labelMap: Record<string, string> = {
+      [TABS.THEMES]: t.tabs.themes,
+      [TABS.ACCESSIBILITY]: t.tabs.accessibility,
+      [TABS.SHORTCUTS]: t.tabs.shortcuts,
+      [TABS.INSIGHTS]: t.tabs.insights,
+      [TABS.LANGUAGE]: t.tabs.language,
+    }
+    return labelMap[tabValue] || tabValue
   }
 
   return (
@@ -354,22 +336,20 @@ const PersonalizationPage = () => {
     >
       <div className="max-w-7xl mx-auto px-6 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          {/* render all the tab buttons at the top */}
           <TabsList className="grid w-full grid-cols-5 lg:w-[600px]">
-            {TAB_CONFIG.map((tab) => (
+            {Object.values(TABS).map((tabValue) => (
               <PersonalizationTabTrigger
-                key={tab.value}
-                value={tab.value}
-                icon={tab.icon}
-                label={tab.label}
-                isActive={activeTab === tab.value}
+                key={tabValue}
+                value={tabValue}
+                icon={TAB_ICONS[tabValue]}
+                label={getTabLabel(tabValue)}
+                isActive={activeTab === tabValue}
                 primaryColor={themeColors.primary}
                 accentColor={themeColors.accent}
               />
             ))}
           </TabsList>
 
-          {/* themes tab - where all the theme customization happens */}
           <TabsContent value={TABS.THEMES} className="space-y-6">
             <ThemeCustomization
               themes={availableThemes}
@@ -388,7 +368,6 @@ const PersonalizationPage = () => {
             />
           </TabsContent>
 
-          {/* accessibility features tab */}
           <TabsContent value={TABS.ACCESSIBILITY} className="space-y-6">
             <AccessibilitySettings
               accessibilityFeatures={accessibilityFeatures}
@@ -396,7 +375,6 @@ const PersonalizationPage = () => {
             />
           </TabsContent>
 
-          {/* keyboard shortcuts reference */}
           <TabsContent value={TABS.SHORTCUTS} className="space-y-6">
             <KeyboardShortcuts
               keyboardShortcuts={keyboardShortcuts}
@@ -404,7 +382,6 @@ const PersonalizationPage = () => {
             />
           </TabsContent>
 
-          {/* productivity insights and tips */}
           <TabsContent value={TABS.INSIGHTS} className="space-y-6">
             <ProductivityInsights
               productivityInsights={productivityInsights}
@@ -412,25 +389,34 @@ const PersonalizationPage = () => {
             />
           </TabsContent>
 
-          {/* language and regional settings */}
           <TabsContent value={TABS.LANGUAGE} className="space-y-6">
             <LanguageSettings
               languages={languages}
-              selectedLanguage={selectedLanguage}
-              onLanguageSelect={setSelectedLanguage}
+              selectedLanguage={language}
+              onLanguageSelect={handleLanguageSelect}
               themeColors={themeColors}
             />
           </TabsContent>
         </Tabs>
       </div>
 
-      {/* Create Theme Modal */}
       <CreateThemeModal
         isOpen={showCreateModal}
         onClose={() => setShowCreateModal(false)}
         onCreateTheme={handleCreateTheme}
       />
     </div>
+  )
+}
+
+const PersonalizationPage = () => {
+  const { data: session } = useSession()
+  const userEmail = session?.user?.email || ''
+
+  return (
+    <TranslationProvider userEmail={userEmail}>
+      <PersonalizationContent />
+    </TranslationProvider>
   )
 }
 
