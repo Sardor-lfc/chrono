@@ -26,6 +26,9 @@ public class UserThemePreference {
     private Boolean animationsEnabled = true;
     private Boolean soundEnabled = true;
 
+    // Language preference (en, ru, etc.)
+    private String language = "en";
+
     // Timestamps
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -98,6 +101,14 @@ public class UserThemePreference {
 
     public void setSoundEnabled(Boolean soundEnabled) {
         this.soundEnabled = soundEnabled;
+    }
+
+    public String getLanguage() {
+        return language;
+    }
+
+    public void setLanguage(String language) {
+        this.language = language;
     }
 
     public LocalDateTime getCreatedAt() {

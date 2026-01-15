@@ -6,17 +6,18 @@ public class ThemePreferenceDTO {
     private Integer fontSize;
     private Boolean animationsEnabled;
     private Boolean soundEnabled;
+    private String language;
 
-    // Constructors
     public ThemePreferenceDTO() {}
 
     public ThemePreferenceDTO(String userEmail, String selectedThemeId, Integer fontSize,
-                             Boolean animationsEnabled, Boolean soundEnabled) {
+                             Boolean animationsEnabled, Boolean soundEnabled, String language) {
         this.userEmail = userEmail;
         this.selectedThemeId = selectedThemeId;
         this.fontSize = fontSize;
         this.animationsEnabled = animationsEnabled;
         this.soundEnabled = soundEnabled;
+        this.language = language;
     }
 
     // Getters and Setters
@@ -58,5 +59,13 @@ public class ThemePreferenceDTO {
 
     public void setSoundEnabled(Boolean soundEnabled) {
         this.soundEnabled = soundEnabled;
+    }
+
+    public String getLanguage() {
+        return language;
+    }
+
+    public void setLanguage(String language) {
+        this.language = language;
     }
 }

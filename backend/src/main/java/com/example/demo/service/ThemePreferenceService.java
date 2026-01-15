@@ -49,6 +49,7 @@ public class ThemePreferenceService {
         preference.setFontSize(dto.getFontSize() != null ? dto.getFontSize() : 16);
         preference.setAnimationsEnabled(dto.getAnimationsEnabled() != null ? dto.getAnimationsEnabled() : true);
         preference.setSoundEnabled(dto.getSoundEnabled() != null ? dto.getSoundEnabled() : true);
+        preference.setLanguage(dto.getLanguage() != null ? dto.getLanguage() : "en");
 
         logger.info("Saving to database...");
         preference = themePreferenceRepository.save(preference);
@@ -96,7 +97,8 @@ public class ThemePreferenceService {
                 preference.getSelectedThemeId(),
                 preference.getFontSize(),
                 preference.getAnimationsEnabled(),
-                preference.getSoundEnabled()
+                preference.getSoundEnabled(),
+                preference.getLanguage() != null ? preference.getLanguage() : "en"
         );
     }
 
