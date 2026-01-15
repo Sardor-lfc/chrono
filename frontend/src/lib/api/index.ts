@@ -191,3 +191,16 @@ export {
   changePassword
 } from './security/securityApi';
 
+// SCHEDULE PLANS APIs
+export {
+  getSchedulePlans,
+  createSchedulePlan,
+  deleteSchedulePlan,
+  getSchedulePlansKey
+} from './planning/schedulePlansApi';
+
+export type {
+  SchedulePlan,
+  CreateSchedulePlanRequest
+} from './planning/schedulePlansApi';
+
