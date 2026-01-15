@@ -1,6 +1,8 @@
 "use client";
 
 import { SessionFormData, PlannedSessionFormData, PlanScheduleFormData } from "../types";
+import { fetchSessions, createSession } from "@/lib/api/calendar/calendarApi";
+import { createSchedulePlan } from "@/lib/api/planning/schedulePlansApi";
 
 interface PlaceholderHandlersDeps {
   setSessions: React.Dispatch<React.SetStateAction<SessionFormData[]>>;
@@ -15,38 +17,27 @@ interface PlaceholderHandlersDeps {
 export function usePlaceholderHandlers({
   setSessions,
   setSuccessModal,
-  fetchSessions
+  fetchSessions: refreshSessions
 }: PlaceholderHandlersDeps) {
 
   const handlePlannedSessionSubmit = async (data: PlannedSessionFormData) => {
     try {
       const today = new Date().toISOString().split('T')[0];
 
-      const sessionData = {
+      await createSession({
         entryDate: today,
         startTime: data.startTime,
         endTime: data.endTime,
         type: data.title || data.type
-      };
-
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/sessions`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(sessionData),
       });
 
-      if (!response.ok) {
-        throw new Error(`Failed to create planned session: ${response.status}`);
-      }
-
-      await fetchSessions();
+      await refreshSessions();
       setSuccessModal({
         isOpen: true,
         title: 'Planned Session Added',
         data: { message: `Session "${data.title}" has been scheduled` }
       });
     } catch (err) {
-      console.error('Error creating planned session:', err);
       setSuccessModal({
         isOpen: true,
         title: 'Error',
@@ -66,13 +57,7 @@ export function usePlaceholderHandlers({
     }
 
     try {
-      const existingPlans = JSON.parse(localStorage.getItem('chrono_schedule_plans') || '[]');
-      existingPlans.push({
-        id: Date.now(),
-        description: data.description,
-        createdAt: new Date().toISOString()
-      });
-      localStorage.setItem('chrono_schedule_plans', JSON.stringify(existingPlans));
+      await createSchedulePlan({ description: data.description });
 
       setSuccessModal({
         isOpen: true,
@@ -80,7 +65,6 @@ export function usePlaceholderHandlers({
         data: { message: 'Your schedule plan has been saved' }
       });
     } catch (err) {
-      console.error('Error saving schedule plan:', err);
       setSuccessModal({
         isOpen: true,
         title: 'Error',
@@ -91,14 +75,13 @@ export function usePlaceholderHandlers({
 
   const handleRefreshSchedule = async () => {
     try {
-      await fetchSessions();
+      await refreshSessions();
       setSuccessModal({
         isOpen: true,
         title: 'Schedule Refreshed',
         data: { message: 'Your schedule has been updated' }
       });
     } catch (err) {
-      console.error('Error refreshing schedule:', err);
       setSuccessModal({
         isOpen: true,
         title: 'Error',
@@ -109,14 +92,8 @@ export function usePlaceholderHandlers({
 
   const handleClearSchedule = async () => {
     try {
-      // fetch current sessions first
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/sessions`);
-      if (!response.ok) {
-        throw new Error('Failed to fetch sessions');
-      }
-
-      const sessions = await response.json();
-      if (!Array.isArray(sessions) || sessions.length === 0) {
+      const sessions = await fetchSessions();
+      if (!sessions.length) {
         setSuccessModal({
           isOpen: true,
           title: 'No Sessions',
@@ -125,10 +102,9 @@ export function usePlaceholderHandlers({
         return;
       }
 
-      // delete all sessions
       const deletePromises = sessions
-        .filter((s: any) => s.id)
-        .map((session: any) =>
+        .filter(s => s.id)
+        .map(session =>
           fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/sessions/${session.id}`, {
             method: 'DELETE'
           })
@@ -143,7 +119,6 @@ export function usePlaceholderHandlers({
         data: { message: `${sessions.length} session(s) have been removed` }
       });
     } catch (err) {
-      console.error('Error clearing schedule:', err);
       setSuccessModal({
         isOpen: true,
         title: 'Error',
