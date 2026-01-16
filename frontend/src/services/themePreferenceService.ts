@@ -10,6 +10,7 @@ export interface ThemePreference {
   fontSize: number;
   animationsEnabled: boolean;
   soundEnabled: boolean;
+  language: string;
 }
 
 export interface CustomTheme {
@@ -37,6 +38,7 @@ export const getUserThemePreference = async (email: string): Promise<ThemePrefer
       fontSize: 16,
       animationsEnabled: true,
       soundEnabled: true,
+      language: 'en',
     };
   }
 };
