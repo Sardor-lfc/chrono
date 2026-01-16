@@ -2,6 +2,7 @@ import React from 'react'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Settings, Save, Download, Upload, User } from 'lucide-react'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface UserProfileData {
   id: string;
@@ -39,7 +40,8 @@ const SettingsHeader: React.FC<SettingsHeaderProps> = ({
   onImport,
   themeColors
 }) => {
-  // Generate initials for avatar fallback
+  const { t } = useTranslation()
+
   const getInitials = (name: string) => {
     return name
       .split(' ')
@@ -81,10 +83,10 @@ const SettingsHeader: React.FC<SettingsHeaderProps> = ({
             </div>
             <div>
               <h1 className="text-2xl font-bold transition-colors" style={{ color: textColor }}>
-                Settings
+                {t.settings.title}
               </h1>
               <p className="text-sm transition-colors" style={{ color: subtextColor }}>
-                Manage your account preferences and application settings
+                {t.settings.subtitle}
               </p>
             </div>
           </div>
@@ -135,7 +137,7 @@ const SettingsHeader: React.FC<SettingsHeaderProps> = ({
                 }}
               >
                 <Download className="h-4 w-4" />
-                Export
+                {t.settings.export}
               </Button>
               <Button
                 variant="outline"
@@ -149,7 +151,7 @@ const SettingsHeader: React.FC<SettingsHeaderProps> = ({
                 }}
               >
                 <Upload className="h-4 w-4" />
-                Import
+                {t.settings.import}
               </Button>
 
             </div>

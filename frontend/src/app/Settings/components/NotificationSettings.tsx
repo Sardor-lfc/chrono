@@ -11,6 +11,7 @@ import {
   updateInAppNotification
 } from '../utils'
 import { getTextColor, getSubtextColor, getBorderColor } from '../utils/themeUtils'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface ThemeColors {
   primary: string
@@ -30,8 +31,10 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({
   onUpdate,
   themeColors
 }) => {
+  const { t } = useTranslation()
   const textColor = getTextColor(themeColors.background)
   const subtextColor = getSubtextColor(themeColors.background)
+
   // Handles email notification changes
   const handleEmailChange = (key: string, value: boolean) => {
     const update = updateEmailNotification(notificationSettings, key, value)
@@ -62,7 +65,7 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({
         <CardHeader>
           <CardTitle className="flex items-center gap-2 transition-colors" style={{ color: textColor }}>
             <Bell className="h-5 w-5" style={{ color: themeColors.primary }} />
-            Notification Preferences
+            {t.settings.notifications.preferences}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -70,7 +73,7 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({
             <div className="flex items-center gap-3">
               <Clock className="h-4 w-4" style={{ color: themeColors.accent }} />
               <Label htmlFor="frequency" className="font-medium transition-colors" style={{ color: textColor }}>
-                Notification Frequency
+                {t.settings.notifications.frequency}
               </Label>
             </div>
             <select
@@ -104,17 +107,17 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({
         <CardHeader>
           <CardTitle className="flex items-center gap-2 transition-colors" style={{ color: textColor }}>
             <Mail className="h-5 w-5" style={{ color: themeColors.primary }} />
-            Email Notifications
+            {t.settings.notifications.email}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <p className="font-medium transition-colors" style={{ color: textColor }}>
-                Project Updates
+                {t.settings.notifications.projectUpdates}
               </p>
               <p className="text-sm transition-colors" style={{ color: subtextColor }}>
-                Get notified about project changes and milestones
+                {t.settings.notifications.projectUpdatesDesc}
               </p>
             </div>
             <Switch
@@ -125,8 +128,8 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({
 
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-medium transition-colors" style={{ color: textColor }}>Time Reminders</p>
-              <p className="text-sm transition-colors" style={{ color: subtextColor }}>Reminders to start/stop time tracking</p>
+              <p className="font-medium transition-colors" style={{ color: textColor }}>{t.settings.notifications.timeReminders}</p>
+              <p className="text-sm transition-colors" style={{ color: subtextColor }}>{t.settings.notifications.timeRemindersDesc}</p>
             </div>
             <Switch
               checked={notificationSettings.emailNotifications.timeReminders}
@@ -136,8 +139,8 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({
 
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-medium transition-colors" style={{ color: textColor }}>Team Invitations</p>
-              <p className="text-sm transition-colors" style={{ color: subtextColor }}>Notifications about team invitations and updates</p>
+              <p className="font-medium transition-colors" style={{ color: textColor }}>{t.settings.notifications.teamInvitations}</p>
+              <p className="text-sm transition-colors" style={{ color: subtextColor }}>{t.settings.notifications.teamInvitationsDesc}</p>
             </div>
             <Switch
               checked={notificationSettings.emailNotifications.teamInvitations}
@@ -147,8 +150,8 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({
 
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-medium transition-colors" style={{ color: textColor }}>Weekly Reports</p>
-              <p className="text-sm transition-colors" style={{ color: subtextColor }}>Weekly time tracking summaries</p>
+              <p className="font-medium transition-colors" style={{ color: textColor }}>{t.settings.notifications.weeklyReports}</p>
+              <p className="text-sm transition-colors" style={{ color: subtextColor }}>{t.settings.notifications.weeklyReportsDesc}</p>
             </div>
             <Switch
               checked={notificationSettings.emailNotifications.weeklyReports}
@@ -158,8 +161,8 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({
 
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-medium transition-colors" style={{ color: textColor }}>Security Alerts</p>
-              <p className="text-sm transition-colors" style={{ color: subtextColor }}>Important security notifications</p>
+              <p className="font-medium transition-colors" style={{ color: textColor }}>{t.settings.notifications.securityAlerts}</p>
+              <p className="text-sm transition-colors" style={{ color: subtextColor }}>{t.settings.notifications.securityAlertsDesc}</p>
             </div>
             <Switch
               checked={notificationSettings.emailNotifications.security}
@@ -179,14 +182,14 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({
         <CardHeader>
           <CardTitle className="flex items-center gap-2 transition-colors" style={{ color: textColor }}>
             <Smartphone className="h-5 w-5" style={{ color: themeColors.primary }} />
-            Push Notifications
+            {t.settings.notifications.push}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-medium transition-colors" style={{ color: textColor }}>Timer Alerts</p>
-              <p className="text-sm transition-colors" style={{ color: subtextColor }}>Alerts when timer starts, stops, or reaches limits</p>
+              <p className="font-medium transition-colors" style={{ color: textColor }}>{t.settings.notifications.timerAlerts}</p>
+              <p className="text-sm transition-colors" style={{ color: subtextColor }}>{t.settings.notifications.timerAlertsDesc}</p>
             </div>
             <Switch
               checked={notificationSettings.pushNotifications.timerAlerts}
@@ -196,8 +199,8 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({
 
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-medium transition-colors" style={{ color: textColor }}>Break Reminders</p>
-              <p className="text-sm transition-colors" style={{ color: subtextColor }}>Reminders to take breaks during work sessions</p>
+              <p className="font-medium transition-colors" style={{ color: textColor }}>{t.settings.notifications.breakReminders}</p>
+              <p className="text-sm transition-colors" style={{ color: subtextColor }}>{t.settings.notifications.breakRemindersDesc}</p>
             </div>
             <Switch
               checked={notificationSettings.pushNotifications.breakReminders}
@@ -207,8 +210,8 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({
 
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-medium transition-colors" style={{ color: textColor }}>Task Deadlines</p>
-              <p className="text-sm transition-colors" style={{ color: subtextColor }}>Notifications about approaching deadlines</p>
+              <p className="font-medium transition-colors" style={{ color: textColor }}>{t.settings.notifications.taskDeadlines}</p>
+              <p className="text-sm transition-colors" style={{ color: subtextColor }}>{t.settings.notifications.taskDeadlinesDesc}</p>
             </div>
             <Switch
               checked={notificationSettings.pushNotifications.taskDeadlines}
@@ -218,8 +221,8 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({
 
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-medium transition-colors" style={{ color: textColor }}>Team Messages</p>
-              <p className="text-sm transition-colors" style={{ color: subtextColor }}>Messages from team members</p>
+              <p className="font-medium transition-colors" style={{ color: textColor }}>{t.settings.notifications.teamMessages}</p>
+              <p className="text-sm transition-colors" style={{ color: subtextColor }}>{t.settings.notifications.teamMessagesDesc}</p>
             </div>
             <Switch
               checked={notificationSettings.pushNotifications.teamMessages}
@@ -239,14 +242,14 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({
         <CardHeader>
           <CardTitle className="flex items-center gap-2 transition-colors" style={{ color: textColor }}>
             <MessageSquare className="h-5 w-5" style={{ color: themeColors.primary }} />
-            In-App Notifications
+            {t.settings.notifications.inApp}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-medium transition-colors" style={{ color: textColor }}>Mentions</p>
-              <p className="text-sm transition-colors" style={{ color: subtextColor }}>When someone mentions you in comments</p>
+              <p className="font-medium transition-colors" style={{ color: textColor }}>{t.settings.notifications.mentions}</p>
+              <p className="text-sm transition-colors" style={{ color: subtextColor }}>{t.settings.notifications.mentionsDesc}</p>
             </div>
             <Switch
               checked={notificationSettings.inAppNotifications.mentions}
@@ -256,8 +259,8 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({
 
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-medium transition-colors" style={{ color: textColor }}>Comments</p>
-              <p className="text-sm transition-colors" style={{ color: subtextColor }}>New comments on your projects or tasks</p>
+              <p className="font-medium transition-colors" style={{ color: textColor }}>{t.settings.notifications.comments}</p>
+              <p className="text-sm transition-colors" style={{ color: subtextColor }}>{t.settings.notifications.commentsDesc}</p>
             </div>
             <Switch
               checked={notificationSettings.inAppNotifications.comments}
@@ -267,8 +270,8 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({
 
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-medium transition-colors" style={{ color: textColor }}>Approvals</p>
-              <p className="text-sm transition-colors" style={{ color: subtextColor }}>Time entry approvals and rejections</p>
+              <p className="font-medium transition-colors" style={{ color: textColor }}>{t.settings.notifications.approvals}</p>
+              <p className="text-sm transition-colors" style={{ color: subtextColor }}>{t.settings.notifications.approvalsDesc}</p>
             </div>
             <Switch
               checked={notificationSettings.inAppNotifications.approvals}
@@ -278,8 +281,8 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({
 
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-medium transition-colors" style={{ color: textColor }}>Milestones</p>
-              <p className="text-sm transition-colors" style={{ color: subtextColor }}>Project milestone completions</p>
+              <p className="font-medium transition-colors" style={{ color: textColor }}>{t.settings.notifications.milestones}</p>
+              <p className="text-sm transition-colors" style={{ color: subtextColor }}>{t.settings.notifications.milestonesDesc}</p>
             </div>
             <Switch
               checked={notificationSettings.inAppNotifications.milestones}

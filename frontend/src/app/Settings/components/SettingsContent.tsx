@@ -20,11 +20,8 @@ import BillingSettings from './BillingSettings/BillingSettings'
 import DataPrivacySettings from './DataPrivacySettings'
 import { subscriptionPlans } from '../data/billingData'
 import { useTheme } from '@/contexts/ThemeContext'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
-/**
- * Settings tabbed interface
- * Contains Profile, Security, Notifications, Billing, and Privacy tabs
- */
 const SettingsContent: React.FC = () => {
   // Get settings state from provider
   const {
@@ -49,10 +46,9 @@ const SettingsContent: React.FC = () => {
     saveStatus,
   } = useSettings()
 
-  // Get theme colors from context
   const { themeColors } = useTheme()
+  const { t } = useTranslation()
 
-  // Wait for profile to load
   if (!userProfile) {
     return null
   }
@@ -96,7 +92,7 @@ const SettingsContent: React.FC = () => {
               }
             >
               <User className="h-4 w-4" />
-              Profile
+              {t.settings.tabs.profile}
             </TabsTrigger>
             <TabsTrigger
               value="security"
@@ -108,7 +104,7 @@ const SettingsContent: React.FC = () => {
               }
             >
               <Shield className="h-4 w-4" />
-              Security
+              {t.settings.tabs.security}
             </TabsTrigger>
             <TabsTrigger
               value="notifications"
@@ -120,7 +116,7 @@ const SettingsContent: React.FC = () => {
               }
             >
               <Bell className="h-4 w-4" />
-              Notifications
+              {t.settings.tabs.notifications}
             </TabsTrigger>
 
             <TabsTrigger
@@ -133,7 +129,7 @@ const SettingsContent: React.FC = () => {
               }
             >
               <CreditCard className="h-4 w-4" />
-              Billing
+              {t.settings.tabs.billing}
             </TabsTrigger>
             <TabsTrigger
               value="data-privacy"
@@ -145,7 +141,7 @@ const SettingsContent: React.FC = () => {
               }
             >
               <Database className="h-4 w-4" />
-              Data & Privacy
+              {t.settings.tabs.dataPrivacy}
             </TabsTrigger>
           </TabsList>
 

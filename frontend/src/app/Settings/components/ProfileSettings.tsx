@@ -28,6 +28,7 @@ import Link from 'next/link';
 import { TIMEZONE_OPTIONS, DEFAULT_TIMEZONE, SUCCESS_MESSAGES, ERROR_MESSAGES } from '../constants';
 import { formatDate, getInitials, getErrorMessage, logError } from '../utils';
 import { getTextColor, getSubtextColor, getBorderColor } from '../utils/themeUtils';
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
 
 interface UserProfileData {
   id: string;
@@ -55,13 +56,13 @@ interface ProfileSettingsProps {
 
 const ProfileSettings: React.FC<ProfileSettingsProps> = ({ themeColors }) => {
   const { data: session, status } = useSession();
+  const { t } = useTranslation();
   const [userProfile, setUserProfile] = useState<UserProfileData | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  // text colors based on theme background
   const textColor = getTextColor(themeColors.background);
   const subtextColor = getSubtextColor(themeColors.background);
 
@@ -133,19 +134,17 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ themeColors }) => {
     }
   };
 
-  // Authentication loading state
   if (status === 'loading' || (status === 'authenticated' && loading)) {
     return (
       <div className="flex items-center justify-center h-64">
         <div className="flex items-center space-x-3">
           <Loader2 className="w-6 h-6 animate-spin text-purple-600" />
-          <span className="text-gray-600">Loading profile...</span>
+          <span className="text-gray-600">{t.settings.profile.loading}</span>
         </div>
       </div>
     );
   }
 
-  // Not authenticated
   if (status === 'unauthenticated') {
     return (
       <div className="flex items-center justify-center h-64">
@@ -154,16 +153,16 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ themeColors }) => {
             <div className="mx-auto w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mb-4">
               <AlertTriangle className="w-6 h-6 text-red-600" />
             </div>
-            <CardTitle className="text-lg">Authentication Required</CardTitle>
+            <CardTitle className="text-lg">{t.settings.profile.authRequired}</CardTitle>
           </CardHeader>
           <CardContent className="text-center space-y-4">
             <p className="text-gray-600">
-              You need to be logged in to view and edit your profile settings.
+              {t.settings.profile.authRequiredDesc}
             </p>
             <Link href="/login">
               <Button className="w-full bg-purple-600 hover:bg-purple-700">
                 <LogIn className="w-4 h-4 mr-2" />
-                Sign In
+                {t.settings.profile.signIn}
               </Button>
             </Link>
           </CardContent>
@@ -172,7 +171,6 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ themeColors }) => {
     );
   }
 
-  // Error state (when authenticated but can't fetch profile)
   if (error && !userProfile && status === 'authenticated') {
     return (
       <div className="flex items-center justify-center h-64">
@@ -181,13 +179,13 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ themeColors }) => {
             <div className="mx-auto w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mb-4">
               <AlertTriangle className="w-6 h-6 text-red-600" />
             </div>
-            <CardTitle className="text-lg">Error Loading Profile</CardTitle>
+            <CardTitle className="text-lg">{t.settings.profile.errorLoading}</CardTitle>
           </CardHeader>
           <CardContent className="text-center space-y-4">
             <p className="text-red-600 text-sm">{error}</p>
             <Button onClick={fetchProfile} variant="outline" className="w-full">
               <Loader2 className="w-4 h-4 mr-2" />
-              Try Again
+              {t.settings.profile.tryAgain}
             </Button>
           </CardContent>
         </Card>
@@ -211,7 +209,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ themeColors }) => {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 transition-colors" style={{ color: textColor }}>
             <User className="h-5 w-5" style={{ color: themeColors.primary }} />
-            Profile Information
+            {t.settings.profile.profileInfo}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -252,7 +250,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ themeColors }) => {
                 {userProfile.name}
               </h3>
               <p className="text-sm transition-colors" style={{ color: subtextColor }}>
-                {userProfile.jobTitle || 'No job title set'}
+                {userProfile.jobTitle || t.settings.profile.noJobTitle}
               </p>
               <div className="flex items-center gap-2 flex-wrap">
                 <Badge
@@ -264,7 +262,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ themeColors }) => {
                   }}
                 >
                   <Calendar className="h-3 w-3 mr-1" />
-                  Joined {formatDate(userProfile.joinedDate)}
+                  {t.settings.profile.joined} {formatDate(userProfile.joinedDate)}
                 </Badge>
                 <Badge
                   variant="outline"
@@ -283,7 +281,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ themeColors }) => {
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="name" style={{ color: textColor }}>Full Name</Label>
+              <Label htmlFor="name" style={{ color: textColor }}>{t.settings.profile.fullName}</Label>
               <Input
                 id="name"
                 value={userProfile.name}
@@ -297,7 +295,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ themeColors }) => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="email" style={{ color: textColor }}>Email Address</Label>
+              <Label htmlFor="email" style={{ color: textColor }}>{t.settings.profile.email}</Label>
               <div className="relative">
                 <Mail className="absolute left-3 top-3 h-4 w-4" style={{ color: themeColors.accent }} />
                 <Input
@@ -305,7 +303,6 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ themeColors }) => {
                   value={userProfile.email}
                   className="pl-10"
                   readOnly
-                  title="Email cannot be changed"
                   style={{
                     backgroundColor: `${themeColors.background}66`,
                     borderColor: getBorderColor(themeColors.accent, '40'),
@@ -316,7 +313,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ themeColors }) => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="jobTitle" style={{ color: textColor }}>Job Title</Label>
+              <Label htmlFor="jobTitle" style={{ color: textColor }}>{t.settings.profile.jobTitle}</Label>
               <div className="relative">
                 <Briefcase className="absolute left-3 top-3 h-4 w-4" style={{ color: themeColors.accent }} />
                 <Input
@@ -324,7 +321,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ themeColors }) => {
                   value={userProfile.jobTitle || ''}
                   onChange={(e) => handleUpdate('jobTitle', e.target.value)}
                   className="pl-10"
-                  placeholder="e.g. Software Engineer"
+                  placeholder={t.settings.profile.jobTitlePlaceholder}
                   style={{
                     backgroundColor: `${themeColors.background}99`,
                     borderColor: getBorderColor(themeColors.accent, '40'),
@@ -335,7 +332,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ themeColors }) => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="company" style={{ color: textColor }}>Company</Label>
+              <Label htmlFor="company" style={{ color: textColor }}>{t.settings.profile.company}</Label>
               <div className="relative">
                 <Building className="absolute left-3 top-3 h-4 w-4" style={{ color: themeColors.accent }} />
                 <Input
@@ -343,7 +340,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ themeColors }) => {
                   value={userProfile.company || ''}
                   onChange={(e) => handleUpdate('company', e.target.value)}
                   className="pl-10"
-                  placeholder="e.g. Tech Corp Inc."
+                  placeholder={t.settings.profile.companyPlaceholder}
                   style={{
                     backgroundColor: `${themeColors.background}99`,
                     borderColor: getBorderColor(themeColors.accent, '40'),
@@ -354,7 +351,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ themeColors }) => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="phoneNumber" style={{ color: textColor }}>Phone Number</Label>
+              <Label htmlFor="phoneNumber" style={{ color: textColor }}>{t.settings.profile.phone}</Label>
               <div className="relative">
                 <Phone className="absolute left-3 top-3 h-4 w-4" style={{ color: themeColors.accent }} />
                 <Input
@@ -362,7 +359,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ themeColors }) => {
                   value={userProfile.phoneNumber || ''}
                   onChange={(e) => handleUpdate('phoneNumber', e.target.value)}
                   className="pl-10"
-                  placeholder="+1 (555) 123-4567"
+                  placeholder={t.settings.profile.phonePlaceholder}
                   style={{
                     backgroundColor: `${themeColors.background}99`,
                     borderColor: getBorderColor(themeColors.accent, '40'),
@@ -373,7 +370,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ themeColors }) => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="joinedDate" style={{ color: textColor }}>Joined Date</Label>
+              <Label htmlFor="joinedDate" style={{ color: textColor }}>{t.settings.profile.joinedDate}</Label>
               <div className="relative">
                 <Calendar className="absolute left-3 top-3 h-4 w-4" style={{ color: themeColors.accent }} />
                 <Input
@@ -392,7 +389,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ themeColors }) => {
             </div>
 
             <div className="space-y-2 md:col-span-2">
-              <Label htmlFor="timezone" style={{ color: textColor }}>Timezone</Label>
+              <Label htmlFor="timezone" style={{ color: textColor }}>{t.settings.profile.timezone}</Label>
               <div className="relative">
                 <Globe className="absolute left-3 top-3 h-4 w-4" style={{ color: themeColors.accent }} />
                 <select
@@ -419,7 +416,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ themeColors }) => {
           <div className="space-y-2">
             <Label htmlFor="bio" className="flex items-center gap-2" style={{ color: textColor }}>
               <FileText className="h-4 w-4" style={{ color: themeColors.accent }} />
-              Bio
+              {t.settings.profile.bio}
             </Label>
             <textarea
               id="bio"
@@ -427,7 +424,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ themeColors }) => {
               onChange={(e) => handleUpdate('bio', e.target.value)}
               rows={4}
               className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 resize-none"
-              placeholder="Tell us about yourself..."
+              placeholder={t.settings.profile.bioPlaceholder}
               style={{
                 backgroundColor: `${themeColors.background}99`,
                 borderColor: getBorderColor(themeColors.accent, '40'),
@@ -446,12 +443,12 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ themeColors }) => {
               {saving ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Saving...
+                  {t.settings.profile.saving}
                 </>
               ) : (
                 <>
                   <Save className="w-4 h-4 mr-2" />
-                  Save Changes
+                  {t.settings.profile.saveChanges}
                 </>
               )}
             </Button>
