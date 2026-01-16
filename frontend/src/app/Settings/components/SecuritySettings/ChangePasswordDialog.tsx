@@ -8,6 +8,7 @@ import { Key, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { PasswordStrengthIndicator } from '@/features/register/components/PasswordStrengthIndicator';
 import { isPasswordAcceptable } from '@/features/register/passwordStrength';
 import { changePassword } from '@/lib/api/security/securityApi';
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
 
 interface ChangePasswordDialogProps {
   open: boolean;
@@ -20,6 +21,7 @@ const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({
   onOpenChange,
   onPasswordChanged,
 }) => {
+  const { t } = useTranslation();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -33,17 +35,17 @@ const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({
     setPasswordError('');
 
     if (!currentPassword || !newPassword || !confirmPassword) {
-      setPasswordError('All fields are required');
+      setPasswordError(t.settings.security.allFieldsRequired);
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      setPasswordError('New passwords do not match');
+      setPasswordError(t.settings.security.passwordsNotMatch);
       return;
     }
 
     if (!isPasswordAcceptable(newPassword)) {
-      setPasswordError('Password is too weak. Please meet at least 3 requirements.');
+      setPasswordError(t.settings.security.passwordTooWeak);
       return;
     }
 
@@ -81,7 +83,7 @@ const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Key className="h-5 w-5" />
-            Change Password
+            {t.settings.security.changePassword}
           </DialogTitle>
         </DialogHeader>
 
@@ -93,14 +95,14 @@ const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({
           )}
 
           <div className="space-y-2">
-            <Label htmlFor="currentPassword">Current Password</Label>
+            <Label htmlFor="currentPassword">{t.settings.security.currentPassword}</Label>
             <div className="relative">
               <Input
                 id="currentPassword"
                 type={showCurrentPassword ? 'text' : 'password'}
                 value={currentPassword}
                 onChange={e => setCurrentPassword(e.target.value)}
-                placeholder="Enter your current password"
+                placeholder={t.settings.security.currentPasswordPlaceholder}
                 className="pr-10"
               />
               <Button
@@ -116,14 +118,14 @@ const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="newPassword">New Password</Label>
+            <Label htmlFor="newPassword">{t.settings.security.newPassword}</Label>
             <div className="relative">
               <Input
                 id="newPassword"
                 type={showNewPassword ? 'text' : 'password'}
                 value={newPassword}
                 onChange={e => setNewPassword(e.target.value)}
-                placeholder="Enter your new password"
+                placeholder={t.settings.security.newPasswordPlaceholder}
                 className="pr-10"
               />
               <Button
@@ -140,14 +142,14 @@ const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="confirmPassword">Confirm New Password</Label>
+            <Label htmlFor="confirmPassword">{t.settings.security.confirmPassword}</Label>
             <div className="relative">
               <Input
                 id="confirmPassword"
                 type={showConfirmPassword ? 'text' : 'password'}
                 value={confirmPassword}
                 onChange={e => setConfirmPassword(e.target.value)}
-                placeholder="Confirm your new password"
+                placeholder={t.settings.security.confirmPasswordPlaceholder}
                 className="pr-10"
               />
               <Button
@@ -165,7 +167,7 @@ const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({
 
         <DialogFooter className="flex gap-2">
           <Button variant="outline" onClick={handleClose} disabled={isChanging}>
-            Cancel
+            {t.settings.security.cancel}
           </Button>
           <Button
             onClick={handleChangePassword}
@@ -175,10 +177,10 @@ const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({
             {isChanging ? (
               <>
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Changing Password...
+                {t.settings.security.changingPassword}
               </>
             ) : (
-              'Change Password'
+              t.settings.security.changePassword
             )}
           </Button>
         </DialogFooter>

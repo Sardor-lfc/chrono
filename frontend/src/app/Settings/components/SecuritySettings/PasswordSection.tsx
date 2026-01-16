@@ -17,6 +17,7 @@ import {
 import { SecuritySettings as SecuritySettingsType } from '../../types'
 import ChangePasswordDialog from './ChangePasswordDialog'
 import { getTextColor, getSubtextColor, getBorderColor } from '../../utils/themeUtils'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface ThemeColors {
   primary: string
@@ -32,6 +33,7 @@ interface PasswordSectionProps {
 }
 
 const PasswordSection: React.FC<PasswordSectionProps> = ({ securitySettings, onUpdate, themeColors }) => {
+  const { t } = useTranslation()
   const textColor = getTextColor(themeColors.background)
   const subtextColor = getSubtextColor(themeColors.background)
   const [showChangePasswordDialog, setShowChangePasswordDialog] = useState(false);
@@ -58,7 +60,7 @@ const PasswordSection: React.FC<PasswordSectionProps> = ({ securitySettings, onU
       <CardHeader>
         <CardTitle className="flex items-center gap-2 transition-colors" style={{ color: textColor }}>
           <Key className="h-5 w-5" style={{ color: themeColors.primary }} />
-          Password & Security Options
+          {t.settings.security.passwordOptions}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -70,8 +72,8 @@ const PasswordSection: React.FC<PasswordSectionProps> = ({ securitySettings, onU
                   <AlertTriangle className="h-4 w-4" style={{ color: themeColors.accent }} />
                 </div>
                 <div>
-                  <p className="font-medium transition-colors" style={{ color: textColor }}>Login Alerts</p>
-                  <p className="text-sm transition-colors" style={{ color: subtextColor }}>Get notified of new logins</p>
+                  <p className="font-medium transition-colors" style={{ color: textColor }}>{t.settings.security.loginAlerts}</p>
+                  <p className="text-sm transition-colors" style={{ color: subtextColor }}>{t.settings.security.loginAlertsDesc}</p>
                 </div>
               </div>
               <Switch
@@ -86,8 +88,8 @@ const PasswordSection: React.FC<PasswordSectionProps> = ({ securitySettings, onU
                   <Monitor className="h-4 w-4" style={{ color: themeColors.primary }} />
                 </div>
                 <div>
-                  <p className="font-medium transition-colors" style={{ color: textColor }}>Trust This Device</p>
-                  <p className="text-sm transition-colors" style={{ color: subtextColor }}>Skip 2FA on this device</p>
+                  <p className="font-medium transition-colors" style={{ color: textColor }}>{t.settings.security.trustDevice}</p>
+                  <p className="text-sm transition-colors" style={{ color: subtextColor }}>{t.settings.security.trustDeviceDesc}</p>
                 </div>
               </div>
               <Switch
@@ -109,10 +111,10 @@ const PasswordSection: React.FC<PasswordSectionProps> = ({ securitySettings, onU
             >
               <div className="flex items-center gap-2 mb-2">
                 <Key className="h-4 w-4" style={{ color: themeColors.accent }} />
-                <span className="font-medium transition-colors" style={{ color: textColor }}>Password</span>
+                <span className="font-medium transition-colors" style={{ color: textColor }}>{t.settings.security.password}</span>
               </div>
               <p className="text-sm mb-3 transition-colors" style={{ color: subtextColor }}>
-                Last changed: {formatDate(securitySettings.passwordLastChanged)}
+                {t.settings.security.lastChanged} {formatDate(securitySettings.passwordLastChanged)}
               </p>
               <Button
                 variant="outline"
@@ -125,7 +127,7 @@ const PasswordSection: React.FC<PasswordSectionProps> = ({ securitySettings, onU
                   backgroundColor: `${themeColors.background}99`
                 }}
               >
-                Change Password
+                {t.settings.security.changePassword}
               </Button>
             </div>
           </div>

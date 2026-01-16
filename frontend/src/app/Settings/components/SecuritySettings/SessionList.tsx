@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Monitor, Globe, CheckCircle, XCircle } from 'lucide-react';
 import { SessionData } from '@/lib/api/sessions/sessionApi';
 import { getTextColor, getSubtextColor, getBorderColor } from '../../utils/themeUtils';
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
 
 interface ThemeColors {
   primary: string
@@ -19,6 +20,7 @@ interface SessionListProps {
 }
 
 const SessionList: React.FC<SessionListProps> = ({ sessions, onRevokeSession, themeColors }) => {
+  const { t } = useTranslation()
   const textColor = getTextColor(themeColors.background)
   const subtextColor = getSubtextColor(themeColors.background)
   const formatDate = (dateString: string) => {
@@ -34,7 +36,7 @@ const SessionList: React.FC<SessionListProps> = ({ sessions, onRevokeSession, th
   if (sessions.length === 0) {
     return (
       <div className="text-center py-8" style={{ color: subtextColor }}>
-        No active sessions found
+        {t.settings.security.noSessions}
       </div>
     );
   }
@@ -50,6 +52,7 @@ const SessionList: React.FC<SessionListProps> = ({ sessions, onRevokeSession, th
           themeColors={themeColors}
           textColor={textColor}
           subtextColor={subtextColor}
+          t={t}
         />
       ))}
     </div>
@@ -63,9 +66,10 @@ interface SessionItemProps {
   themeColors: ThemeColors;
   textColor: string;
   subtextColor: string;
+  t: any;
 }
 
-const SessionItem: React.FC<SessionItemProps> = ({ session, onRevoke, formatDate, themeColors, textColor, subtextColor }) => (
+const SessionItem: React.FC<SessionItemProps> = ({ session, onRevoke, formatDate, themeColors, textColor, subtextColor, t }) => (
   <div
     className="flex items-center justify-between p-4 border rounded-lg transition-colors"
     style={{
@@ -86,7 +90,7 @@ const SessionItem: React.FC<SessionItemProps> = ({ session, onRevoke, formatDate
               className="text-xs"
               style={{ borderColor: themeColors.accent, color: textColor }}
             >
-              Current
+              {t.settings.security.currentSession}
             </Badge>
           )}
         </div>
@@ -96,8 +100,8 @@ const SessionItem: React.FC<SessionItemProps> = ({ session, onRevoke, formatDate
             <Globe className="h-3 w-3" />
             {session.location}
           </span>
-          <span>IP: {session.ipAddress}</span>
-          <span>Last active: {formatDate(session.lastActive)}</span>
+          <span>{t.settings.security.ip} {session.ipAddress}</span>
+          <span>{t.settings.security.lastActive} {formatDate(session.lastActive)}</span>
         </div>
       </div>
     </div>
@@ -113,7 +117,7 @@ const SessionItem: React.FC<SessionItemProps> = ({ session, onRevoke, formatDate
           onClick={() => onRevoke(session.id)}
         >
           <XCircle className="h-4 w-4 mr-1" />
-          Revoke
+          {t.settings.security.revoke}
         </Button>
       )}
     </div>

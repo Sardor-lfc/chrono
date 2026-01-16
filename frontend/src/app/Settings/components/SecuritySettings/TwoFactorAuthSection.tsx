@@ -13,6 +13,7 @@ import {
   disableTwoFactor,
   verifyTwoFactorCode,
 } from '@/lib/api/security/securityApi';
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
 
 interface QRData {
   otpauthUrl: string;
@@ -32,6 +33,7 @@ interface TwoFactorAuthSectionProps {
 }
 
 const TwoFactorAuthSection: React.FC<TwoFactorAuthSectionProps> = ({ onUpdate, themeColors }) => {
+  const { t } = useTranslation();
   const textColor = getTextColor(themeColors.background);
   const subtextColor = getSubtextColor(themeColors.background);
   const [enabled, setEnabled] = useState(false);
@@ -71,12 +73,12 @@ const TwoFactorAuthSection: React.FC<TwoFactorAuthSectionProps> = ({ onUpdate, t
         setQrData(null);
         setCode('');
         onUpdate({ twoFactorEnabled: false });
-        toast.success('Two-factor authentication disabled.');
+        toast.success(t.settings.security.twoFactorDisabled);
       } else {
         const data = await setupTwoFactor();
         setQrData(data);
         setEnabled(true);
-        toast.success('Scan the QR code and verify to finish setup.');
+        toast.success(t.settings.security.scanToFinish);
       }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to toggle 2FA');
@@ -87,20 +89,20 @@ const TwoFactorAuthSection: React.FC<TwoFactorAuthSectionProps> = ({ onUpdate, t
 
   const verifyCode = async () => {
     if (code.length !== 6) {
-      toast.error('Enter the 6-digit code from your authenticator app.');
+      toast.error(t.settings.security.enterCodeFromApp);
       return;
     }
 
     setVerifying(true);
     try {
       await verifyTwoFactorCode(code);
-      toast.success('Two-factor authentication enabled.');
+      toast.success(t.settings.security.twoFactorEnabled);
       setQrData(null);
       setCode('');
       setEnabled(true);
       onUpdate({ twoFactorEnabled: true });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Invalid code');
+      toast.error(err instanceof Error ? err.message : t.settings.security.invalidCode);
     } finally {
       setVerifying(false);
     }
@@ -117,7 +119,7 @@ const TwoFactorAuthSection: React.FC<TwoFactorAuthSectionProps> = ({ onUpdate, t
       <CardHeader>
         <CardTitle className="flex items-center gap-2 transition-colors" style={{ color: textColor }}>
           <Shield className="h-5 w-5" style={{ color: themeColors.primary }} />
-          Security Settings
+          {t.settings.security.title}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -130,10 +132,10 @@ const TwoFactorAuthSection: React.FC<TwoFactorAuthSectionProps> = ({ onUpdate, t
                 </div>
                 <div>
                   <p className="font-medium transition-colors" style={{ color: textColor }}>
-                    Two-Factor Authentication
+                    {t.settings.security.twoFactor}
                   </p>
                   <p className="text-sm transition-colors" style={{ color: subtextColor }}>
-                    Add an extra layer of security
+                    {t.settings.security.twoFactorDesc}
                   </p>
                 </div>
               </div>
@@ -149,16 +151,16 @@ const TwoFactorAuthSection: React.FC<TwoFactorAuthSectionProps> = ({ onUpdate, t
                 }}
               >
                 <p className="font-medium mb-2 transition-colors" style={{ color: textColor }}>
-                  Setup Two-Factor Authentication
+                  {t.settings.security.setupTwoFactor}
                 </p>
                 <p className="text-sm mb-3 transition-colors" style={{ color: subtextColor }}>
-                  Scan this QR code:
+                  {t.settings.security.scanQrCode}
                 </p>
                 <div className="mb-3 p-4 bg-white border rounded flex justify-center">
                   <QRCode value={qrData.otpauthUrl} size={200} />
                 </div>
                 <p className="text-sm mb-3 transition-colors" style={{ color: subtextColor }}>
-                  Or enter this secret manually:
+                  {t.settings.security.enterSecretManually}
                   <code
                     className="ml-1 px-2 py-1 rounded text-xs"
                     style={{ backgroundColor: `${themeColors.background}99` }}
@@ -176,7 +178,7 @@ const TwoFactorAuthSection: React.FC<TwoFactorAuthSectionProps> = ({ onUpdate, t
                       const clean = e.target.value.replace(/\D/g, '').slice(0, 6);
                       setCode(clean);
                     }}
-                    placeholder="Enter 6-digit code"
+                    placeholder={t.settings.security.enterCode}
                     className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 transition-colors"
                     style={{
                       borderColor: getBorderColor(themeColors.accent, '60'),
@@ -190,7 +192,7 @@ const TwoFactorAuthSection: React.FC<TwoFactorAuthSectionProps> = ({ onUpdate, t
                     disabled={verifying || code.length !== 6}
                     style={{ backgroundColor: themeColors.primary }}
                   >
-                    {verifying ? 'Verifying...' : 'Verify'}
+                    {verifying ? t.settings.security.verifying : t.settings.security.verify}
                   </Button>
                 </div>
               </div>

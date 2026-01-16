@@ -6,6 +6,7 @@ import { useSessions } from '../../hooks/useSessions'
 import SessionList from './SessionList'
 import SessionActions from './SessionActions'
 import { getTextColor, getSubtextColor, getBorderColor } from '../../utils/themeUtils'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface ThemeColors {
   primary: string
@@ -21,6 +22,7 @@ interface ActiveSessionsSectionProps {
 }
 
 const ActiveSessionsSection: React.FC<ActiveSessionsSectionProps> = ({ securitySettings, onUpdate, themeColors }) => {
+  const { t } = useTranslation()
   const { sessions, loading, fetchSessions, revokeSession, revokeAllOtherSessions } = useSessions();
   const textColor = getTextColor(themeColors.background)
   const subtextColor = getSubtextColor(themeColors.background)
@@ -36,12 +38,12 @@ const ActiveSessionsSection: React.FC<ActiveSessionsSectionProps> = ({ securityS
       <CardHeader>
         <CardTitle className="flex items-center gap-2 transition-colors" style={{ color: textColor }}>
           <Monitor className="h-5 w-5" style={{ color: themeColors.primary }} />
-          Active Sessions
+          {t.settings.security.activeSessions}
         </CardTitle>
       </CardHeader>
       <CardContent>
         {loading ? (
-          <LoadingState textColor={textColor} accentColor={themeColors.accent} />
+          <LoadingState textColor={textColor} accentColor={themeColors.accent} loadingText={t.settings.security.loadingSessions} />
         ) : (
           <>
             <SessionList
@@ -63,10 +65,10 @@ const ActiveSessionsSection: React.FC<ActiveSessionsSectionProps> = ({ securityS
   );
 };
 
-const LoadingState = ({ textColor, accentColor }: { textColor: string, accentColor: string }) => (
+const LoadingState = ({ textColor, accentColor, loadingText }: { textColor: string, accentColor: string, loadingText: string }) => (
   <div className="flex items-center justify-center py-8">
     <RefreshCw className="h-6 w-6 animate-spin" style={{ color: accentColor }} />
-    <span className="ml-2" style={{ color: textColor }}>Loading sessions...</span>
+    <span className="ml-2" style={{ color: textColor }}>{loadingText}</span>
   </div>
 );
 
