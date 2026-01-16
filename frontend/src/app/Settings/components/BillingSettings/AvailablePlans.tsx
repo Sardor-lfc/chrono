@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { CheckCircle } from 'lucide-react'
 import { SubscriptionPlan } from '../../types'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface ThemeColors {
   primary: string
@@ -18,14 +19,16 @@ export interface AvailablePlansProps {
   themeColors?: ThemeColors
 }
 
-const AvailablePlans: React.FC<AvailablePlansProps> = ({ 
-  subscriptionPlans, 
-  onPlanChange 
+const AvailablePlans: React.FC<AvailablePlansProps> = ({
+  subscriptionPlans,
+  onPlanChange
 }) => {
+  const { t } = useTranslation()
+
   return (
     <Card className="shadow-lg border-0">
       <CardHeader>
-        <CardTitle>Available Plans</CardTitle>
+        <CardTitle>{t.settings.billing.availablePlans}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -39,19 +42,16 @@ const AvailablePlans: React.FC<AvailablePlansProps> = ({
               } ${plan.isPopular ? 'ring-2 ring-blue-500 ring-offset-2' : ''}`}
             >
               <div className="text-center">
-                {/* Popular Badge */}
                 {plan.isPopular && (
-                  <Badge className="mb-2 bg-blue-500 text-white">Most Popular</Badge>
+                  <Badge className="mb-2 bg-blue-500 text-white">{t.settings.billing.mostPopular}</Badge>
                 )}
-                
-                {/* Plan Name and Price */}
+
                 <h3 className="text-xl font-bold">{plan.name}</h3>
                 <div className="mt-2 mb-4">
                   <span className="text-3xl font-bold">${plan.price}</span>
                   <span className="text-gray-600">/{plan.period}</span>
                 </div>
-                
-                {/* Features List */}
+
                 <ul className="space-y-2 text-sm text-gray-600 mb-6">
                   {plan.features.map((feature, index) => (
                     <li key={index} className="flex items-center gap-2">
@@ -60,15 +60,14 @@ const AvailablePlans: React.FC<AvailablePlansProps> = ({
                     </li>
                   ))}
                 </ul>
-                
-                {/* Action Button */}
+
                 <Button
                   variant={plan.isActive ? "outline" : "default"}
                   className="w-full"
                   onClick={() => onPlanChange(plan.id)}
                   disabled={plan.isActive}
                 >
-                  {plan.isActive ? 'Current Plan' : 'Select Plan'}
+                  {plan.isActive ? t.settings.billing.currentPlanBadge : t.settings.billing.selectPlan}
                 </Button>
               </div>
             </div>
