@@ -1,26 +1,24 @@
 "use client"
 
 import React from 'react'
+import { useSession } from 'next-auth/react'
 import ProtectedRoute from '@/components/auth/ProtectedRoute'
 import { SettingsProvider } from './components/SettingsProvider'
 import SettingsContent from './components/SettingsContent'
 import DeleteAccountDialogs from './components/DeleteAccountDialogs'
+import { TranslationProvider } from '../Personalization/i18n/TranslationContext'
 
-/**
- * Main Settings Page
- * Wraps settings in ProtectedRoute for authenticated users only
- */
 const SettingsPage = () => {
+  const { data: session } = useSession()
+
   return (
     <ProtectedRoute>
-      {/* Provider wraps all settings components to share state */}
-      <SettingsProvider>
-        {/* Main settings content with all the tabs */}
-        <SettingsContent />
-
-        {/* Delete account confirmation dialogs */}
-        <DeleteAccountDialogs />
-      </SettingsProvider>
+      <TranslationProvider userEmail={session?.user?.email || undefined}>
+        <SettingsProvider>
+          <SettingsContent />
+          <DeleteAccountDialogs />
+        </SettingsProvider>
+      </TranslationProvider>
     </ProtectedRoute>
   )
 }
