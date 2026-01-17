@@ -1,10 +1,10 @@
-// single milestone row in the timeline
 import React from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { CheckCircle, Clock, AlertTriangle, Edit2, Trash2, Calendar, RotateCcw } from 'lucide-react'
 import type { Milestone, MilestoneStatus } from '@/types/milestone'
 import { getStatusBadgeClass, getStatusCircleClass, formatDate, getDaysLabel } from './milestoneUtils'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface Props {
   milestone: Milestone
@@ -38,6 +38,7 @@ export default function MilestoneItem({
   onEdit,
   onDelete,
 }: Props) {
+  const { t } = useTranslation()
   const { status, title, description, dueDate, daysUntilDue } = milestone
   const showDays = daysUntilDue !== 0 && status !== 'COMPLETED'
 
@@ -71,11 +72,11 @@ export default function MilestoneItem({
             </Badge>
 
             {status !== 'COMPLETED' ? (
-              <Button size="sm" variant="ghost" onClick={onComplete} title="Mark complete">
+              <Button size="sm" variant="ghost" onClick={onComplete} title={t.clientPortal.milestones.markComplete}>
                 <CheckCircle className="h-4 w-4 text-green-500" />
               </Button>
             ) : (
-              <Button size="sm" variant="ghost" onClick={onReopen} title="Reopen">
+              <Button size="sm" variant="ghost" onClick={onReopen} title={t.clientPortal.milestones.reopen}>
                 <RotateCcw className="h-4 w-4 text-gray-500" />
               </Button>
             )}

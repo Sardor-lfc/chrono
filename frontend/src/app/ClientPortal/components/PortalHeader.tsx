@@ -5,17 +5,15 @@ import { MessageCircle } from 'lucide-react'
 import { useMessages } from '@/contexts/MessagesContext'
 import { useTheme } from '@/contexts/ThemeContext'
 import { getTextColor, getSubtextColor, getBorderColor } from '@/app/Settings/utils/themeUtils'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
-interface PortalHeaderProps {
-  // Removed onOpenMessages since we're using global context now
-}
+interface PortalHeaderProps {}
 
 const PortalHeader: React.FC<PortalHeaderProps> = () => {
   const { openMessages } = useMessages()
-  // get theme colors from context
   const { themeColors } = useTheme()
+  const { t } = useTranslation()
 
-  // calculate text colors based on background
   const textColor = getTextColor(themeColors.background)
   const subtextColor = getSubtextColor(themeColors.background)
 
@@ -48,13 +46,13 @@ const PortalHeader: React.FC<PortalHeaderProps> = () => {
                 className="text-xl font-bold"
                 style={{ color: textColor }}
               >
-                Client Portal
+                {t.clientPortal.header.title}
               </h1>
               <p
                 className="text-sm"
                 style={{ color: subtextColor }}
               >
-                Comprehensive client management and project tracking
+                {t.clientPortal.header.subtitle}
               </p>
             </div>
           </div>
@@ -69,7 +67,7 @@ const PortalHeader: React.FC<PortalHeaderProps> = () => {
               }}
             >
               <MessageCircle className="h-4 w-4" />
-              Messages
+              {t.clientPortal.header.messages}
             </Button>
             <Avatar
               style={{

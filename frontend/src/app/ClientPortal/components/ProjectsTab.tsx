@@ -9,6 +9,7 @@ import { Project } from '../types'
 import { getStatusColor, getStatusIcon } from '../utils/statusUtils'
 import { useTheme } from '@/contexts/ThemeContext'
 import { getTextColor, getSubtextColor, getBorderColor } from '@/app/Settings/utils/themeUtils'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface ProjectsTabProps {
   projects: Project[]
@@ -16,10 +17,9 @@ interface ProjectsTabProps {
 }
 
 const ProjectsTab: React.FC<ProjectsTabProps> = ({ projects, onOpenCommentSystem }) => {
-  // get theme colors from context
   const { themeColors } = useTheme()
+  const { t } = useTranslation()
 
-  // helper to figure out what color the text should be based on background
   const textColor = getTextColor(themeColors.background)
   const subtextColor = getSubtextColor(themeColors.background)
 
@@ -78,7 +78,7 @@ const ProjectsTab: React.FC<ProjectsTabProps> = ({ projects, onOpenCommentSystem
                     className="text-sm font-medium"
                     style={{ color: textColor }}
                   >
-                    Progress
+                    {t.clientPortal.projects.progress}
                   </span>
                   <span
                     className="text-sm font-bold"
@@ -100,7 +100,7 @@ const ProjectsTab: React.FC<ProjectsTabProps> = ({ projects, onOpenCommentSystem
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <p className="text-sm" style={{ color: subtextColor }}>
-                    Budget
+                    {t.clientPortal.projects.budget}
                   </p>
                   <p className="font-semibold" style={{ color: textColor }}>
                     ${project.budget.toLocaleString()}
@@ -108,7 +108,7 @@ const ProjectsTab: React.FC<ProjectsTabProps> = ({ projects, onOpenCommentSystem
                 </div>
                 <div>
                   <p className="text-sm" style={{ color: subtextColor }}>
-                    Spent
+                    {t.clientPortal.projects.spent}
                   </p>
                   <p
                     className="font-semibold"
@@ -136,7 +136,7 @@ const ProjectsTab: React.FC<ProjectsTabProps> = ({ projects, onOpenCommentSystem
                     className="text-sm font-medium"
                     style={{ color: themeColors.accent }}
                   >
-                    Next Milestone
+                    {t.clientPortal.projects.nextMilestone}
                   </span>
                 </div>
                 <p className="text-sm" style={{ color: textColor }}>
@@ -150,7 +150,7 @@ const ProjectsTab: React.FC<ProjectsTabProps> = ({ projects, onOpenCommentSystem
                   className="text-sm font-medium mb-2"
                   style={{ color: textColor }}
                 >
-                  Team
+                  {t.clientPortal.projects.team}
                 </p>
                 <div className="flex items-center gap-2">
                   {project.team.map((member, index) => (
@@ -184,7 +184,7 @@ const ProjectsTab: React.FC<ProjectsTabProps> = ({ projects, onOpenCommentSystem
                   ))}
                   {project.team.length > 1 && (
                     <span className="text-xs ml-1" style={{ color: subtextColor }}>
-                      +{project.team.length - 1} more
+                      +{project.team.length - 1} {t.clientPortal.projects.more}
                     </span>
                   )}
                 </div>
@@ -198,7 +198,7 @@ const ProjectsTab: React.FC<ProjectsTabProps> = ({ projects, onOpenCommentSystem
                     color: getTextColor(themeColors.primary)
                   }}
                 >
-                  View Details
+                  {t.clientPortal.projects.viewDetails}
                 </Button>
                 <Button
                   variant="outline"
@@ -210,7 +210,7 @@ const ProjectsTab: React.FC<ProjectsTabProps> = ({ projects, onOpenCommentSystem
                   }}
                 >
                   <MessageCircle className="h-4 w-4" />
-                  Message Team
+                  {t.clientPortal.projects.messageTeam}
                 </Button>
               </div>
             </CardContent>

@@ -8,6 +8,7 @@ import { getStatusColor, getStatusIcon } from '../utils/statusUtils'
 import AddTimesheetForm from './AddTimesheetForm'
 import { useTheme } from '@/contexts/ThemeContext'
 import { getTextColor, getSubtextColor, getBorderColor } from '@/app/Settings/utils/themeUtils'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface TimesheetsTabProps {
   timesheets: Timesheet[]
@@ -18,11 +19,9 @@ interface TimesheetsTabProps {
 
 const TimesheetsTab: React.FC<TimesheetsTabProps> = ({ timesheets, onOpenCommentSystem, onCreateTimesheet, projects = [] }) => {
   const [showAddForm, setShowAddForm] = useState(false)
-
-  // get theme colors from context
   const { themeColors } = useTheme()
+  const { t } = useTranslation()
 
-  // calculate text colors based on background
   const textColor = getTextColor(themeColors.background)
   const subtextColor = getSubtextColor(themeColors.background)
 
@@ -42,7 +41,7 @@ const TimesheetsTab: React.FC<TimesheetsTabProps> = ({ timesheets, onOpenComment
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-bold" style={{ color: textColor }}>
-          Timesheet Approvals
+          {t.clientPortal.timesheets.title}
         </h2>
         <div className="flex gap-2 items-center">
           <Badge
@@ -54,7 +53,7 @@ const TimesheetsTab: React.FC<TimesheetsTabProps> = ({ timesheets, onOpenComment
             }}
           >
             <Clock className="h-4 w-4" />
-            {timesheets.filter(t => t.status === 'pending').length} pending
+            {timesheets.filter(ts => ts.status === 'pending').length} {t.clientPortal.timesheets.pending}
           </Badge>
           <Button
             onClick={() => setShowAddForm(true)}
@@ -65,7 +64,7 @@ const TimesheetsTab: React.FC<TimesheetsTabProps> = ({ timesheets, onOpenComment
             }}
           >
             <Plus className="h-4 w-4" />
-            Add Timesheet
+            {t.clientPortal.timesheets.addTimesheet}
           </Button>
         </div>
       </div>
@@ -96,10 +95,10 @@ const TimesheetsTab: React.FC<TimesheetsTabProps> = ({ timesheets, onOpenComment
                   className="text-lg font-medium mb-2"
                   style={{ color: textColor }}
                 >
-                  No Timesheets Yet
+                  {t.clientPortal.timesheets.noTimesheets}
                 </h3>
                 <p style={{ color: subtextColor }}>
-                  There are no timesheets to display at the moment.
+                  {t.clientPortal.timesheets.noTimesheetsDesc}
                 </p>
               </div>
             </CardContent>
@@ -121,7 +120,7 @@ const TimesheetsTab: React.FC<TimesheetsTabProps> = ({ timesheets, onOpenComment
                     {timesheet.week}
                   </CardTitle>
                   <CardDescription style={{ color: subtextColor }}>
-                    {timesheet.projectName} • Submitted by {timesheet.submittedBy}
+                    {timesheet.projectName} • {t.clientPortal.timesheets.submittedBy} {timesheet.submittedBy}
                   </CardDescription>
                 </div>
                 <div className="text-right">
@@ -153,7 +152,7 @@ const TimesheetsTab: React.FC<TimesheetsTabProps> = ({ timesheets, onOpenComment
               {/* Time Breakdown */}
               <div>
                 <h4 className="font-medium mb-3" style={{ color: textColor }}>
-                  Time Breakdown
+                  {t.clientPortal.timesheets.timeBreakdown}
                 </h4>
                 <div className="space-y-2">
                   {timesheet.breakdown.map((entry, index) => (
@@ -203,7 +202,7 @@ const TimesheetsTab: React.FC<TimesheetsTabProps> = ({ timesheets, onOpenComment
                     }}
                   >
                     <ThumbsUp className="h-4 w-4" />
-                    Approve
+                    {t.clientPortal.timesheets.approve}
                   </Button>
                   <Button
                     variant="outline"
@@ -215,7 +214,7 @@ const TimesheetsTab: React.FC<TimesheetsTabProps> = ({ timesheets, onOpenComment
                     }}
                   >
                     <MessageCircle className="h-4 w-4" />
-                    Add Comment
+                    {t.clientPortal.timesheets.addComment}
                   </Button>
                   <Button
                     variant="destructive"
@@ -226,7 +225,7 @@ const TimesheetsTab: React.FC<TimesheetsTabProps> = ({ timesheets, onOpenComment
                     }}
                   >
                     <ThumbsDown className="h-4 w-4" />
-                    Reject
+                    {t.clientPortal.timesheets.reject}
                   </Button>
                 </div>
               )}
@@ -241,7 +240,7 @@ const TimesheetsTab: React.FC<TimesheetsTabProps> = ({ timesheets, onOpenComment
               >
                 <div className="flex items-center gap-2" style={{ color: themeColors.accent }}>
                   <MessageCircle className="h-4 w-4" />
-                  <span className="text-sm font-medium">Team Discussion</span>
+                  <span className="text-sm font-medium">{t.clientPortal.timesheets.teamDiscussion}</span>
                   <Badge
                     variant="outline"
                     className="text-xs"
@@ -251,11 +250,11 @@ const TimesheetsTab: React.FC<TimesheetsTabProps> = ({ timesheets, onOpenComment
                       color: themeColors.accent
                     }}
                   >
-                    Active
+                    {t.clientPortal.timesheets.active}
                   </Badge>
                 </div>
                 <p className="text-xs mt-1" style={{ color: textColor }}>
-                  Click "Add Comment" above to open the collaborative comment system for timesheet discussions
+                  {t.clientPortal.timesheets.discussionHint}
                 </p>
               </div>
 
@@ -273,7 +272,7 @@ const TimesheetsTab: React.FC<TimesheetsTabProps> = ({ timesheets, onOpenComment
                     }}
                   >
                     <Download className="h-4 w-4" />
-                    Download PDF
+                    {t.clientPortal.timesheets.downloadPdf}
                   </Button>
                   <Button
                     variant="outline"
@@ -284,7 +283,7 @@ const TimesheetsTab: React.FC<TimesheetsTabProps> = ({ timesheets, onOpenComment
                     }}
                   >
                     <FileText className="h-4 w-4" />
-                    Generate Invoice
+                    {t.clientPortal.timesheets.generateInvoice}
                   </Button>
                 </div>
               )}

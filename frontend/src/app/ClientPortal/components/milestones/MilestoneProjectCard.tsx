@@ -1,4 +1,3 @@
-// card showing a project's milestones
 import React from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -7,6 +6,7 @@ import type { Milestone } from '@/types/milestone'
 import { Project } from '../../types'
 import MilestoneItem from './MilestoneItem'
 import { getBorderColor } from '@/app/Settings/utils/themeUtils'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface Props {
   project: Project
@@ -33,6 +33,7 @@ export default function MilestoneProjectCard({
   onEdit,
   onDelete,
 }: Props) {
+  const { t } = useTranslation()
   const isEmpty = milestones.length === 0
 
   return (
@@ -54,7 +55,7 @@ export default function MilestoneProjectCard({
           style={{ backgroundColor: themeColors.primary, color: '#fff' }}
         >
           <Plus className="h-4 w-4 mr-1" />
-          Add Milestone
+          {t.clientPortal.milestones.addMilestone}
         </Button>
       </CardHeader>
 
@@ -62,8 +63,8 @@ export default function MilestoneProjectCard({
         {isEmpty ? (
           <div className="text-center py-8" style={{ color: subtextColor }}>
             <Target className="h-12 w-12 mx-auto mb-3 opacity-50" />
-            <p>No milestones yet</p>
-            <p className="text-sm">Add your first milestone to track progress</p>
+            <p>{t.clientPortal.milestones.noMilestones}</p>
+            <p className="text-sm">{t.clientPortal.milestones.noMilestonesHint}</p>
           </div>
         ) : (
           <div className="relative">
