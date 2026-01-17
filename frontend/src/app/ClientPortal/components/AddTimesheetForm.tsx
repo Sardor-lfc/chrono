@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label'
 import { Plus, X } from 'lucide-react'
 import { useTheme } from '@/contexts/ThemeContext'
 import { getTextColor, getSubtextColor, getBorderColor } from '@/app/Settings/utils/themeUtils'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface TimesheetEntry {
   date: string
@@ -21,10 +22,9 @@ interface AddTimesheetFormProps {
 }
 
 const AddTimesheetForm: React.FC<AddTimesheetFormProps> = ({ isOpen, onClose, onSubmit, projects }) => {
-  // get theme colors from context
   const { themeColors } = useTheme()
+  const { t } = useTranslation()
 
-  // calculate text colors based on background
   const textColor = getTextColor(themeColors.background)
   const subtextColor = getSubtextColor(themeColors.background)
 
@@ -109,10 +109,10 @@ const AddTimesheetForm: React.FC<AddTimesheetFormProps> = ({ isOpen, onClose, on
       >
         <DialogHeader>
           <DialogTitle style={{ color: textColor }}>
-            Add New Timesheet
+            {t.clientPortal.addTimesheetForm.title}
           </DialogTitle>
           <DialogDescription style={{ color: subtextColor }}>
-            Create a new timesheet for project time tracking
+            {t.clientPortal.addTimesheetForm.description}
           </DialogDescription>
         </DialogHeader>
 
@@ -120,11 +120,11 @@ const AddTimesheetForm: React.FC<AddTimesheetFormProps> = ({ isOpen, onClose, on
           <div className="grid grid-cols-2 gap-4">
             <div>
               <Label htmlFor="week" style={{ color: textColor }}>
-                Week
+                {t.clientPortal.addTimesheetForm.week}
               </Label>
               <Input
                 id="week"
-                placeholder="e.g., Jan 8-14, 2024"
+                placeholder={t.clientPortal.addTimesheetForm.weekPlaceholder}
                 value={formData.week}
                 onChange={(e) => setFormData({ ...formData, week: e.target.value })}
                 required
@@ -138,7 +138,7 @@ const AddTimesheetForm: React.FC<AddTimesheetFormProps> = ({ isOpen, onClose, on
 
             <div>
               <Label htmlFor="project" style={{ color: textColor }}>
-                Project
+                {t.clientPortal.addTimesheetForm.project}
               </Label>
               <select
                 id="project"
@@ -152,7 +152,7 @@ const AddTimesheetForm: React.FC<AddTimesheetFormProps> = ({ isOpen, onClose, on
                   color: textColor
                 }}
               >
-                <option value="">Select a project</option>
+                <option value="">{t.clientPortal.addTimesheetForm.selectProject}</option>
                 {projects.map((project) => (
                   <option key={project.id} value={project.id}>
                     {project.name}
@@ -163,7 +163,7 @@ const AddTimesheetForm: React.FC<AddTimesheetFormProps> = ({ isOpen, onClose, on
 
             <div>
               <Label htmlFor="hourlyRate" style={{ color: textColor }}>
-                Hourly Rate ($)
+                {t.clientPortal.addTimesheetForm.hourlyRate}
               </Label>
               <Input
                 id="hourlyRate"
@@ -182,7 +182,7 @@ const AddTimesheetForm: React.FC<AddTimesheetFormProps> = ({ isOpen, onClose, on
 
             <div>
               <Label htmlFor="submittedBy" style={{ color: textColor }}>
-                Submitted By
+                {t.clientPortal.addTimesheetForm.submittedBy}
               </Label>
               <Input
                 id="submittedBy"
@@ -201,7 +201,7 @@ const AddTimesheetForm: React.FC<AddTimesheetFormProps> = ({ isOpen, onClose, on
 
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <Label style={{ color: textColor }}>Time Breakdown</Label>
+              <Label style={{ color: textColor }}>{t.clientPortal.addTimesheetForm.timeBreakdown}</Label>
               <Button
                 type="button"
                 variant="outline"
@@ -213,14 +213,14 @@ const AddTimesheetForm: React.FC<AddTimesheetFormProps> = ({ isOpen, onClose, on
                 }}
               >
                 <Plus className="h-4 w-4 mr-2" />
-                Add Entry
+                {t.clientPortal.addTimesheetForm.addEntry}
               </Button>
             </div>
 
             {entries.map((entry, index) => (
               <div key={index} className="flex gap-2 items-end">
                 <div className="flex-1">
-                  <Label style={{ color: textColor }}>Date</Label>
+                  <Label style={{ color: textColor }}>{t.clientPortal.addTimesheetForm.date}</Label>
                   <Input
                     type="date"
                     value={entry.date}
@@ -234,7 +234,7 @@ const AddTimesheetForm: React.FC<AddTimesheetFormProps> = ({ isOpen, onClose, on
                   />
                 </div>
                 <div className="w-24">
-                  <Label style={{ color: textColor }}>Hours</Label>
+                  <Label style={{ color: textColor }}>{t.clientPortal.addTimesheetForm.hours}</Label>
                   <Input
                     type="number"
                     step="0.5"
@@ -249,9 +249,9 @@ const AddTimesheetForm: React.FC<AddTimesheetFormProps> = ({ isOpen, onClose, on
                   />
                 </div>
                 <div className="flex-1">
-                  <Label style={{ color: textColor }}>Task</Label>
+                  <Label style={{ color: textColor }}>{t.clientPortal.addTimesheetForm.task}</Label>
                   <Input
-                    placeholder="Task description"
+                    placeholder={t.clientPortal.addTimesheetForm.taskPlaceholder}
                     value={entry.task}
                     onChange={(e) => handleEntryChange(index, 'task', e.target.value)}
                     required
@@ -287,7 +287,7 @@ const AddTimesheetForm: React.FC<AddTimesheetFormProps> = ({ isOpen, onClose, on
           >
             <div className="flex justify-between items-center">
               <span className="font-medium" style={{ color: textColor }}>
-                Total Hours:
+                {t.clientPortal.addTimesheetForm.totalHours}
               </span>
               <span
                 className="text-2xl font-bold"
@@ -298,7 +298,7 @@ const AddTimesheetForm: React.FC<AddTimesheetFormProps> = ({ isOpen, onClose, on
             </div>
             <div className="flex justify-between items-center mt-2">
               <span className="font-medium" style={{ color: textColor }}>
-                Total Amount:
+                {t.clientPortal.addTimesheetForm.totalAmount}
               </span>
               <span
                 className="text-2xl font-bold"
@@ -319,7 +319,7 @@ const AddTimesheetForm: React.FC<AddTimesheetFormProps> = ({ isOpen, onClose, on
                 color: themeColors.accent
               }}
             >
-              Cancel
+              {t.clientPortal.addTimesheetForm.cancel}
             </Button>
             <Button
               type="submit"
@@ -328,7 +328,7 @@ const AddTimesheetForm: React.FC<AddTimesheetFormProps> = ({ isOpen, onClose, on
                 color: getTextColor(themeColors.primary)
               }}
             >
-              Create Timesheet
+              {t.clientPortal.addTimesheetForm.createTimesheet}
             </Button>
           </div>
         </form>

@@ -10,6 +10,7 @@ import { Plus } from 'lucide-react'
 import { CreateClientData, Project, Team } from '../types/Client'
 import { useTheme } from '@/contexts/ThemeContext'
 import { getTextColor, getSubtextColor, getBorderColor } from '@/app/Settings/utils/themeUtils'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface AddClientFormProps {
   onAddClient: (clientData: CreateClientData) => void
@@ -18,10 +19,9 @@ interface AddClientFormProps {
 }
 
 export default function AddClientForm({ onAddClient, projects, teams }: AddClientFormProps) {
-  // get theme colors from context
   const { themeColors } = useTheme()
+  const { t } = useTranslation()
 
-  // calculate text colors based on background
   const textColor = getTextColor(themeColors.background)
   const subtextColor = getSubtextColor(themeColors.background)
 
@@ -77,7 +77,7 @@ export default function AddClientForm({ onAddClient, projects, teams }: AddClien
           }}
         >
           <Plus className="h-4 w-4 mr-2" />
-          Add New Client
+          {t.clientPortal.addClientForm.addNewClient}
         </Button>
       </DialogTrigger>
       <DialogContent
@@ -88,19 +88,18 @@ export default function AddClientForm({ onAddClient, projects, teams }: AddClien
         }}
       >
         <DialogHeader>
-          <DialogTitle style={{ color: textColor }}>Add New Client</DialogTitle>
+          <DialogTitle style={{ color: textColor }}>{t.clientPortal.addClientForm.addNewClient}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Client Name */}
           <div className="space-y-2">
             <Label htmlFor="name" style={{ color: textColor }}>
-              Client Name
+              {t.clientPortal.addClientForm.clientName}
             </Label>
             <Input
               id="name"
               value={formData.name}
               onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-              placeholder="Enter client name"
+              placeholder={t.clientPortal.addClientForm.clientNamePlaceholder}
               required
               style={{
                 backgroundColor: themeColors.background,
@@ -110,11 +109,10 @@ export default function AddClientForm({ onAddClient, projects, teams }: AddClien
             />
           </div>
 
-          {/* Hours and Rate */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="hours" style={{ color: textColor }}>
-                Maximum Hours
+                {t.clientPortal.addClientForm.maxHours}
               </Label>
               <Input
                 id="hours"
@@ -133,7 +131,7 @@ export default function AddClientForm({ onAddClient, projects, teams }: AddClien
             </div>
             <div className="space-y-2">
               <Label htmlFor="hourlyRate" style={{ color: textColor }}>
-                Hourly Rate ($)
+                {t.clientPortal.addClientForm.hourlyRate}
               </Label>
               <Input
                 id="hourlyRate"
@@ -153,10 +151,9 @@ export default function AddClientForm({ onAddClient, projects, teams }: AddClien
             </div>
           </div>
 
-          {/* Projects Selection */}
           <div className="space-y-2">
             <Label htmlFor="projects" style={{ color: textColor }}>
-              Projects
+              {t.clientPortal.addClientForm.projects}
             </Label>
             <Select value="" onValueChange={(value) => handleProjectSelect(value)}>
               <SelectTrigger
@@ -166,7 +163,7 @@ export default function AddClientForm({ onAddClient, projects, teams }: AddClien
                   color: textColor
                 }}
               >
-                <SelectValue placeholder={`Select projects (${projects.length} available)`} />
+                <SelectValue placeholder={`${t.clientPortal.addClientForm.selectProjects} (${projects.length} ${t.clientPortal.addClientForm.available})`} />
               </SelectTrigger>
               <SelectContent
                 style={{
@@ -176,7 +173,7 @@ export default function AddClientForm({ onAddClient, projects, teams }: AddClien
               >
                 {projects.length === 0 ? (
                   <SelectItem value="no-projects" disabled>
-                    No projects available
+                    {t.clientPortal.addClientForm.noProjects}
                   </SelectItem>
                 ) : (
                   projects.map((project) => (
@@ -216,10 +213,9 @@ export default function AddClientForm({ onAddClient, projects, teams }: AddClien
             )}
           </div>
 
-          {/* Team Assignment */}
           <div className="space-y-2">
             <Label htmlFor="team" style={{ color: textColor }}>
-              Assign Team
+              {t.clientPortal.addClientForm.assignTeam}
             </Label>
             <Select value={formData.team} onValueChange={(value) => setFormData(prev => ({ ...prev, team: value }))}>
               <SelectTrigger
@@ -229,7 +225,7 @@ export default function AddClientForm({ onAddClient, projects, teams }: AddClien
                   color: textColor
                 }}
               >
-                <SelectValue placeholder="Select a team" />
+                <SelectValue placeholder={t.clientPortal.addClientForm.selectTeam} />
               </SelectTrigger>
               <SelectContent
                 style={{
@@ -246,7 +242,6 @@ export default function AddClientForm({ onAddClient, projects, teams }: AddClien
             </Select>
           </div>
 
-          {/* Form Actions */}
           <div className="flex justify-end space-x-2 pt-4">
             <Button
               type="button"
@@ -257,7 +252,7 @@ export default function AddClientForm({ onAddClient, projects, teams }: AddClien
                 color: themeColors.accent
               }}
             >
-              Cancel
+              {t.clientPortal.addClientForm.cancel}
             </Button>
             <Button
               type="submit"
@@ -266,7 +261,7 @@ export default function AddClientForm({ onAddClient, projects, teams }: AddClien
                 color: getTextColor(themeColors.primary)
               }}
             >
-              Create Client
+              {t.clientPortal.addClientForm.createClient}
             </Button>
           </div>
         </form>

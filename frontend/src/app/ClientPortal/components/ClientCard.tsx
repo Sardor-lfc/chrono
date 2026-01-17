@@ -4,7 +4,7 @@ import React from 'react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { 
+import {
   Edit,
   Trash2,
   Archive,
@@ -15,6 +15,7 @@ import {
   Calendar
 } from 'lucide-react'
 import { Client, ClientStatus } from '../types/Client'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface ClientCardProps {
   client: Client
@@ -37,6 +38,7 @@ const ClientCard = React.memo(function ClientCard({
   formatDate,
   getStatusBadgeVariant
 }: ClientCardProps) {
+  const { t } = useTranslation()
   const progressPercentage = client.hours > 0 ? Math.round((client.timeSpent / client.hours) * 100) : 0
   
   return (
@@ -53,25 +55,25 @@ const ClientCard = React.memo(function ClientCard({
           <div className="flex-1 space-y-3">
             {/* Name and Status */}
             <div className="flex items-center space-x-2">
-              <h3 className="text-lg font-semibold text-gray-900">{client.name || 'Unnamed Client'}</h3>
+              <h3 className="text-lg font-semibold text-gray-900">{client.name || t.clientPortal.clientCard.unnamedClient}</h3>
               <Badge variant={getStatusBadgeVariant(client.status)}>
                 {client.status}
               </Badge>
             </div>
-            
-            {/* Project Info - Show only once */}
+
+            {/* Project Info */}
             <div className="text-sm text-gray-600">
-              <span className="font-medium">Projects:</span> {getProjectNames(client.projects)}
+              <span className="font-medium">{t.clientPortal.clientCard.projects}</span> {getProjectNames(client.projects)}
               {client.hourlyRate > 0 && (
                 <>
                   <span className="mx-2">•</span>
-                  <span className="font-medium">Rate:</span> ${client.hourlyRate}/hr
+                  <span className="font-medium">{t.clientPortal.clientCard.rate}</span> ${client.hourlyRate}/hr
                 </>
               )}
               {client.hours > 0 && (
                 <>
                   <span className="mx-2">•</span>
-                  <span className="font-medium">Max Hours:</span> {client.hours}h
+                  <span className="font-medium">{t.clientPortal.clientCard.maxHours}</span> {client.hours}h
                 </>
               )}
             </div>
@@ -101,20 +103,20 @@ const ClientCard = React.memo(function ClientCard({
             size="sm"
             onClick={() => onEdit(client)}
             className="text-blue-600 hover:text-blue-800 hover:bg-blue-50"
-            title="Edit client"
+            title={t.clientPortal.clientCard.editClient}
           >
             <Edit className="h-4 w-4" />
           </Button>
-          
+
           <Button
             variant="ghost"
             size="sm"
             onClick={() => onToggleStatus(client)}
-            className={client.status === 'active' 
-              ? "text-orange-600 hover:text-orange-800 hover:bg-orange-50" 
+            className={client.status === 'active'
+              ? "text-orange-600 hover:text-orange-800 hover:bg-orange-50"
               : "text-green-600 hover:text-green-800 hover:bg-green-50"
             }
-            title={client.status === 'active' ? 'Archive client' : 'Restore client'}
+            title={client.status === 'active' ? t.clientPortal.clientCard.archiveClient : t.clientPortal.clientCard.restoreClient}
           >
             {client.status === 'active' ? (
               <Archive className="h-4 w-4" />
@@ -122,13 +124,13 @@ const ClientCard = React.memo(function ClientCard({
               <ArchiveRestore className="h-4 w-4" />
             )}
           </Button>
-          
+
           <Button
             variant="ghost"
             size="sm"
             onClick={() => onDelete(client.id)}
             className="text-red-600 hover:text-red-800 hover:bg-red-50"
-            title="Delete client"
+            title={t.clientPortal.clientCard.deleteClient}
           >
             <Trash2 className="h-4 w-4" />
           </Button>

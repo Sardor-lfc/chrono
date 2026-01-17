@@ -2,6 +2,7 @@
 
 import React, { useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
+import { useSession } from 'next-auth/react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   FolderKanban,
@@ -31,13 +32,13 @@ import { useClientProjects } from './hooks/useProjects'
 import { useTimesheets } from './hooks/useTimesheets'
 import { useTheme } from '@/contexts/ThemeContext'
 import { getTextColor, getSubtextColor, getBorderColor } from '@/app/Settings/utils/themeUtils'
+import { TranslationProvider, useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 const ClientPortalContent = () => {
   const searchParams = useSearchParams()
-  // get theme colors from context
+  const { t } = useTranslation()
   const { themeColors } = useTheme()
 
-  // calculate text colors based on background
   const textColor = getTextColor(themeColors.background)
   const subtextColor = getSubtextColor(themeColors.background)
 
@@ -133,7 +134,7 @@ const ClientPortalContent = () => {
               }}
             >
               <FolderKanban className="h-4 w-4" />
-              Projects
+              {t.clientPortal.tabs.projects}
             </TabsTrigger>
             <TabsTrigger
               value="timesheets"
@@ -144,7 +145,7 @@ const ClientPortalContent = () => {
               }}
             >
               <Clock className="h-4 w-4" />
-              Timesheets
+              {t.clientPortal.tabs.timesheets}
             </TabsTrigger>
             <TabsTrigger
               value="milestones"
@@ -155,7 +156,7 @@ const ClientPortalContent = () => {
               }}
             >
               <Target className="h-4 w-4" />
-              Milestones
+              {t.clientPortal.tabs.milestones}
             </TabsTrigger>
             <TabsTrigger
               value="invoices"
@@ -166,7 +167,7 @@ const ClientPortalContent = () => {
               }}
             >
               <DollarSign className="h-4 w-4" />
-              Invoices
+              {t.clientPortal.tabs.invoices}
             </TabsTrigger>
             <TabsTrigger
               value="client-active"
@@ -177,7 +178,7 @@ const ClientPortalContent = () => {
               }}
             >
               <UserCheck className="h-4 w-4" />
-              Active Clients
+              {t.clientPortal.tabs.activeClients}
             </TabsTrigger>
             <TabsTrigger
               value="client-archived"
@@ -188,7 +189,7 @@ const ClientPortalContent = () => {
               }}
             >
               <Archive className="h-4 w-4" />
-              Archived Clients
+              {t.clientPortal.tabs.archivedClients}
             </TabsTrigger>
           </TabsList>
 
@@ -200,7 +201,7 @@ const ClientPortalContent = () => {
                   style={{ borderColor: themeColors.primary }}
                 ></div>
                 <span className="ml-2" style={{ color: subtextColor }}>
-                  Loading projects...
+                  {t.clientPortal.loading.projects}
                 </span>
               </div>
             ) : projectsError ? (
@@ -215,7 +216,7 @@ const ClientPortalContent = () => {
                   className="text-lg font-medium mb-2"
                   style={{ color: themeColors.accent }}
                 >
-                  Error Loading Projects
+                  {t.clientPortal.errors.loadingProjects}
                 </h3>
                 <p style={{ color: textColor }}>{projectsError}</p>
               </div>
@@ -235,7 +236,7 @@ const ClientPortalContent = () => {
                   style={{ borderColor: themeColors.primary }}
                 ></div>
                 <span className="ml-2" style={{ color: subtextColor }}>
-                  Loading timesheets...
+                  {t.clientPortal.loading.timesheets}
                 </span>
               </div>
             ) : timesheetsError ? (
@@ -250,7 +251,7 @@ const ClientPortalContent = () => {
                   className="text-lg font-medium mb-2"
                   style={{ color: themeColors.accent }}
                 >
-                  Error Loading Timesheets
+                  {t.clientPortal.errors.loadingTimesheets}
                 </h3>
                 <p style={{ color: textColor }}>{timesheetsError}</p>
               </div>
@@ -272,7 +273,7 @@ const ClientPortalContent = () => {
                   style={{ borderColor: themeColors.primary }}
                 ></div>
                 <span className="ml-2" style={{ color: subtextColor }}>
-                  Loading milestones...
+                  {t.clientPortal.loading.milestones}
                 </span>
               </div>
             ) : projectsError ? (
@@ -287,7 +288,7 @@ const ClientPortalContent = () => {
                   className="text-lg font-medium mb-2"
                   style={{ color: themeColors.accent }}
                 >
-                  Error Loading Milestones
+                  {t.clientPortal.errors.loadingMilestones}
                 </h3>
                 <p style={{ color: textColor }}>{projectsError}</p>
               </div>
@@ -381,10 +382,14 @@ const ClientPortalContent = () => {
 }
 
 const ClientPortalPage = () => {
+  const { data: session } = useSession()
+
   return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading...</div>}>
-      <ClientPortalContent />
-    </Suspense>
+    <TranslationProvider userEmail={session?.user?.email || undefined}>
+      <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading...</div>}>
+        <ClientPortalContent />
+      </Suspense>
+    </TranslationProvider>
   )
 }
 

@@ -2,6 +2,7 @@ import React from 'react'
 import { Loader2 } from 'lucide-react'
 import ClientStats from './ClientStats'
 import ClientCard from './ClientCard'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface ArchivedClientsTabProps {
   clients: any[]
@@ -32,12 +33,14 @@ const ArchivedClientsTab: React.FC<ArchivedClientsTabProps> = ({
   formatDate,
   getStatusBadgeVariant
 }) => {
+  const { t } = useTranslation()
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Archived Client Management</h2>
-          <p className="text-gray-600 mt-1">View and manage your archived clients</p>
+          <h2 className="text-2xl font-bold text-gray-900">{t.clientPortal.archivedClients.title}</h2>
+          <p className="text-gray-600 mt-1">{t.clientPortal.archivedClients.subtitle}</p>
         </div>
       </div>
 
@@ -56,12 +59,12 @@ const ArchivedClientsTab: React.FC<ArchivedClientsTabProps> = ({
         <div className="px-6 py-4 border-b border-gray-200">
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-semibold text-gray-900">
-              Archived Clients ({archivedCount})
+              {t.clientPortal.archivedClients.listTitle} ({archivedCount})
             </h3>
             {loading && (
               <div className="flex items-center text-sm text-gray-500">
                 <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                Loading...
+                {t.clientPortal.loading.general}
               </div>
             )}
           </div>
@@ -86,7 +89,7 @@ const ArchivedClientsTab: React.FC<ArchivedClientsTabProps> = ({
         {archivedClients.length === 0 && !loading && (
           <div className="px-6 py-12 text-center">
             <div className="text-gray-500">
-              No archived clients found. All clients are currently active.
+              {t.clientPortal.archivedClients.noClients}
             </div>
           </div>
         )}

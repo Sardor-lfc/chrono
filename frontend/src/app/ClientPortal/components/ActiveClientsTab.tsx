@@ -5,6 +5,7 @@ import ClientCard from './ClientCard'
 import AddClientForm from './AddClientForm'
 import { useTheme } from '@/contexts/ThemeContext'
 import { getTextColor, getSubtextColor, getBorderColor } from '@/app/Settings/utils/themeUtils'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface ActiveClientsTabProps {
   clients: any[]
@@ -41,10 +42,9 @@ const ActiveClientsTab: React.FC<ActiveClientsTabProps> = ({
   formatDate,
   getStatusBadgeVariant
 }) => {
-  // get theme colors from context
   const { themeColors } = useTheme()
+  const { t } = useTranslation()
 
-  // calculate text colors based on background
   const textColor = getTextColor(themeColors.background)
   const subtextColor = getSubtextColor(themeColors.background)
 
@@ -53,10 +53,10 @@ const ActiveClientsTab: React.FC<ActiveClientsTabProps> = ({
       <div className="flex justify-between items-center">
         <div>
           <h2 className="text-2xl font-bold" style={{ color: textColor }}>
-            Active Client Management
+            {t.clientPortal.activeClients.title}
           </h2>
           <p className="mt-1" style={{ color: subtextColor }}>
-            Manage your active clients and track their projects
+            {t.clientPortal.activeClients.subtitle}
           </p>
         </div>
         <AddClientForm
@@ -99,7 +99,7 @@ const ActiveClientsTab: React.FC<ActiveClientsTabProps> = ({
         >
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-semibold" style={{ color: textColor }}>
-              Active Clients ({activeCount})
+              {t.clientPortal.activeClients.listTitle} ({activeCount})
             </h3>
             {loading && (
               <div className="flex items-center text-sm" style={{ color: subtextColor }}>
@@ -107,7 +107,7 @@ const ActiveClientsTab: React.FC<ActiveClientsTabProps> = ({
                   className="h-4 w-4 animate-spin mr-2"
                   style={{ color: themeColors.primary }}
                 />
-                Loading...
+                {t.clientPortal.loading.general}
               </div>
             )}
           </div>
@@ -132,7 +132,7 @@ const ActiveClientsTab: React.FC<ActiveClientsTabProps> = ({
         {activeClients.length === 0 && !loading && (
           <div className="px-6 py-12 text-center">
             <div style={{ color: subtextColor }}>
-              No active clients found. Add your first client to get started.
+              {t.clientPortal.activeClients.noClients}
             </div>
           </div>
         )}
