@@ -4,6 +4,7 @@ import CommentSystem from '@/components/team/CommentSystem'
 import { CommentContext } from '../types'
 import { useTheme } from '@/contexts/ThemeContext'
 import { getTextColor, getBorderColor } from '@/app/Settings/utils/themeUtils'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface CommentSystemModalProps {
   isOpen: boolean
@@ -16,10 +17,9 @@ const CommentSystemModal: React.FC<CommentSystemModalProps> = ({
   onClose,
   commentContext
 }) => {
-  // get theme colors from context
   const { themeColors } = useTheme()
+  const { t } = useTranslation()
 
-  // calculate text colors based on background
   const textColor = getTextColor(themeColors.background)
 
   return (
@@ -33,9 +33,9 @@ const CommentSystemModal: React.FC<CommentSystemModalProps> = ({
       >
         <DialogHeader>
           <DialogTitle style={{ color: textColor }}>
-            {commentContext?.type === 'timesheet' && `Timesheet Discussion - ${commentContext.id}`}
-            {commentContext?.type === 'invoice' && `Invoice Discussion - ${commentContext.id}`}
-            {commentContext?.type === 'project' && `Project Team Chat - ${commentContext.id}`}
+            {commentContext?.type === 'timesheet' && `${t.clientPortal.commentModal.timesheetDiscussion} - ${commentContext.id}`}
+            {commentContext?.type === 'invoice' && `${t.clientPortal.commentModal.invoiceDiscussion} - ${commentContext.id}`}
+            {commentContext?.type === 'project' && `${t.clientPortal.commentModal.projectTeamChat} - ${commentContext.id}`}
           </DialogTitle>
         </DialogHeader>
         {commentContext && (

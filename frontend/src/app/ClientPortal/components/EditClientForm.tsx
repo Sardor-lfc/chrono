@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { CreateClientData, Project, Team } from '../types/Client'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface EditClientFormProps {
   isOpen: boolean
@@ -29,29 +30,29 @@ export default function EditClientForm({
   teams,
   onProjectSelect
 }: EditClientFormProps) {
+  const { t } = useTranslation()
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle>Edit Client</DialogTitle>
+          <DialogTitle>{t.clientPortal.editClientForm.title}</DialogTitle>
         </DialogHeader>
         <form onSubmit={onSubmit} className="space-y-6">
-          {/* Client Name */}
           <div className="space-y-2">
-            <Label htmlFor="edit-name">Client Name</Label>
+            <Label htmlFor="edit-name">{t.clientPortal.editClientForm.clientName}</Label>
             <Input
               id="edit-name"
               value={formData.name}
               onChange={(e) => onFormDataChange({ ...formData, name: e.target.value })}
-              placeholder="Enter client name"
+              placeholder={t.clientPortal.editClientForm.clientNamePlaceholder}
               required
             />
           </div>
 
-          {/* Hours and Rate */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="edit-hours">Maximum Hours</Label>
+              <Label htmlFor="edit-hours">{t.clientPortal.editClientForm.maxHours}</Label>
               <Input
                 id="edit-hours"
                 type="number"
@@ -63,7 +64,7 @@ export default function EditClientForm({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="edit-hourlyRate">Hourly Rate ($)</Label>
+              <Label htmlFor="edit-hourlyRate">{t.clientPortal.editClientForm.hourlyRate}</Label>
               <Input
                 id="edit-hourlyRate"
                 type="number"
@@ -77,17 +78,16 @@ export default function EditClientForm({
             </div>
           </div>
 
-          {/* Projects Selection */}
           <div className="space-y-2">
-            <Label htmlFor="edit-projects">Projects</Label>
+            <Label htmlFor="edit-projects">{t.clientPortal.editClientForm.projects}</Label>
             <Select value="" onValueChange={(value) => onProjectSelect(value)}>
               <SelectTrigger>
-                <SelectValue placeholder={`Select projects (${projects.length} available)`} />
+                <SelectValue placeholder={`${t.clientPortal.editClientForm.selectProjects} (${projects.length} ${t.clientPortal.editClientForm.available})`} />
               </SelectTrigger>
               <SelectContent>
                 {projects.length === 0 ? (
                   <SelectItem value="no-projects" disabled>
-                    No projects available
+                    {t.clientPortal.editClientForm.noProjects}
                   </SelectItem>
                 ) : (
                   projects.map((project) => (
@@ -122,12 +122,11 @@ export default function EditClientForm({
             )}
           </div>
 
-          {/* Team Assignment */}
           <div className="space-y-2">
-            <Label htmlFor="edit-team">Assign Team</Label>
+            <Label htmlFor="edit-team">{t.clientPortal.editClientForm.assignTeam}</Label>
             <Select value={formData.team} onValueChange={(value) => onFormDataChange({ ...formData, team: value })}>
               <SelectTrigger>
-                <SelectValue placeholder="Select a team" />
+                <SelectValue placeholder={t.clientPortal.editClientForm.selectTeam} />
               </SelectTrigger>
               <SelectContent>
                 {teams.map((team) => (
@@ -139,13 +138,12 @@ export default function EditClientForm({
             </Select>
           </div>
 
-          {/* Form Actions */}
           <div className="flex justify-end space-x-2 pt-4">
             <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
+              {t.clientPortal.editClientForm.cancel}
             </Button>
             <Button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white">
-              Update Client
+              {t.clientPortal.editClientForm.updateClient}
             </Button>
           </div>
         </form>

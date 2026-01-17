@@ -4,6 +4,7 @@ import React from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Trash2 } from 'lucide-react'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface ConfirmationDialogProps {
   isOpen: boolean
@@ -22,6 +23,8 @@ export default function ConfirmationDialog({
   message,
   clientName
 }: ConfirmationDialogProps) {
+  const { t } = useTranslation()
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md">
@@ -34,18 +37,18 @@ export default function ConfirmationDialog({
         <div className="space-y-4 py-4">
           <div className="text-center">
             <p className="text-gray-600 mb-2">{message}</p>
-            <p className="font-semibold text-gray-900">Client: {clientName}</p>
+            <p className="font-semibold text-gray-900">{t.clientPortal.confirmDialog.client} {clientName}</p>
           </div>
           <div className="flex justify-center space-x-4">
             <Button variant="outline" onClick={onClose}>
-              Cancel
+              {t.clientPortal.confirmDialog.cancel}
             </Button>
             <Button
               variant="destructive"
               onClick={onConfirm}
               className="bg-red-600 hover:bg-red-700"
             >
-              Delete Client
+              {t.clientPortal.confirmDialog.deleteClient}
             </Button>
           </div>
         </div>

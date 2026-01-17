@@ -1,4 +1,3 @@
-// milestones tab with CRUD for project deadlines
 'use client'
 
 import React from 'react'
@@ -6,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Project } from '../types'
 import { useTheme } from '@/contexts/ThemeContext'
 import { getTextColor, getSubtextColor } from '@/app/Settings/utils/themeUtils'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 import {
   useMilestones,
   MilestoneProjectCard,
@@ -19,6 +19,7 @@ interface Props {
 
 export default function MilestonesTab({ projects }: Props) {
   const { themeColors } = useTheme()
+  const { t } = useTranslation()
   const textColor = getTextColor(themeColors.background)
   const subtextColor = getSubtextColor(themeColors.background)
 
@@ -58,7 +59,7 @@ export default function MilestonesTab({ projects }: Props) {
     return (
       <div className="text-center py-12">
         <p className="text-red-500">{error}</p>
-        <Button onClick={reload} className="mt-4">Retry</Button>
+        <Button onClick={reload} className="mt-4">{t.clientPortal.milestones.retry}</Button>
       </div>
     )
   }
@@ -66,7 +67,7 @@ export default function MilestonesTab({ projects }: Props) {
   return (
     <div className="space-y-6">
       <h2 className="text-2xl font-bold" style={{ color: textColor }}>
-        Project Milestones
+        {t.clientPortal.milestones.title}
       </h2>
 
       {projects.map((project) => (
@@ -88,22 +89,22 @@ export default function MilestonesTab({ projects }: Props) {
       <MilestoneFormDialog
         open={isAddOpen}
         onOpenChange={setIsAddOpen}
-        title="Add Milestone"
+        title={t.clientPortal.milestones.addMilestone}
         formData={formData}
         onChange={setFormData}
         onSubmit={create}
-        submitLabel="Create Milestone"
+        submitLabel={t.clientPortal.milestones.createMilestone}
         primaryColor={themeColors.primary}
       />
 
       <MilestoneFormDialog
         open={isEditOpen}
         onOpenChange={setIsEditOpen}
-        title="Edit Milestone"
+        title={t.clientPortal.milestones.editMilestone}
         formData={formData}
         onChange={setFormData}
         onSubmit={update}
-        submitLabel="Save Changes"
+        submitLabel={t.clientPortal.milestones.saveChanges}
         primaryColor={themeColors.primary}
       />
 
