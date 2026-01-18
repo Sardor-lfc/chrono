@@ -6,10 +6,10 @@ import { Users, Loader2 } from 'lucide-react'
 import { TeamMember } from '../types'
 import { useData } from '@/contexts/DataProvider'
 import { useTheme } from '@/contexts/ThemeContext'
-import { MESSAGES } from '../constants'
 import TeamMemberCard from './TeamMemberCard'
 import AddTeamMemberForm from './AddTeamMemberForm'
 import { getTextColor, getSubtextColor } from '@/app/Settings/utils/themeUtils'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface TeamStatusPanelProps {
   teamMembers?: TeamMember[]
@@ -18,6 +18,7 @@ interface TeamStatusPanelProps {
 const TeamStatusPanel: React.FC<TeamStatusPanelProps> = ({ teamMembers = [] }) => {
   const { refreshTeamMembers, teamMembersLoading: loading } = useData()
   const { themeColors } = useTheme()
+  const { t } = useTranslation()
 
   const handleRefresh = () => {
     refreshTeamMembers()
@@ -39,10 +40,10 @@ const TeamStatusPanel: React.FC<TeamStatusPanelProps> = ({ teamMembers = [] }) =
               style={{ color: getTextColor(themeColors.background) }}
             >
               <Users className="h-5 w-5" style={{ color: themeColors.primary }} />
-              Team Status
+              {t.teamDashboard.teamStatus.title}
             </CardTitle>
             <CardDescription style={{ color: getSubtextColor(themeColors.background) }}>
-              Live view of what everyone is working on
+              {t.teamDashboard.teamStatus.subtitle}
             </CardDescription>
           </div>
           <AddTeamMemberForm onTeamMemberAdded={handleRefresh} />
@@ -56,7 +57,7 @@ const TeamStatusPanel: React.FC<TeamStatusPanelProps> = ({ teamMembers = [] }) =
               className="ml-2 text-sm"
               style={{ color: getSubtextColor(themeColors.background) }}
             >
-              Loading team members...
+              {t.teamDashboard.teamStatus.loading}
             </span>
           </div>
         )}
@@ -71,13 +72,13 @@ const TeamStatusPanel: React.FC<TeamStatusPanelProps> = ({ teamMembers = [] }) =
               className="text-sm"
               style={{ color: getSubtextColor(themeColors.background) }}
             >
-              {MESSAGES.EMPTY_STATE.NO_MEMBERS}
+              {t.teamDashboard.teamStatus.noMembers}
             </p>
             <p
               className="text-xs mt-1"
               style={{ color: `${themeColors.secondary}90` }}
             >
-              {MESSAGES.EMPTY_STATE.ADD_FIRST_MEMBER}
+              {t.teamDashboard.teamStatus.addFirstMember}
             </p>
           </div>
         )}

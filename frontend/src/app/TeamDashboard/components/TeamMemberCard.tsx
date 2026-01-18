@@ -6,11 +6,11 @@ import { Badge } from '@/components/ui/badge'
 import { Clock, Mail, Calendar, Briefcase } from 'lucide-react'
 import { TeamMember } from '../types'
 import { getStatusColor, getStatusIcon, getWorkloadColor, formatDate, getTeamOfWorkDisplay } from '../utils'
-import { DEFAULTS } from '../constants'
 import EditTeamMemberForm from './EditTeamMemberForm'
 import DeleteConfirmationDialog from './DeleteConfirmationDialog'
 import { useTheme } from '@/contexts/ThemeContext'
 import { getTextColor, getSubtextColor } from '@/app/Settings/utils/themeUtils'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface TeamMemberCardProps {
   member: TeamMember
@@ -19,12 +19,12 @@ interface TeamMemberCardProps {
 
 const TeamMemberCard = React.memo<TeamMemberCardProps>(({ member, onTeamMemberUpdated }) => {
   const { themeColors } = useTheme()
+  const { t } = useTranslation()
 
-  // Safe fallback values
-  const firstName = member.firstName || 'Unknown'
-  const email = member.email || 'No email'
-  const teamOfWork = member.teamOfWork || DEFAULTS.TEAM_OF_WORK
-  const currentTask = member.currentTask || 'No current task'
+  const firstName = member.firstName || t.teamDashboard.memberCard.unknown
+  const email = member.email || t.teamDashboard.memberCard.noEmail
+  const teamOfWork = member.teamOfWork || t.teamDashboard.memberCard.unknown
+  const currentTask = member.currentTask || t.teamDashboard.memberCard.noTask
   const hoursToday = member.hoursToday || 0
   const workload = member.workload || 0
 
@@ -39,7 +39,6 @@ const TeamMemberCard = React.memo<TeamMemberCardProps>(({ member, onTeamMemberUp
           borderStyle: 'solid'
         }}
       >
-        {/* Top section with avatar and basic info */}
         <div className="flex items-center gap-4">
           <div className="relative">
             <Avatar className="h-12 w-12">
@@ -80,7 +79,7 @@ const TeamMemberCard = React.memo<TeamMemberCardProps>(({ member, onTeamMemberUp
                 }}
               >
                 {getStatusIcon(member.status)}
-                {member.status || 'unknown'}
+                {member.status || t.teamDashboard.memberCard.unknown}
               </Badge>
             </div>
             <p
@@ -94,7 +93,7 @@ const TeamMemberCard = React.memo<TeamMemberCardProps>(({ member, onTeamMemberUp
                 className="text-xs mt-1"
                 style={{ color: `${themeColors.secondary}90` }}
               >
-                Last seen {member.lastSeen}
+                {t.teamDashboard.memberCard.lastSeen} {member.lastSeen}
               </p>
             )}
           </div>
@@ -112,11 +111,10 @@ const TeamMemberCard = React.memo<TeamMemberCardProps>(({ member, onTeamMemberUp
             <div
               className={`text-xs px-2 py-1 rounded-full ${getWorkloadColor(workload)}`}
             >
-              {workload}% capacity
+              {workload}% {t.teamDashboard.memberCard.capacity}
             </div>
           </div>
 
-          {/* Action buttons */}
           <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
             <EditTeamMemberForm
               member={member}
@@ -129,7 +127,6 @@ const TeamMemberCard = React.memo<TeamMemberCardProps>(({ member, onTeamMemberUp
           </div>
         </div>
 
-        {/* Bottom section with additional info */}
         <div
           className="flex flex-wrap gap-4 pt-2 border-t"
           style={{ borderColor: `${themeColors.accent}30` }}
@@ -146,7 +143,7 @@ const TeamMemberCard = React.memo<TeamMemberCardProps>(({ member, onTeamMemberUp
             style={{ color: getSubtextColor(themeColors.background) }}
           >
             <Briefcase className="h-4 w-4" />
-            <span>{getTeamOfWorkDisplay(teamOfWork)}</span>
+            <span>{getTeamOfWorkDisplay(teamOfWork, t)}</span>
           </div>
           {member.dateAdded && (
             <div
@@ -154,7 +151,7 @@ const TeamMemberCard = React.memo<TeamMemberCardProps>(({ member, onTeamMemberUp
               style={{ color: getSubtextColor(themeColors.background) }}
             >
               <Calendar className="h-4 w-4" />
-              <span>Added {formatDate(member.dateAdded)}</span>
+              <span>{t.teamDashboard.memberCard.added} {formatDate(member.dateAdded)}</span>
             </div>
           )}
         </div>

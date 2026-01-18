@@ -4,9 +4,10 @@ import React from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Clock, Activity, Zap } from 'lucide-react'
 import { TeamMember, TeamProject } from '../types'
-import { calculateTotalHours, getActiveMembers } from '../utils'
+import { calculateTotalHours } from '../utils'
 import { useTheme } from '@/contexts/ThemeContext'
-import { getTextColor, getSubtextColor } from '@/app/Settings/utils/themeUtils'
+import { getSubtextColor } from '@/app/Settings/utils/themeUtils'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface QuickStatsProps {
   teamMembers: TeamMember[]
@@ -15,20 +16,21 @@ interface QuickStatsProps {
 
 const QuickStats: React.FC<QuickStatsProps> = ({ teamMembers, activeProjects }) => {
   const { themeColors } = useTheme()
+  const { t } = useTranslation()
 
   const stats = [
     {
-      title: 'Total Hours Today',
+      title: t.teamDashboard.stats.totalHoursToday,
       value: `${calculateTotalHours(teamMembers).toFixed(1)}h`,
       icon: <Clock className="h-8 w-8" style={{ color: themeColors.primary }} />
     },
     {
-      title: 'Active Projects',
+      title: t.teamDashboard.stats.activeProjects,
       value: activeProjects.length,
       icon: <Activity className="h-8 w-8" style={{ color: themeColors.accent }} />
     },
     {
-      title: 'Team Efficiency',
+      title: t.teamDashboard.stats.teamEfficiency,
       value: '87%',
       icon: <Zap className="h-8 w-8" style={{ color: themeColors.primary }} />
     }
