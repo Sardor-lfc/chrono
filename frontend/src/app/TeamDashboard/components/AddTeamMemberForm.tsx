@@ -9,10 +9,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Plus, UserPlus } from 'lucide-react'
 import { TeamMemberFormData } from '../types'
 import { useAddTeamMember } from '../hooks/useTeamMemberForm'
-import { TEAM_WORK_OPTIONS, TIMING } from '../constants'
+import { TIMING } from '../constants'
 import FormMessage from './FormMessage'
 import { useTheme } from '@/contexts/ThemeContext'
-import { getTextColor, getSubtextColor } from '@/app/Settings/utils/themeUtils'
+import { getTextColor } from '@/app/Settings/utils/themeUtils'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface AddTeamMemberFormProps {
   onTeamMemberAdded: () => void
@@ -20,6 +21,7 @@ interface AddTeamMemberFormProps {
 
 const AddTeamMemberForm: React.FC<AddTeamMemberFormProps> = ({ onTeamMemberAdded }) => {
   const { themeColors } = useTheme()
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [formData, setFormData] = useState<TeamMemberFormData>({
     firstName: '',
@@ -29,6 +31,17 @@ const AddTeamMemberForm: React.FC<AddTeamMemberFormProps> = ({ onTeamMemberAdded
   const [customTeamOfWork, setCustomTeamOfWork] = useState('')
 
   const { addTeamMember, loading, message, setMessage } = useAddTeamMember(onTeamMemberAdded)
+
+  // team options with translated labels
+  const teamOptions = [
+    { value: 'backend', label: t.teamDashboard.teams.backend },
+    { value: 'frontend', label: t.teamDashboard.teams.frontend },
+    { value: 'product_manager', label: t.teamDashboard.teams.productManager },
+    { value: 'design', label: t.teamDashboard.teams.design },
+    { value: 'devops', label: t.teamDashboard.teams.devops },
+    { value: 'qa', label: t.teamDashboard.teams.qa },
+    { value: 'other', label: t.teamDashboard.teams.other },
+  ]
 
   const handleInputChange = (field: keyof TeamMemberFormData, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }))
@@ -55,9 +68,7 @@ const AddTeamMemberForm: React.FC<AddTeamMemberFormProps> = ({ onTeamMemberAdded
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-
     const success = await addTeamMember(formData)
-
     if (success) {
       resetForm()
       setTimeout(() => {
@@ -79,7 +90,7 @@ const AddTeamMemberForm: React.FC<AddTeamMemberFormProps> = ({ onTeamMemberAdded
           }}
         >
           <Plus className="h-4 w-4 mr-2" />
-          Add Team Member
+          {t.teamDashboard.addMember.button}
         </Button>
       </DialogTrigger>
       <DialogContent
@@ -95,25 +106,22 @@ const AddTeamMemberForm: React.FC<AddTeamMemberFormProps> = ({ onTeamMemberAdded
             style={{ color: getTextColor(themeColors.background) }}
           >
             <UserPlus className="h-5 w-5" style={{ color: themeColors.primary }} />
-            Add New Team Member
+            {t.teamDashboard.addMember.title}
           </DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           {message && <FormMessage type={message.type} text={message.text} />}
 
           <div className="space-y-2">
-            <Label
-              htmlFor="firstName"
-              style={{ color: getTextColor(themeColors.background) }}
-            >
-              First Name *
+            <Label htmlFor="firstName" style={{ color: getTextColor(themeColors.background) }}>
+              {t.teamDashboard.addMember.firstName} *
             </Label>
             <Input
               id="firstName"
               type="text"
               value={formData.firstName}
               onChange={(e) => handleInputChange('firstName', e.target.value)}
-              placeholder="Enter first name"
+              placeholder={t.teamDashboard.addMember.enterFirstName}
               required
               style={{
                 backgroundColor: themeColors.background,
@@ -124,18 +132,15 @@ const AddTeamMemberForm: React.FC<AddTeamMemberFormProps> = ({ onTeamMemberAdded
           </div>
 
           <div className="space-y-2">
-            <Label
-              htmlFor="email"
-              style={{ color: getTextColor(themeColors.background) }}
-            >
-              Email *
+            <Label htmlFor="email" style={{ color: getTextColor(themeColors.background) }}>
+              {t.teamDashboard.addMember.email} *
             </Label>
             <Input
               id="email"
               type="email"
               value={formData.email}
               onChange={(e) => handleInputChange('email', e.target.value)}
-              placeholder="Enter email address"
+              placeholder={t.teamDashboard.addMember.enterEmail}
               required
               style={{
                 backgroundColor: themeColors.background,
@@ -146,11 +151,8 @@ const AddTeamMemberForm: React.FC<AddTeamMemberFormProps> = ({ onTeamMemberAdded
           </div>
 
           <div className="space-y-2">
-            <Label
-              htmlFor="teamOfWork"
-              style={{ color: getTextColor(themeColors.background) }}
-            >
-              Team of Work *
+            <Label htmlFor="teamOfWork" style={{ color: getTextColor(themeColors.background) }}>
+              {t.teamDashboard.addMember.teamOfWork} *
             </Label>
             <Select onValueChange={handleTeamOfWorkChange} required>
               <SelectTrigger
@@ -160,7 +162,7 @@ const AddTeamMemberForm: React.FC<AddTeamMemberFormProps> = ({ onTeamMemberAdded
                   color: getTextColor(themeColors.background)
                 }}
               >
-                <SelectValue placeholder="Select team of work" />
+                <SelectValue placeholder={t.teamDashboard.addMember.selectTeamOfWork} />
               </SelectTrigger>
               <SelectContent
                 style={{
@@ -168,7 +170,7 @@ const AddTeamMemberForm: React.FC<AddTeamMemberFormProps> = ({ onTeamMemberAdded
                   borderColor: themeColors.accent
                 }}
               >
-                {TEAM_WORK_OPTIONS.map((option) => (
+                {teamOptions.map((option) => (
                   <SelectItem
                     key={option.value}
                     value={option.value}
@@ -183,18 +185,15 @@ const AddTeamMemberForm: React.FC<AddTeamMemberFormProps> = ({ onTeamMemberAdded
 
           {(formData.teamOfWork === 'other' || customTeamOfWork) && (
             <div className="space-y-2">
-              <Label
-                htmlFor="customTeamOfWork"
-                style={{ color: getTextColor(themeColors.background) }}
-              >
-                Custom Team of Work
+              <Label htmlFor="customTeamOfWork" style={{ color: getTextColor(themeColors.background) }}>
+                {t.teamDashboard.addMember.customTeamOfWork}
               </Label>
               <Input
                 id="customTeamOfWork"
                 type="text"
                 value={customTeamOfWork}
                 onChange={(e) => handleCustomTeamOfWorkChange(e.target.value)}
-                placeholder="Enter custom team of work"
+                placeholder={t.teamDashboard.addMember.enterCustomTeam}
                 style={{
                   backgroundColor: themeColors.background,
                   borderColor: themeColors.accent,
@@ -215,7 +214,7 @@ const AddTeamMemberForm: React.FC<AddTeamMemberFormProps> = ({ onTeamMemberAdded
                 color: themeColors.primary
               }}
             >
-              Cancel
+              {t.teamDashboard.addMember.cancel}
             </Button>
             <Button
               type="submit"
@@ -226,7 +225,7 @@ const AddTeamMemberForm: React.FC<AddTeamMemberFormProps> = ({ onTeamMemberAdded
                 color: getTextColor(themeColors.primary)
               }}
             >
-              {loading ? 'Adding...' : 'Add Member'}
+              {loading ? t.teamDashboard.addMember.adding : t.teamDashboard.addMember.addMember}
             </Button>
           </div>
         </form>

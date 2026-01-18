@@ -9,7 +9,8 @@ import { useDeleteTeamMember } from '../hooks/useTeamMemberForm'
 import { TIMING } from '../constants'
 import FormMessage from './FormMessage'
 import { useTheme } from '@/contexts/ThemeContext'
-import { getTextColor, getSubtextColor } from '@/app/Settings/utils/themeUtils'
+import { getSubtextColor } from '@/app/Settings/utils/themeUtils'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface DeleteConfirmationDialogProps {
   member: TeamMember
@@ -18,13 +19,13 @@ interface DeleteConfirmationDialogProps {
 
 const DeleteConfirmationDialog: React.FC<DeleteConfirmationDialogProps> = ({ member, onTeamMemberDeleted }) => {
   const { themeColors } = useTheme()
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
 
   const { deleteMember, loading, message, setMessage } = useDeleteTeamMember(onTeamMemberDeleted)
 
   const handleDelete = async () => {
     const success = await deleteMember(Number(member.id))
-
     if (success) {
       setTimeout(() => {
         setOpen(false)
@@ -40,9 +41,7 @@ const DeleteConfirmationDialog: React.FC<DeleteConfirmationDialogProps> = ({ mem
           size="sm"
           variant="outline"
           className="h-8 w-8 p-0 hover:bg-red-50 hover:border-red-200"
-          style={{
-            borderColor: themeColors.accent
-          }}
+          style={{ borderColor: themeColors.accent }}
         >
           <Trash2 className="h-4 w-4 text-red-600" />
         </Button>
@@ -57,10 +56,10 @@ const DeleteConfirmationDialog: React.FC<DeleteConfirmationDialogProps> = ({ mem
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-red-600">
             <AlertTriangle className="h-5 w-5" />
-            Delete Team Member
+            {t.teamDashboard.deleteMember.title}
           </DialogTitle>
           <DialogDescription style={{ color: getSubtextColor(themeColors.background) }}>
-            Are you sure you want to delete <span className="font-semibold">{member.firstName}</span>? This action cannot be undone.
+            {t.teamDashboard.deleteMember.description} <span className="font-semibold">{member.firstName}</span>{t.teamDashboard.deleteMember.descriptionSuffix}
           </DialogDescription>
         </DialogHeader>
 
@@ -72,11 +71,11 @@ const DeleteConfirmationDialog: React.FC<DeleteConfirmationDialogProps> = ({ mem
               <AlertTriangle className="h-4 w-4 text-red-600" />
             </div>
             <div>
-              <p className="text-sm font-medium text-red-800">This will permanently delete:</p>
+              <p className="text-sm font-medium text-red-800">{t.teamDashboard.deleteMember.warningTitle}</p>
               <ul className="text-sm text-red-700 mt-1">
                 <li>• {member.firstName} ({member.email})</li>
-                <li>• All associated data and history</li>
-                <li>• This action cannot be undone</li>
+                <li>• {t.teamDashboard.deleteMember.warningData}</li>
+                <li>• {t.teamDashboard.deleteMember.warningUndo}</li>
               </ul>
             </div>
           </div>
@@ -93,7 +92,7 @@ const DeleteConfirmationDialog: React.FC<DeleteConfirmationDialogProps> = ({ mem
               color: themeColors.primary
             }}
           >
-            Cancel
+            {t.teamDashboard.deleteMember.cancel}
           </Button>
           <Button
             type="button"
@@ -102,7 +101,7 @@ const DeleteConfirmationDialog: React.FC<DeleteConfirmationDialogProps> = ({ mem
             disabled={loading}
             className="bg-red-600 hover:bg-red-700"
           >
-            {loading ? 'Deleting...' : 'Delete Member'}
+            {loading ? t.teamDashboard.deleteMember.deleting : t.teamDashboard.deleteMember.delete}
           </Button>
         </DialogFooter>
       </DialogContent>

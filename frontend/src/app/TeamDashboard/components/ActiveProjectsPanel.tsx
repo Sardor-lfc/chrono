@@ -7,6 +7,7 @@ import { TeamProject, TeamMember } from '../types'
 import ProjectCard from './ProjectCard'
 import { useTheme } from '@/contexts/ThemeContext'
 import { getTextColor } from '@/app/Settings/utils/themeUtils'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface ActiveProjectsPanelProps {
   activeProjects: TeamProject[]
@@ -15,6 +16,7 @@ interface ActiveProjectsPanelProps {
 
 const ActiveProjectsPanel: React.FC<ActiveProjectsPanelProps> = ({ activeProjects, teamMembers }) => {
   const { themeColors } = useTheme()
+  const { t } = useTranslation()
 
   return (
     <Card
@@ -30,7 +32,7 @@ const ActiveProjectsPanel: React.FC<ActiveProjectsPanelProps> = ({ activeProject
           style={{ color: getTextColor(themeColors.background) }}
         >
           <Activity className="h-5 w-5" style={{ color: themeColors.primary }} />
-          Active Projects
+          {t.teamDashboard.activeProjects.title}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">

@@ -2,10 +2,11 @@
 
 import React from 'react'
 import { Button } from '@/components/ui/button'
-import { Activity, BarChart3, TrendingUp } from 'lucide-react'
+import { Activity } from 'lucide-react'
 import { DashboardView } from '../types'
 import { useTheme } from '@/contexts/ThemeContext'
 import { getTextColor, getSubtextColor } from '@/app/Settings/utils/themeUtils'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface DashboardHeaderProps {
   selectedView: DashboardView
@@ -14,6 +15,7 @@ interface DashboardHeaderProps {
 
 const DashboardHeader: React.FC<DashboardHeaderProps> = ({ selectedView, onViewChange }) => {
   const { themeColors } = useTheme()
+  const { t } = useTranslation()
 
   return (
     <div className="mb-8">
@@ -23,10 +25,10 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({ selectedView, onViewC
             className="text-3xl font-bold mb-2"
             style={{ color: getTextColor(themeColors.background) }}
           >
-            Team Dashboard
+            {t.teamDashboard.header.title}
           </h1>
           <p style={{ color: getSubtextColor(themeColors.background) }}>
-            Real-time collaboration and workload insights
+            {t.teamDashboard.header.subtitle}
           </p>
         </div>
         <div className="flex items-center gap-2 -mt-6">
@@ -44,9 +46,8 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({ selectedView, onViewC
             }}
           >
             <Activity className="h-4 w-4" />
-            Overview
+            {t.teamDashboard.header.overview}
           </Button>
-
         </div>
       </div>
     </div>

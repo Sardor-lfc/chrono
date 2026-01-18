@@ -7,6 +7,7 @@ import { Progress } from '@/components/ui/progress'
 import { TeamProject, TeamMember } from '../types'
 import { useTheme } from '@/contexts/ThemeContext'
 import { getTextColor, getSubtextColor } from '@/app/Settings/utils/themeUtils'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface ProjectCardProps {
   project: TeamProject
@@ -15,6 +16,7 @@ interface ProjectCardProps {
 
 const ProjectCard: React.FC<ProjectCardProps> = ({ project, teamMembers }) => {
   const { themeColors } = useTheme()
+  const { t } = useTranslation()
 
   return (
     <div
@@ -48,7 +50,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, teamMembers }) => {
         <div>
           <div className="flex items-center justify-between text-sm mb-1">
             <span style={{ color: getSubtextColor(themeColors.background) }}>
-              Progress
+              {t.teamDashboard.activeProjects.progress}
             </span>
             <span
               className="font-medium"

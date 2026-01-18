@@ -9,10 +9,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Edit2 } from 'lucide-react'
 import { TeamMember } from '../types'
 import { useUpdateTeamMember } from '../hooks/useTeamMemberForm'
-import { TEAM_WORK_OPTIONS, STATUS_OPTIONS, FIELD_LIMITS, TIMING } from '../constants'
+import { FIELD_LIMITS, TIMING } from '../constants'
 import FormMessage from './FormMessage'
 import { useTheme } from '@/contexts/ThemeContext'
 import { getTextColor } from '@/app/Settings/utils/themeUtils'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface EditTeamMemberFormProps {
   member: TeamMember
@@ -21,6 +22,7 @@ interface EditTeamMemberFormProps {
 
 const EditTeamMemberForm: React.FC<EditTeamMemberFormProps> = ({ member, onTeamMemberUpdated }) => {
   const { themeColors } = useTheme()
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [formData, setFormData] = useState({
     firstName: '',
@@ -35,7 +37,22 @@ const EditTeamMemberForm: React.FC<EditTeamMemberFormProps> = ({ member, onTeamM
 
   const { updateMember, loading, message, setMessage } = useUpdateTeamMember(onTeamMemberUpdated)
 
-  // Initialize form when member data changes
+  const teamOptions = [
+    { value: 'backend', label: t.teamDashboard.teams.backend },
+    { value: 'frontend', label: t.teamDashboard.teams.frontend },
+    { value: 'product_manager', label: t.teamDashboard.teams.productManager },
+    { value: 'design', label: t.teamDashboard.teams.design },
+    { value: 'devops', label: t.teamDashboard.teams.devops },
+    { value: 'qa', label: t.teamDashboard.teams.qa },
+    { value: 'other', label: t.teamDashboard.teams.other },
+  ]
+
+  const statusOptions = [
+    { value: 'active', label: t.teamDashboard.statuses.active },
+    { value: 'break', label: t.teamDashboard.statuses.break },
+    { value: 'offline', label: t.teamDashboard.statuses.offline },
+  ]
+
   useEffect(() => {
     if (member) {
       setFormData({
@@ -48,7 +65,7 @@ const EditTeamMemberForm: React.FC<EditTeamMemberFormProps> = ({ member, onTeamM
         status: member.status || 'active'
       })
 
-      const isStandardTeam = TEAM_WORK_OPTIONS.some(option => option.value === member.teamOfWork)
+      const isStandardTeam = teamOptions.some(option => option.value === member.teamOfWork)
       if (!isStandardTeam && member.teamOfWork) {
         setCustomTeamOfWork(member.teamOfWork)
       }
@@ -56,10 +73,7 @@ const EditTeamMemberForm: React.FC<EditTeamMemberFormProps> = ({ member, onTeamM
   }, [member])
 
   const handleInputChange = (field: string, value: string | number) => {
-    setFormData(prev => ({
-      ...prev,
-      [field]: value
-    }))
+    setFormData(prev => ({ ...prev, [field]: value }))
   }
 
   const handleTeamOfWorkChange = (value: string) => {
@@ -72,18 +86,13 @@ const EditTeamMemberForm: React.FC<EditTeamMemberFormProps> = ({ member, onTeamM
   const handleCustomTeamOfWorkChange = (value: string) => {
     setCustomTeamOfWork(value)
     if (formData.teamOfWork === 'other' || customTeamOfWork) {
-      setFormData(prev => ({
-        ...prev,
-        teamOfWork: value
-      }))
+      setFormData(prev => ({ ...prev, teamOfWork: value }))
     }
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-
     const success = await updateMember(Number(member.id), formData, member)
-
     if (success) {
       setTimeout(() => {
         setOpen(false)
@@ -120,7 +129,7 @@ const EditTeamMemberForm: React.FC<EditTeamMemberFormProps> = ({ member, onTeamM
             style={{ color: getTextColor(themeColors.background) }}
           >
             <Edit2 className="h-5 w-5" style={{ color: themeColors.primary }} />
-            Edit Team Member
+            {t.teamDashboard.editMember.title}
           </DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -128,14 +137,14 @@ const EditTeamMemberForm: React.FC<EditTeamMemberFormProps> = ({ member, onTeamM
 
           <div className="space-y-2">
             <Label htmlFor="firstName" style={{ color: getTextColor(themeColors.background) }}>
-              First Name *
+              {t.teamDashboard.addMember.firstName} *
             </Label>
             <Input
               id="firstName"
               type="text"
               value={formData.firstName}
               onChange={(e) => handleInputChange('firstName', e.target.value)}
-              placeholder="Enter first name"
+              placeholder={t.teamDashboard.addMember.enterFirstName}
               required
               style={{
                 backgroundColor: themeColors.background,
@@ -147,14 +156,14 @@ const EditTeamMemberForm: React.FC<EditTeamMemberFormProps> = ({ member, onTeamM
 
           <div className="space-y-2">
             <Label htmlFor="email" style={{ color: getTextColor(themeColors.background) }}>
-              Email *
+              {t.teamDashboard.addMember.email} *
             </Label>
             <Input
               id="email"
               type="email"
               value={formData.email}
               onChange={(e) => handleInputChange('email', e.target.value)}
-              placeholder="Enter email address"
+              placeholder={t.teamDashboard.addMember.enterEmail}
               required
               style={{
                 backgroundColor: themeColors.background,
@@ -166,7 +175,7 @@ const EditTeamMemberForm: React.FC<EditTeamMemberFormProps> = ({ member, onTeamM
 
           <div className="space-y-2">
             <Label htmlFor="teamOfWork" style={{ color: getTextColor(themeColors.background) }}>
-              Team of Work *
+              {t.teamDashboard.addMember.teamOfWork} *
             </Label>
             <Select value={formData.teamOfWork} onValueChange={handleTeamOfWorkChange}>
               <SelectTrigger
@@ -176,7 +185,7 @@ const EditTeamMemberForm: React.FC<EditTeamMemberFormProps> = ({ member, onTeamM
                   color: getTextColor(themeColors.background)
                 }}
               >
-                <SelectValue placeholder="Select team of work" />
+                <SelectValue placeholder={t.teamDashboard.addMember.selectTeamOfWork} />
               </SelectTrigger>
               <SelectContent
                 style={{
@@ -184,7 +193,7 @@ const EditTeamMemberForm: React.FC<EditTeamMemberFormProps> = ({ member, onTeamM
                   borderColor: themeColors.accent
                 }}
               >
-                {TEAM_WORK_OPTIONS.map((option) => (
+                {teamOptions.map((option) => (
                   <SelectItem
                     key={option.value}
                     value={option.value}
@@ -200,14 +209,14 @@ const EditTeamMemberForm: React.FC<EditTeamMemberFormProps> = ({ member, onTeamM
           {(formData.teamOfWork === 'other' || customTeamOfWork) && (
             <div className="space-y-2">
               <Label htmlFor="customTeamOfWork" style={{ color: getTextColor(themeColors.background) }}>
-                Custom Team of Work
+                {t.teamDashboard.addMember.customTeamOfWork}
               </Label>
               <Input
                 id="customTeamOfWork"
                 type="text"
                 value={customTeamOfWork}
                 onChange={(e) => handleCustomTeamOfWorkChange(e.target.value)}
-                placeholder="Enter custom team of work"
+                placeholder={t.teamDashboard.addMember.enterCustomTeam}
                 style={{
                   backgroundColor: themeColors.background,
                   borderColor: themeColors.accent,
@@ -219,14 +228,14 @@ const EditTeamMemberForm: React.FC<EditTeamMemberFormProps> = ({ member, onTeamM
 
           <div className="space-y-2">
             <Label htmlFor="currentTask" style={{ color: getTextColor(themeColors.background) }}>
-              Current Task
+              {t.teamDashboard.editMember.currentTask}
             </Label>
             <Input
               id="currentTask"
               type="text"
               value={formData.currentTask}
               onChange={(e) => handleInputChange('currentTask', e.target.value)}
-              placeholder="Enter current task"
+              placeholder={t.teamDashboard.editMember.enterCurrentTask}
               style={{
                 backgroundColor: themeColors.background,
                 borderColor: themeColors.accent,
@@ -238,7 +247,7 @@ const EditTeamMemberForm: React.FC<EditTeamMemberFormProps> = ({ member, onTeamM
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="hoursToday" style={{ color: getTextColor(themeColors.background) }}>
-                Hours Today
+                {t.teamDashboard.editMember.hoursToday}
               </Label>
               <Input
                 id="hoursToday"
@@ -258,7 +267,7 @@ const EditTeamMemberForm: React.FC<EditTeamMemberFormProps> = ({ member, onTeamM
 
             <div className="space-y-2">
               <Label htmlFor="workload" style={{ color: getTextColor(themeColors.background) }}>
-                Workload (%)
+                {t.teamDashboard.editMember.workload}
               </Label>
               <Input
                 id="workload"
@@ -278,7 +287,7 @@ const EditTeamMemberForm: React.FC<EditTeamMemberFormProps> = ({ member, onTeamM
 
           <div className="space-y-2">
             <Label htmlFor="status" style={{ color: getTextColor(themeColors.background) }}>
-              Status
+              {t.teamDashboard.editMember.status}
             </Label>
             <Select value={formData.status} onValueChange={(value) => handleInputChange('status', value)}>
               <SelectTrigger
@@ -288,7 +297,7 @@ const EditTeamMemberForm: React.FC<EditTeamMemberFormProps> = ({ member, onTeamM
                   color: getTextColor(themeColors.background)
                 }}
               >
-                <SelectValue placeholder="Select status" />
+                <SelectValue placeholder={t.teamDashboard.editMember.selectStatus} />
               </SelectTrigger>
               <SelectContent
                 style={{
@@ -296,7 +305,7 @@ const EditTeamMemberForm: React.FC<EditTeamMemberFormProps> = ({ member, onTeamM
                   borderColor: themeColors.accent
                 }}
               >
-                {STATUS_OPTIONS.map((option) => (
+                {statusOptions.map((option) => (
                   <SelectItem
                     key={option.value}
                     value={option.value}
@@ -320,7 +329,7 @@ const EditTeamMemberForm: React.FC<EditTeamMemberFormProps> = ({ member, onTeamM
                 color: themeColors.primary
               }}
             >
-              Cancel
+              {t.teamDashboard.editMember.cancel}
             </Button>
             <Button
               type="submit"
@@ -331,7 +340,7 @@ const EditTeamMemberForm: React.FC<EditTeamMemberFormProps> = ({ member, onTeamM
                 color: getTextColor(themeColors.primary)
               }}
             >
-              {loading ? 'Updating...' : 'Update Member'}
+              {loading ? t.teamDashboard.editMember.updating : t.teamDashboard.editMember.updateMember}
             </Button>
           </div>
         </form>
