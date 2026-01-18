@@ -328,6 +328,198 @@ export const ru = {
     },
   },
 
+  // Team Dashboard page
+  teamDashboard: {
+    header: {
+      title: 'Панель команды',
+      subtitle: 'Отслеживание работы и загрузки в реальном времени',
+      overview: 'Обзор',
+    },
+
+    stats: {
+      totalHoursToday: 'Часов сегодня',
+      activeProjects: 'Активные проекты',
+      teamEfficiency: 'Эффективность',
+    },
+
+    activeProjects: {
+      title: 'Активные проекты',
+      progress: 'Прогресс',
+    },
+
+    teamStatus: {
+      title: 'Статус команды',
+      subtitle: 'Текущая работа каждого участника',
+      loading: 'Загрузка участников...',
+      noMembers: 'Участников пока нет',
+      addFirstMember: 'Добавьте первого участника команды',
+    },
+
+    memberCard: {
+      noEmail: 'Email не указан',
+      noTask: 'Нет текущей задачи',
+      unknown: 'Неизвестно',
+      lastSeen: 'Был(а)',
+      capacity: 'загрузка',
+      added: 'Добавлен',
+    },
+
+    addMember: {
+      button: 'Добавить участника',
+      title: 'Новый участник',
+      firstName: 'Имя',
+      email: 'Email',
+      teamOfWork: 'Команда',
+      customTeamOfWork: 'Своя команда',
+      selectTeamOfWork: 'Выберите команду',
+      enterFirstName: 'Введите имя',
+      enterEmail: 'Введите email',
+      enterCustomTeam: 'Введите название команды',
+      cancel: 'Отмена',
+      adding: 'Добавление...',
+      addMember: 'Добавить',
+    },
+
+    editMember: {
+      title: 'Редактировать участника',
+      currentTask: 'Текущая задача',
+      hoursToday: 'Часов сегодня',
+      workload: 'Загрузка (%)',
+      status: 'Статус',
+      selectStatus: 'Выберите статус',
+      enterCurrentTask: 'Введите текущую задачу',
+      cancel: 'Отмена',
+      updating: 'Сохранение...',
+      updateMember: 'Сохранить',
+    },
+
+    deleteMember: {
+      title: 'Удалить участника',
+      description: 'Вы уверены, что хотите удалить',
+      descriptionSuffix: '? Это действие нельзя отменить.',
+      warningTitle: 'Будет удалено навсегда:',
+      warningData: 'Все связанные данные и история',
+      warningUndo: 'Это действие нельзя отменить',
+      cancel: 'Отмена',
+      deleting: 'Удаление...',
+      delete: 'Удалить',
+    },
+
+    teams: {
+      backend: 'Backend-разработчик',
+      frontend: 'Frontend-разработчик',
+      productManager: 'Продакт-менеджер',
+      design: 'UI/UX дизайнер',
+      devops: 'DevOps-инженер',
+      qa: 'Тестировщик',
+      other: 'Другое',
+    },
+
+    statuses: {
+      active: 'Активен',
+      break: 'Перерыв',
+      offline: 'Офлайн',
+    },
+
+    messages: {
+      memberAdded: 'Участник успешно добавлен!',
+      memberUpdated: 'Участник успешно обновлён!',
+      memberDeleted: 'Участник успешно удалён!',
+      requiredFields: 'Заполните все обязательные поля',
+      invalidEmail: 'Введите корректный email',
+      addFailed: 'Не удалось добавить участника. Попробуйте ещё раз.',
+      updateFailed: 'Не удалось обновить участника. Попробуйте ещё раз.',
+      deleteFailed: 'Не удалось удалить участника. Попробуйте ещё раз.',
+    },
+  },
+
+  // Advanced Analytics page
+  advancedAnalytics: {
+    header: {
+      title: 'Бизнес-аналитика',
+      subtitle: 'Узнайте, насколько прибыльны ваши проекты и на что команда тратит время. Все данные поступают из системы управления проектами.',
+      exportReport: 'Экспорт отчёта',
+    },
+
+    timeRange: {
+      week: 'Эта неделя',
+      month: 'Этот месяц',
+      quarter: 'Этот квартал',
+      year: 'Этот год',
+    },
+
+    metrics: {
+      totalProjects: 'Всего проектов',
+      currentlyActive: 'сейчас активно',
+      totalHoursWorked: 'Всего часов',
+      acrossAllProjects: 'По всем проектам',
+      avgHourlyRate: 'Средняя ставка',
+      perHour: 'В час',
+      totalProfit: 'Общая прибыль',
+      profitMargin: 'маржа прибыли',
+    },
+
+    projectOverview: {
+      title: 'Статус проектов',
+      subtitle: 'Краткий обзор всех статусов проектов',
+      completedProjects: 'Завершённые проекты',
+      activeProjects: 'Активные проекты',
+      totalProjects: 'Всего проектов',
+      completionRate: 'Процент завершения',
+      projectsFinished: 'из {total} проектов завершено',
+      quickInsight: 'Быстрый анализ',
+      noProjects: 'Проектов пока нет. Начните с добавления первого проекта!',
+      highCompletion: 'Отличная работа! Большинство проектов завершено. Команда справляется хорошо.',
+      halfDone: 'Хороший прогресс. Около половины проектов завершено. Так держать!',
+      manyActive: 'Много активных проектов. Возможно, стоит завершить текущие, прежде чем начинать новые.',
+      gettingStarted: 'Начало работы с проектами. Сосредоточьтесь на стабильном завершении.',
+    },
+
+    projectCard: {
+      client: 'Клиент:',
+      finished: 'Завершён',
+      active: 'Активен',
+      profit: 'прибыль',
+      plannedIncome: 'План. доход:',
+      actualCost: 'Факт. затраты:',
+      profitLoss: 'Прибыль/Убыток:',
+      timeUsed: 'Время:',
+      of: 'из',
+      hourlyRate: 'Ставка:',
+    },
+
+    profitability: {
+      title: 'Показатели по проектам',
+      description: 'Каждый проект показывает, сколько денег мы планировали заработать и сколько фактически потратили. Зелёная маржа — хорошая прибыль, красная — требует внимания.',
+      loading: 'Загрузка финансовых данных...',
+      errorPrefix: 'Не удалось загрузить данные:',
+      noData: 'Данных пока нет',
+      noDataHint: 'Создайте проекты для просмотра финансовой аналитики',
+    },
+
+    timeCategories: {
+      title: 'Распределение времени',
+      loading: 'Загрузка данных о времени...',
+      noData: 'Нет данных об учёте времени',
+      noDataHint: 'Начните отслеживать время, чтобы увидеть распределение',
+      analysis: 'Анализ времени',
+      viewReport: 'Подробный отчёт',
+      startTracking: 'Начать отслеживание',
+    },
+
+    budget: {
+      noBudget: 'Бюджет не задан',
+      overBudget: 'превышение бюджета',
+      underBudget: 'в рамках бюджета',
+    },
+
+    insights: {
+      highMeetingTime: 'Много времени на встречи ({percentage}%). Проверьте, все ли они необходимы.',
+      focusedOnCategory: 'Больше всего времени на {category} ({percentage}%). Хороший фокус, если это соответствует приоритетам.',
+      wellBalanced: 'Сбалансированное распределение времени между задачами.',
+    },
+  },
+
   // Settings page
   settings: {
     title: 'Настройки',

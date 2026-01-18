@@ -345,6 +345,208 @@ export const en = {
     },
   },
 
+  // Team Dashboard page
+  teamDashboard: {
+    header: {
+      title: 'Team Dashboard',
+      subtitle: 'Real-time collaboration and workload insights',
+      overview: 'Overview',
+    },
+
+    stats: {
+      totalHoursToday: 'Total Hours Today',
+      activeProjects: 'Active Projects',
+      teamEfficiency: 'Team Efficiency',
+    },
+
+    activeProjects: {
+      title: 'Active Projects',
+      progress: 'Progress',
+    },
+
+    teamStatus: {
+      title: 'Team Status',
+      subtitle: 'Live view of what everyone is working on',
+      loading: 'Loading team members...',
+      noMembers: 'No team members yet',
+      addFirstMember: 'Add your first team member to get started',
+    },
+
+    memberCard: {
+      noEmail: 'No email',
+      noTask: 'No current task',
+      unknown: 'Unknown',
+      lastSeen: 'Last seen',
+      capacity: 'capacity',
+      added: 'Added',
+    },
+
+    addMember: {
+      button: 'Add Team Member',
+      title: 'Add New Team Member',
+      firstName: 'First Name',
+      email: 'Email',
+      teamOfWork: 'Team of Work',
+      customTeamOfWork: 'Custom Team of Work',
+      selectTeamOfWork: 'Select team of work',
+      enterFirstName: 'Enter first name',
+      enterEmail: 'Enter email address',
+      enterCustomTeam: 'Enter custom team of work',
+      cancel: 'Cancel',
+      adding: 'Adding...',
+      addMember: 'Add Member',
+    },
+
+    editMember: {
+      title: 'Edit Team Member',
+      currentTask: 'Current Task',
+      hoursToday: 'Hours Today',
+      workload: 'Workload (%)',
+      status: 'Status',
+      selectStatus: 'Select status',
+      enterCurrentTask: 'Enter current task',
+      cancel: 'Cancel',
+      updating: 'Updating...',
+      updateMember: 'Update Member',
+    },
+
+    deleteMember: {
+      title: 'Delete Team Member',
+      description: 'Are you sure you want to delete',
+      descriptionSuffix: '? This action cannot be undone.',
+      warningTitle: 'This will permanently delete:',
+      warningData: 'All associated data and history',
+      warningUndo: 'This action cannot be undone',
+      cancel: 'Cancel',
+      deleting: 'Deleting...',
+      delete: 'Delete Member',
+    },
+
+    teams: {
+      backend: 'Backend Developer',
+      frontend: 'Frontend Developer',
+      productManager: 'Product Manager',
+      design: 'UI/UX Designer',
+      devops: 'DevOps Engineer',
+      qa: 'Quality Assurance',
+      other: 'Other',
+    },
+
+    statuses: {
+      active: 'Active',
+      break: 'Break',
+      offline: 'Offline',
+    },
+
+    messages: {
+      memberAdded: 'Team member added successfully!',
+      memberUpdated: 'Team member updated successfully!',
+      memberDeleted: 'Team member deleted successfully!',
+      requiredFields: 'Please fill in all required fields',
+      invalidEmail: 'Please enter a valid email address',
+      addFailed: 'Failed to add team member. Please try again.',
+      updateFailed: 'Failed to update team member. Please try again.',
+      deleteFailed: 'Failed to delete team member. Please try again.',
+    },
+  },
+
+  // Advanced Analytics page
+  advancedAnalytics: {
+    // Page header
+    header: {
+      title: 'Business Analytics Dashboard',
+      subtitle: 'See how profitable your projects are and where your team spends time. All data comes directly from your project management system.',
+      exportReport: 'Export Report',
+    },
+
+    // Time range options
+    timeRange: {
+      week: 'This Week',
+      month: 'This Month',
+      quarter: 'This Quarter',
+      year: 'This Year',
+    },
+
+    // Metrics cards
+    metrics: {
+      totalProjects: 'Total Projects',
+      currentlyActive: 'currently active',
+      totalHoursWorked: 'Total Hours Worked',
+      acrossAllProjects: 'Across all projects',
+      avgHourlyRate: 'Average Hourly Rate',
+      perHour: 'Per hour',
+      totalProfit: 'Total Profit',
+      profitMargin: 'profit margin',
+    },
+
+    // Project overview card
+    projectOverview: {
+      title: 'Project Status Summary',
+      subtitle: 'Quick overview of all project statuses',
+      completedProjects: 'Completed Projects',
+      activeProjects: 'Active Projects',
+      totalProjects: 'Total Projects',
+      completionRate: 'Completion Rate',
+      projectsFinished: 'out of {total} projects finished',
+      quickInsight: 'Quick Insight',
+      // Insight messages
+      noProjects: 'No projects created yet. Start by adding your first project!',
+      highCompletion: 'Great job! Most projects are completed. Team is performing well.',
+      halfDone: 'Good progress. About half of projects are done. Keep up the momentum!',
+      manyActive: 'Many active projects. Consider focusing on completing current ones before starting new ones.',
+      gettingStarted: 'Getting started with projects. Focus on steady completion rates.',
+    },
+
+    // Project card
+    projectCard: {
+      client: 'Client:',
+      finished: 'Finished',
+      active: 'Active',
+      profit: 'profit',
+      plannedIncome: 'Planned Income:',
+      actualCost: 'Actual Cost:',
+      profitLoss: 'Profit/Loss:',
+      timeUsed: 'Time Used:',
+      of: 'of',
+      hourlyRate: 'Hourly rate:',
+    },
+
+    // Profitability analysis
+    profitability: {
+      title: 'Individual Project Performance',
+      description: 'Each project shows how much money we planned to make vs. how much we actually spent. Look for green margins (good profit) and red margins (need attention).',
+      loading: 'Loading project financial data...',
+      errorPrefix: 'Unable to load project data:',
+      noData: 'No project data available yet',
+      noDataHint: 'Create some projects to see financial analysis',
+    },
+
+    // Time categories
+    timeCategories: {
+      title: 'How Time Is Spent',
+      loading: 'Loading time breakdown...',
+      noData: 'No time tracking data available',
+      noDataHint: 'Start tracking time to see how work hours are distributed',
+      analysis: 'Time Analysis',
+      viewReport: 'View Detailed Time Report',
+      startTracking: 'Start Time Tracking',
+    },
+
+    // Budget status (used in utils)
+    budget: {
+      noBudget: 'No budget set',
+      overBudget: 'over time budget',
+      underBudget: 'under time budget',
+    },
+
+    // Time analysis insights (used in utils)
+    insights: {
+      highMeetingTime: 'High meeting time ({percentage}%). Consider if all meetings are necessary.',
+      focusedOnCategory: 'Most time spent on {category} ({percentage}%). Good focus if this aligns with priorities.',
+      wellBalanced: 'Well-balanced time distribution across different activities.',
+    },
+  },
+
   // Settings page
   settings: {
     // Page header
