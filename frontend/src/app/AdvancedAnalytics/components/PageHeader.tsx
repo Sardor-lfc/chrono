@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { LineChart } from 'lucide-react'
 import { TimeRangeValue } from '../types'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface PageHeaderProps {
   timeRange: TimeRangeValue
@@ -13,7 +14,8 @@ const PageHeader: React.FC<PageHeaderProps> = ({
   timeRange,
   onTimeRangeChange
 }) => {
-  // Cast needed because Select returns string, but we know it's always a valid TimeRangeValue
+  const { t } = useTranslation()
+
   const handleChange = (value: string) => {
     onTimeRangeChange(value as TimeRangeValue)
   }
@@ -23,11 +25,10 @@ const PageHeader: React.FC<PageHeaderProps> = ({
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Business Analytics Dashboard
+            {t.advancedAnalytics.header.title}
           </h1>
           <p className="text-gray-600">
-            See how profitable your projects are and where your team spends time.
-            All data comes directly from your project management system.
+            {t.advancedAnalytics.header.subtitle}
           </p>
         </div>
 
@@ -37,16 +38,16 @@ const PageHeader: React.FC<PageHeaderProps> = ({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="week">This Week</SelectItem>
-              <SelectItem value="month">This Month</SelectItem>
-              <SelectItem value="quarter">This Quarter</SelectItem>
-              <SelectItem value="year">This Year</SelectItem>
+              <SelectItem value="week">{t.advancedAnalytics.timeRange.week}</SelectItem>
+              <SelectItem value="month">{t.advancedAnalytics.timeRange.month}</SelectItem>
+              <SelectItem value="quarter">{t.advancedAnalytics.timeRange.quarter}</SelectItem>
+              <SelectItem value="year">{t.advancedAnalytics.timeRange.year}</SelectItem>
             </SelectContent>
           </Select>
 
           <Button className="gap-2">
             <LineChart className="h-4 w-4" />
-            Export Report
+            {t.advancedAnalytics.header.exportReport}
           </Button>
         </div>
       </div>

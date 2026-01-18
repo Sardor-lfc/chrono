@@ -1,13 +1,8 @@
 import React from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { formatters } from '@/app/Projects/utils/projectUtils'
-import { 
-  TrendingUp, 
-  DollarSign, 
-  Clock, 
-  Target,
-  Users
-} from 'lucide-react'
+import { TrendingUp, DollarSign, Clock, Target, Users } from 'lucide-react'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface MetricsOverviewProps {
   totalProjects: number
@@ -26,18 +21,22 @@ const MetricsOverview: React.FC<MetricsOverviewProps> = ({
   totalProfit,
   overallMargin
 }) => {
+  const { t } = useTranslation()
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
       <Card className="border-l-4 border-l-blue-500 shadow-lg">
         <CardContent className="p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Total Projects</p>
+              <p className="text-sm font-medium text-gray-600">
+                {t.advancedAnalytics.metrics.totalProjects}
+              </p>
               <p className="text-3xl font-bold text-blue-600">{totalProjects}</p>
               <div className="flex items-center gap-1 mt-1">
                 <Users className="h-4 w-4 text-blue-500" />
                 <span className="text-sm text-blue-600">
-                  {inProgressProjects} currently active
+                  {inProgressProjects} {t.advancedAnalytics.metrics.currentlyActive}
                 </span>
               </div>
             </div>
@@ -52,12 +51,14 @@ const MetricsOverview: React.FC<MetricsOverviewProps> = ({
         <CardContent className="p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Total Hours Worked</p>
+              <p className="text-sm font-medium text-gray-600">
+                {t.advancedAnalytics.metrics.totalHoursWorked}
+              </p>
               <p className="text-3xl font-bold text-green-600">{totalHoursWorked.toFixed(1)}h</p>
               <div className="flex items-center gap-1 mt-1">
                 <Clock className="h-4 w-4 text-green-500" />
                 <span className="text-sm text-green-600">
-                  Across all projects
+                  {t.advancedAnalytics.metrics.acrossAllProjects}
                 </span>
               </div>
             </div>
@@ -72,14 +73,16 @@ const MetricsOverview: React.FC<MetricsOverviewProps> = ({
         <CardContent className="p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Average Hourly Rate</p>
+              <p className="text-sm font-medium text-gray-600">
+                {t.advancedAnalytics.metrics.avgHourlyRate}
+              </p>
               <p className="text-3xl font-bold text-orange-600">
                 {formatters.currency(avgHourlyRate)}
               </p>
               <div className="flex items-center gap-1 mt-1">
                 <DollarSign className="h-4 w-4 text-orange-500" />
                 <span className="text-sm text-orange-600">
-                  Per hour
+                  {t.advancedAnalytics.metrics.perHour}
                 </span>
               </div>
             </div>
@@ -94,14 +97,16 @@ const MetricsOverview: React.FC<MetricsOverviewProps> = ({
         <CardContent className="p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Total Profit</p>
+              <p className="text-sm font-medium text-gray-600">
+                {t.advancedAnalytics.metrics.totalProfit}
+              </p>
               <p className="text-3xl font-bold text-purple-600">
                 {formatters.currency(totalProfit)}
               </p>
               <div className="flex items-center gap-1 mt-1">
                 <TrendingUp className="h-4 w-4 text-green-500" />
                 <span className="text-sm text-green-600">
-                  {overallMargin.toFixed(1)}% profit margin
+                  {overallMargin.toFixed(1)}% {t.advancedAnalytics.metrics.profitMargin}
                 </span>
               </div>
             </div>
