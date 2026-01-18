@@ -1,15 +1,17 @@
 "use client"
 
 import React, { useState, useEffect } from 'react'
+import { useSession } from 'next-auth/react'
 import { DashboardView, TeamMember, TeamProject } from './types'
 import { useData } from '@/contexts/DataProvider'
 import { useTheme } from '@/contexts/ThemeContext'
 import { mapDTOsToTeamMembers, mapDTOsToTeamProjects } from './mappers'
+import { TranslationProvider } from '@/app/Personalization/i18n/TranslationContext'
 import DashboardHeader from './components/DashboardHeader'
 import TeamStatusPanel from './components/TeamStatusPanel'
 import Sidebar from './components/Sidebar'
 
-const TeamDashboard = () => {
+const TeamDashboardContent = () => {
   const { themeColors } = useTheme()
   const [selectedView, setSelectedView] = useState<DashboardView>('overview')
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([])
@@ -17,7 +19,6 @@ const TeamDashboard = () => {
 
   const { teamMembers: teamMemberDTOs, projects: projectDTOs } = useData()
 
-  // Transform backend data to frontend format when data changes
   useEffect(() => {
     const convertedMembers = mapDTOsToTeamMembers(teamMemberDTOs)
     setTeamMembers(convertedMembers)
@@ -49,6 +50,16 @@ const TeamDashboard = () => {
         </div>
       </div>
     </div>
+  )
+}
+
+const TeamDashboard = () => {
+  const { data: session } = useSession()
+
+  return (
+    <TranslationProvider userEmail={session?.user?.email || undefined}>
+      <TeamDashboardContent />
+    </TranslationProvider>
   )
 }
 
