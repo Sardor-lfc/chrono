@@ -1,8 +1,10 @@
 "use client"
 
 import React, { useState } from 'react'
+import { useSession } from 'next-auth/react'
 import { useAnalyticsData } from './hooks/useAnalyticsData'
 import { TimeRangeValue } from './types'
+import { TranslationProvider } from '@/app/Personalization/i18n/TranslationContext'
 
 import PageHeader from './components/PageHeader'
 import MetricsOverview from './components/MetricsOverview'
@@ -10,10 +12,10 @@ import ProfitabilityAnalysis from './components/ProfitabilityAnalysis'
 import ProjectOverview from './components/ProjectOverview'
 import TimeCategories from './components/TimeCategories'
 
-const AdvancedAnalytics = () => {
+// main content - separated so it can use the translation context
+const AnalyticsContent = () => {
   const [timeRange, setTimeRange] = useState<TimeRangeValue>('week')
 
-  // All data fetching and calculations handled by the hook
   const {
     projects,
     projectsLoading,
@@ -67,6 +69,17 @@ const AdvancedAnalytics = () => {
         </div>
       </div>
     </div>
+  )
+}
+
+// wrapper that provides translation context
+const AdvancedAnalytics = () => {
+  const { data: session } = useSession()
+
+  return (
+    <TranslationProvider userEmail={session?.user?.email || undefined}>
+      <AnalyticsContent />
+    </TranslationProvider>
   )
 }
 
