@@ -520,6 +520,195 @@ export const ru = {
     },
   },
 
+  // Tasks page
+  tasks: {
+    header: {
+      title: 'Управление задачами',
+      subtitle: 'Управляйте и отслеживайте задачи проекта',
+    },
+
+    buttons: {
+      addNewTask: 'Добавить задачу',
+      addFirstTask: 'Добавить первую задачу',
+      refresh: 'Обновить',
+      createTask: 'Создать задачу',
+      updateTask: 'Сохранить',
+      cancel: 'Отмена',
+      deleteTask: 'Удалить задачу',
+      creating: 'Создание...',
+      updating: 'Сохранение...',
+    },
+
+    labels: {
+      taskName: 'Название задачи',
+      hoursToSpend: 'Часов на выполнение',
+      budgetHours: 'Бюджет часов',
+      project: 'Проект',
+      team: 'Команда',
+      description: 'Описание',
+      status: 'Статус',
+      source: 'Источник',
+      filters: 'Фильтры:',
+      actions: 'Действия',
+    },
+
+    tableHeaders: {
+      taskName: 'Название задачи',
+      project: 'Проект',
+      team: 'Команда',
+      hours: 'Часы (План/Бюджет)',
+      status: 'Статус',
+      actions: 'Действия',
+    },
+
+    status: {
+      all: 'Все статусы',
+      inProgress: 'В процессе',
+      completed: 'Завершено',
+    },
+
+    source: {
+      all: 'Все источники',
+      manual: 'Ручной ввод',
+      voice: 'Голосовой ввод',
+    },
+
+    project: {
+      all: 'Все проекты',
+    },
+
+    placeholders: {
+      taskName: 'Введите название задачи',
+      selectProject: 'Выберите проект',
+      selectTeam: 'Выберите команду',
+      hours: '0.0',
+      description: 'Введите описание задачи...',
+    },
+
+    messages: {
+      noTasks: 'Задачи не найдены',
+      noTasksFiltered: 'Попробуйте изменить фильтры или создайте новую задачу',
+      noTasksEmpty: 'Начните с создания первой задачи',
+      tasksCount: '{filtered} из {total} задач',
+    },
+
+    dialogs: {
+      createTitle: 'Создать задачу',
+      createDescription: 'Добавьте новую задачу в проект. Заполните все необходимые данные.',
+      editTitle: 'Редактировать задачу',
+      editDescription: 'Обновите данные задачи. Все изменения будут сохранены автоматически.',
+      deleteTitle: 'Удалить задачу',
+      deleteConfirm: 'Вы уверены, что хотите удалить "{taskName}"? Это действие нельзя отменить.',
+    },
+
+    validation: {
+      taskNameRequired: 'Название задачи обязательно',
+      hoursRequired: 'Поле {field} обязательно',
+      minimumHours: 'Минимум {min} часов',
+    },
+
+    actions: {
+      markComplete: 'Отметить выполненной',
+      markInProgress: 'Вернуть в работу',
+      complete: 'Завершить',
+      inProgress: 'В работу',
+      editTask: 'Редактировать',
+      cannotEditVoice: 'Нельзя редактировать голосовую запись',
+      deleteTask: 'Удалить',
+    },
+
+    sourceTooltips: {
+      voice: 'Голосовой ввод',
+      manual: 'Ручной ввод',
+    },
+  },
+
+  // Kanban page
+  kanban: {
+    header: {
+      title: 'Канбан-доска',
+      subtitle: 'Перетаскивайте задачи между колонками для изменения статуса.',
+    },
+
+    loading: {
+      general: 'Загрузка...',
+      projects: 'Загрузка проектов...',
+    },
+
+    auth: {
+      loginRequired: 'Войдите, чтобы получить доступ к канбан-доске.',
+      goToLogin: 'Войти',
+    },
+
+    project: {
+      select: 'Выберите проект',
+      noProjects: 'Проекты не найдены',
+      noProjectsHint: 'Проекты не найдены. Сначала создайте проект.',
+      selectToView: 'Выберите проект для просмотра канбан-доски.',
+    },
+
+    board: {
+      taskCount: '{count} задача',
+      taskCountPlural: '{count} задач',
+      addTask: 'Добавить задачу',
+    },
+
+    columns: {
+      todo: 'К выполнению',
+      inProgress: 'В работе',
+      blocked: 'Заблокировано',
+      done: 'Готово',
+    },
+
+    card: {
+      edit: 'Редактировать',
+      delete: 'Удалить',
+      atRisk: 'Под угрозой',
+      subtask: '{count} подзадача',
+      subtaskPlural: '{count} подзадач',
+      dependsOn: 'Зависит от {count} задач(и)',
+      dep: 'зав',
+    },
+
+    column: {
+      noTasks: 'Нет задач',
+      dropHere: 'Перетащите сюда',
+    },
+
+    modal: {
+      newTask: 'Новая задача',
+      editTask: 'Редактировать задачу',
+      titleLabel: 'Название *',
+      titlePlaceholder: 'Название задачи',
+      descriptionLabel: 'Описание',
+      descriptionPlaceholder: 'Необязательное описание',
+      statusLabel: 'Статус',
+      estimatedHoursLabel: 'Оценка часов',
+      assigneeLabel: 'Исполнитель',
+      assigneePlaceholder: 'Кто работает над этим?',
+      startDateLabel: 'Дата начала',
+      dueDateLabel: 'Срок',
+      cancel: 'Отмена',
+      create: 'Создать',
+      update: 'Сохранить',
+      saving: 'Сохранение...',
+    },
+
+    messages: {
+      taskMoved: 'Задача перемещена в {column}',
+      statusUpdated: 'Статус обновлён',
+      taskCreated: 'Задача создана',
+      taskUpdated: 'Задача обновлена',
+      taskDeleted: 'Задача удалена',
+      updateFailed: 'Не удалось обновить статус задачи',
+      statusUpdateFailed: 'Не удалось обновить статус',
+      createFailed: 'Не удалось создать задачу',
+      updateTaskFailed: 'Не удалось обновить задачу',
+      deleteFailed: 'Не удалось удалить задачу. Возможно, у неё есть подзадачи или зависимости.',
+      deleteConfirm: 'Вы уверены, что хотите удалить эту задачу?',
+    },
+  },
+
   // Settings page
   settings: {
     title: 'Настройки',
