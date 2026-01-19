@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import { useSession } from 'next-auth/react'
 import ProtectedRoute from '@/components/auth/ProtectedRoute'
 import { useTasks } from './hooks/useTasks'
 import {
@@ -12,12 +13,12 @@ import {
 } from './components'
 import { Button } from '@/components/ui/button'
 import { RefreshCw } from 'lucide-react'
-import { MESSAGES } from './constants'
 import { useTheme } from '@/contexts/ThemeContext'
+import { TranslationProvider, useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
-// main task management page
-function Tasks() {
+function TasksContent() {
   const { themeColors } = useTheme()
+  const { t } = useTranslation()
 
   const {
     // data
@@ -52,12 +53,11 @@ function Tasks() {
   }
 
   return (
-    <ProtectedRoute>
-      <div
-        className="min-h-screen transition-colors duration-300"
-        style={{ backgroundColor: themeColors.background }}
-      >
-        <div className="container mx-auto px-4 py-8">
+    <div
+      className="min-h-screen transition-colors duration-300"
+      style={{ backgroundColor: themeColors.background }}
+    >
+      <div className="container mx-auto px-4 py-8">
         {/* header section */}
         <div className="flex justify-between items-center mb-6">
           <TaskHeader onAddTask={openCreateDialog} themeColors={themeColors} />
@@ -73,7 +73,7 @@ function Tasks() {
               className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`}
               style={{ color: themeColors.secondary }}
             />
-            Refresh
+            {t.tasks.buttons.refresh}
           </Button>
         </div>
 
@@ -83,8 +83,8 @@ function Tasks() {
           onClose={closeCreateDialog}
           onSubmit={createTask}
           isLoading={isLoading}
-          title={MESSAGES.CREATE_TITLE}
-          description={MESSAGES.CREATE_DESCRIPTION}
+          title={t.tasks.dialogs.createTitle}
+          description={t.tasks.dialogs.createDescription}
           availableProjects={availableProjects}
           themeColors={themeColors}
         />
@@ -96,8 +96,8 @@ function Tasks() {
           onSubmit={updateTask}
           isLoading={isLoading}
           task={dialogState.selectedTask || undefined}
-          title={MESSAGES.EDIT_TITLE}
-          description={MESSAGES.EDIT_DESCRIPTION}
+          title={t.tasks.dialogs.editTitle}
+          description={t.tasks.dialogs.editDescription}
           availableProjects={availableProjects}
           themeColors={themeColors}
         />
@@ -133,8 +133,19 @@ function Tasks() {
           isLoading={isLoading}
           themeColors={themeColors}
         />
-        </div>
       </div>
+    </div>
+  )
+}
+
+function Tasks() {
+  const { data: session } = useSession()
+
+  return (
+    <ProtectedRoute>
+      <TranslationProvider userEmail={session?.user?.email || undefined}>
+        <TasksContent />
+      </TranslationProvider>
     </ProtectedRoute>
   )
 }
