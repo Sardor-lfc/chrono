@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTheme } from '@/contexts/ThemeContext';
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
 import ConfirmDialog from '@/components/ui/confirm-dialog';
 import type { PlanningTask } from '@/types';
 import { getStatusColor, getStatusDisplayName, formatHours } from '@/types/planning';
@@ -34,16 +35,12 @@ export default function TaskRow({
   allTasks,
 }: TaskRowProps) {
   const { themeColors } = useTheme();
+  const { t } = useTranslation();
   const [expanded, setExpanded] = useState(true);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
-  // Calculate indent based on level
   const indent = level * 24;
-
-  // Get display status (use computed for parents, regular for leaves)
   const displayStatus = task.hasChildren && task.computedStatus ? task.computedStatus : task.status;
-
-  // Get display hours (use rollup for parents)
   const displayEstimated = task.hasChildren && task.totalEstimatedHours !== null
     ? task.totalEstimatedHours
     : task.estimatedHours;
@@ -51,14 +48,13 @@ export default function TaskRow({
     ? task.totalLoggedHours
     : task.loggedHours;
 
-  // Get dependency info
   const dependencyCount = task.dependsOnIds?.length || 0;
   const getDependencyNames = () => {
     if (!task.dependsOnIds || task.dependsOnIds.length === 0) return '';
     const names = task.dependsOnIds
       .map(id => allTasks.find(t => t.id === id)?.title)
       .filter(Boolean);
-    return `Depends on: ${names.join(', ')}`;
+    return t.projects.taskRow.dependsOn.replace('{tasks}', names.join(', '));
   };
 
   return (
@@ -108,14 +104,13 @@ export default function TaskRow({
             </span>
           )}
 
-          {/* At-risk warning */}
           {task.isAtRisk && (
             <span
               className="ml-2 flex items-center text-xs text-amber-600"
-              title={task.atRiskReason || 'Schedule at risk'}
+              title={task.atRiskReason || t.projects.taskRow.scheduleAtRisk}
             >
               <AlertTriangle className="w-3 h-3 mr-1" />
-              At Risk
+              {t.projects.taskRow.atRisk}
             </span>
           )}
         </div>
@@ -146,13 +141,12 @@ export default function TaskRow({
           {task.assigneeName || '-'}
         </div>
 
-        {/* Actions */}
         <div className="col-span-1 flex justify-end gap-1">
           <Button
             variant="ghost"
             size="sm"
             onClick={() => onAddSubtask(task.id)}
-            title="Add subtask"
+            title={t.projects.taskRow.addSubtask}
             className="p-1 h-7 w-7"
           >
             <Plus className="w-4 h-4" style={{ color: themeColors.secondary }} />
@@ -161,7 +155,7 @@ export default function TaskRow({
             variant="ghost"
             size="sm"
             onClick={() => onEdit(task)}
-            title="Edit task"
+            title={t.projects.taskRow.editTask}
             className="p-1 h-7 w-7"
           >
             <Edit2 className="w-4 h-4" style={{ color: themeColors.secondary }} />
@@ -170,7 +164,7 @@ export default function TaskRow({
             variant="ghost"
             size="sm"
             onClick={() => setDeleteDialogOpen(true)}
-            title="Delete task"
+            title={t.projects.taskRow.deleteTask}
             className="p-1 h-7 w-7"
           >
             <Trash2 className="w-4 h-4 text-red-500" />
@@ -195,7 +189,6 @@ export default function TaskRow({
         </>
       )}
 
-      {/* Delete confirmation dialog */}
       <ConfirmDialog
         open={deleteDialogOpen}
         onOpenChange={setDeleteDialogOpen}
@@ -203,13 +196,13 @@ export default function TaskRow({
           onDelete(task.id);
           setDeleteDialogOpen(false);
         }}
-        title="Delete Task"
+        title={t.projects.taskRow.deleteTitle}
         description={
           task.hasChildren
-            ? 'This task has subtasks. Delete subtasks first before deleting this task.'
-            : `Are you sure you want to delete "${task.title}"? This action cannot be undone.`
+            ? t.projects.taskRow.deleteHasChildren
+            : t.projects.taskRow.deleteConfirm.replace('{taskName}', task.title)
         }
-        confirmText="Delete"
+        confirmText={t.projects.dialogs.deleteConfirm}
         variant="danger"
         themeColors={themeColors}
       />

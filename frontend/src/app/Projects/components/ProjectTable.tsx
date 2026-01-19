@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Trash2, Edit, CheckCircle, Clock, ListTodo } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTheme } from '@/contexts/ThemeContext';
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
 
 interface ProjectTableProps {
   projects: ProjectEntry[];
@@ -17,22 +18,7 @@ interface ProjectTableProps {
   formatDate: (dateString: string) => string;
 }
 
-// Table headers config - makes it easy to add or change columns
-const TABLE_COLUMNS = [
-  { key: 'project', label: 'Project', span: 2 },
-  { key: 'status', label: 'Status', span: 1 },
-  { key: 'team', label: 'Team', span: 1 },
-  { key: 'client', label: 'Client', span: 1 },
-  { key: 'time', label: 'Time', span: 1 },
-  { key: 'budget', label: 'Budget', span: 1 },
-  { key: 'rate', label: 'Rate', span: 1 },
-  { key: 'tasks', label: 'Tasks', span: 2 },
-  { key: 'lastActivity', label: 'Last Activity', span: 1 },
-  { key: 'actions', label: 'Actions', span: 1 },
-];
-
-// Shown when there are no projects to display
-const EmptyState: React.FC<{ color: string }> = ({ color }) => (
+const EmptyState: React.FC<{ color: string; text: string }> = ({ color, text }) => (
   <div className="text-center py-12">
     <div className="mb-4" style={{ color: color + '60' }}>
       <svg
@@ -49,19 +35,19 @@ const EmptyState: React.FC<{ color: string }> = ({ color }) => (
         />
       </svg>
     </div>
-    <p style={{ color }}>No projects found</p>
+    <p style={{ color }}>{text}</p>
   </div>
 );
 
-// Shows up to 3 task badges, plus a "+X" badge if there are more
 const TaskBadges: React.FC<{
   tasks: string[];
   themeColors: { secondary: string };
-}> = ({ tasks, themeColors }) => {
+  noTasksText: string;
+}> = ({ tasks, themeColors, noTasksText }) => {
   if (!tasks || tasks.length === 0) {
     return (
       <span className="text-sm" style={{ color: themeColors.secondary + '80' }}>
-        No tasks
+        {noTasksText}
       </span>
     );
   }
@@ -100,7 +86,6 @@ const TaskBadges: React.FC<{
   );
 };
 
-// Main table component for displaying projects
 const ProjectTable: React.FC<ProjectTableProps> = ({
   projects,
   onStatusToggle,
@@ -110,10 +95,24 @@ const ProjectTable: React.FC<ProjectTableProps> = ({
   formatDate,
 }) => {
   const { themeColors } = useTheme();
+  const { t } = useTranslation();
   const router = useRouter();
 
+  const TABLE_COLUMNS = [
+    { key: 'project', label: t.projects.table.project, span: 2 },
+    { key: 'status', label: t.projects.table.status, span: 1 },
+    { key: 'team', label: t.projects.table.team, span: 1 },
+    { key: 'client', label: t.projects.table.client, span: 1 },
+    { key: 'time', label: t.projects.table.time, span: 1 },
+    { key: 'budget', label: t.projects.table.budget, span: 1 },
+    { key: 'rate', label: t.projects.table.rate, span: 1 },
+    { key: 'tasks', label: t.projects.table.tasks, span: 2 },
+    { key: 'lastActivity', label: t.projects.table.lastActivity, span: 1 },
+    { key: 'actions', label: t.projects.table.actions, span: 1 },
+  ];
+
   if (projects.length === 0) {
-    return <EmptyState color={themeColors.secondary} />;
+    return <EmptyState color={themeColors.secondary} text={t.projects.table.noProjects} />;
   }
 
   // Style for status badge based on project status
@@ -162,25 +161,23 @@ const ProjectTable: React.FC<ProjectTableProps> = ({
             style={{ backgroundColor: themeColors.background }}
           >
             <div className="grid grid-cols-12 gap-4 items-center">
-              {/* Project name and budget used */}
               <div className="col-span-2">
                 <div className="font-medium" style={{ color: themeColors.primary }}>
                   {project.name}
                 </div>
                 <div className="text-sm" style={{ color: themeColors.secondary }}>
-                  {formatCurrency(project.budgetUsed || 0)} used
+                  {formatCurrency(project.budgetUsed || 0)} {t.projects.table.used}
                 </div>
               </div>
 
-              {/* Status badge - click to toggle */}
               <div className="col-span-1">
                 <Badge
                   className="text-xs cursor-pointer transition-colors"
                   style={getStatusBadgeStyle(project.status || 'in-progress')}
                   onClick={() => onStatusToggle(project)}
-                  title={`Click to mark as ${project.status === 'in-progress' ? 'completed' : 'in-progress'}`}
+                  title={project.status === 'in-progress' ? t.projects.table.markAsCompleted : t.projects.table.markAsInProgress}
                 >
-                  {project.status === 'in-progress' ? 'In Progress' : 'Completed'}
+                  {project.status === 'in-progress' ? t.projects.filters.inProgress : t.projects.filters.completed}
                 </Badge>
               </div>
 
@@ -198,58 +195,50 @@ const ProjectTable: React.FC<ProjectTableProps> = ({
                 </span>
               </div>
 
-              {/* Time spent vs budget hours */}
               <div className="col-span-1">
                 <div className="text-sm font-medium" style={{ color: themeColors.primary }}>
                   {project.timeSpent || 0}h
                 </div>
                 <div className="text-xs" style={{ color: themeColors.secondary }}>
-                  of {project.budgetHours}h
+                  {t.projects.table.of} {project.budgetHours}h
                 </div>
               </div>
 
-              {/* Budget used amount */}
               <div className="col-span-1">
                 <div className="text-sm font-medium" style={{ color: themeColors.primary }}>
                   {formatCurrency(project.budgetUsed || 0)}
                 </div>
               </div>
 
-              {/* Hourly rate */}
               <div className="col-span-1">
                 <span className="text-sm" style={{ color: themeColors.primary }}>
                   {formatCurrency(project.hourlyRate)}/h
                 </span>
               </div>
 
-              {/* Task badges */}
               <div className="col-span-2">
-                <TaskBadges tasks={project.tasks || []} themeColors={themeColors} />
+                <TaskBadges tasks={project.tasks || []} themeColors={themeColors} noTasksText={t.projects.table.noTasks} />
               </div>
 
-              {/* Last activity date */}
               <div className="col-span-1">
                 <span className="text-sm" style={{ color: themeColors.secondary }}>
                   {formatDate(project.lastActivity || '')}
                 </span>
               </div>
 
-              {/* Action buttons */}
               <div className="col-span-1">
                 <div className="flex gap-1">
-                  {/* Planning button - task breakdown */}
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => router.push(`/Projects/${project.id}/planning`)}
                     className="h-8 w-8 p-0"
                     style={{ color: themeColors.accent }}
-                    title="Task Planning"
+                    title={t.projects.table.taskPlanning}
                   >
                     <ListTodo className="w-4 h-4" />
                   </Button>
 
-                  {/* Toggle status button */}
                   <Button
                     variant="ghost"
                     size="sm"
@@ -260,7 +249,7 @@ const ProjectTable: React.FC<ProjectTableProps> = ({
                         ? themeColors.primary
                         : themeColors.accent,
                     }}
-                    title={`Mark as ${project.status === 'in-progress' ? 'completed' : 'in-progress'}`}
+                    title={project.status === 'in-progress' ? t.projects.table.markAsCompleted : t.projects.table.markAsInProgress}
                   >
                     {project.status === 'completed' ? (
                       <Clock className="w-4 h-4" />

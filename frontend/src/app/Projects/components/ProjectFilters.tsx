@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useTheme } from '@/contexts/ThemeContext';
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
 
 interface ProjectFiltersProps {
   statusFilter: string;
@@ -16,14 +17,6 @@ interface ProjectFiltersProps {
   totalCount: number;
 }
 
-// Status filter options - used for the toggle buttons
-const STATUS_OPTIONS = [
-  { value: 'all', label: 'All Projects' },
-  { value: 'in-progress', label: 'In Progress' },
-  { value: 'completed', label: 'Completed' },
-];
-
-// Filter bar component - lets users filter projects by status and client
 const ProjectFilters: React.FC<ProjectFiltersProps> = ({
   statusFilter,
   clientFilter,
@@ -34,6 +27,13 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
   totalCount,
 }) => {
   const { themeColors } = useTheme();
+  const { t } = useTranslation();
+
+  const STATUS_OPTIONS = [
+    { value: 'all', label: t.projects.filters.allProjects },
+    { value: 'in-progress', label: t.projects.filters.inProgress },
+    { value: 'completed', label: t.projects.filters.completed },
+  ];
 
   // Returns the right button style based on if it's selected
   const getButtonStyle = (value: string) => {
@@ -61,13 +61,12 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
         borderColor: themeColors.secondary + '40',
       }}
     >
-      {/* Left side - Status filter buttons */}
       <div className="flex items-center gap-2">
         <span
           className="text-sm font-medium mr-2"
           style={{ color: themeColors.primary }}
         >
-          Status:
+          {t.projects.filters.status}
         </span>
 
         <div
@@ -89,16 +88,14 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
         </div>
       </div>
 
-      {/* Right side - Client dropdown and count */}
       <div className="flex items-center gap-4">
-        {/* Client filter dropdown */}
         <div className="flex items-center gap-2">
           <Label
             htmlFor="clientFilter"
             className="text-sm font-medium"
             style={{ color: themeColors.primary }}
           >
-            Client:
+            {t.projects.filters.client}
           </Label>
           <Select value={clientFilter} onValueChange={onClientChange}>
             <SelectTrigger
@@ -108,11 +105,11 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
                 color: themeColors.primary,
               }}
             >
-              <SelectValue placeholder="All clients" />
+              <SelectValue placeholder={t.projects.filters.allClients} />
             </SelectTrigger>
             <SelectContent style={{ backgroundColor: themeColors.background }}>
               <SelectItem value="all" style={{ color: themeColors.primary }}>
-                All Clients
+                {t.projects.filters.allClients}
               </SelectItem>
               {clients.map((client) => (
                 <SelectItem
@@ -127,9 +124,10 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
           </Select>
         </div>
 
-        {/* Shows how many projects match the filters */}
         <span className="text-sm" style={{ color: themeColors.secondary }}>
-          {filteredCount} of {totalCount} projects
+          {t.projects.filters.projectCount
+            .replace('{filtered}', String(filteredCount))
+            .replace('{total}', String(totalCount))}
         </span>
       </div>
     </div>

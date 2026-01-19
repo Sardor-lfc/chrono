@@ -2,6 +2,7 @@
 
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
 import type { PlanningTaskStatus } from '@/types';
 
 interface ThemeColors {
@@ -15,29 +16,23 @@ interface FieldProps {
   themeColors: ThemeColors;
 }
 
-const STATUS_OPTIONS: { value: PlanningTaskStatus; label: string }[] = [
-  { value: 'TODO', label: 'To Do' },
-  { value: 'IN_PROGRESS', label: 'In Progress' },
-  { value: 'DONE', label: 'Done' },
-  { value: 'BLOCKED', label: 'Blocked' },
-];
-
 interface TitleFieldProps extends FieldProps {
   value: string;
   onChange: (val: string) => void;
 }
 
 export function TitleField({ value, onChange, themeColors }: TitleFieldProps) {
+  const { t } = useTranslation();
   return (
     <div>
       <Label htmlFor="title" style={{ color: themeColors.primary }}>
-        Task Title *
+        {t.projects.taskFields.titleLabel}
       </Label>
       <Input
         id="title"
         value={value}
         onChange={e => onChange(e.target.value)}
-        placeholder="Enter task title"
+        placeholder={t.projects.taskFields.titlePlaceholder}
         style={{
           backgroundColor: themeColors.background,
           borderColor: themeColors.border,
@@ -54,16 +49,17 @@ interface DescriptionFieldProps extends FieldProps {
 }
 
 export function DescriptionField({ value, onChange, themeColors }: DescriptionFieldProps) {
+  const { t } = useTranslation();
   return (
     <div>
       <Label htmlFor="description" style={{ color: themeColors.primary }}>
-        Description
+        {t.projects.taskFields.descriptionLabel}
       </Label>
       <textarea
         id="description"
         value={value}
         onChange={e => onChange(e.target.value)}
-        placeholder="Enter task description (optional)"
+        placeholder={t.projects.taskFields.descriptionPlaceholder}
         rows={3}
         className="w-full px-3 py-2 border rounded-md resize-none"
         style={{
@@ -82,10 +78,18 @@ interface StatusFieldProps extends FieldProps {
 }
 
 export function StatusField({ value, onChange, themeColors }: StatusFieldProps) {
+  const { t } = useTranslation();
+  const STATUS_OPTIONS: { value: PlanningTaskStatus; label: string }[] = [
+    { value: 'TODO', label: t.projects.taskStatus.todo },
+    { value: 'IN_PROGRESS', label: t.projects.taskStatus.inProgress },
+    { value: 'DONE', label: t.projects.taskStatus.done },
+    { value: 'BLOCKED', label: t.projects.taskStatus.blocked },
+  ];
+
   return (
     <div>
       <Label htmlFor="status" style={{ color: themeColors.primary }}>
-        Status
+        {t.projects.taskFields.statusLabel}
       </Label>
       <select
         id="status"
@@ -122,6 +126,7 @@ export function DateFields({
   onEndChange,
   themeColors,
 }: DateFieldsProps) {
+  const { t } = useTranslation();
   const inputStyle = {
     backgroundColor: themeColors.background,
     borderColor: themeColors.border,
@@ -132,7 +137,7 @@ export function DateFields({
     <div className="grid grid-cols-2 gap-4">
       <div>
         <Label htmlFor="startDate" style={{ color: themeColors.primary }}>
-          Start Date
+          {t.projects.taskFields.startDateLabel}
         </Label>
         <Input
           id="startDate"
@@ -144,7 +149,7 @@ export function DateFields({
       </div>
       <div>
         <Label htmlFor="endDate" style={{ color: themeColors.primary }}>
-          End Date
+          {t.projects.taskFields.endDateLabel}
         </Label>
         <Input
           id="endDate"
@@ -172,6 +177,7 @@ export function HoursAndAssigneeFields({
   onAssigneeChange,
   themeColors,
 }: HoursAndAssigneeProps) {
+  const { t } = useTranslation();
   const inputStyle = {
     backgroundColor: themeColors.background,
     borderColor: themeColors.border,
@@ -182,7 +188,7 @@ export function HoursAndAssigneeFields({
     <div className="grid grid-cols-2 gap-4">
       <div>
         <Label htmlFor="estimatedHours" style={{ color: themeColors.primary }}>
-          Estimated Hours
+          {t.projects.taskFields.estimatedHoursLabel}
         </Label>
         <Input
           id="estimatedHours"
@@ -197,13 +203,13 @@ export function HoursAndAssigneeFields({
       </div>
       <div>
         <Label htmlFor="assigneeName" style={{ color: themeColors.primary }}>
-          Assignee
+          {t.projects.taskFields.assigneeLabel}
         </Label>
         <Input
           id="assigneeName"
           value={assigneeName}
           onChange={e => onAssigneeChange(e.target.value)}
-          placeholder="Enter assignee name"
+          placeholder={t.projects.taskFields.assigneePlaceholder}
           style={inputStyle}
         />
       </div>

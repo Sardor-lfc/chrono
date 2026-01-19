@@ -10,6 +10,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { useTheme } from '@/contexts/ThemeContext';
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
 import { AlertCircle, Paperclip } from 'lucide-react';
 import { AttachmentsSection } from '@/components/attachments';
 import type {
@@ -44,6 +45,7 @@ export default function TaskEditor({
   onSave,
 }: TaskEditorProps) {
   const { themeColors } = useTheme();
+  const { t } = useTranslation();
 
   const {
     form,
@@ -63,12 +65,12 @@ export default function TaskEditor({
       >
         <DialogHeader>
           <DialogTitle style={{ color: themeColors.primary }}>
-            {isEditing ? 'Edit Task' : 'Create Task'}
+            {isEditing ? t.projects.taskEditor.editTitle : t.projects.taskEditor.createTitle}
           </DialogTitle>
           <DialogDescription style={{ color: themeColors.secondary }}>
             {isEditing
-              ? 'Update task details, status, and dependencies'
-              : 'Add a new task with estimates and dependencies'}
+              ? t.projects.taskEditor.editDescription
+              : t.projects.taskEditor.createDescription}
           </DialogDescription>
         </DialogHeader>
 
@@ -125,13 +127,13 @@ export default function TaskEditor({
             <div>
               <Label style={{ color: themeColors.primary }}>
                 <Paperclip className="w-4 h-4 inline mr-1" />
-                Attachments
+                {t.projects.taskEditor.attachments}
               </Label>
               <div className="mt-2">
                 <AttachmentsSection
                   taskId={task.id}
                   projectId={task.projectId}
-                  title="Task Files"
+                  title={t.projects.taskEditor.taskFiles}
                   collapsible={false}
                   className="border-0 shadow-none"
                 />
@@ -150,14 +152,14 @@ export default function TaskEditor({
             disabled={saving}
             style={{ borderColor: themeColors.border, color: themeColors.secondary }}
           >
-            Cancel
+            {t.projects.taskEditor.cancel}
           </Button>
           <Button
             onClick={handleSave}
             disabled={saving}
             style={{ backgroundColor: themeColors.primary, color: '#FFFFFF' }}
           >
-            {saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Create Task'}
+            {saving ? t.projects.taskEditor.saving : isEditing ? t.projects.taskEditor.saveChanges : t.projects.taskEditor.createTask}
           </Button>
         </div>
       </DialogContent>
