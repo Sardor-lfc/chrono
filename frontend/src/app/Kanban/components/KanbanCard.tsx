@@ -11,6 +11,7 @@ import {
 import { formatHours, calculateProgress } from '@/types/planning';
 import type { KanbanCardProps } from '../types';
 import { getColumnByStatus } from '../types';
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
 
 export default function KanbanCard({
   task,
@@ -18,6 +19,7 @@ export default function KanbanCard({
   onDelete,
   isDragging = false,
 }: KanbanCardProps) {
+  const { t } = useTranslation();
   const progress = calculateProgress(task.loggedHours, task.estimatedHours);
   const columnConfig = getColumnByStatus(task.status);
 
@@ -58,14 +60,14 @@ export default function KanbanCard({
               className="flex items-center gap-2 w-full px-2 py-1.5 text-sm hover:bg-gray-100 rounded"
             >
               <Edit2 className="h-3.5 w-3.5" />
-              Edit
+              {t.kanban.card.edit}
             </button>
             <button
               onClick={() => onDelete(task.id)}
               className="flex items-center gap-2 w-full px-2 py-1.5 text-sm text-red-600 hover:bg-red-50 rounded"
             >
               <Trash2 className="h-3.5 w-3.5" />
-              Delete
+              {t.kanban.card.delete}
             </button>
           </PopoverContent>
         </Popover>
@@ -80,7 +82,7 @@ export default function KanbanCard({
       {task.isAtRisk && (
         <div className="flex items-center gap-1 text-xs text-amber-600 mb-2">
           <AlertTriangle className="h-3 w-3" />
-          <span>At risk</span>
+          <span>{t.kanban.card.atRisk}</span>
         </div>
       )}
 
@@ -120,15 +122,17 @@ export default function KanbanCard({
         </div>
 
         {task.dependsOnIds.length > 0 && (
-          <span className="text-gray-400" title={`Depends on ${task.dependsOnIds.length} task(s)`}>
-            +{task.dependsOnIds.length} dep
+          <span className="text-gray-400" title={t.kanban.card.dependsOn.replace('{count}', String(task.dependsOnIds.length))}>
+            +{task.dependsOnIds.length} {t.kanban.card.dep}
           </span>
         )}
       </div>
 
       {task.hasChildren && (
         <div className="mt-2 pt-2 border-t text-xs text-gray-400">
-          {task.children.length} subtask{task.children.length !== 1 ? 's' : ''}
+          {task.children.length === 1
+            ? t.kanban.card.subtask.replace('{count}', '1')
+            : t.kanban.card.subtaskPlural.replace('{count}', String(task.children.length))}
         </div>
       )}
     </div>

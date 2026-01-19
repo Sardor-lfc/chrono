@@ -5,6 +5,7 @@ import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { PlanningTask, PlanningTaskStatus, CreatePlanningTaskRequest } from '@/types';
 import { KANBAN_COLUMNS } from '../types';
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
 
 interface TaskModalProps {
   isOpen: boolean;
@@ -23,6 +24,7 @@ export default function TaskModal({
   onSave,
   onUpdate,
 }: TaskModalProps) {
+  const { t } = useTranslation();
   const isEditing = task !== null;
 
   const [title, setTitle] = useState('');
@@ -33,6 +35,16 @@ export default function TaskModal({
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+
+  const getColumnTitle = (columnId: PlanningTaskStatus): string => {
+    const columnMap: Record<PlanningTaskStatus, string> = {
+      TODO: t.kanban.columns.todo,
+      IN_PROGRESS: t.kanban.columns.inProgress,
+      BLOCKED: t.kanban.columns.blocked,
+      DONE: t.kanban.columns.done,
+    };
+    return columnMap[columnId] || columnId;
+  };
 
   // reset form when modal opens/closes or task changes
   useEffect(() => {
@@ -92,7 +104,7 @@ export default function TaskModal({
       <div className="relative bg-white rounded-lg shadow-xl w-full max-w-md mx-4">
         <div className="flex items-center justify-between px-4 py-3 border-b">
           <h2 className="text-lg font-semibold">
-            {isEditing ? 'Edit Task' : 'New Task'}
+            {isEditing ? t.kanban.modal.editTask : t.kanban.modal.newTask}
           </h2>
           <Button variant="ghost" size="sm" onClick={onClose} className="h-8 w-8 p-0">
             <X className="h-4 w-4" />
@@ -101,44 +113,44 @@ export default function TaskModal({
 
         <form onSubmit={handleSubmit} className="p-4 space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Title *</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">{t.kanban.modal.titleLabel}</label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="Task title"
+              placeholder={t.kanban.modal.titlePlaceholder}
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">{t.kanban.modal.descriptionLabel}</label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-              placeholder="Optional description"
+              placeholder={t.kanban.modal.descriptionPlaceholder}
               rows={3}
             />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">{t.kanban.modal.statusLabel}</label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as PlanningTaskStatus)}
                 className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 {KANBAN_COLUMNS.map((col) => (
-                  <option key={col.id} value={col.id}>{col.title}</option>
+                  <option key={col.id} value={col.id}>{getColumnTitle(col.id)}</option>
                 ))}
               </select>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Estimated Hours</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">{t.kanban.modal.estimatedHoursLabel}</label>
               <input
                 type="number"
                 value={estimatedHours}
@@ -152,19 +164,19 @@ export default function TaskModal({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Assignee</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">{t.kanban.modal.assigneeLabel}</label>
             <input
               type="text"
               value={assigneeName}
               onChange={(e) => setAssigneeName(e.target.value)}
               className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="Who's working on this?"
+              placeholder={t.kanban.modal.assigneePlaceholder}
             />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">{t.kanban.modal.startDateLabel}</label>
               <input
                 type="date"
                 value={startDate}
@@ -174,7 +186,7 @@ export default function TaskModal({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Due Date</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">{t.kanban.modal.dueDateLabel}</label>
               <input
                 type="date"
                 value={endDate}
@@ -185,9 +197,9 @@ export default function TaskModal({
           </div>
 
           <div className="flex justify-end gap-2 pt-2">
-            <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
+            <Button type="button" variant="outline" onClick={onClose}>{t.kanban.modal.cancel}</Button>
             <Button type="submit" disabled={isSaving || !title.trim()}>
-              {isSaving ? 'Saving...' : isEditing ? 'Update' : 'Create'}
+              {isSaving ? t.kanban.modal.saving : isEditing ? t.kanban.modal.update : t.kanban.modal.create}
             </Button>
           </div>
         </form>

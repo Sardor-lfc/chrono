@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import KanbanCard from './KanbanCard';
 import type { KanbanColumnProps } from '../types';
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
 
 export default function KanbanColumn({
   column,
@@ -15,6 +16,7 @@ export default function KanbanColumn({
   onDrop,
   dragState,
 }: KanbanColumnProps) {
+  const { t } = useTranslation();
   const [isDragOver, setIsDragOver] = useState(false);
   const isDropTarget = dragState.taskId !== null && dragState.sourceColumn !== column.id;
 
@@ -81,7 +83,7 @@ export default function KanbanColumn({
             className={`text-center py-8 text-sm text-gray-400 border-2 border-dashed rounded-lg ${isDragOver ? 'border-solid' : ''}`}
             style={{ borderColor: isDragOver ? column.color : column.borderColor }}
           >
-            {isDragOver ? 'Drop here' : 'No tasks'}
+            {isDragOver ? t.kanban.column.dropHere : t.kanban.column.noTasks}
           </div>
         ) : (
           tasks.map((task) => (

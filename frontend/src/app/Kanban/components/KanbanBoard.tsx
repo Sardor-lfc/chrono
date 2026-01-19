@@ -12,6 +12,7 @@ import {
   createPlanningTask,
   deletePlanningTask,
 } from '@/lib/api/planning/planningApi';
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
 
 interface KanbanBoardProps {
   tasks: PlanningTask[];
@@ -26,12 +27,23 @@ export default function KanbanBoard({
   isLoading,
   onRefresh,
 }: KanbanBoardProps) {
+  const { t } = useTranslation();
   const [dragState, setDragState] = useState<DragState>({
     taskId: null,
     sourceColumn: null,
   });
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<PlanningTask | null>(null);
+
+  const getColumnTitle = (columnId: PlanningTaskStatus): string => {
+    const columnMap: Record<PlanningTaskStatus, string> = {
+      TODO: t.kanban.columns.todo,
+      IN_PROGRESS: t.kanban.columns.inProgress,
+      BLOCKED: t.kanban.columns.blocked,
+      DONE: t.kanban.columns.done,
+    };
+    return columnMap[columnId] || columnId;
+  };
 
   // flatten nested tasks so we can show them all
   const flattenedTasks = useMemo(() => {
@@ -87,10 +99,10 @@ export default function KanbanBoard({
 
     try {
       await updatePlanningTask(taskId, { status: newStatus });
-      toast.success(`Task moved to ${KANBAN_COLUMNS.find(c => c.id === newStatus)?.title}`);
+      toast.success(t.kanban.messages.taskMoved.replace('{column}', getColumnTitle(newStatus)));
       onRefresh();
     } catch (err) {
-      toast.error('Failed to update task status');
+      toast.error(t.kanban.messages.updateFailed);
       console.error('Status update failed:', err);
     }
   };
@@ -98,10 +110,10 @@ export default function KanbanBoard({
   const handleStatusChange = async (taskId: number, newStatus: PlanningTaskStatus) => {
     try {
       await updatePlanningTask(taskId, { status: newStatus });
-      toast.success('Status updated');
+      toast.success(t.kanban.messages.statusUpdated);
       onRefresh();
     } catch {
-      toast.error('Failed to update status');
+      toast.error(t.kanban.messages.statusUpdateFailed);
     }
   };
 
@@ -123,10 +135,10 @@ export default function KanbanBoard({
   const handleSave = async (data: CreatePlanningTaskRequest) => {
     try {
       await createPlanningTask(data);
-      toast.success('Task created');
+      toast.success(t.kanban.messages.taskCreated);
       onRefresh();
     } catch (err) {
-      toast.error('Failed to create task');
+      toast.error(t.kanban.messages.createFailed);
       throw err;
     }
   };
@@ -134,34 +146,38 @@ export default function KanbanBoard({
   const handleUpdate = async (taskId: number, data: Partial<CreatePlanningTaskRequest>) => {
     try {
       await updatePlanningTask(taskId, data);
-      toast.success('Task updated');
+      toast.success(t.kanban.messages.taskUpdated);
       onRefresh();
     } catch (err) {
-      toast.error('Failed to update task');
+      toast.error(t.kanban.messages.updateTaskFailed);
       throw err;
     }
   };
 
   const handleDelete = async (taskId: number) => {
-    if (!confirm('Are you sure you want to delete this task?')) {
+    if (!confirm(t.kanban.messages.deleteConfirm)) {
       return;
     }
 
     try {
       await deletePlanningTask(taskId);
-      toast.success('Task deleted');
+      toast.success(t.kanban.messages.taskDeleted);
       onRefresh();
     } catch {
-      toast.error('Failed to delete task. It may have subtasks or dependencies.');
+      toast.error(t.kanban.messages.deleteFailed);
     }
   };
+
+  const taskCountText = flattenedTasks.length === 1
+    ? t.kanban.board.taskCount.replace('{count}', '1')
+    : t.kanban.board.taskCountPlural.replace('{count}', String(flattenedTasks.length));
 
   return (
     <div className="h-full flex flex-col">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <h2 className="text-lg font-semibold text-gray-800">
-            {flattenedTasks.length} task{flattenedTasks.length !== 1 ? 's' : ''}
+            {taskCountText}
           </h2>
           <Button
             variant="ghost"
@@ -176,7 +192,7 @@ export default function KanbanBoard({
 
         <Button onClick={handleCreate} size="sm">
           <Plus className="h-4 w-4 mr-1" />
-          Add Task
+          {t.kanban.board.addTask}
         </Button>
       </div>
 
@@ -185,7 +201,7 @@ export default function KanbanBoard({
           {KANBAN_COLUMNS.map((column) => (
             <KanbanColumn
               key={column.id}
-              column={column}
+              column={{ ...column, title: getColumnTitle(column.id) }}
               tasks={tasksByStatus[column.id]}
               onEdit={handleEdit}
               onDelete={handleDelete}
