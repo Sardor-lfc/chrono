@@ -5,6 +5,7 @@ import useSWR from 'swr';
 import { Plus, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTheme } from '@/contexts/ThemeContext';
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
 import { toast } from 'sonner';
 import type { PlanningTask, CreatePlanningTaskRequest, UpdatePlanningTaskRequest } from '@/types';
 import {
@@ -24,6 +25,7 @@ interface TaskBreakdownProps {
 
 export default function TaskBreakdown({ projectId }: TaskBreakdownProps) {
   const { themeColors } = useTheme();
+  const { t } = useTranslation();
 
   // State for task editor dialog
   const [editorOpen, setEditorOpen] = useState(false);
@@ -68,42 +70,39 @@ export default function TaskBreakdown({ projectId }: TaskBreakdownProps) {
     setEditorOpen(true);
   }, []);
 
-  // Save task (create or update)
   const handleSaveTask = useCallback(async (data: CreatePlanningTaskRequest | UpdatePlanningTaskRequest) => {
     try {
       if (editingTask) {
         await updatePlanningTask(editingTask.id, data as UpdatePlanningTaskRequest);
-        toast.success('Task updated');
+        toast.success(t.projects.messages.taskUpdated);
       } else {
         await createPlanningTask({
           ...data,
           projectId,
           parentTaskId: parentTaskId,
         } as CreatePlanningTaskRequest);
-        toast.success('Task created');
+        toast.success(t.projects.messages.taskCreated);
       }
       setEditorOpen(false);
       setEditingTask(null);
       mutate();
     } catch (err: unknown) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to save task';
+      const errorMessage = err instanceof Error ? err.message : t.projects.messages.saveFailed;
       toast.error(errorMessage);
     }
-  }, [editingTask, projectId, parentTaskId, mutate]);
+  }, [editingTask, projectId, parentTaskId, mutate, t]);
 
-  // Delete task
   const handleDeleteTask = useCallback(async (taskId: number) => {
     try {
       await deletePlanningTask(taskId);
-      toast.success('Task deleted');
+      toast.success(t.projects.messages.taskDeleted);
       mutate();
     } catch (err: unknown) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to delete task';
+      const errorMessage = err instanceof Error ? err.message : t.projects.messages.deleteFailed;
       toast.error(errorMessage);
     }
-  }, [mutate]);
+  }, [mutate, t]);
 
-  // Loading state
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
@@ -112,19 +111,18 @@ export default function TaskBreakdown({ projectId }: TaskBreakdownProps) {
           style={{ borderColor: themeColors.primary }}
         />
         <span className="ml-2" style={{ color: themeColors.secondary }}>
-          Loading tasks...
+          {t.projects.planning.loadingTasks}
         </span>
       </div>
     );
   }
 
-  // Error state
   if (error) {
     return (
       <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-        <p className="text-red-600">Failed to load tasks. Please try again.</p>
+        <p className="text-red-600">{t.projects.errors.loadFailed}</p>
         <Button onClick={() => mutate()} variant="outline" className="mt-2">
-          Retry
+          {t.projects.buttons.retry}
         </Button>
       </div>
     );
@@ -132,55 +130,52 @@ export default function TaskBreakdown({ projectId }: TaskBreakdownProps) {
 
   return (
     <div>
-      {/* Header */}
       <div className="mb-6">
         <h1 className="text-2xl font-bold" style={{ color: themeColors.primary }}>
-          {project?.name || 'Project'} - Task Planning
+          {t.projects.planning.title.replace('{projectName}', project?.name || 'Project')}
         </h1>
         <p style={{ color: themeColors.secondary }}>
-          Break down work into tasks and subtasks, set estimates, and manage dependencies
+          {t.projects.planning.subtitle}
         </p>
       </div>
 
-      {/* Stats bar */}
       <div
         className="grid grid-cols-4 gap-4 mb-6 p-4 rounded-lg"
         style={{ backgroundColor: themeColors.cardBg }}
       >
         <div>
-          <p className="text-sm" style={{ color: themeColors.secondary }}>Total Tasks</p>
+          <p className="text-sm" style={{ color: themeColors.secondary }}>{t.projects.planning.stats.totalTasks}</p>
           <p className="text-xl font-semibold" style={{ color: themeColors.primary }}>
             {totalTasks}
           </p>
         </div>
         <div>
-          <p className="text-sm" style={{ color: themeColors.secondary }}>Completed</p>
+          <p className="text-sm" style={{ color: themeColors.secondary }}>{t.projects.planning.stats.completed}</p>
           <p className="text-xl font-semibold" style={{ color: themeColors.primary }}>
             {completedTasks} / {totalTasks}
           </p>
         </div>
         <div>
-          <p className="text-sm" style={{ color: themeColors.secondary }}>Estimated Hours</p>
+          <p className="text-sm" style={{ color: themeColors.secondary }}>{t.projects.planning.stats.estimatedHours}</p>
           <p className="text-xl font-semibold" style={{ color: themeColors.primary }}>
             {totalEstimated.toFixed(1)}h
           </p>
         </div>
         <div>
-          <p className="text-sm" style={{ color: themeColors.secondary }}>Logged Hours</p>
+          <p className="text-sm" style={{ color: themeColors.secondary }}>{t.projects.planning.stats.loggedHours}</p>
           <p className="text-xl font-semibold" style={{ color: themeColors.primary }}>
             {totalLogged.toFixed(1)}h
           </p>
         </div>
       </div>
 
-      {/* Actions bar */}
       <div className="flex justify-between items-center mb-4">
         <Button
           onClick={() => handleAddTask(null)}
           style={{ backgroundColor: themeColors.primary, color: '#FFFFFF' }}
         >
           <Plus className="w-4 h-4 mr-2" />
-          Add Task
+          {t.projects.buttons.addTask}
         </Button>
         <Button
           variant="outline"
@@ -188,24 +183,22 @@ export default function TaskBreakdown({ projectId }: TaskBreakdownProps) {
           style={{ borderColor: themeColors.border, color: themeColors.secondary }}
         >
           <RefreshCw className="w-4 h-4 mr-2" />
-          Refresh
+          {t.projects.buttons.refresh}
         </Button>
       </div>
 
-      {/* Task list header */}
       <div
         className="grid grid-cols-12 gap-2 px-4 py-2 text-sm font-medium rounded-t-lg"
         style={{ backgroundColor: themeColors.cardBg, color: themeColors.secondary }}
       >
-        <div className="col-span-5">Task</div>
-        <div className="col-span-2">Status</div>
-        <div className="col-span-1 text-right">Est.</div>
-        <div className="col-span-1 text-right">Logged</div>
-        <div className="col-span-2">Assignee</div>
-        <div className="col-span-1 text-right">Actions</div>
+        <div className="col-span-5">{t.projects.planning.taskList.task}</div>
+        <div className="col-span-2">{t.projects.planning.taskList.status}</div>
+        <div className="col-span-1 text-right">{t.projects.planning.taskList.estimated}</div>
+        <div className="col-span-1 text-right">{t.projects.planning.taskList.logged}</div>
+        <div className="col-span-2">{t.projects.planning.taskList.assignee}</div>
+        <div className="col-span-1 text-right">{t.projects.planning.taskList.actions}</div>
       </div>
 
-      {/* Task list */}
       <div
         className="border rounded-b-lg divide-y"
         style={{ borderColor: themeColors.border }}
@@ -224,7 +217,7 @@ export default function TaskBreakdown({ projectId }: TaskBreakdownProps) {
           ))
         ) : (
           <div className="p-8 text-center" style={{ color: themeColors.secondary }}>
-            <p>No tasks yet. Click "Add Task" to create your first task.</p>
+            <p>{t.projects.planning.empty}</p>
           </div>
         )}
       </div>
