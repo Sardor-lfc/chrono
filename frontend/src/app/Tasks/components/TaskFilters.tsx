@@ -4,6 +4,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Filter } from 'lucide-react'
 import { TaskFilters as TaskFiltersType } from '../types'
 import { TASK_STATUS, TASK_SOURCE } from '../constants'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface ThemeColors {
   primary: string
@@ -21,136 +22,144 @@ interface TaskFiltersProps {
   themeColors: ThemeColors
 }
 
-// dropdown for status filter
 const StatusFilter: React.FC<{
   value: string
   onChange: (value: string) => void
   themeColors: ThemeColors
-}> = ({ value, onChange, themeColors }) => (
-  <div className="space-y-1">
-    <Label className="text-xs transition-colors" style={{ color: themeColors.secondary }}>
-      Status
-    </Label>
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger className="w-40 transition-colors" style={{ borderColor: themeColors.accent }}>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent
-        className="transition-colors"
-        style={{ backgroundColor: themeColors.background, borderColor: themeColors.accent }}
-      >
-        <SelectItem
-          value={TASK_STATUS.ALL}
-          className="transition-colors"
-          style={{ color: themeColors.primary }}
-        >
-          All Status
-        </SelectItem>
-        <SelectItem
-          value={TASK_STATUS.IN_PROGRESS}
-          className="transition-colors"
-          style={{ color: themeColors.primary }}
-        >
-          In Progress
-        </SelectItem>
-        <SelectItem
-          value={TASK_STATUS.COMPLETED}
-          className="transition-colors"
-          style={{ color: themeColors.primary }}
-        >
-          Completed
-        </SelectItem>
-      </SelectContent>
-    </Select>
-  </div>
-)
+}> = ({ value, onChange, themeColors }) => {
+  const { t } = useTranslation()
 
-// dropdown for project filter
+  return (
+    <div className="space-y-1">
+      <Label className="text-xs transition-colors" style={{ color: themeColors.secondary }}>
+        {t.tasks.labels.status}
+      </Label>
+      <Select value={value} onValueChange={onChange}>
+        <SelectTrigger className="w-40 transition-colors" style={{ borderColor: themeColors.accent }}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent
+          className="transition-colors"
+          style={{ backgroundColor: themeColors.background, borderColor: themeColors.accent }}
+        >
+          <SelectItem
+            value={TASK_STATUS.ALL}
+            className="transition-colors"
+            style={{ color: themeColors.primary }}
+          >
+            {t.tasks.status.all}
+          </SelectItem>
+          <SelectItem
+            value={TASK_STATUS.IN_PROGRESS}
+            className="transition-colors"
+            style={{ color: themeColors.primary }}
+          >
+            {t.tasks.status.inProgress}
+          </SelectItem>
+          <SelectItem
+            value={TASK_STATUS.COMPLETED}
+            className="transition-colors"
+            style={{ color: themeColors.primary }}
+          >
+            {t.tasks.status.completed}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+    </div>
+  )
+}
+
 const ProjectFilter: React.FC<{
   value: string
   onChange: (value: string) => void
   availableProjects: string[]
   themeColors: ThemeColors
-}> = ({ value, onChange, availableProjects, themeColors }) => (
-  <div className="space-y-1">
-    <Label className="text-xs transition-colors" style={{ color: themeColors.secondary }}>
-      Project
-    </Label>
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger className="w-40 transition-colors" style={{ borderColor: themeColors.accent }}>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent
-        className="transition-colors"
-        style={{ backgroundColor: themeColors.background, borderColor: themeColors.accent }}
-      >
-        <SelectItem
-          value="All"
+}> = ({ value, onChange, availableProjects, themeColors }) => {
+  const { t } = useTranslation()
+
+  return (
+    <div className="space-y-1">
+      <Label className="text-xs transition-colors" style={{ color: themeColors.secondary }}>
+        {t.tasks.labels.project}
+      </Label>
+      <Select value={value} onValueChange={onChange}>
+        <SelectTrigger className="w-40 transition-colors" style={{ borderColor: themeColors.accent }}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent
           className="transition-colors"
-          style={{ color: themeColors.primary }}
+          style={{ backgroundColor: themeColors.background, borderColor: themeColors.accent }}
         >
-          All Projects
-        </SelectItem>
-        {availableProjects.map((project) => (
           <SelectItem
-            key={project}
-            value={project}
+            value="All"
             className="transition-colors"
             style={{ color: themeColors.primary }}
           >
-            {project}
+            {t.tasks.project.all}
           </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  </div>
-)
+          {availableProjects.map((project) => (
+            <SelectItem
+              key={project}
+              value={project}
+              className="transition-colors"
+              style={{ color: themeColors.primary }}
+            >
+              {project}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  )
+}
 
-// dropdown for source filter
 const SourceFilter: React.FC<{
   value: string
   onChange: (value: string) => void
   themeColors: ThemeColors
-}> = ({ value, onChange, themeColors }) => (
-  <div className="space-y-1">
-    <Label className="text-xs transition-colors" style={{ color: themeColors.secondary }}>
-      Source
-    </Label>
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger className="w-40 transition-colors" style={{ borderColor: themeColors.accent }}>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent
-        className="transition-colors"
-        style={{ backgroundColor: themeColors.background, borderColor: themeColors.accent }}
-      >
-        <SelectItem
-          value={TASK_SOURCE.ALL}
-          className="transition-colors"
-          style={{ color: themeColors.primary }}
-        >
-          All Sources
-        </SelectItem>
-        <SelectItem
-          value={TASK_SOURCE.MANUAL}
-          className="transition-colors"
-          style={{ color: themeColors.primary }}
-        >
-          Manual Entry
-        </SelectItem>
-        <SelectItem
-          value={TASK_SOURCE.VOICE}
-          className="transition-colors"
-          style={{ color: themeColors.primary }}
-        >
-          Voice Entry
-        </SelectItem>
-      </SelectContent>
-    </Select>
-  </div>
-)
+}> = ({ value, onChange, themeColors }) => {
+  const { t } = useTranslation()
 
-// filter bar with all filter options
+  return (
+    <div className="space-y-1">
+      <Label className="text-xs transition-colors" style={{ color: themeColors.secondary }}>
+        {t.tasks.labels.source}
+      </Label>
+      <Select value={value} onValueChange={onChange}>
+        <SelectTrigger className="w-40 transition-colors" style={{ borderColor: themeColors.accent }}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent
+          className="transition-colors"
+          style={{ backgroundColor: themeColors.background, borderColor: themeColors.accent }}
+        >
+          <SelectItem
+            value={TASK_SOURCE.ALL}
+            className="transition-colors"
+            style={{ color: themeColors.primary }}
+          >
+            {t.tasks.source.all}
+          </SelectItem>
+          <SelectItem
+            value={TASK_SOURCE.MANUAL}
+            className="transition-colors"
+            style={{ color: themeColors.primary }}
+          >
+            {t.tasks.source.manual}
+          </SelectItem>
+          <SelectItem
+            value={TASK_SOURCE.VOICE}
+            className="transition-colors"
+            style={{ color: themeColors.primary }}
+          >
+            {t.tasks.source.voice}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+    </div>
+  )
+}
+
 export const TaskFilters: React.FC<TaskFiltersProps> = ({
   filters,
   onFiltersChange,
@@ -159,6 +168,8 @@ export const TaskFilters: React.FC<TaskFiltersProps> = ({
   filteredCount,
   themeColors,
 }) => {
+  const { t } = useTranslation()
+
   return (
     <div
       className="flex flex-col md:flex-row gap-4 mb-6 p-4 rounded-lg transition-colors"
@@ -167,7 +178,7 @@ export const TaskFilters: React.FC<TaskFiltersProps> = ({
       <div className="flex items-center gap-2">
         <Filter className="w-4 h-4" style={{ color: themeColors.secondary }} />
         <span className="text-sm font-medium transition-colors" style={{ color: themeColors.primary }}>
-          Filters:
+          {t.tasks.labels.filters}
         </span>
       </div>
 
@@ -193,7 +204,7 @@ export const TaskFilters: React.FC<TaskFiltersProps> = ({
       </div>
 
       <div className="ml-auto text-sm transition-colors" style={{ color: themeColors.secondary }}>
-        {filteredCount} of {totalTasks} tasks
+        {filteredCount} / {totalTasks}
       </div>
     </div>
   )

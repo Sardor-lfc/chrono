@@ -1,7 +1,7 @@
 import React from 'react'
 import ConfirmDialog from '@/components/ui/confirm-dialog'
 import { Task } from '../types'
-import { MESSAGES } from '../constants'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface ThemeColors {
   primary: string
@@ -21,7 +21,6 @@ interface DeleteConfirmDialogProps {
   themeColors: ThemeColors
 }
 
-// confirmation dialog before deleting task
 export const DeleteConfirmDialog: React.FC<DeleteConfirmDialogProps> = ({
   isOpen,
   task,
@@ -30,10 +29,16 @@ export const DeleteConfirmDialog: React.FC<DeleteConfirmDialogProps> = ({
   isLoading,
   themeColors,
 }) => {
+  const { t } = useTranslation()
+
   const handleConfirm = () => {
     if (task) {
       onConfirm(task.id)
     }
+  }
+
+  const getDeleteConfirmMessage = (taskName: string) => {
+    return t.tasks.dialogs.deleteConfirm.replace('{taskName}', taskName)
   }
 
   return (
@@ -41,9 +46,9 @@ export const DeleteConfirmDialog: React.FC<DeleteConfirmDialogProps> = ({
       open={isOpen}
       onOpenChange={onClose}
       onConfirm={handleConfirm}
-      title={MESSAGES.DELETE_TITLE}
-      description={task ? MESSAGES.DELETE_CONFIRM(task.taskName) : ''}
-      confirmText="Delete Task"
+      title={t.tasks.dialogs.deleteTitle}
+      description={task ? getDeleteConfirmMessage(task.taskName) : ''}
+      confirmText={t.tasks.buttons.deleteTask}
       variant="danger"
       isLoading={isLoading}
       themeColors={themeColors}

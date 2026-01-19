@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Task, TaskFormData } from '../types'
 import { VALIDATION, TEAMS } from '../constants'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface ThemeColors {
   primary: string
@@ -27,29 +28,31 @@ interface TaskFormProps {
   themeColors: ThemeColors
 }
 
-// field for entering task name
 const TaskNameField: React.FC<{
   register: any
   errors: any
   themeColors: ThemeColors
-}> = ({ register, errors, themeColors }) => (
-  <div className="space-y-2">
-    <Label htmlFor="taskName" style={{ color: themeColors.primary }}>
-      Task Name
-    </Label>
-    <Input
-      id="taskName"
-      {...register('taskName', { required: 'Task name is required' })}
-      placeholder="Enter task name"
-      style={{ borderColor: themeColors.accent }}
-    />
-    {errors.taskName && (
-      <p className="text-sm text-red-600">{errors.taskName.message}</p>
-    )}
-  </div>
-)
+}> = ({ register, errors, themeColors }) => {
+  const { t } = useTranslation()
 
-// field for hours input
+  return (
+    <div className="space-y-2">
+      <Label htmlFor="taskName" style={{ color: themeColors.primary }}>
+        {t.tasks.labels.taskName}
+      </Label>
+      <Input
+        id="taskName"
+        {...register('taskName', { required: t.tasks.validation.taskNameRequired })}
+        placeholder={t.tasks.placeholders.taskName}
+        style={{ borderColor: themeColors.accent }}
+      />
+      {errors.taskName && (
+        <p className="text-sm text-red-600">{errors.taskName.message}</p>
+      )}
+    </div>
+  )
+}
+
 const HoursField: React.FC<{
   id: string
   label: string
@@ -57,123 +60,135 @@ const HoursField: React.FC<{
   errors: any
   fieldName: 'hoursToSpend' | 'budgetHours'
   themeColors: ThemeColors
-}> = ({ id, label, register, errors, fieldName, themeColors }) => (
-  <div className="space-y-2">
-    <Label htmlFor={id} style={{ color: themeColors.primary }}>
-      {label}
-    </Label>
-    <Input
-      id={id}
-      type="number"
-      step={VALIDATION.HOUR_STEP}
-      {...register(fieldName, {
-        required: `${label} is required`,
-        min: { value: VALIDATION.MIN_HOURS, message: `Minimum ${VALIDATION.MIN_HOURS} hours` },
-      })}
-      placeholder="0.0"
-      style={{ borderColor: themeColors.accent }}
-    />
-    {errors[fieldName] && (
-      <p className="text-sm text-red-600">{errors[fieldName].message}</p>
-    )}
-  </div>
-)
+}> = ({ id, label, register, errors, fieldName, themeColors }) => {
+  const { t } = useTranslation()
 
-// dropdown to select project
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={id} style={{ color: themeColors.primary }}>
+        {label}
+      </Label>
+      <Input
+        id={id}
+        type="number"
+        step={VALIDATION.HOUR_STEP}
+        {...register(fieldName, {
+          required: `${label} is required`,
+          min: { value: VALIDATION.MIN_HOURS, message: `Minimum ${VALIDATION.MIN_HOURS} hours` },
+        })}
+        placeholder={t.tasks.placeholders.hours}
+        style={{ borderColor: themeColors.accent }}
+      />
+      {errors[fieldName] && (
+        <p className="text-sm text-red-600">{errors[fieldName].message}</p>
+      )}
+    </div>
+  )
+}
+
 const ProjectField: React.FC<{
   value: string
   onChange: (value: string) => void
   availableProjects: string[]
   errors: any
   themeColors: ThemeColors
-}> = ({ value, onChange, availableProjects, errors, themeColors }) => (
-  <div className="space-y-2">
-    <Label htmlFor="project" style={{ color: themeColors.primary }}>
-      Project
-    </Label>
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger style={{ borderColor: themeColors.accent }}>
-        <SelectValue placeholder="Select project" />
-      </SelectTrigger>
-      <SelectContent
-        className="transition-colors"
-        style={{ backgroundColor: themeColors.background, borderColor: themeColors.accent }}
-      >
-        {availableProjects.map((project) => (
-          <SelectItem
-            key={project}
-            value={project}
-            className="transition-colors"
-            style={{ color: themeColors.primary }}
-          >
-            {project}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-    {errors.project && (
-      <p className="text-sm text-red-600">{errors.project.message}</p>
-    )}
-  </div>
-)
+}> = ({ value, onChange, availableProjects, errors, themeColors }) => {
+  const { t } = useTranslation()
 
-// dropdown to select team
+  return (
+    <div className="space-y-2">
+      <Label htmlFor="project" style={{ color: themeColors.primary }}>
+        {t.tasks.labels.project}
+      </Label>
+      <Select value={value} onValueChange={onChange}>
+        <SelectTrigger style={{ borderColor: themeColors.accent }}>
+          <SelectValue placeholder={t.tasks.placeholders.selectProject} />
+        </SelectTrigger>
+        <SelectContent
+          className="transition-colors"
+          style={{ backgroundColor: themeColors.background, borderColor: themeColors.accent }}
+        >
+          {availableProjects.map((project) => (
+            <SelectItem
+              key={project}
+              value={project}
+              className="transition-colors"
+              style={{ color: themeColors.primary }}
+            >
+              {project}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {errors.project && (
+        <p className="text-sm text-red-600">{errors.project.message}</p>
+      )}
+    </div>
+  )
+}
+
 const TeamField: React.FC<{
   value: string
   onChange: (value: string) => void
   errors: any
   themeColors: ThemeColors
-}> = ({ value, onChange, errors, themeColors }) => (
-  <div className="space-y-2">
-    <Label htmlFor="team" style={{ color: themeColors.primary }}>
-      Team
-    </Label>
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger style={{ borderColor: themeColors.accent }}>
-        <SelectValue placeholder="Select team" />
-      </SelectTrigger>
-      <SelectContent
-        className="transition-colors"
-        style={{ backgroundColor: themeColors.background, borderColor: themeColors.accent }}
-      >
-        {TEAMS.map((team) => (
-          <SelectItem
-            key={team}
-            value={team}
-            className="transition-colors"
-            style={{ color: themeColors.primary }}
-          >
-            {team}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-    {errors.team && (
-      <p className="text-sm text-red-600">{errors.team.message}</p>
-    )}
-  </div>
-)
+}> = ({ value, onChange, errors, themeColors }) => {
+  const { t } = useTranslation()
 
-// textarea for task description
+  return (
+    <div className="space-y-2">
+      <Label htmlFor="team" style={{ color: themeColors.primary }}>
+        {t.tasks.labels.team}
+      </Label>
+      <Select value={value} onValueChange={onChange}>
+        <SelectTrigger style={{ borderColor: themeColors.accent }}>
+          <SelectValue placeholder={t.tasks.placeholders.selectTeam} />
+        </SelectTrigger>
+        <SelectContent
+          className="transition-colors"
+          style={{ backgroundColor: themeColors.background, borderColor: themeColors.accent }}
+        >
+          {TEAMS.map((team) => (
+            <SelectItem
+              key={team}
+              value={team}
+              className="transition-colors"
+              style={{ color: themeColors.primary }}
+            >
+              {team}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {errors.team && (
+        <p className="text-sm text-red-600">{errors.team.message}</p>
+      )}
+    </div>
+  )
+}
+
 const DescriptionField: React.FC<{
   register: any
   themeColors: ThemeColors
-}> = ({ register, themeColors }) => (
-  <div className="space-y-2">
-    <Label htmlFor="description" style={{ color: themeColors.primary }}>
-      Description
-    </Label>
-    <textarea
-      id="description"
-      {...register('description')}
-      className="w-full min-h-[100px] px-3 py-2 border rounded-md focus:outline-none focus:ring-2 transition-colors"
-      style={{ borderColor: themeColors.accent }}
-      placeholder="Enter task description..."
-    />
-  </div>
-)
+}> = ({ register, themeColors }) => {
+  const { t } = useTranslation()
 
-// form for creating/editing tasks
+  return (
+    <div className="space-y-2">
+      <Label htmlFor="description" style={{ color: themeColors.primary }}>
+        {t.tasks.labels.description}
+      </Label>
+      <textarea
+        id="description"
+        {...register('description')}
+        className="w-full min-h-[100px] px-3 py-2 border rounded-md focus:outline-none focus:ring-2 transition-colors"
+        style={{ borderColor: themeColors.accent }}
+        placeholder={t.tasks.placeholders.description}
+      />
+    </div>
+  )
+}
+
 export const TaskForm: React.FC<TaskFormProps> = ({
   isOpen,
   onClose,
@@ -185,6 +200,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({
   availableProjects,
   themeColors,
 }) => {
+  const { t } = useTranslation()
   const {
     register,
     handleSubmit,
@@ -194,7 +210,6 @@ export const TaskForm: React.FC<TaskFormProps> = ({
     formState: { errors },
   } = useForm<TaskFormData>()
 
-  // fill form when editing existing task
   useEffect(() => {
     if (task) {
       setValue('taskName', task.taskName)
@@ -242,7 +257,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({
 
             <HoursField
               id="hoursToSpend"
-              label="Hours to Spend"
+              label={t.tasks.labels.hoursToSpend}
               register={register}
               errors={errors}
               fieldName="hoursToSpend"
@@ -251,7 +266,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({
 
             <HoursField
               id="budgetHours"
-              label="Budget Hours"
+              label={t.tasks.labels.budgetHours}
               register={register}
               errors={errors}
               fieldName="budgetHours"
@@ -283,7 +298,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({
               onClick={handleClose}
               style={{ borderColor: themeColors.accent }}
             >
-              Cancel
+              {t.tasks.buttons.cancel}
             </Button>
             <Button
               type="submit"
@@ -293,11 +308,11 @@ export const TaskForm: React.FC<TaskFormProps> = ({
             >
               {isLoading
                 ? isEditing
-                  ? 'Updating...'
-                  : 'Creating...'
+                  ? t.tasks.buttons.updating
+                  : t.tasks.buttons.creating
                 : isEditing
-                ? 'Update Task'
-                : 'Create Task'}
+                ? t.tasks.buttons.updateTask
+                : t.tasks.buttons.createTask}
             </Button>
           </DialogFooter>
         </form>

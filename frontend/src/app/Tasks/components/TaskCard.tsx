@@ -7,6 +7,7 @@ import { Clock, Users, Building, CheckCircle, Circle, Edit, Trash2, Mic, Keyboar
 import { Task } from '../types'
 import { formatTimestamp, canEditTask } from '../utils'
 import { VALIDATION, TASK_STATUS } from '../constants'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface ThemeColors {
   primary: string
@@ -72,21 +73,22 @@ const TruncatedText = React.memo<TruncatedTextProps>(({
 
 TruncatedText.displayName = 'TruncatedText'
 
-// icon to show where task came from
 const TaskSourceIcon: React.FC<{ source: 'voice' | 'manual'; themeColors: ThemeColors }> = ({
   source,
   themeColors,
 }) => {
+  const { t } = useTranslation()
+
   if (source === 'voice') {
     return (
-      <span title="Voice Entry">
+      <span title={t.tasks.sourceTooltips.voice}>
         <Mic className="w-4 h-4" style={{ color: themeColors.primary }} />
       </span>
     )
   }
 
   return (
-    <span title="Manual Entry">
+    <span title={t.tasks.sourceTooltips.manual}>
       <Keyboard className="w-4 h-4" style={{ color: themeColors.secondary }} />
     </span>
   )
@@ -149,12 +151,13 @@ const TaskMetadata: React.FC<{ task: Task; themeColors: ThemeColors }> = ({ task
   </>
 )
 
-// badge showing task status
 const TaskStatusBadge: React.FC<{ status: Task['status']; themeColors: ThemeColors }> = ({
   status,
   themeColors,
 }) => {
+  const { t } = useTranslation()
   const isCompleted = status === TASK_STATUS.COMPLETED
+  const statusText = isCompleted ? t.tasks.status.completed : t.tasks.status.inProgress
 
   return (
     <Badge
@@ -165,12 +168,11 @@ const TaskStatusBadge: React.FC<{ status: Task['status']; themeColors: ThemeColo
         color: isCompleted ? '#fff' : themeColors.primary,
       }}
     >
-      {status}
+      {statusText}
     </Badge>
   )
 }
 
-// buttons for task actions
 const TaskActions: React.FC<{
   task: Task
   onStatusChange: (taskId: number | string, newStatus: 'In Progress' | 'Completed') => void
@@ -179,13 +181,13 @@ const TaskActions: React.FC<{
   showLabels?: boolean
   themeColors: ThemeColors
 }> = ({ task, onStatusChange, onEdit, onDelete, showLabels = false, themeColors }) => {
+  const { t } = useTranslation()
   const isCompleted = task.status === TASK_STATUS.COMPLETED
   const isEditable = canEditTask(task)
   const newStatus = isCompleted ? TASK_STATUS.IN_PROGRESS : TASK_STATUS.COMPLETED
 
   return (
     <div className="flex items-center gap-2">
-      {/* toggle status button */}
       <Button
         variant="outline"
         size="sm"
@@ -197,20 +199,19 @@ const TaskActions: React.FC<{
           <>
             <Circle className="w-3 h-3" />
             <span className={showLabels ? '' : 'hidden sm:inline'}>
-              {showLabels ? 'Mark In Progress' : 'In Progress'}
+              {showLabels ? t.tasks.actions.markInProgress : t.tasks.actions.inProgress}
             </span>
           </>
         ) : (
           <>
             <CheckCircle className="w-3 h-3" />
             <span className={showLabels ? '' : 'hidden sm:inline'}>
-              {showLabels ? 'Mark Complete' : 'Complete'}
+              {showLabels ? t.tasks.actions.markComplete : t.tasks.actions.complete}
             </span>
           </>
         )}
       </Button>
 
-      {/* edit button */}
       <Button
         variant="ghost"
         size="sm"
@@ -219,7 +220,7 @@ const TaskActions: React.FC<{
         style={{
           backgroundColor: isEditable ? `${themeColors.primary}10` : 'transparent',
         }}
-        title={isEditable ? 'Edit Task' : 'Cannot edit voice transcription'}
+        title={isEditable ? t.tasks.actions.editTask : t.tasks.actions.cannotEditVoice}
         disabled={!isEditable}
       >
         <Edit
@@ -228,13 +229,12 @@ const TaskActions: React.FC<{
         />
       </Button>
 
-      {/* delete button */}
       <Button
         variant="ghost"
         size="sm"
         onClick={() => onDelete(task)}
         className="h-8 w-8 p-0 hover:bg-red-50 transition-colors"
-        title="Delete Task"
+        title={t.tasks.actions.deleteTask}
       >
         <Trash2 className="w-4 h-4 text-red-600" />
       </Button>
