@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { useTheme } from "@/contexts/ThemeContext";
+import { useTranslation } from "@/app/Personalization/i18n/TranslationContext";
 
 interface PDFReportsModalProps {
   isOpen: boolean;
@@ -26,6 +27,7 @@ const PDFReportsModal: React.FC<PDFReportsModalProps> = ({
   sessions = []
 }) => {
   const { themeColors } = useTheme();
+  const { t } = useTranslation();
   const [isGenerating, setIsGenerating] = useState(false);
 
   if (!isOpen) return null;
@@ -234,7 +236,7 @@ const PDFReportsModal: React.FC<PDFReportsModalProps> = ({
 
       const fileName = `activity-report-${new Date().toISOString().split('T')[0]}.pdf`;
       doc.save(fileName);
-      toast.success('PDF report generated successfully.');
+      toast.success(t.home.pdf.success);
 
       setTimeout(() => {
         setIsGenerating(false);
@@ -244,7 +246,7 @@ const PDFReportsModal: React.FC<PDFReportsModalProps> = ({
     } catch (error) {
       console.error('Error generating PDF:', error);
       setIsGenerating(false);
-      toast.error('Failed to generate PDF report. Please try again.');
+      toast.error(t.home.pdf.failed);
     }
   };
 
@@ -266,7 +268,7 @@ const PDFReportsModal: React.FC<PDFReportsModalProps> = ({
               className="text-lg font-semibold"
               style={{ color: themeColors.primary }}
             >
-              Generate PDF Report
+              {t.home.pdf.generateReport}
             </h2>
           </div>
           <Button
@@ -282,14 +284,14 @@ const PDFReportsModal: React.FC<PDFReportsModalProps> = ({
 
         <div className="mb-6">
           <p style={{ color: themeColors.secondary }}>
-            Generate a comprehensive PDF report of your activities.
+            {t.home.pdf.generateDescription}
           </p>
           <div className="mt-3 text-sm" style={{ color: themeColors.secondary + 'CC' }}>
-            <p>• Activities: {activities.length}</p>
-            <p>• Client Entries: {clientEntries.length}</p>
-            <p>• Project Entries: {projectEntries.length}</p>
-            <p>• Task Entries: {taskEntries.length}</p>
-            <p>• Sessions: {sessions.length}</p>
+            <p>• {t.home.pdf.activitiesCount.replace('{count}', String(activities.length))}</p>
+            <p>• {t.home.pdf.clientsCount.replace('{count}', String(clientEntries.length))}</p>
+            <p>• {t.home.pdf.projectsCount.replace('{count}', String(projectEntries.length))}</p>
+            <p>• {t.home.pdf.tasksCount.replace('{count}', String(taskEntries.length))}</p>
+            <p>• {t.home.pdf.sessionsCount.replace('{count}', String(sessions.length))}</p>
           </div>
         </div>
 
@@ -304,7 +306,7 @@ const PDFReportsModal: React.FC<PDFReportsModalProps> = ({
               color: themeColors.secondary
             }}
           >
-            Cancel
+            {t.home.modals.cancel}
           </Button>
           <Button
             onClick={handleGenerateReport}
@@ -318,12 +320,12 @@ const PDFReportsModal: React.FC<PDFReportsModalProps> = ({
             {isGenerating ? (
               <>
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                Generating...
+                {t.home.pdf.generating}
               </>
             ) : (
               <>
                 <FileDown className="h-4 w-4 mr-2" />
-                Generate Report
+                {t.home.pdf.generate}
               </>
             )}
           </Button>

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, FileDown } from "lucide-react";
 import { CalendarView, NavigationAction } from '../types';
 import { useTheme } from "@/contexts/ThemeContext";
+import { useTranslation } from "@/app/Personalization/i18n/TranslationContext";
 
 interface CalendarHeaderProps {
   date: Date;
@@ -15,13 +16,6 @@ interface CalendarHeaderProps {
   onExportPDF?: () => void;
 }
 
-const CALENDAR_VIEWS: Array<{ id: CalendarView; label: string }> = [
-  { id: 'day', label: 'Day' },
-  { id: 'week', label: 'Week' },
-  { id: 'month', label: 'Month' },
-  { id: 'gantt', label: 'Gantt' }
-];
-
 export default function CalendarHeader({
   date,
   selectedView,
@@ -30,6 +24,14 @@ export default function CalendarHeader({
   onExportPDF
 }: CalendarHeaderProps) {
   const { themeColors } = useTheme();
+  const { t } = useTranslation();
+
+  const calendarViews: Array<{ id: CalendarView; label: string }> = [
+    { id: 'day', label: t.home.calendar.views.day },
+    { id: 'week', label: t.home.calendar.views.week },
+    { id: 'month', label: t.home.calendar.views.month },
+    { id: 'gantt', label: t.home.calendar.views.gantt }
+  ];
 
   return (
     <div
@@ -49,7 +51,7 @@ export default function CalendarHeader({
               size="sm"
               className="h-8 w-8 p-0"
               onClick={() => onNavigate('PREV')}
-              title="Go to previous period"
+              title={t.home.calendar.prevPeriod}
               style={{
                 borderColor: themeColors.secondary + '60',
                 color: themeColors.primary
@@ -62,7 +64,7 @@ export default function CalendarHeader({
               size="sm"
               className="h-8 w-8 p-0"
               onClick={() => onNavigate('NEXT')}
-              title="Go to next period"
+              title={t.home.calendar.nextPeriod}
               style={{
                 borderColor: themeColors.secondary + '60',
                 color: themeColors.primary
@@ -77,13 +79,13 @@ export default function CalendarHeader({
             size="sm"
             onClick={() => onNavigate('TODAY')}
             className="text-sm"
-            title="Jump to today's date"
+            title={t.home.calendar.jumpToToday}
             style={{
               borderColor: themeColors.secondary + '60',
               color: themeColors.primary
             }}
           >
-            Today
+            {t.home.calendar.today}
           </Button>
 
           <div className="flex items-center gap-4">
@@ -104,14 +106,14 @@ export default function CalendarHeader({
               size="sm"
               onClick={onExportPDF}
               className="flex items-center gap-2"
-              title="Export calendar to PDF"
+              title={t.home.calendar.exportCalendar}
               style={{
                 borderColor: themeColors.secondary + '60',
                 color: themeColors.primary
               }}
             >
               <FileDown className="h-4 w-4" />
-              Export PDF
+              {t.home.calendar.exportPdf}
             </Button>
           )}
 
@@ -119,7 +121,7 @@ export default function CalendarHeader({
             className="flex items-center gap-1 rounded-lg p-1"
             style={{ backgroundColor: themeColors.secondary + '20' }}
           >
-            {CALENDAR_VIEWS.map((view) => (
+            {calendarViews.map((view) => (
               <button
                 key={view.id}
                 onClick={() => onViewChange(view.id)}
@@ -129,7 +131,7 @@ export default function CalendarHeader({
                   color: selectedView === view.id ? '#FFFFFF' : themeColors.secondary,
                   boxShadow: selectedView === view.id ? '0 1px 3px rgba(0,0,0,0.12)' : 'none'
                 }}
-                title={`Switch to ${view.label} view`}
+                title={t.home.calendar.switchToView.replace('{view}', view.label)}
               >
                 {view.label}
               </button>

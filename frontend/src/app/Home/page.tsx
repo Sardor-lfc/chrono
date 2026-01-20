@@ -2,9 +2,10 @@
 
 import React, { useState, useCallback } from 'react'
 import dynamic from 'next/dynamic'
+import { useSession } from 'next-auth/react'
 import ProtectedRoute from '@/components/auth/ProtectedRoute'
+import { TranslationProvider } from '../Personalization/i18n/TranslationContext'
 
-// lazy load the calendar to improve initial page load
 const Calendar = dynamic(() => import('./Calendar'), {
   ssr: false
 })
@@ -18,25 +19,26 @@ interface DailyStats {
 }
 
 export default function HomePage() {
-  // tracks daily productivity stats from the calendar
+  const { data: session } = useSession()
   const [dailyStats, setDailyStats] = useState<DailyStats | null>(null)
 
-  // updates stats when calendar data changes
   const handleStatsChange = useCallback((stats: DailyStats) => {
     setDailyStats(stats);
   }, []);
 
   return (
     <ProtectedRoute>
-      <div className="h-full w-full">
-        <div className="grid grid-cols-12 gap-0 h-full">
-          <div className="col-span-12 h-full">
-            <div className="h-full">
-              <Calendar onStatsChange={handleStatsChange} />
+      <TranslationProvider userEmail={session?.user?.email || undefined}>
+        <div className="h-full w-full">
+          <div className="grid grid-cols-12 gap-0 h-full">
+            <div className="col-span-12 h-full">
+              <div className="h-full">
+                <Calendar onStatsChange={handleStatsChange} />
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      </TranslationProvider>
     </ProtectedRoute>
   )
 }

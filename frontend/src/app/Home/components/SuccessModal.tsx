@@ -3,9 +3,11 @@ import { Button } from "@/components/ui/button";
 import { X, CheckCircle } from "lucide-react";
 import { SuccessModalProps } from "../types";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useTranslation } from "@/app/Personalization/i18n/TranslationContext";
 
 const SuccessModal: React.FC<SuccessModalProps> = ({ isOpen, onClose, title, data }) => {
   const { themeColors } = useTheme();
+  const { t } = useTranslation();
 
   if (!isOpen) return null;
 
@@ -43,19 +45,19 @@ const SuccessModal: React.FC<SuccessModalProps> = ({ isOpen, onClose, title, dat
 
         <div className="mb-6">
           <p style={{ color: themeColors.secondary }}>
-            {data?.message || 'Operation completed successfully!'}
+            {data?.message || t.home.modals.operationSuccess}
           </p>
           {data && (
             <div className="mt-3 text-sm space-y-2" style={{ color: themeColors.secondary + 'CC' }}>
               {data.timestamp && (
                 <div className="flex items-center gap-2">
-                  <span className="font-medium">Saved at:</span>
+                  <span className="font-medium">{t.home.modals.savedAt}</span>
                   <span>{new Date(data.timestamp).toLocaleString()}</span>
                 </div>
               )}
               {data.id && (
                 <div className="flex items-center gap-2">
-                  <span className="font-medium">ID:</span>
+                  <span className="font-medium">{t.home.modals.id}</span>
                   <span>{data.id}</span>
                 </div>
               )}
@@ -72,7 +74,7 @@ const SuccessModal: React.FC<SuccessModalProps> = ({ isOpen, onClose, title, dat
               color: '#FFFFFF'
             }}
           >
-            OK
+            {t.home.modals.ok}
           </Button>
         </div>
       </div>

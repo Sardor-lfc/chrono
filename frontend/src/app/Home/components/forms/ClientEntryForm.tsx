@@ -8,15 +8,13 @@ import { FormHeader } from "./FormHeader";
 import { FormButtons } from "./FormButtons";
 import { DateInput, TimeInput, TextArea, SelectWithCustomInput } from "./FormInputs";
 import { useClientOptions } from "./useFormData";
-
-// form for logging time spent with a client
-// used for client meetings, calls, etc.
+import { useTranslation } from "@/app/Personalization/i18n/TranslationContext";
 
 interface ClientEntryFormProps {
   onClose: () => void;
   onSubmit: (data: ClientEntryFormData) => void;
   editingClient?: ClientEntryFormData | null;
-  selectedDate?: Date;  // the date currently selected on the calendar
+  selectedDate?: Date;
 }
 
 export const ClientEntryForm = ({
@@ -25,15 +23,14 @@ export const ClientEntryForm = ({
   editingClient,
   selectedDate
 }: ClientEntryFormProps) => {
+  const { t } = useTranslation();
   const { clients, loading } = useClientOptions();
 
-  // get default date: use selectedDate from calendar, or fall back to today
   const getDefaultDate = () => {
     const dateToUse = selectedDate || new Date();
     return dateToUse.toISOString().split('T')[0];
   };
 
-  // include id if we're editing so the handler knows to update not create
   const [formData, setFormData] = useState<ClientEntryFormData>({
     id: editingClient?.id,
     entryDate: editingClient?.entryDate || getDefaultDate(),
@@ -50,8 +47,8 @@ export const ClientEntryForm = ({
   };
 
   const isEditing = !!editingClient;
-  const title = isEditing ? 'Edit Client Entry' : 'Add Client Entry';
-  const buttonText = isEditing ? 'Update Client Entry' : 'Add Client Entry';
+  const title = isEditing ? t.home.forms.client.editTitle : t.home.forms.client.addTitle;
+  const buttonText = isEditing ? t.home.forms.client.updateButton : t.home.forms.client.addButton;
 
   return (
     <FormWrapper onClose={onClose}>
@@ -59,38 +56,38 @@ export const ClientEntryForm = ({
 
       <form onSubmit={handleSubmit} className="space-y-2.5">
         <DateInput
-          label="Date"
+          label={t.home.forms.common.date}
           value={formData.entryDate}
           onChange={(val) => setFormData({ ...formData, entryDate: val })}
         />
 
         <TimeInput
-          label="Start Time"
+          label={t.home.forms.common.startTime}
           value={formData.startTime}
           onChange={(val) => setFormData({ ...formData, startTime: val })}
         />
 
         <TimeInput
-          label="End Time"
+          label={t.home.forms.common.endTime}
           value={formData.endTime}
           onChange={(val) => setFormData({ ...formData, endTime: val })}
         />
 
         <SelectWithCustomInput
-          label="Client"
+          label={t.home.forms.client.client}
           value={formData.client}
           onChange={(val) => setFormData({ ...formData, client: val })}
           options={clients}
-          placeholder="Select a client"
-          customPlaceholder="Custom client name (optional)"
+          placeholder={t.home.forms.client.selectClient}
+          customPlaceholder={t.home.forms.client.customClient}
           loading={loading}
         />
 
         <TextArea
-          label="Description"
+          label={t.home.forms.common.description}
           value={formData.description}
           onChange={(val) => setFormData({ ...formData, description: val })}
-          placeholder="Describe the client meeting or call..."
+          placeholder={t.home.forms.client.descriptionPlaceholder}
         />
 
         <FormButtons

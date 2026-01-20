@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useCallback } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { Button } from "@/components/ui/button";
-import { MoreVertical } from "lucide-react";
-import { PRODUCTIVITY_TABS, TAB_MENU_ITEMS, ENTRY_TYPE_COLORS } from './constants';
-import { TabType } from '../types';
+import { MoreVertical, Activity, Users, FolderKanban, CheckSquare, Video, Plus } from "lucide-react";
+import { ENTRY_TYPE_COLORS } from './constants';
+import { TabType, MenuItem } from '../types';
 import { useTheme } from "@/contexts/ThemeContext";
+import { useTranslation } from "@/app/Personalization/i18n/TranslationContext";
 
 // maps tab id to entry type for color lookup
 const TAB_TO_ENTRY_TYPE: Record<string, string> = {
@@ -22,15 +23,48 @@ interface ProductivityTabsProps {
   onMenuAction: (action: string) => void;
 }
 
-// tabs that let you switch between activity, client, project, task, session views
 export default function ProductivityTabs({
   activeTab,
   onTabChange,
   onMenuAction
 }: ProductivityTabsProps) {
   const { themeColors } = useTheme();
+  const { t } = useTranslation();
   const [showPopup, setShowPopup] = React.useState(false);
   const [activePopupTab, setActivePopupTab] = React.useState<string | null>(null);
+
+  const productivityTabs = useMemo(() => [
+    { id: 'Activity', label: t.home.tabs.activity, icon: Activity, color: 'blue' },
+    { id: 'Clients', label: t.home.tabs.clients, icon: Users, color: 'emerald' },
+    { id: 'Projects', label: t.home.tabs.projects, icon: FolderKanban, color: 'purple' },
+    { id: 'Tasks', label: t.home.tabs.tasks, icon: CheckSquare, color: 'amber' },
+    { id: 'Sessions', label: t.home.tabs.sessions, icon: Video, color: 'rose' },
+  ], [t]);
+
+  const tabMenuItems = useMemo((): Record<TabType, MenuItem[]> => ({
+    Activity: [
+      { label: t.home.menu.addActivity, icon: Plus, action: 'addActivity' }
+    ],
+    Clients: [
+      { label: t.home.menu.addClientMeeting, icon: Plus, action: 'addClient' },
+      { label: t.home.menu.newClientCall, icon: Video, action: 'addClient' }
+    ],
+    Projects: [
+      { label: t.home.menu.addProjectTask, icon: Plus, action: 'addProject' },
+      { label: t.home.menu.projectReview, icon: CheckSquare, action: 'addProject' }
+    ],
+    Tasks: [
+      { label: t.home.menu.addTask, icon: Plus, action: 'addTask' },
+      { label: t.home.menu.quickTask, icon: Plus, action: 'addTask' }
+    ],
+    Sessions: [
+      { label: t.home.menu.addSession, icon: Plus, action: 'addSession' },
+      { label: t.home.menu.addPlannedSession, icon: Plus, action: 'addPlannedSession' },
+      { label: t.home.menu.addPlanSchedule, icon: Plus, action: 'addPlanSchedule' },
+      { label: t.home.menu.refreshSchedule, icon: Plus, action: 'refreshSchedule' },
+      { label: t.home.menu.clearSchedule, icon: Plus, action: 'clearSchedule' }
+    ],
+  }), [t]);
 
   // closes the dropdown menu
   const closePopupMenu = useCallback(() => {
@@ -87,11 +121,11 @@ export default function ProductivityTabs({
           }}
         >
           <div className="flex gap-2">
-            {PRODUCTIVITY_TABS.map((tab) => {
+            {productivityTabs.map((tab) => {
               const IconComponent = tab.icon;
               const isActive = activeTab === tab.id;
               const isPopupVisible = showPopup && activePopupTab === tab.id;
-              const menuItems = TAB_MENU_ITEMS[tab.id as TabType];
+              const menuItems = tabMenuItems[tab.id as TabType];
 
               return (
                 <div key={tab.id} className="relative flex items-center">
