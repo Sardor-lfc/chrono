@@ -2,6 +2,7 @@ import React from 'react'
 import { PieChart } from 'lucide-react'
 import { ThemeColors, ProjectTime } from './types'
 import SummaryCard from './SummaryCard'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 // shows a bar chart of time spent on each project
 // plus a legend with hours and percentages
@@ -12,8 +13,9 @@ interface TimeDistributionCardProps {
 }
 
 export default function TimeDistributionCard({ data, themeColors }: TimeDistributionCardProps) {
+  const { t } = useTranslation()
   return (
-    <SummaryCard title="Time by Project" icon={PieChart} themeColors={themeColors}>
+    <SummaryCard title={t.dashboard.weeklySummary.timeByProject} icon={PieChart} themeColors={themeColors}>
       {/* horizontal bar showing project distribution */}
       <ProjectBar data={data} />
 

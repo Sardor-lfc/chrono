@@ -18,6 +18,7 @@ import TeamComparisonCard from './TeamComparisonCard'
 
 // hook for real data
 import { useWeeklySummary } from '../../hooks/useWeeklySummary'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface WeeklySummarySectionProps {
   themeColors: ThemeColors
@@ -26,6 +27,7 @@ interface WeeklySummarySectionProps {
 // main component - wraps the whole weekly summary section
 export default function WeeklySummarySection({ themeColors }: WeeklySummarySectionProps) {
   const [isExpanded, setIsExpanded] = useState(true)
+  const { t } = useTranslation()
 
   // fetch real data from API
   const { weeklySummary, loading, error } = useWeeklySummary()
@@ -48,7 +50,7 @@ export default function WeeklySummarySection({ themeColors }: WeeklySummarySecti
     return (
       <div className="rounded-xl shadow-sm overflow-hidden p-8 text-center"
         style={{ backgroundColor: themeColors.background, border: `1px solid ${themeColors.secondary}30` }}>
-        <p className="text-gray-500">Unable to load weekly summary</p>
+        <p className="text-gray-500">{t.dashboard.messages.unableToLoad}</p>
       </div>
     )
   }
@@ -180,12 +182,13 @@ function PulsingIcon() {
 }
 
 function HeaderText({ period }: { period: WeeklySummaryData['period'] }) {
+  const { t } = useTranslation()
   return (
     <div className="text-left">
       <h2 className="text-lg font-semibold text-white drop-shadow-md flex items-center gap-2">
-        Weekly Summary
+        {t.dashboard.weeklySummary.title}
         <span className="text-xs px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-sm font-normal">
-          AI Powered
+          {t.dashboard.weeklySummary.aiPowered}
         </span>
       </h2>
       <p className="text-sm text-white/80">
@@ -196,9 +199,10 @@ function HeaderText({ period }: { period: WeeklySummaryData['period'] }) {
 }
 
 function TotalHoursDisplay({ hours }: { hours: number }) {
+  const { t } = useTranslation()
   return (
     <div className="text-right hidden sm:block">
-      <p className="text-sm text-white/80">Total Hours</p>
+      <p className="text-sm text-white/80">{t.dashboard.weeklySummary.totalHours}</p>
       <p className="text-2xl font-bold text-white drop-shadow-md">{hours}h</p>
     </div>
   )

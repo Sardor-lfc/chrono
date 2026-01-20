@@ -2,6 +2,7 @@ import React from 'react'
 import { BarChart3, ArrowUp, ArrowDown } from 'lucide-react'
 import { ThemeColors, TeamComparison } from './types'
 import SummaryCard from './SummaryCard'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 // shows how you compare to your team average
 
@@ -11,18 +12,19 @@ interface TeamComparisonCardProps {
 }
 
 export default function TeamComparisonCard({ data, themeColors }: TeamComparisonCardProps) {
+  const { t } = useTranslation()
   return (
-    <SummaryCard title="Team Comparison" icon={BarChart3} themeColors={themeColors}>
+    <SummaryCard title={t.dashboard.weeklySummary.teamComparison.title} icon={BarChart3} themeColors={themeColors}>
       <div className="grid grid-cols-2 gap-4">
         <ComparisonStat
-          label="Hours"
+          label={t.dashboard.weeklySummary.teamComparison.hours}
           yourValue={data.yourHours}
           teamAverage={data.teamAverage}
           unit="h"
           themeColors={themeColors}
         />
         <ComparisonStat
-          label="Efficiency"
+          label={t.dashboard.weeklySummary.teamComparison.efficiency}
           yourValue={data.yourEfficiency}
           teamAverage={data.teamEfficiency}
           unit="%"
@@ -85,6 +87,7 @@ function ComparisonIndicator({
   difference: number
   unit: string
 }) {
+  const { t } = useTranslation()
   // format the difference nicely
   const formattedDiff = unit === 'h' ? difference.toFixed(1) : difference
 
@@ -93,7 +96,7 @@ function ComparisonIndicator({
       <div className="flex items-center gap-1 mt-1">
         <ArrowUp className="w-3 h-3 text-green-500" />
         <span className="text-xs text-green-600">
-          +{formattedDiff}{unit} above avg
+          +{formattedDiff}{unit} {t.dashboard.weeklySummary.teamComparison.aboveAvg}
         </span>
       </div>
     )
@@ -103,7 +106,7 @@ function ComparisonIndicator({
     <div className="flex items-center gap-1 mt-1">
       <ArrowDown className="w-3 h-3 text-amber-500" />
       <span className="text-xs text-amber-600">
-        {formattedDiff}{unit} below avg
+        {formattedDiff}{unit} {t.dashboard.weeklySummary.teamComparison.belowAvg}
       </span>
     </div>
   )
