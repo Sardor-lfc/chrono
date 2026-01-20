@@ -1,6 +1,7 @@
 import React from 'react'
 import { Clock, Target, Zap, Calendar, ArrowUp, ArrowDown, LucideIcon } from 'lucide-react'
 import { ThemeColors, WeeklyMetrics } from './types'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 // shows the 4 main stats at the top: hours, focus time, efficiency, meetings
 
@@ -20,6 +21,8 @@ interface StatItem {
 }
 
 export default function QuickStatsRow({ metrics, themeColors }: QuickStatsRowProps) {
+  const { t } = useTranslation()
+
   // calculate the differences from last week
   const hoursDiff = metrics.totalHours - metrics.previousWeekHours
   const efficiencyDiff = metrics.efficiency - metrics.previousEfficiency
@@ -27,27 +30,27 @@ export default function QuickStatsRow({ metrics, themeColors }: QuickStatsRowPro
   // build the stats array with all the data we need
   const stats: StatItem[] = [
     {
-      label: 'Total Hours',
+      label: t.dashboard.weeklySummary.stats.totalHours,
       value: `${metrics.totalHours}h`,
       change: hoursDiff,
       icon: Clock,
       unit: 'h'
     },
     {
-      label: 'Focus Time',
+      label: t.dashboard.weeklySummary.stats.focusTime,
       value: `${metrics.focusTime}h`,
       percentage: Math.round((metrics.focusTime / metrics.totalHours) * 100),
       icon: Target
     },
     {
-      label: 'Efficiency',
+      label: t.dashboard.weeklySummary.stats.efficiency,
       value: `${metrics.efficiency}%`,
       change: efficiencyDiff,
       icon: Zap,
       unit: '%'
     },
     {
-      label: 'Meetings',
+      label: t.dashboard.weeklySummary.stats.meetings,
       value: `${metrics.meetingTime}h`,
       percentage: Math.round((metrics.meetingTime / metrics.totalHours) * 100),
       icon: Calendar
@@ -69,6 +72,7 @@ export default function QuickStatsRow({ metrics, themeColors }: QuickStatsRowPro
 
 // individual stat card - kept private to this file
 function StatCard({ stat, themeColors }: { stat: StatItem; themeColors: ThemeColors }) {
+  const { t } = useTranslation()
   const hasChange = stat.change !== undefined
   const hasPercentage = stat.percentage !== undefined
   const isPositive = stat.change !== undefined && stat.change >= 0
@@ -103,7 +107,7 @@ function StatCard({ stat, themeColors }: { stat: StatItem; themeColors: ThemeCol
       {/* show percentage of total if we have it */}
       {hasPercentage && (
         <p className="text-xs mt-1" style={{ color: themeColors.secondary }}>
-          {stat.percentage}% of total
+          {stat.percentage}% {t.dashboard.weeklySummary.ofTotal}
         </p>
       )}
     </div>
@@ -120,6 +124,7 @@ function ChangeIndicator({
   isPositive: boolean
   unit: string
 }) {
+  const { t } = useTranslation()
   const colorClass = isPositive ? 'text-green-500' : 'text-red-500'
   const Arrow = isPositive ? ArrowUp : ArrowDown
   const prefix = isPositive ? '+' : ''
@@ -128,7 +133,7 @@ function ChangeIndicator({
     <div className="flex items-center gap-1 mt-1">
       <Arrow className={`w-3 h-3 ${colorClass}`} />
       <span className={`text-xs ${colorClass}`}>
-        {prefix}{value}{unit} vs last week
+        {prefix}{value}{unit} {t.dashboard.weeklySummary.vsLastWeek}
       </span>
     </div>
   )

@@ -2,6 +2,7 @@ import React from 'react'
 import { Sun, Zap, TrendingUp, Coffee, LucideIcon } from 'lucide-react'
 import { ThemeColors, ProductivityPattern } from './types'
 import SummaryCard from './SummaryCard'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 // shows when you're most productive during the day
 // peak hours, good hours, and low-energy times
@@ -19,24 +20,25 @@ interface PatternConfig {
 }
 
 export default function ProductivityPatternsCard({ data, themeColors }: ProductivityPatternsCardProps) {
+  const { t } = useTranslation()
   // set up the display config for each pattern type
   const patterns: Array<{ label: string; start: string; end: string; config: PatternConfig }> = [
     {
       ...data.best,
-      config: { color: 'green', icon: Zap, badge: 'Peak' }
+      config: { color: 'green', icon: Zap, badge: t.dashboard.weeklySummary.peak }
     },
     {
       ...data.good,
-      config: { color: 'blue', icon: TrendingUp, badge: 'Good' }
+      config: { color: 'blue', icon: TrendingUp, badge: t.dashboard.weeklySummary.good }
     },
     {
       ...data.low,
-      config: { color: 'amber', icon: Coffee, badge: 'Low' }
+      config: { color: 'amber', icon: Coffee, badge: t.dashboard.weeklySummary.low }
     }
   ]
 
   return (
-    <SummaryCard title="Your Productivity Patterns" icon={Sun} themeColors={themeColors}>
+    <SummaryCard title={t.dashboard.weeklySummary.productivityPatterns} icon={Sun} themeColors={themeColors}>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {patterns.map((pattern, index) => (
           <PatternItem

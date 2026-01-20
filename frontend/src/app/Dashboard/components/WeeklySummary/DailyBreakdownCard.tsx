@@ -2,6 +2,7 @@ import React from 'react'
 import { BarChart3 } from 'lucide-react'
 import { ThemeColors, DailyHours } from './types'
 import SummaryCard from './SummaryCard'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 // shows a bar chart of hours worked each day
 // bars are colored based on whether you hit your target
@@ -12,11 +13,12 @@ interface DailyBreakdownCardProps {
 }
 
 export default function DailyBreakdownCard({ data, themeColors }: DailyBreakdownCardProps) {
+  const { t } = useTranslation()
   // find the highest day so we can scale the bars
   const maxHours = Math.max(...data.map(d => d.hours), 10)
 
   return (
-    <SummaryCard title="Daily Hours" icon={BarChart3} themeColors={themeColors}>
+    <SummaryCard title={t.dashboard.weeklySummary.dailyHours} icon={BarChart3} themeColors={themeColors}>
       {/* the bar chart */}
       <div className="flex items-end justify-between gap-2 h-24">
         {data.map((day, index) => (
@@ -76,6 +78,7 @@ function DayBar({
 
 // explains what the bar colors mean
 function ChartLegend({ themeColors }: { themeColors: ThemeColors }) {
+  const { t } = useTranslation()
   return (
     <div
       className="flex justify-center gap-4 mt-2 text-xs"
@@ -86,11 +89,11 @@ function ChartLegend({ themeColors }: { themeColors: ThemeColors }) {
           className="w-2 h-2 rounded"
           style={{ backgroundColor: themeColors.accent }}
         />
-        <span>Met 8h target</span>
+        <span>{t.dashboard.weeklySummary.metTarget}</span>
       </div>
       <div className="flex items-center gap-1">
         <div className="w-2 h-2 rounded bg-amber-500" />
-        <span>Below target</span>
+        <span>{t.dashboard.weeklySummary.belowTarget}</span>
       </div>
     </div>
   )

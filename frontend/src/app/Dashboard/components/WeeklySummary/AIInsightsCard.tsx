@@ -2,6 +2,7 @@ import React from 'react'
 import { Star, TrendingUp, Zap, TrendingDown, Target, LucideIcon } from 'lucide-react'
 import { ThemeColors, Insight } from './types'
 import SummaryCard from './SummaryCard'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 // shows AI-generated tips and observations about your work patterns
 
@@ -19,12 +20,13 @@ interface InsightStyle {
 }
 
 export default function AIInsightsCard({ insights, themeColors }: AIInsightsCardProps) {
+  const { t } = useTranslation()
   return (
     <SummaryCard
-      title="AI Insights"
+      title={t.dashboard.weeklySummary.aiInsights}
       icon={Star}
       themeColors={themeColors}
-      badge="AI Generated"
+      badge={t.dashboard.weeklySummary.aiGenerated}
       badgeColor="purple"
     >
       <div className="space-y-2">

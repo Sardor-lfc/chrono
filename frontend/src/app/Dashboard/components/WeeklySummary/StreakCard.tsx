@@ -2,6 +2,7 @@ import React from 'react'
 import { Flame } from 'lucide-react'
 import { ThemeColors, Streak } from './types'
 import SummaryCard from './SummaryCard'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 // shows your current streak and progress this week
 
@@ -15,8 +16,9 @@ const DAYS_LOGGED_THIS_WEEK = 5
 const DAYS_IN_WEEK = 7
 
 export default function StreakCard({ streak, themeColors }: StreakCardProps) {
+  const { t } = useTranslation()
   return (
-    <SummaryCard title="Your Streak" icon={Flame} themeColors={themeColors}>
+    <SummaryCard title={t.dashboard.weeklySummary.streak.title} icon={Flame} themeColors={themeColors}>
       {/* main streak display */}
       <div className="flex items-center gap-4">
         <StreakBadge count={streak.current} />
@@ -46,13 +48,14 @@ function StreakBadge({ count }: { count: number }) {
 
 // streak type and longest streak text
 function StreakInfo({ streak, themeColors }: { streak: Streak; themeColors: ThemeColors }) {
+  const { t } = useTranslation()
   return (
     <div>
       <p className="font-medium" style={{ color: themeColors.primary }}>
-        {streak.type} streak
+        {streak.type} {t.dashboard.weeklySummary.streak.streakType}
       </p>
       <p className="text-sm" style={{ color: themeColors.secondary }}>
-        Longest: {streak.longest} days
+        {t.dashboard.weeklySummary.streak.longest}: {streak.longest} {t.dashboard.weeklySummary.streak.days}
       </p>
     </div>
   )
@@ -68,6 +71,7 @@ function WeeklyProgress({
   totalDays: number
   themeColors: ThemeColors
 }) {
+  const { t } = useTranslation()
   return (
     <>
       {/* the bars */}
@@ -90,7 +94,7 @@ function WeeklyProgress({
         className="text-xs text-center mt-1"
         style={{ color: themeColors.secondary }}
       >
-        {daysLogged}/{totalDays} days this week
+        {daysLogged}/{totalDays} {t.dashboard.weeklySummary.streak.daysThisWeek}
       </p>
     </>
   )
