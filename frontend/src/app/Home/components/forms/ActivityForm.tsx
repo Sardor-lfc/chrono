@@ -8,9 +8,7 @@ import { FormWrapper } from "./FormWrapper";
 import { FormHeader } from "./FormHeader";
 import { FormButtons } from "./FormButtons";
 import { DateInput, TimeInput, SelectWithCustomInput } from "./FormInputs";
-
-// form for adding/editing activities
-// activities are simple time blocks with a category (like "Meeting" or "Coding")
+import { useTranslation } from "@/app/Personalization/i18n/TranslationContext";
 
 interface ActivityFormProps {
   onClose: () => void;
@@ -25,13 +23,13 @@ export const ActivityForm = ({
   editingActivity,
   selectedDate
 }: ActivityFormProps) => {
-  // get default date: use selectedDate from calendar, or fall back to today
+  const { t } = useTranslation();
+
   const getDefaultDate = () => {
     const dateToUse = selectedDate || new Date();
     return dateToUse.toISOString().split('T')[0];
   };
 
-  // include id if editing so handler knows to update not create
   const [formData, setFormData] = useState<ActivityFormData>({
     id: editingActivity?.id,
     entryDate: editingActivity?.entryDate || getDefaultDate(),
@@ -47,8 +45,8 @@ export const ActivityForm = ({
   };
 
   const isEditing = !!editingActivity;
-  const title = isEditing ? 'Edit Activity' : 'Add Activity';
-  const buttonText = isEditing ? 'Update Activity' : 'Add Activity';
+  const title = isEditing ? t.home.forms.activity.editTitle : t.home.forms.activity.addTitle;
+  const buttonText = isEditing ? t.home.forms.activity.updateButton : t.home.forms.activity.addButton;
 
   return (
     <FormWrapper onClose={onClose}>
@@ -56,30 +54,30 @@ export const ActivityForm = ({
 
       <form onSubmit={handleSubmit} className="space-y-2.5">
         <DateInput
-          label="Date"
+          label={t.home.forms.common.date}
           value={formData.entryDate}
           onChange={(val) => setFormData({ ...formData, entryDate: val })}
         />
 
         <TimeInput
-          label="Start Time"
+          label={t.home.forms.common.startTime}
           value={formData.startTime}
           onChange={(val) => setFormData({ ...formData, startTime: val })}
         />
 
         <TimeInput
-          label="End Time"
+          label={t.home.forms.common.endTime}
           value={formData.endTime}
           onChange={(val) => setFormData({ ...formData, endTime: val })}
         />
 
         <SelectWithCustomInput
-          label="What are you going to do?"
+          label={t.home.forms.activity.whatToDo}
           value={formData.category}
           onChange={(val) => setFormData({ ...formData, category: val })}
           options={ACTIVITY_CATEGORIES}
-          placeholder="Select a category"
-          customPlaceholder="Custom activity (optional)"
+          placeholder={t.home.forms.activity.selectCategory}
+          customPlaceholder={t.home.forms.activity.customActivity}
         />
 
         <FormButtons

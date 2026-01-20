@@ -1,6 +1,4 @@
-// header bar with nav, view mode toggle, and zoom controls
-
-import React from 'react';
+import React, { useMemo } from 'react';
 import { format } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -13,7 +11,8 @@ import {
   Filter
 } from 'lucide-react';
 import { GanttViewMode, DateRange } from '../types';
-import { VIEW_MODES, ZOOM_LEVELS } from '../constants';
+import { ZOOM_LEVELS } from '../constants';
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
 
 interface GanttHeaderProps {
   themeColors: { primary: string; secondary: string; background: string };
@@ -44,28 +43,41 @@ export function GanttHeader({
   onZoomOut,
   onToggleFilters
 }: GanttHeaderProps) {
+  const { t } = useTranslation();
+
+  const viewModes = useMemo(() => [
+    { id: 'day' as GanttViewMode, label: t.home.gantt.timeRange.oneDay, days: 1 },
+    { id: 'week' as GanttViewMode, label: t.home.gantt.timeRange.oneWeek, days: 7 },
+    { id: 'month' as GanttViewMode, label: t.home.gantt.timeRange.oneMonth, days: 30 }
+  ], [t]);
+
+  const zoomLabels = useMemo(() => [
+    t.home.gantt.rowHeight.compact,
+    t.home.gantt.rowHeight.normal,
+    t.home.gantt.rowHeight.wide,
+    t.home.gantt.rowHeight.extraWide
+  ], [t]);
+
   return (
     <div
       className="flex items-center justify-between px-4 py-3 border-b"
       style={{ borderColor: themeColors.secondary + '30' }}
     >
-      {/* left side - title and count */}
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-2">
           <Layers className="w-5 h-5" style={{ color: themeColors.primary }} />
           <h2 className="text-lg font-semibold" style={{ color: themeColors.primary }}>
-            Timeline
+            {t.home.gantt.timeline}
           </h2>
         </div>
         <Badge
           className="text-xs"
           style={{ backgroundColor: themeColors.primary + '15', color: themeColors.primary }}
         >
-          {totalItems} items
+          {t.home.gantt.itemsCount.replace('{count}', String(totalItems))}
         </Badge>
       </div>
 
-      {/* center - date navigation */}
       <div className="flex items-center gap-2">
         <Button variant="outline" size="sm" onClick={onPrev}>
           <ChevronLeft className="w-4 h-4" />
@@ -80,16 +92,16 @@ export function GanttHeader({
           <ChevronRight className="w-4 h-4" />
         </Button>
         <Button variant="outline" size="sm" onClick={onToday}>
-          Today
+          {t.home.gantt.today}
         </Button>
       </div>
 
-      {/* right side - view mode, zoom, filters */}
       <div className="flex items-center gap-2">
         <ViewModeToggle
           themeColors={themeColors}
           viewMode={viewMode}
           onViewModeChange={onViewModeChange}
+          viewModes={viewModes}
         />
 
         <ZoomControls
@@ -97,6 +109,7 @@ export function GanttHeader({
           zoomLevel={zoomLevel}
           onZoomIn={onZoomIn}
           onZoomOut={onZoomOut}
+          zoomLabels={zoomLabels}
         />
 
         <Button
@@ -106,29 +119,30 @@ export function GanttHeader({
           className="ml-2"
         >
           <Filter className="w-4 h-4 mr-1" />
-          Filters
+          {t.home.gantt.filters}
         </Button>
       </div>
     </div>
   );
 }
 
-// small sub-component for view mode buttons
 function ViewModeToggle({
   themeColors,
   viewMode,
-  onViewModeChange
+  onViewModeChange,
+  viewModes
 }: {
   themeColors: { primary: string; secondary: string };
   viewMode: GanttViewMode;
   onViewModeChange: (mode: GanttViewMode) => void;
+  viewModes: { id: GanttViewMode; label: string; days: number }[];
 }) {
   return (
     <div
       className="flex items-center rounded-lg p-1"
       style={{ backgroundColor: themeColors.secondary + '15' }}
     >
-      {VIEW_MODES.map(mode => (
+      {viewModes.map(mode => (
         <button
           key={mode.id}
           onClick={() => onViewModeChange(mode.id)}
@@ -145,17 +159,18 @@ function ViewModeToggle({
   );
 }
 
-// zoom in/out controls
 function ZoomControls({
   themeColors,
   zoomLevel,
   onZoomIn,
-  onZoomOut
+  onZoomOut,
+  zoomLabels
 }: {
   themeColors: { secondary: string };
   zoomLevel: number;
   onZoomIn: () => void;
   onZoomOut: () => void;
+  zoomLabels: string[];
 }) {
   return (
     <div className="flex items-center gap-1 ml-2">
@@ -169,7 +184,7 @@ function ZoomControls({
         <ZoomOut className="w-4 h-4" />
       </Button>
       <span className="text-xs w-16 text-center" style={{ color: themeColors.secondary }}>
-        {ZOOM_LEVELS[zoomLevel].label}
+        {zoomLabels[zoomLevel]}
       </span>
       <Button
         variant="ghost"

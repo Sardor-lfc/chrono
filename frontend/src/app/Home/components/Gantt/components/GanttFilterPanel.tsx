@@ -1,10 +1,8 @@
-// filter bar that shows below header when toggled
-// search, group by, and type visibility toggles
-
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Search, LayoutGrid, Eye, EyeOff } from 'lucide-react';
 import { EntryType, GanttGroupMode } from '../types';
-import { ENTRY_TYPE_COLORS, ENTRY_TYPE_LABELS } from '../constants';
+import { ENTRY_TYPE_COLORS } from '../constants';
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
 
 interface GanttFilterPanelProps {
   themeColors: { primary: string; secondary: string; background: string };
@@ -25,7 +23,16 @@ export function GanttFilterPanel({
   onGroupModeChange,
   onToggleType
 }: GanttFilterPanelProps) {
+  const { t } = useTranslation();
   const allTypes = Object.keys(ENTRY_TYPE_COLORS) as EntryType[];
+
+  const typeLabels = useMemo((): Record<EntryType, string> => ({
+    activity: t.home.tabs.activity,
+    client: t.home.tabs.clients,
+    project: t.home.tabs.projects,
+    task: t.home.tabs.tasks,
+    session: t.home.tabs.sessions
+  }), [t]);
 
   return (
     <div
@@ -35,12 +42,11 @@ export function GanttFilterPanel({
         backgroundColor: themeColors.secondary + '05'
       }}
     >
-      {/* search input */}
       <div className="flex items-center gap-2">
         <Search className="w-4 h-4" style={{ color: themeColors.secondary }} />
         <input
           type="text"
-          placeholder="Search items..."
+          placeholder={t.home.gantt.searchPlaceholder}
           value={searchQuery}
           onChange={e => onSearchChange(e.target.value)}
           className="px-3 py-1.5 text-sm border rounded-md w-56"
@@ -51,7 +57,6 @@ export function GanttFilterPanel({
         />
       </div>
 
-      {/* group by dropdown */}
       <div className="flex items-center gap-2">
         <LayoutGrid className="w-4 h-4" style={{ color: themeColors.secondary }} />
         <select
@@ -60,15 +65,14 @@ export function GanttFilterPanel({
           className="px-3 py-1.5 text-sm border rounded-md"
           style={{ borderColor: themeColors.secondary + '40' }}
         >
-          <option value="type">Group by Type</option>
-          <option value="project">Group by Project</option>
-          <option value="date">Group by Date</option>
+          <option value="type">{t.home.gantt.groupByType}</option>
+          <option value="project">{t.home.gantt.groupByProject}</option>
+          <option value="date">{t.home.gantt.groupByDate}</option>
         </select>
       </div>
 
-      {/* type toggle buttons */}
       <div className="flex items-center gap-2 ml-4">
-        <span className="text-xs" style={{ color: themeColors.secondary }}>Show:</span>
+        <span className="text-xs" style={{ color: themeColors.secondary }}>{t.home.gantt.show}</span>
         {allTypes.map(type => {
           const isVisible = visibleTypes.includes(type);
           const typeColor = ENTRY_TYPE_COLORS[type];
@@ -85,7 +89,7 @@ export function GanttFilterPanel({
               }}
             >
               {isVisible ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
-              {ENTRY_TYPE_LABELS[type]}
+              {typeLabels[type]}
             </button>
           );
         })}

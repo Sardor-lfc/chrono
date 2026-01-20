@@ -1,5 +1,3 @@
-// right side panel showing selected item details
-
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -17,6 +15,7 @@ import {
 import { GanttItem, EntryType } from '../types';
 import { CalendarEvent } from '../../../types';
 import { formatDate, formatTime, getDurationText } from '../utils';
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
 
 // icons for entry types
 const TYPE_ICONS: Record<EntryType, React.ReactNode> = {
@@ -40,6 +39,8 @@ export function GanttDetailsPanel({
   onClose,
   onEdit
 }: GanttDetailsPanelProps) {
+  const { t } = useTranslation();
+
   return (
     <div
       className="flex-shrink-0 border-l overflow-y-auto"
@@ -48,7 +49,6 @@ export function GanttDetailsPanel({
         borderColor: themeColors.secondary + '30'
       }}
     >
-      {/* panel header */}
       <div
         className="sticky top-0 flex items-center justify-between px-4 py-3 border-b"
         style={{
@@ -57,7 +57,7 @@ export function GanttDetailsPanel({
         }}
       >
         <span className="font-semibold" style={{ color: themeColors.primary }}>
-          Details
+          {t.home.gantt.details}
         </span>
         <Button variant="ghost" size="sm" onClick={onClose}>
           <X className="w-4 h-4" />
@@ -65,7 +65,6 @@ export function GanttDetailsPanel({
       </div>
 
       <div className="p-4 space-y-4">
-        {/* title and type badge */}
         <div>
           <h3 className="text-lg font-semibold mb-2" style={{ color: themeColors.primary }}>
             {item.title}
@@ -82,35 +81,33 @@ export function GanttDetailsPanel({
           </Badge>
         </div>
 
-        {/* date/time info */}
         <div
           className="p-3 rounded-lg space-y-2"
           style={{ backgroundColor: themeColors.secondary + '10' }}
         >
           <InfoRow
             icon={<Calendar className="w-4 h-4" />}
-            label="Date"
+            label={t.home.gantt.date}
             value={formatDate(item.startDate)}
             themeColors={themeColors}
           />
           <InfoRow
             icon={<Clock className="w-4 h-4" />}
-            label="Time"
+            label={t.home.gantt.time}
             value={`${formatTime(item.startDate)} - ${formatTime(item.endDate)}`}
             themeColors={themeColors}
           />
           <InfoRow
             icon={<MoreHorizontal className="w-4 h-4" />}
-            label="Duration"
+            label={t.home.gantt.duration}
             value={getDurationText(item.startDate, item.endDate)}
             themeColors={themeColors}
           />
         </div>
 
-        {/* optional fields */}
         {item.project && (
           <DetailField
-            label="Project"
+            label={t.home.gantt.project}
             value={item.project}
             themeColors={themeColors}
           />
@@ -118,7 +115,7 @@ export function GanttDetailsPanel({
 
         {item.status && (
           <DetailField
-            label="Status"
+            label={t.home.gantt.status}
             value={item.status}
             themeColors={themeColors}
           />
@@ -126,19 +123,18 @@ export function GanttDetailsPanel({
 
         {item.description && (
           <DetailField
-            label="Description"
+            label={t.home.gantt.description}
             value={item.description}
             themeColors={themeColors}
           />
         )}
 
-        {/* edit button */}
         <Button
           className="w-full mt-4"
           style={{ backgroundColor: themeColors.primary }}
           onClick={() => onEdit(item.originalEvent)}
         >
-          Edit Item
+          {t.home.menu.addActivity.replace('Add ', '')}
         </Button>
       </div>
     </div>
