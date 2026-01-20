@@ -2,9 +2,9 @@
 
 import React from 'react';
 import { PeriodType } from '../types';
-import { PERIOD_TYPES, DASHBOARD_TEXT } from '../constants';
-import { capitalizeFirstLetter } from '../helpers';
+import { PERIOD_TYPES } from '../constants';
 import { useTheme } from '@/contexts/ThemeContext';
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
 
 interface DashboardHeaderProps {
   selectedPeriod: PeriodType;
@@ -14,6 +14,7 @@ interface DashboardHeaderProps {
 // header with the dashboard title and those period filter buttons
 export default function DashboardHeader({ selectedPeriod, onPeriodChange }: DashboardHeaderProps) {
   const { themeColors } = useTheme();
+  const { t } = useTranslation();
 
   const getPeriodButtonStyles = (period: PeriodType) => {
     const isSelected = selectedPeriod === period;
@@ -22,14 +23,23 @@ export default function DashboardHeader({ selectedPeriod, onPeriodChange }: Dash
     }`;
   };
 
+  const getPeriodLabel = (period: PeriodType) => {
+    const labels: Record<PeriodType, string> = {
+      today: t.dashboard.periods.today,
+      week: t.dashboard.periods.week,
+      month: t.dashboard.periods.month,
+    };
+    return labels[period];
+  };
+
   return (
     <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
       <div>
         <h1 className="text-3xl font-bold" style={{ color: themeColors.primary }}>
-          {DASHBOARD_TEXT.TITLE}
+          {t.dashboard.header.title}
         </h1>
         <p className="mt-1" style={{ color: themeColors.secondary }}>
-          {DASHBOARD_TEXT.SUBTITLE}
+          {t.dashboard.header.subtitle}
         </p>
       </div>
 
@@ -53,7 +63,7 @@ export default function DashboardHeader({ selectedPeriod, onPeriodChange }: Dash
                 color: isSelected ? '#FFFFFF' : themeColors.secondary
               }}
             >
-              {capitalizeFirstLetter(period)}
+              {getPeriodLabel(period)}
             </button>
           );
         })}

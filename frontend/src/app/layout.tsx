@@ -25,6 +25,7 @@ import {
   Activity,
   Palette,
   LayoutGrid,
+  LucideIcon,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Toaster } from 'sonner'
@@ -34,7 +35,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { SessionProvider } from "next-auth/react"
+import { SessionProvider, useSession } from "next-auth/react"
 import { MessagesProvider } from "@/contexts/MessagesContext"
 import { DataProvider } from "@/contexts/DataProvider"
 import { NotificationProvider } from "@/app/Notifications/NotificationContext"
@@ -44,25 +45,34 @@ import { SWRConfig } from 'swr'
 import { swrConfig } from '@/lib/swr-config'
 import { useKeyboardNavigation } from '@/hooks/useKeyboardNavigation'
 import { CommandPalette } from '@/components/CommandPalette'
+import { TranslationProvider, useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 const inter = Inter({ subsets: ['latin'] });
 
-const mainSidebarItems = [
-  { icon: Home, label: "Home", href: "/Home" },
-  { icon: Activity, label: "Dashboard", href: "/Dashboard" },
-  { icon: FolderKanban, label: "Projects", href: "/Projects" },
-  { icon: LayoutGrid, label: "Kanban", href: "/Kanban" },
-  { icon: CheckSquare, label: "Tasks", href: "/Tasks" },
-  { icon: Users, label: "Team", href: "/TeamDashboard" },
-  { icon: BarChart3, label: "Analytics", href: "/AdvancedAnalytics" },
-  { icon: MicVocal, label: "Voice Entry", href: "/VoiceTimeEntry" },
+type SidebarItemKey = 'home' | 'dashboard' | 'projects' | 'kanban' | 'tasks' | 'team' | 'analytics' | 'voiceEntry' | 'clientPortal' | 'gamification' | 'personalization' | 'settings';
+
+interface SidebarItem {
+  icon: LucideIcon;
+  labelKey: SidebarItemKey;
+  href: string;
+}
+
+const mainSidebarItems: SidebarItem[] = [
+  { icon: Home, labelKey: "home", href: "/Home" },
+  { icon: Activity, labelKey: "dashboard", href: "/Dashboard" },
+  { icon: FolderKanban, labelKey: "projects", href: "/Projects" },
+  { icon: LayoutGrid, labelKey: "kanban", href: "/Kanban" },
+  { icon: CheckSquare, labelKey: "tasks", href: "/Tasks" },
+  { icon: Users, labelKey: "team", href: "/TeamDashboard" },
+  { icon: BarChart3, labelKey: "analytics", href: "/AdvancedAnalytics" },
+  { icon: MicVocal, labelKey: "voiceEntry", href: "/VoiceTimeEntry" },
 ]
 
-const bottomSidebarItems = [
-  { icon: Building2, label: "Client Portal", href: "/ClientPortal" },
-  { icon: Trophy, label: "Gamification", href: "/Gamification" },
-  { icon: Palette, label: "Personalization", href: "/Personalization" },
-  { icon: Settings, label: "Settings", href: "/Settings" },
+const bottomSidebarItems: SidebarItem[] = [
+  { icon: Building2, labelKey: "clientPortal", href: "/ClientPortal" },
+  { icon: Trophy, labelKey: "gamification", href: "/Gamification" },
+  { icon: Palette, labelKey: "personalization", href: "/Personalization" },
+  { icon: Settings, labelKey: "settings", href: "/Settings" },
 ]
 
 // Themed wrapper that applies background color from theme context
@@ -90,6 +100,9 @@ function ThemedWrapper({ children, isLandingPage }: { children: React.ReactNode;
 function Sidebar() {
   const pathname = usePathname();
   const { themeColors, themeVersion } = useTheme();
+  const { t } = useTranslation();
+
+  const getLabel = (key: SidebarItemKey) => t.sidebar[key];
 
   return (
     <aside
@@ -118,7 +131,7 @@ function Sidebar() {
                   >
                     <item.icon className="h-5 w-5 flex-shrink-0" />
                     <span className="ml-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">
-                      {item.label}
+                      {getLabel(item.labelKey)}
                     </span>
                   </Link>
                 </div>
@@ -143,7 +156,7 @@ function Sidebar() {
                   >
                     <item.icon className="h-5 w-5 flex-shrink-0" />
                     <span className="ml-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">
-                      {item.label}
+                      {getLabel(item.labelKey)}
                     </span>
                   </Link>
                 </div>
@@ -156,11 +169,34 @@ function Sidebar() {
   );
 }
 
+// Inner layout that has access to session for translation
+function LayoutWithTranslation({ children, isLandingPage }: { children: React.ReactNode; isLandingPage: boolean }) {
+  const { data: session } = useSession();
+
+  return (
+    <TranslationProvider userEmail={session?.user?.email || undefined}>
+      <ThemedWrapper isLandingPage={isLandingPage}>
+        {!isLandingPage && <Header />}
+        <div className="flex">
+          {!isLandingPage && <Sidebar />}
+          <main className={cn(
+            "flex-1",
+            !isLandingPage && "sm:ml-[60px] ml-0"
+          )}>
+            {children}
+          </main>
+        </div>
+        <GlobalMessagesModal />
+        <CommandPalette />
+      </ThemedWrapper>
+    </TranslationProvider>
+  );
+}
+
 function RootLayoutClient({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isLandingPage = pathname === '/';
 
-  // enable keyboard navigation
   useKeyboardNavigation();
 
   return (
@@ -170,24 +206,10 @@ function RootLayoutClient({ children }: { children: React.ReactNode }) {
           <DataProvider>
             <NotificationProvider>
               <MessagesProvider>
-              <ThemedWrapper isLandingPage={isLandingPage}>
-                {!isLandingPage && <Header />}
-                <div className="flex">
-                  {!isLandingPage && <Sidebar />}
-                  <main className={cn(
-                    "flex-1",
-                    !isLandingPage && "sm:ml-[60px] ml-0"
-                  )}>
-                    {children}
-                  </main>
-                </div>
-                {/* Global Messages Modal */}
-                <GlobalMessagesModal />
-
-                {/* Command Palette */}
-                <CommandPalette />
-              </ThemedWrapper>
-              <Toaster richColors position="top-right" />
+                <LayoutWithTranslation isLandingPage={isLandingPage}>
+                  {children}
+                </LayoutWithTranslation>
+                <Toaster richColors position="top-right" />
               </MessagesProvider>
             </NotificationProvider>
           </DataProvider>

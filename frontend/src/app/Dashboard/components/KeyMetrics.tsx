@@ -3,7 +3,7 @@
 import React from 'react';
 import MetricsCard from './MetricsCard';
 import { formatDuration } from '../helpers';
-import { METRIC_TITLES } from '../constants';
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
 
 interface KeyMetricsProps {
   totalFocusToday: number;
@@ -44,31 +44,33 @@ export default function KeyMetrics({
   efficiencyRate,
   weeklyFocusTotal = 0,
 }: KeyMetricsProps) {
+  const { t } = useTranslation();
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
       <MetricsCard
-        title={METRIC_TITLES.TODAY_FOCUS}
+        title={t.dashboard.metrics.todayFocus}
         value={formatDuration(totalFocusToday)}
         color="blue"
         icon={<ClockIcon />}
       />
 
       <MetricsCard
-        title={METRIC_TITLES.TOTAL_WORK}
+        title={t.dashboard.metrics.totalWork}
         value={formatDuration(totalWorkToday)}
         color="emerald"
         icon={<CheckCircleIcon />}
       />
 
       <MetricsCard
-        title={METRIC_TITLES.EFFICIENCY}
+        title={t.dashboard.metrics.efficiency}
         value={`${efficiencyRate}%`}
         color="amber"
         icon={<LightningIcon />}
       />
 
       <MetricsCard
-        title={METRIC_TITLES.WEEKLY_FOCUS}
+        title={t.dashboard.metrics.weeklyFocus}
         value={`${weeklyFocusTotal.toFixed(1)}h`}
         color="violet"
         icon={<ChartBarIcon />}
