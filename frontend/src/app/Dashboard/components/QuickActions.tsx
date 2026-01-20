@@ -2,8 +2,8 @@
 
 import React from 'react';
 import QuickActionItem from './QuickActionItem';
-import { QUICK_ACTIONS, DASHBOARD_TEXT } from '../constants';
 import { useTheme } from '@/contexts/ThemeContext';
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
 
 // icons for the quick action buttons
 const PlusIcon = () => (
@@ -25,11 +25,31 @@ const SettingsIcon = () => (
   </svg>
 );
 
-const ACTION_ICONS = [<PlusIcon />, <ChartIcon />, <SettingsIcon />];
-
 // quick action buttons at bottom of dashboard for common tasks
 export default function QuickActions() {
   const { themeColors } = useTheme();
+  const { t } = useTranslation();
+
+  const actions = [
+    {
+      title: t.dashboard.quickActions.startTimer,
+      description: t.dashboard.quickActions.startTimerDesc,
+      color: 'blue' as const,
+      icon: <PlusIcon />,
+    },
+    {
+      title: t.dashboard.quickActions.viewReports,
+      description: t.dashboard.quickActions.viewReportsDesc,
+      color: 'emerald' as const,
+      icon: <ChartIcon />,
+    },
+    {
+      title: t.dashboard.quickActions.settings,
+      description: t.dashboard.quickActions.settingsDesc,
+      color: 'violet' as const,
+      icon: <SettingsIcon />,
+    },
+  ];
 
   return (
     <div
@@ -40,15 +60,15 @@ export default function QuickActions() {
       }}
     >
       <h3 className="text-lg font-semibold mb-4" style={{ color: themeColors.primary }}>
-        {DASHBOARD_TEXT.QUICK_ACTIONS_TITLE}
+        {t.dashboard.quickActions.title}
       </h3>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {QUICK_ACTIONS.map((action, index) => (
+        {actions.map((action) => (
           <QuickActionItem
             key={action.title}
             title={action.title}
             description={action.description}
-            icon={ACTION_ICONS[index]}
+            icon={action.icon}
             color={action.color}
           />
         ))}

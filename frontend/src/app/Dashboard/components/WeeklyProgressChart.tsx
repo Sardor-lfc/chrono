@@ -4,14 +4,16 @@ import React, { useMemo } from 'react';
 import { Bar } from 'react-chartjs-2';
 import ChartCard from './ChartCard';
 import { useWeeklyData } from '../hooks/useWeeklyData';
-import { CHART_TITLES, MESSAGES, COLORS, CHART_CONFIG } from '../constants';
+import { COLORS, CHART_CONFIG } from '../constants';
 import { getBarChartOptions } from './chartConfigs';
 import { useTheme } from '@/contexts/ThemeContext';
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
 
 // bar chart that shows work vs free time for each day of the week
 const WeeklyProgressChart = React.memo(function WeeklyProgressChart() {
   const { weeklyData, loading, error } = useWeeklyData();
   const { themeColors } = useTheme();
+  const { t } = useTranslation();
 
   // setup the data for Chart.js
   const weeklyProgressData = useMemo(
@@ -19,7 +21,7 @@ const WeeklyProgressChart = React.memo(function WeeklyProgressChart() {
       labels: weeklyData.labels,
       datasets: [
         {
-          label: 'Work Time (hrs)',
+          label: t.dashboard.chartLabels.workTime,
           data: weeklyData.workTime,
           backgroundColor: COLORS.BLUE.bg,
           borderColor: COLORS.BLUE.primary,
@@ -27,7 +29,7 @@ const WeeklyProgressChart = React.memo(function WeeklyProgressChart() {
           borderRadius: CHART_CONFIG.BORDER_RADIUS,
         },
         {
-          label: 'Free Time (hrs)',
+          label: t.dashboard.chartLabels.freeTime,
           data: weeklyData.freeTime,
           backgroundColor: COLORS.GREEN.bg,
           borderColor: COLORS.GREEN.primary,
@@ -36,16 +38,16 @@ const WeeklyProgressChart = React.memo(function WeeklyProgressChart() {
         },
       ],
     }),
-    [weeklyData.labels, weeklyData.workTime, weeklyData.freeTime]
+    [weeklyData.labels, weeklyData.workTime, weeklyData.freeTime, t]
   );
 
   const chartOptions = useMemo(() => getBarChartOptions(), []);
 
   if (loading) {
     return (
-      <ChartCard title={CHART_TITLES.WEEKLY_PROGRESS}>
+      <ChartCard title={t.dashboard.charts.weeklyProgress}>
         <div className="flex items-center justify-center h-64">
-          <div style={{ color: themeColors.secondary }}>{MESSAGES.LOADING_WEEKLY}</div>
+          <div style={{ color: themeColors.secondary }}>{t.dashboard.messages.loadingWeekly}</div>
         </div>
       </ChartCard>
     );
@@ -53,16 +55,16 @@ const WeeklyProgressChart = React.memo(function WeeklyProgressChart() {
 
   if (error) {
     return (
-      <ChartCard title={CHART_TITLES.WEEKLY_PROGRESS}>
+      <ChartCard title={t.dashboard.charts.weeklyProgress}>
         <div className="flex items-center justify-center h-64">
-          <div style={{ color: '#EF4444' }}>{MESSAGES.ERROR_PREFIX}{error}</div>
+          <div style={{ color: '#EF4444' }}>{t.dashboard.messages.errorPrefix}{error}</div>
         </div>
       </ChartCard>
     );
   }
 
   return (
-    <ChartCard title={CHART_TITLES.WEEKLY_PROGRESS}>
+    <ChartCard title={t.dashboard.charts.weeklyProgress}>
       <Bar data={weeklyProgressData} options={chartOptions} />
     </ChartCard>
   );

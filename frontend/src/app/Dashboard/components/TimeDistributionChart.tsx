@@ -4,7 +4,7 @@ import React from 'react';
 import PieChart from '@/components/charts/PieChart';
 import ChartCard from './ChartCard';
 import { DailyStats } from '../types';
-import { CHART_TITLES } from '../constants';
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
 
 interface TimeDistributionChartProps {
   dailyStats: DailyStats;
@@ -12,8 +12,10 @@ interface TimeDistributionChartProps {
 
 // pie chart that shows where your time went (work, focus, breaks, etc)
 const TimeDistributionChart = React.memo<TimeDistributionChartProps>(function TimeDistributionChart({ dailyStats }) {
+  const { t } = useTranslation();
+
   return (
-    <ChartCard title={CHART_TITLES.TIME_DISTRIBUTION}>
+    <ChartCard title={t.dashboard.charts.timeDistribution}>
       <PieChart dailyStats={dailyStats} />
     </ChartCard>
   );

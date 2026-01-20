@@ -2,6 +2,7 @@ import React from 'react'
 import { Trophy } from 'lucide-react'
 import { ThemeColors, Achievement } from './types'
 import SummaryCard from './SummaryCard'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 // shows badges/achievements earned this week
 
@@ -11,8 +12,9 @@ interface AchievementsCardProps {
 }
 
 export default function AchievementsCard({ achievements, themeColors }: AchievementsCardProps) {
+  const { t } = useTranslation()
   return (
-    <SummaryCard title="Achievements This Week" icon={Trophy} themeColors={themeColors}>
+    <SummaryCard title={t.dashboard.weeklySummary.achievements} icon={Trophy} themeColors={themeColors}>
       <div className="space-y-2">
         {achievements.map((achievement, index) => (
           <AchievementItem
