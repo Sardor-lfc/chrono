@@ -1,4 +1,257 @@
 export const ru = {
+  // Home page / Calendar
+  home: {
+    calendar: {
+      views: {
+        day: 'День',
+        week: 'Неделя',
+        month: 'Месяц',
+        gantt: 'Гант',
+      },
+      today: 'Сегодня',
+      exportPdf: 'Экспорт PDF',
+      prevPeriod: 'Предыдущий период',
+      nextPeriod: 'Следующий период',
+      jumpToToday: 'Перейти к сегодня',
+      switchToView: 'Переключить на {view}',
+      exportCalendar: 'Экспорт календаря в PDF',
+    },
+
+    tabs: {
+      activity: 'Активность',
+      clients: 'Клиенты',
+      projects: 'Проекты',
+      tasks: 'Задачи',
+      sessions: 'Сессии',
+    },
+
+    menu: {
+      addActivity: 'Добавить активность',
+      addClientMeeting: 'Добавить встречу с клиентом',
+      newClientCall: 'Новый звонок клиенту',
+      addProjectTask: 'Добавить задачу проекта',
+      projectReview: 'Обзор проекта',
+      addTask: 'Добавить задачу',
+      quickTask: 'Быстрая задача',
+      addSession: 'Добавить сессию',
+      addPlannedSession: 'Добавить запланированную сессию',
+      addPlanSchedule: 'Добавить план расписания',
+      refreshSchedule: 'Обновить расписание',
+      clearSchedule: 'Очистить расписание',
+    },
+
+    forms: {
+      common: {
+        date: 'Дата',
+        startTime: 'Время начала',
+        endTime: 'Время окончания',
+        description: 'Описание',
+        cancel: 'Отмена',
+        loading: 'Загрузка...',
+        selectOption: 'Выберите опцию',
+      },
+
+      activity: {
+        addTitle: 'Добавить активность',
+        editTitle: 'Редактировать активность',
+        addButton: 'Добавить активность',
+        updateButton: 'Обновить активность',
+        whatToDo: 'Чем вы планируете заняться?',
+        selectCategory: 'Выберите категорию',
+        customActivity: 'Своя активность (необязательно)',
+      },
+
+      session: {
+        addTitle: 'Добавить сессию',
+        editTitle: 'Редактировать сессию',
+        addButton: 'Добавить сессию',
+        updateButton: 'Обновить сессию',
+        sessionType: 'Тип сессии',
+        selectSessionType: 'Выберите тип сессии',
+        customSessionType: 'Свой тип сессии (необязательно)',
+      },
+
+      client: {
+        addTitle: 'Добавить запись клиента',
+        editTitle: 'Редактировать запись клиента',
+        addButton: 'Добавить запись',
+        updateButton: 'Обновить запись',
+        client: 'Клиент',
+        selectClient: 'Выберите клиента',
+        customClient: 'Имя клиента (необязательно)',
+        descriptionPlaceholder: 'Опишите встречу или звонок с клиентом...',
+      },
+
+      project: {
+        addTitle: 'Добавить запись проекта',
+        editTitle: 'Редактировать запись проекта',
+        addButton: 'Добавить запись',
+        updateButton: 'Обновить запись',
+        project: 'Проект',
+        selectProject: 'Выберите проект',
+        customProject: 'Название проекта (необязательно)',
+        descriptionPlaceholder: 'Опишите задачу или активность проекта...',
+      },
+
+      task: {
+        addTitle: 'Добавить задачу',
+        editTitle: 'Редактировать задачу',
+        addButton: 'Добавить задачу',
+        updateButton: 'Обновить задачу',
+        task: 'Задача',
+        selectTask: 'Выберите задачу',
+        customTask: 'Название задачи (необязательно)',
+        hoursToSpend: 'Часов на выполнение',
+        budgetHours: 'Бюджет часов',
+        team: 'Команда',
+        teamPlaceholder: 'Название команды...',
+        status: 'Статус',
+        selectStatus: 'Выберите статус',
+        descriptionPlaceholder: 'Опишите детали задачи...',
+      },
+
+      plannedSession: {
+        title: 'Добавить запланированную сессию',
+        sessionTitle: 'Название',
+        titlePlaceholder: 'Введите название сессии...',
+        addButton: 'Добавить сессию',
+      },
+
+      planSchedule: {
+        title: 'Добавить план расписания',
+        scheduleDescription: 'Описание расписания',
+        descriptionPlaceholder: 'Опишите ваш план расписания...',
+        addButton: 'Добавить план',
+      },
+
+      status: {
+        pending: 'Ожидает',
+        inProgress: 'В процессе',
+        completed: 'Завершено',
+        onHold: 'Приостановлено',
+        cancelled: 'Отменено',
+        notStarted: 'Не начато',
+      },
+    },
+
+    modals: {
+      confirm: 'Подтвердить',
+      cancel: 'Отмена',
+      delete: 'Удалить',
+      deleteEvent: 'Удалить событие',
+      deleteConfirmMessage: 'Вы уверены, что хотите удалить {eventType}? Это действие нельзя отменить.',
+      deleted: 'Удалено',
+      deleteSuccess: '{eventType} успешно удалён',
+      error: 'Ошибка',
+      deleteFailed: 'Не удалось удалить {eventType}',
+      ok: 'ОК',
+      operationSuccess: 'Операция выполнена успешно!',
+      savedAt: 'Сохранено:',
+      id: 'ID:',
+    },
+
+    pdf: {
+      generateReport: 'Создать PDF отчёт',
+      generateDescription: 'Создайте подробный PDF отчёт о вашей активности.',
+      activitiesCount: 'Активностей: {count}',
+      clientsCount: 'Записей клиентов: {count}',
+      projectsCount: 'Записей проектов: {count}',
+      tasksCount: 'Задач: {count}',
+      sessionsCount: 'Сессий: {count}',
+      generating: 'Создание...',
+      generate: 'Создать отчёт',
+      reportTitle: 'Отчёт об активности',
+      generatedOn: 'Создан: {date}',
+      summary: 'Сводка',
+      totalActivities: 'Всего активностей: {count}',
+      totalClients: 'Всего клиентов: {count}',
+      totalProjects: 'Всего проектов: {count}',
+      totalTasks: 'Всего задач: {count}',
+      totalSessions: 'Всего сессий: {count}',
+      sections: {
+        activities: 'Активности',
+        clientEntries: 'Записи клиентов',
+        projectEntries: 'Записи проектов',
+        taskEntries: 'Задачи',
+        sessions: 'Сессии',
+      },
+      columns: {
+        activity: 'Активность',
+        project: 'Проект',
+        startTime: 'Начало',
+        endTime: 'Конец',
+        duration: 'Длительность',
+        clientName: 'Имя клиента',
+        maxHours: 'Макс. часов',
+        hourlyRate: 'Ставка в час',
+        team: 'Команда',
+        status: 'Статус',
+        projectName: 'Название проекта',
+        client: 'Клиент',
+        budget: 'Бюджет',
+        timeSpent: 'Потрачено времени',
+        taskName: 'Название задачи',
+        budgetHours: 'Бюджет часов',
+      },
+      success: 'PDF отчёт успешно создан.',
+      failed: 'Не удалось создать PDF отчёт. Попробуйте ещё раз.',
+    },
+
+    calendarView: {
+      eventsCount: '{count} событие',
+      eventsCountPlural: '{count} событий',
+      noEvents: 'Нет событий на этот день',
+      untitled: 'Без названия',
+      event: 'событие',
+    },
+
+    gantt: {
+      timeline: 'Временная шкала',
+      itemsCount: '{count} элементов',
+      today: 'Сегодня',
+      filters: 'Фильтры',
+      searchPlaceholder: 'Поиск...',
+      groupByType: 'По типу',
+      groupByProject: 'По проекту',
+      groupByDate: 'По дате',
+      show: 'Показать:',
+      details: 'Детали',
+      date: 'Дата',
+      time: 'Время',
+      duration: 'Длительность',
+      project: 'Проект',
+      status: 'Статус',
+      description: 'Описание',
+      timeRange: {
+        oneDay: '1 День',
+        oneWeek: '1 Неделя',
+        oneMonth: '1 Месяц',
+      },
+      rowHeight: {
+        compact: 'Компактный',
+        normal: 'Обычный',
+        wide: 'Широкий',
+        extraWide: 'Очень широкий',
+      },
+    },
+  },
+
+  // Sidebar navigation
+  sidebar: {
+    home: 'Главная',
+    dashboard: 'Панель',
+    projects: 'Проекты',
+    kanban: 'Канбан',
+    tasks: 'Задачи',
+    team: 'Команда',
+    analytics: 'Аналитика',
+    voiceEntry: 'Голосовой ввод',
+    clientPortal: 'Клиентский портал',
+    gamification: 'Геймификация',
+    personalization: 'Персонализация',
+    settings: 'Настройки',
+  },
+
   // Tab labels
   tabs: {
     themes: 'Темы',
@@ -880,6 +1133,117 @@ export const ru = {
       updateTaskFailed: 'Не удалось обновить задачу',
       deleteFailed: 'Не удалось удалить задачу. Возможно, у неё есть подзадачи или зависимости.',
       deleteConfirm: 'Вы уверены, что хотите удалить эту задачу?',
+    },
+  },
+
+  // Dashboard page
+  dashboard: {
+    header: {
+      title: 'Панель управления',
+      subtitle: 'Отслеживайте продуктивность и распределение времени',
+    },
+
+    periods: {
+      today: 'Сегодня',
+      week: 'Неделя',
+      month: 'Месяц',
+    },
+
+    metrics: {
+      todayFocus: 'Фокус сегодня',
+      totalWork: 'Всего работы',
+      efficiency: 'Эффективность',
+      weeklyFocus: 'Фокус за неделю',
+    },
+
+    charts: {
+      timeDistribution: 'Распределение времени',
+      weeklyProgress: 'Прогресс за неделю',
+      clientDistribution: 'Распределение по клиентам',
+      productivityTrends: 'Тренды продуктивности',
+    },
+
+    quickActions: {
+      title: 'Быстрые действия',
+      startTimer: 'Запустить таймер',
+      startTimerDesc: 'Начать отслеживание времени',
+      viewReports: 'Отчёты',
+      viewReportsDesc: 'Детальная аналитика',
+      settings: 'Настройки',
+      settingsDesc: 'Настроить отслеживание',
+    },
+
+    messages: {
+      loadingWeekly: 'Загрузка данных за неделю...',
+      loadingProductivity: 'Загрузка данных о продуктивности...',
+      loadingClient: 'Загрузка данных о клиентах...',
+      noClientData: 'Нет данных о клиентах',
+      errorPrefix: 'Ошибка: ',
+      retry: 'Повторить',
+      unableToLoad: 'Не удалось загрузить сводку за неделю',
+    },
+
+    chartLabels: {
+      workTime: 'Рабочее время (час)',
+      freeTime: 'Свободное время (час)',
+      focusHours: 'Часы фокуса',
+      unfocusedHours: 'Часы без фокуса',
+      hoursByClient: 'Часы по клиентам',
+      maxHoursByClient: 'Макс. часов по клиентам',
+    },
+
+    weeklySummary: {
+      title: 'Сводка за неделю',
+      aiPowered: 'ИИ-анализ',
+      totalHours: 'Всего часов',
+      focusTime: 'Время фокуса',
+      meetings: 'Встречи',
+      ofTotal: 'от общего',
+      vsLastWeek: 'по сравнению с прошлой неделей',
+
+      stats: {
+        totalHours: 'Всего часов',
+        focusTime: 'Время фокуса',
+        efficiency: 'Эффективность',
+        meetings: 'Встречи',
+      },
+
+      timeByProject: 'Время по проектам',
+      dailyHours: 'Часы по дням',
+      metTarget: 'Цель 8ч достигнута',
+      belowTarget: 'Ниже цели',
+
+      productivityPatterns: 'Ваши паттерны продуктивности',
+      peak: 'Пик',
+      good: 'Хорошо',
+      low: 'Низкий',
+
+      aiInsights: 'ИИ-инсайты',
+      aiGenerated: 'Создано ИИ',
+
+      achievements: 'Достижения за неделю',
+      rarity: {
+        common: 'обычное',
+        rare: 'редкое',
+        epic: 'эпическое',
+        legendary: 'легендарное',
+      },
+
+      streak: {
+        title: 'Ваша серия',
+        streakType: 'серия',
+        longest: 'Рекорд',
+        days: 'дней',
+        daysThisWeek: 'дней на этой неделе',
+      },
+
+      teamComparison: {
+        title: 'Сравнение с командой',
+        hours: 'Часы',
+        efficiency: 'Эффективность',
+        aboveAvg: 'выше среднего',
+        belowAvg: 'ниже среднего',
+      },
     },
   },
 

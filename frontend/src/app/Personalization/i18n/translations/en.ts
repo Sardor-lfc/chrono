@@ -1,4 +1,257 @@
 export const en = {
+  // Home page / Calendar
+  home: {
+    calendar: {
+      views: {
+        day: 'Day',
+        week: 'Week',
+        month: 'Month',
+        gantt: 'Gantt',
+      },
+      today: 'Today',
+      exportPdf: 'Export PDF',
+      prevPeriod: 'Go to previous period',
+      nextPeriod: 'Go to next period',
+      jumpToToday: "Jump to today's date",
+      switchToView: 'Switch to {view} view',
+      exportCalendar: 'Export calendar to PDF',
+    },
+
+    tabs: {
+      activity: 'Activity',
+      clients: 'Clients',
+      projects: 'Projects',
+      tasks: 'Tasks',
+      sessions: 'Sessions',
+    },
+
+    menu: {
+      addActivity: 'Add Activity',
+      addClientMeeting: 'Add Client Meeting',
+      newClientCall: 'New Client Call',
+      addProjectTask: 'Add Project Task',
+      projectReview: 'Project Review',
+      addTask: 'Add Task',
+      quickTask: 'Quick Task',
+      addSession: 'Add Session',
+      addPlannedSession: 'Add Planned Session',
+      addPlanSchedule: 'Add Plan Schedule',
+      refreshSchedule: 'Refresh Schedule',
+      clearSchedule: 'Clear Schedule',
+    },
+
+    forms: {
+      common: {
+        date: 'Date',
+        startTime: 'Start Time',
+        endTime: 'End Time',
+        description: 'Description',
+        cancel: 'Cancel',
+        loading: 'Loading...',
+        selectOption: 'Select an option',
+      },
+
+      activity: {
+        addTitle: 'Add Activity',
+        editTitle: 'Edit Activity',
+        addButton: 'Add Activity',
+        updateButton: 'Update Activity',
+        whatToDo: 'What are you going to do?',
+        selectCategory: 'Select a category',
+        customActivity: 'Custom activity (optional)',
+      },
+
+      session: {
+        addTitle: 'Add Session',
+        editTitle: 'Edit Session',
+        addButton: 'Add Session',
+        updateButton: 'Update Session',
+        sessionType: 'Session Type',
+        selectSessionType: 'Select a session type',
+        customSessionType: 'Custom session type (optional)',
+      },
+
+      client: {
+        addTitle: 'Add Client Entry',
+        editTitle: 'Edit Client Entry',
+        addButton: 'Add Client Entry',
+        updateButton: 'Update Client Entry',
+        client: 'Client',
+        selectClient: 'Select a client',
+        customClient: 'Custom client name (optional)',
+        descriptionPlaceholder: 'Describe the client meeting or call...',
+      },
+
+      project: {
+        addTitle: 'Add Project Entry',
+        editTitle: 'Edit Project Entry',
+        addButton: 'Add Project Entry',
+        updateButton: 'Update Project Entry',
+        project: 'Project',
+        selectProject: 'Select a project',
+        customProject: 'Custom project name (optional)',
+        descriptionPlaceholder: 'Describe the project task or activity...',
+      },
+
+      task: {
+        addTitle: 'Add Task Entry',
+        editTitle: 'Edit Task Entry',
+        addButton: 'Add Task Entry',
+        updateButton: 'Update Task Entry',
+        task: 'Task',
+        selectTask: 'Select a task',
+        customTask: 'Custom task name (optional)',
+        hoursToSpend: 'Hours to Spend',
+        budgetHours: 'Budget Hours',
+        team: 'Team',
+        teamPlaceholder: 'Team name...',
+        status: 'Status',
+        selectStatus: 'Select status',
+        descriptionPlaceholder: 'Describe the task details...',
+      },
+
+      plannedSession: {
+        title: 'Add Planned Session',
+        sessionTitle: 'Title',
+        titlePlaceholder: 'Enter session title...',
+        addButton: 'Add Planned Session',
+      },
+
+      planSchedule: {
+        title: 'Add Plan Schedule',
+        scheduleDescription: 'Schedule Description',
+        descriptionPlaceholder: 'Describe your schedule plan...',
+        addButton: 'Add Plan Schedule',
+      },
+
+      status: {
+        pending: 'Pending',
+        inProgress: 'In Progress',
+        completed: 'Completed',
+        onHold: 'On Hold',
+        cancelled: 'Cancelled',
+        notStarted: 'Not Started',
+      },
+    },
+
+    modals: {
+      confirm: 'Confirm',
+      cancel: 'Cancel',
+      delete: 'Delete',
+      deleteEvent: 'Delete Event',
+      deleteConfirmMessage: 'Are you sure you want to delete this {eventType}? This action cannot be undone.',
+      deleted: 'Deleted',
+      deleteSuccess: '{eventType} has been deleted successfully',
+      error: 'Error',
+      deleteFailed: 'Failed to delete {eventType}',
+      ok: 'OK',
+      operationSuccess: 'Operation completed successfully!',
+      savedAt: 'Saved at:',
+      id: 'ID:',
+    },
+
+    pdf: {
+      generateReport: 'Generate PDF Report',
+      generateDescription: 'Generate a comprehensive PDF report of your activities.',
+      activitiesCount: 'Activities: {count}',
+      clientsCount: 'Client Entries: {count}',
+      projectsCount: 'Project Entries: {count}',
+      tasksCount: 'Task Entries: {count}',
+      sessionsCount: 'Sessions: {count}',
+      generating: 'Generating...',
+      generate: 'Generate Report',
+      reportTitle: 'Activity Report',
+      generatedOn: 'Generated on: {date}',
+      summary: 'Summary',
+      totalActivities: 'Total Activities: {count}',
+      totalClients: 'Total Clients: {count}',
+      totalProjects: 'Total Projects: {count}',
+      totalTasks: 'Total Tasks: {count}',
+      totalSessions: 'Total Sessions: {count}',
+      sections: {
+        activities: 'Activities',
+        clientEntries: 'Client Entries',
+        projectEntries: 'Project Entries',
+        taskEntries: 'Task Entries',
+        sessions: 'Sessions',
+      },
+      columns: {
+        activity: 'Activity',
+        project: 'Project',
+        startTime: 'Start Time',
+        endTime: 'End Time',
+        duration: 'Duration',
+        clientName: 'Client Name',
+        maxHours: 'Max Hours',
+        hourlyRate: 'Hourly Rate',
+        team: 'Team',
+        status: 'Status',
+        projectName: 'Project Name',
+        client: 'Client',
+        budget: 'Budget',
+        timeSpent: 'Time Spent',
+        taskName: 'Task Name',
+        budgetHours: 'Budget Hours',
+      },
+      success: 'PDF report generated successfully.',
+      failed: 'Failed to generate PDF report. Please try again.',
+    },
+
+    calendarView: {
+      eventsCount: '{count} event',
+      eventsCountPlural: '{count} events',
+      noEvents: 'No events for this day',
+      untitled: 'Untitled',
+      event: 'event',
+    },
+
+    gantt: {
+      timeline: 'Timeline',
+      itemsCount: '{count} items',
+      today: 'Today',
+      filters: 'Filters',
+      searchPlaceholder: 'Search items...',
+      groupByType: 'Group by Type',
+      groupByProject: 'Group by Project',
+      groupByDate: 'Group by Date',
+      show: 'Show:',
+      details: 'Details',
+      date: 'Date',
+      time: 'Time',
+      duration: 'Duration',
+      project: 'Project',
+      status: 'Status',
+      description: 'Description',
+      timeRange: {
+        oneDay: '1 Day',
+        oneWeek: '1 Week',
+        oneMonth: '1 Month',
+      },
+      rowHeight: {
+        compact: 'Compact',
+        normal: 'Normal',
+        wide: 'Wide',
+        extraWide: 'Extra Wide',
+      },
+    },
+  },
+
+  // Sidebar navigation
+  sidebar: {
+    home: 'Home',
+    dashboard: 'Dashboard',
+    projects: 'Projects',
+    kanban: 'Kanban',
+    tasks: 'Tasks',
+    team: 'Team',
+    analytics: 'Analytics',
+    voiceEntry: 'Voice Entry',
+    clientPortal: 'Client Portal',
+    gamification: 'Gamification',
+    personalization: 'Personalization',
+    settings: 'Settings',
+  },
+
   // Tab labels
   tabs: {
     themes: 'Themes',
@@ -907,6 +1160,117 @@ export const en = {
       taskDeleted: 'Task deleted',
       saveFailed: 'Failed to save task',
       deleteFailed: 'Failed to delete task',
+    },
+  },
+
+  // Dashboard page
+  dashboard: {
+    header: {
+      title: 'Dashboard',
+      subtitle: 'Track your productivity and time allocation',
+    },
+
+    periods: {
+      today: 'Today',
+      week: 'Week',
+      month: 'Month',
+    },
+
+    metrics: {
+      todayFocus: "Today's Focus",
+      totalWork: 'Total Work',
+      efficiency: 'Efficiency',
+      weeklyFocus: 'Weekly Focus',
+    },
+
+    charts: {
+      timeDistribution: 'Time Distribution',
+      weeklyProgress: 'Weekly Progress',
+      clientDistribution: 'Client Distribution',
+      productivityTrends: 'Productivity Trends',
+    },
+
+    quickActions: {
+      title: 'Quick Actions',
+      startTimer: 'Start Timer',
+      startTimerDesc: 'Begin tracking time',
+      viewReports: 'View Reports',
+      viewReportsDesc: 'Detailed analytics',
+      settings: 'Settings',
+      settingsDesc: 'Configure tracking',
+    },
+
+    messages: {
+      loadingWeekly: 'Loading weekly data...',
+      loadingProductivity: 'Loading productivity data...',
+      loadingClient: 'Loading client data...',
+      noClientData: 'No client data available',
+      errorPrefix: 'Error: ',
+      retry: 'Retry',
+      unableToLoad: 'Unable to load weekly summary',
+    },
+
+    chartLabels: {
+      workTime: 'Work Time (hrs)',
+      freeTime: 'Free Time (hrs)',
+      focusHours: 'Focus Hours',
+      unfocusedHours: 'Unfocused Hours',
+      hoursByClient: 'Hours by Client',
+      maxHoursByClient: 'Max Hours by Client',
+    },
+
+    weeklySummary: {
+      title: 'Weekly Summary',
+      aiPowered: 'AI Powered',
+      totalHours: 'Total Hours',
+      focusTime: 'Focus Time',
+      meetings: 'Meetings',
+      ofTotal: 'of total',
+      vsLastWeek: 'vs last week',
+
+      stats: {
+        totalHours: 'Total Hours',
+        focusTime: 'Focus Time',
+        efficiency: 'Efficiency',
+        meetings: 'Meetings',
+      },
+
+      timeByProject: 'Time by Project',
+      dailyHours: 'Daily Hours',
+      metTarget: 'Met 8h target',
+      belowTarget: 'Below target',
+
+      productivityPatterns: 'Your Productivity Patterns',
+      peak: 'Peak',
+      good: 'Good',
+      low: 'Low',
+
+      aiInsights: 'AI Insights',
+      aiGenerated: 'AI Generated',
+
+      achievements: 'Achievements This Week',
+      rarity: {
+        common: 'common',
+        rare: 'rare',
+        epic: 'epic',
+        legendary: 'legendary',
+      },
+
+      streak: {
+        title: 'Your Streak',
+        streakType: 'streak',
+        longest: 'Longest',
+        days: 'days',
+        daysThisWeek: 'days this week',
+      },
+
+      teamComparison: {
+        title: 'Team Comparison',
+        hours: 'Hours',
+        efficiency: 'Efficiency',
+        aboveAvg: 'above avg',
+        belowAvg: 'below avg',
+      },
     },
   },
 
