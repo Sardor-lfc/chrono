@@ -8,15 +8,13 @@ import { FormWrapper } from "./FormWrapper";
 import { FormHeader } from "./FormHeader";
 import { FormButtons } from "./FormButtons";
 import { DateInput, TimeInput, SelectWithCustomInput } from "./FormInputs";
-
-// form for logging sessions (like video calls, meetings)
-// simple form with time and session type
+import { useTranslation } from "@/app/Personalization/i18n/TranslationContext";
 
 interface SessionFormProps {
   onClose: () => void;
   onSubmit: (data: SessionFormData) => void;
   editingSession?: SessionFormData | null;
-  selectedDate?: Date;  // the date currently selected on the calendar
+  selectedDate?: Date;
 }
 
 export const SessionForm = ({
@@ -25,13 +23,13 @@ export const SessionForm = ({
   editingSession,
   selectedDate
 }: SessionFormProps) => {
-  // get default date: use selectedDate from calendar, or fall back to today
+  const { t } = useTranslation();
+
   const getDefaultDate = () => {
     const dateToUse = selectedDate || new Date();
     return dateToUse.toISOString().split('T')[0];
   };
 
-  // include id if editing so handler knows to update not create
   const [formData, setFormData] = useState<SessionFormData>({
     id: editingSession?.id,
     entryDate: editingSession?.entryDate || getDefaultDate(),
@@ -47,8 +45,8 @@ export const SessionForm = ({
   };
 
   const isEditing = !!editingSession;
-  const title = isEditing ? 'Edit Session' : 'Add Session';
-  const buttonText = isEditing ? 'Update Session' : 'Add Session';
+  const title = isEditing ? t.home.forms.session.editTitle : t.home.forms.session.addTitle;
+  const buttonText = isEditing ? t.home.forms.session.updateButton : t.home.forms.session.addButton;
 
   return (
     <FormWrapper onClose={onClose}>
@@ -56,30 +54,30 @@ export const SessionForm = ({
 
       <form onSubmit={handleSubmit} className="space-y-2.5">
         <DateInput
-          label="Date"
+          label={t.home.forms.common.date}
           value={formData.entryDate}
           onChange={(val) => setFormData({ ...formData, entryDate: val })}
         />
 
         <TimeInput
-          label="Start Time"
+          label={t.home.forms.common.startTime}
           value={formData.startTime}
           onChange={(val) => setFormData({ ...formData, startTime: val })}
         />
 
         <TimeInput
-          label="End Time"
+          label={t.home.forms.common.endTime}
           value={formData.endTime}
           onChange={(val) => setFormData({ ...formData, endTime: val })}
         />
 
         <SelectWithCustomInput
-          label="Session Type"
+          label={t.home.forms.session.sessionType}
           value={formData.type}
           onChange={(val) => setFormData({ ...formData, type: val })}
           options={SESSION_TYPES}
-          placeholder="Select a session type"
-          customPlaceholder="Custom session type (optional)"
+          placeholder={t.home.forms.session.selectSessionType}
+          customPlaceholder={t.home.forms.session.customSessionType}
         />
 
         <FormButtons

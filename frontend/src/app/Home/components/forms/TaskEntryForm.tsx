@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { CheckSquare } from "lucide-react";
 import { TaskEntryFormData } from "../../types";
 import { TASKS } from "../../lib/constants";
@@ -18,25 +18,16 @@ import {
   useFormStyles
 } from "./FormInputs";
 import { useProjectOptions } from "./useFormData";
-
-// form for creating/editing tasks
-// tasks have more details like budget hours, team, status
+import { useTranslation } from "@/app/Personalization/i18n/TranslationContext";
 
 interface TaskEntryFormProps {
   onClose: () => void;
   onSubmit: (data: TaskEntryFormData) => void;
   editingTask?: TaskEntryFormData | null;
-  selectedDate?: Date;  // the date currently selected on the calendar
+  selectedDate?: Date;
 }
 
-// status options for tasks
 const STATUS_OPTIONS = ['pending', 'in_progress', 'completed', 'on_hold'];
-const STATUS_LABELS: Record<string, string> = {
-  pending: 'Pending',
-  in_progress: 'In Progress',
-  completed: 'Completed',
-  on_hold: 'On Hold'
-};
 
 export const TaskEntryForm = ({
   onClose,
@@ -44,16 +35,22 @@ export const TaskEntryForm = ({
   editingTask,
   selectedDate
 }: TaskEntryFormProps) => {
+  const { t } = useTranslation();
   const { projects, loading: loadingProjects } = useProjectOptions();
   const styles = useFormStyles();
 
-  // get default date: use selectedDate from calendar, or fall back to today
+  const statusLabels = useMemo(() => ({
+    pending: t.home.forms.status.pending,
+    in_progress: t.home.forms.status.inProgress,
+    completed: t.home.forms.status.completed,
+    on_hold: t.home.forms.status.onHold
+  }), [t]);
+
   const getDefaultDate = () => {
     const dateToUse = selectedDate || new Date();
     return dateToUse.toISOString().split('T')[0];
   };
 
-  // include id if editing so handler knows to update not create
   const [formData, setFormData] = useState<TaskEntryFormData>({
     id: editingTask?.id,
     entryDate: editingTask?.entryDate || getDefaultDate(),
@@ -77,81 +74,75 @@ export const TaskEntryForm = ({
   };
 
   const isEditing = !!editingTask;
-  const title = isEditing ? 'Edit Task Entry' : 'Add Task Entry';
-  const buttonText = isEditing ? 'Update Task Entry' : 'Add Task Entry';
+  const title = isEditing ? t.home.forms.task.editTitle : t.home.forms.task.addTitle;
+  const buttonText = isEditing ? t.home.forms.task.updateButton : t.home.forms.task.addButton;
 
   return (
     <FormWrapper onClose={onClose}>
       <FormHeader icon={CheckSquare} title={title} onClose={onClose} />
 
       <form onSubmit={handleSubmit} className="space-y-2.5">
-        {/* date input */}
         <DateInput
-          label="Date"
+          label={t.home.forms.common.date}
           value={formData.entryDate}
           onChange={(val) => setFormData({ ...formData, entryDate: val })}
         />
 
-        {/* time inputs */}
         <TimeInput
-          label="Start Time"
+          label={t.home.forms.common.startTime}
           value={formData.startTime}
           onChange={(val) => setFormData({ ...formData, startTime: val })}
         />
 
         <TimeInput
-          label="End Time"
+          label={t.home.forms.common.endTime}
           value={formData.endTime}
           onChange={(val) => setFormData({ ...formData, endTime: val })}
         />
 
-        {/* task selection */}
         <SelectWithCustomInput
-          label="Task"
+          label={t.home.forms.task.task}
           value={formData.taskName}
           onChange={(val) => setFormData({ ...formData, taskName: val })}
           options={TASKS}
-          placeholder="Select a task"
-          customPlaceholder="Custom task name (optional)"
+          placeholder={t.home.forms.task.selectTask}
+          customPlaceholder={t.home.forms.task.customTask}
         />
 
-        {/* hours row */}
         <div className="grid grid-cols-2 gap-2">
           <NumberInput
-            label="Hours to Spend"
+            label={t.home.forms.task.hoursToSpend}
             value={formData.hoursToSpend}
             onChange={(val) => setFormData({ ...formData, hoursToSpend: val })}
           />
           <NumberInput
-            label="Budget Hours"
+            label={t.home.forms.task.budgetHours}
             value={formData.budgetHours}
             onChange={(val) => setFormData({ ...formData, budgetHours: val })}
           />
         </div>
 
-        {/* project and team row */}
         <div className="grid grid-cols-2 gap-2">
           <SelectInput
-            label="Project"
+            label={t.home.forms.project.project}
             value={formData.project}
             onChange={(val) => setFormData({ ...formData, project: val })}
             options={projects}
-            placeholder={loadingProjects ? 'Loading...' : 'Select a project'}
+            placeholder={loadingProjects ? t.home.forms.common.loading : t.home.forms.project.selectProject}
             disabled={loadingProjects}
             required
           />
           <TextInput
-            label="Team"
+            label={t.home.forms.task.team}
             value={formData.team}
             onChange={(val) => setFormData({ ...formData, team: val })}
-            placeholder="Team name..."
+            placeholder={t.home.forms.task.teamPlaceholder}
             required
           />
         </div>
 
-        {/* status dropdown */}
         <div className="space-y-1">
-          <label className="text-xs font-medium" style={styles.label}>Status</label>
+          <label className="text-xs font-medium" style={styles.label}>{t.home.forms.task.status}</label>
           <select
             className="w-full px-2.5 py-1.5 border rounded-md text-sm"
             style={styles.input}
@@ -159,19 +150,18 @@ export const TaskEntryForm = ({
             onChange={(e) => setFormData({ ...formData, status: e.target.value })}
             required
           >
-            <option value="">Select status</option>
+            <option value="">{t.home.forms.task.selectStatus}</option>
             {STATUS_OPTIONS.map((status) => (
-              <option key={status} value={status}>{STATUS_LABELS[status]}</option>
+              <option key={status} value={status}>{statusLabels[status as keyof typeof statusLabels]}</option>
             ))}
           </select>
         </div>
 
-        {/* description */}
         <TextArea
-          label="Description"
+          label={t.home.forms.common.description}
           value={formData.description}
           onChange={(val) => setFormData({ ...formData, description: val })}
-          placeholder="Describe the task details..."
+          placeholder={t.home.forms.task.descriptionPlaceholder}
         />
 
         <FormButtons
