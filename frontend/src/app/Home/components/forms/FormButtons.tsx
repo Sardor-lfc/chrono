@@ -2,8 +2,8 @@
 
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useTranslation } from "@/app/Personalization/i18n/TranslationContext";
 
-// cancel and submit buttons at the bottom of forms
 interface FormButtonsProps {
   onCancel: () => void;
   submitText: string;
@@ -18,6 +18,7 @@ export const FormButtons = ({
   isSubmitting = false
 }: FormButtonsProps) => {
   const { themeColors } = useTheme();
+  const { t } = useTranslation();
 
   return (
     <div className="flex gap-2 pt-3">
@@ -31,7 +32,7 @@ export const FormButtons = ({
           color: themeColors.secondary
         }}
       >
-        Cancel
+        {t.home.forms.common.cancel}
       </Button>
       <Button
         type="submit"

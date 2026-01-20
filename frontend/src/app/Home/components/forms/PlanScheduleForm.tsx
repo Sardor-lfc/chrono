@@ -7,9 +7,7 @@ import { FormWrapper } from "./FormWrapper";
 import { FormHeader } from "./FormHeader";
 import { FormButtons } from "./FormButtons";
 import { TextArea } from "./FormInputs";
-
-// form for creating a schedule plan
-// just a simple description of what you plan to do
+import { useTranslation } from "@/app/Personalization/i18n/TranslationContext";
 
 interface PlanScheduleFormProps {
   onClose: () => void;
@@ -20,6 +18,7 @@ export const PlanScheduleForm = ({
   onClose,
   onSubmit
 }: PlanScheduleFormProps) => {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState<PlanScheduleFormData>({
     description: ''
   });
@@ -32,20 +31,20 @@ export const PlanScheduleForm = ({
 
   return (
     <FormWrapper onClose={onClose}>
-      <FormHeader icon={CalendarIcon} title="Add Plan Schedule" onClose={onClose} />
+      <FormHeader icon={CalendarIcon} title={t.home.forms.planSchedule.title} onClose={onClose} />
 
       <form onSubmit={handleSubmit} className="space-y-2.5">
         <TextArea
-          label="Schedule Description"
+          label={t.home.forms.planSchedule.scheduleDescription}
           value={formData.description}
           onChange={(val) => setFormData({ ...formData, description: val })}
-          placeholder="Describe your schedule plan..."
+          placeholder={t.home.forms.planSchedule.descriptionPlaceholder}
           rows={3}
         />
 
         <FormButtons
           onCancel={onClose}
-          submitText="Add Plan Schedule"
+          submitText={t.home.forms.planSchedule.addButton}
           submitIcon={CalendarIcon}
         />
       </form>

@@ -8,9 +8,7 @@ import { FormWrapper } from "./FormWrapper";
 import { FormHeader } from "./FormHeader";
 import { FormButtons } from "./FormButtons";
 import { TimeInput, TextInput } from "./FormInputs";
-
-// form for planning future sessions
-// lets you set a title and time for upcoming meetings
+import { useTranslation } from "@/app/Personalization/i18n/TranslationContext";
 
 interface PlannedSessionFormProps {
   onClose: () => void;
@@ -21,6 +19,7 @@ export const PlannedSessionForm = ({
   onClose,
   onSubmit
 }: PlannedSessionFormProps) => {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState<PlannedSessionFormData>({
     startTime: '',
     endTime: '',
@@ -39,34 +38,33 @@ export const PlannedSessionForm = ({
 
   return (
     <FormWrapper onClose={onClose} maxWidth="max-w-lg">
-      <FormHeader icon={Video} title="Add Planned Session" onClose={onClose} />
+      <FormHeader icon={Video} title={t.home.forms.plannedSession.title} onClose={onClose} />
 
       <form onSubmit={handleSubmit} className="space-y-2.5">
-        {/* time inputs side by side */}
         <div className="grid grid-cols-2 gap-2">
           <TimeInput
-            label="Start Time"
+            label={t.home.forms.common.startTime}
             value={formData.startTime}
             onChange={(val) => setFormData({ ...formData, startTime: val })}
           />
           <TimeInput
-            label="End Time"
+            label={t.home.forms.common.endTime}
             value={formData.endTime}
             onChange={(val) => setFormData({ ...formData, endTime: val })}
           />
         </div>
 
         <TextInput
-          label="Title"
+          label={t.home.forms.plannedSession.sessionTitle}
           value={formData.title}
           onChange={(val) => setFormData({ ...formData, title: val })}
-          placeholder="Enter session title..."
+          placeholder={t.home.forms.plannedSession.titlePlaceholder}
           required
         />
 
         <FormButtons
           onCancel={onClose}
-          submitText="Add Planned Session"
+          submitText={t.home.forms.plannedSession.addButton}
           submitIcon={Video}
         />
       </form>

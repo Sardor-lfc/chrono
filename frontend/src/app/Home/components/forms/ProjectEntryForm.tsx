@@ -8,15 +8,13 @@ import { FormHeader } from "./FormHeader";
 import { FormButtons } from "./FormButtons";
 import { DateInput, TimeInput, TextArea, SelectWithCustomInput } from "./FormInputs";
 import { useProjectOptions } from "./useFormData";
-
-// form for logging time spent on a project
-// user picks a project and describes what they did
+import { useTranslation } from "@/app/Personalization/i18n/TranslationContext";
 
 interface ProjectEntryFormProps {
   onClose: () => void;
   onSubmit: (data: EntryFormData) => void;
   editingProject?: EntryFormData | null;
-  selectedDate?: Date;  // the date currently selected on the calendar
+  selectedDate?: Date;
 }
 
 export const ProjectEntryForm = ({
@@ -25,15 +23,14 @@ export const ProjectEntryForm = ({
   editingProject,
   selectedDate
 }: ProjectEntryFormProps) => {
+  const { t } = useTranslation();
   const { projects, loading } = useProjectOptions();
 
-  // get default date: use selectedDate from calendar, or fall back to today
   const getDefaultDate = () => {
     const dateToUse = selectedDate || new Date();
     return dateToUse.toISOString().split('T')[0];
   };
 
-  // include id if we're editing so the handler knows to update not create
   const [formData, setFormData] = useState<EntryFormData>({
     id: editingProject?.id,
     entryDate: editingProject?.entryDate || getDefaultDate(),
@@ -50,8 +47,8 @@ export const ProjectEntryForm = ({
   };
 
   const isEditing = !!editingProject;
-  const title = isEditing ? 'Edit Project Entry' : 'Add Project Entry';
-  const buttonText = isEditing ? 'Update Project Entry' : 'Add Project Entry';
+  const title = isEditing ? t.home.forms.project.editTitle : t.home.forms.project.addTitle;
+  const buttonText = isEditing ? t.home.forms.project.updateButton : t.home.forms.project.addButton;
 
   return (
     <FormWrapper onClose={onClose}>
@@ -59,38 +56,38 @@ export const ProjectEntryForm = ({
 
       <form onSubmit={handleSubmit} className="space-y-2.5">
         <DateInput
-          label="Date"
+          label={t.home.forms.common.date}
           value={formData.entryDate}
           onChange={(val) => setFormData({ ...formData, entryDate: val })}
         />
 
         <TimeInput
-          label="Start Time"
+          label={t.home.forms.common.startTime}
           value={formData.startTime}
           onChange={(val) => setFormData({ ...formData, startTime: val })}
         />
 
         <TimeInput
-          label="End Time"
+          label={t.home.forms.common.endTime}
           value={formData.endTime}
           onChange={(val) => setFormData({ ...formData, endTime: val })}
         />
 
         <SelectWithCustomInput
-          label="Project"
+          label={t.home.forms.project.project}
           value={formData.project}
           onChange={(val) => setFormData({ ...formData, project: val })}
           options={projects}
-          placeholder="Select a project"
-          customPlaceholder="Custom project name (optional)"
+          placeholder={t.home.forms.project.selectProject}
+          customPlaceholder={t.home.forms.project.customProject}
           loading={loading}
         />
 
         <TextArea
-          label="Description"
+          label={t.home.forms.common.description}
           value={formData.description}
           onChange={(val) => setFormData({ ...formData, description: val })}
-          placeholder="Describe the project task or activity..."
+          placeholder={t.home.forms.project.descriptionPlaceholder}
         />
 
         <FormButtons

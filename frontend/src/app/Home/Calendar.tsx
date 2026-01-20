@@ -4,6 +4,7 @@ import { useEffect, useCallback, useMemo, useState, type Dispatch, type SetState
 import "@/app/globals.css";
 import { addDays, subDays } from "date-fns";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useTranslation } from "@/app/Personalization/i18n/TranslationContext";
 
 import { CalendarProps } from "./types";
 
@@ -25,6 +26,7 @@ import { generateCalendarEvents } from "./lib";
 
 const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
   const { themeColors } = useTheme();
+  const { t } = useTranslation();
   const [view, setView] = useState<'day' | 'week' | 'month' | 'gantt'>('week');
 
   // state for delete confirmation modal
@@ -238,15 +240,15 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
 
       state.setSuccessModal({
         isOpen: true,
-        title: 'Deleted',
-        data: { message: `${eventType} has been deleted successfully` }
+        title: t.home.modals.deleted,
+        data: { message: t.home.modals.deleteSuccess.replace('{eventType}', eventType) }
       });
     } catch (error) {
       console.error('Error deleting event:', error);
       state.setSuccessModal({
         isOpen: true,
-        title: 'Error',
-        data: { message: `Failed to delete ${eventType}` }
+        title: t.home.modals.error,
+        data: { message: t.home.modals.deleteFailed.replace('{eventType}', eventType) }
       });
     }
 
@@ -360,13 +362,12 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
         )}
       </div>
 
-      {/* delete confirmation modal */}
       <ConfirmModal
         isOpen={deleteConfirm.isOpen}
-        title="Delete Event"
-        message={`Are you sure you want to delete this ${deleteConfirm.eventType}? This action cannot be undone.`}
-        confirmText="Delete"
-        cancelText="Cancel"
+        title={t.home.modals.deleteEvent}
+        message={t.home.modals.deleteConfirmMessage.replace('{eventType}', deleteConfirm.eventType)}
+        confirmText={t.home.modals.delete}
+        cancelText={t.home.modals.cancel}
         onConfirm={confirmDelete}
         onCancel={() => setDeleteConfirm({ isOpen: false, eventId: null, eventType: '' })}
         type="danger"
