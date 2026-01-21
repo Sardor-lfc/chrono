@@ -49,7 +49,7 @@ import { TranslationProvider, useTranslation } from '@/app/Personalization/i18n/
 
 const inter = Inter({ subsets: ['latin'] });
 
-type SidebarItemKey = 'home' | 'dashboard' | 'projects' | 'kanban' | 'tasks' | 'team' | 'analytics' | 'voiceEntry' | 'clientPortal' | 'gamification' | 'personalization' | 'settings';
+type SidebarItemKey = 'home' | 'dashboard' | 'projects' | 'kanban' | 'tasks' | 'team' | 'analytics' | 'voiceEntry' | 'aiCopilot' | 'clientPortal' | 'gamification' | 'personalization' | 'settings';
 
 interface SidebarItem {
   icon: LucideIcon;
@@ -66,6 +66,7 @@ const mainSidebarItems: SidebarItem[] = [
   { icon: Users, labelKey: "team", href: "/TeamDashboard" },
   { icon: BarChart3, labelKey: "analytics", href: "/AdvancedAnalytics" },
   { icon: MicVocal, labelKey: "voiceEntry", href: "/VoiceTimeEntry" },
+  { icon: Bot, labelKey: "aiCopilot", href: "/AICopilot" },
 ]
 
 const bottomSidebarItems: SidebarItem[] = [
