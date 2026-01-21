@@ -246,6 +246,7 @@ export const ru = {
     team: 'Команда',
     analytics: 'Аналитика',
     voiceEntry: 'Голосовой ввод',
+    aiCopilot: 'AI Помощник',
     clientPortal: 'Клиентский портал',
     gamification: 'Геймификация',
     personalization: 'Персонализация',
