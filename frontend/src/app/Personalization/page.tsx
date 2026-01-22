@@ -177,7 +177,8 @@ const PersonalizationContent = () => {
         selectedThemeId: selectedTheme,
         fontSize,
         animationsEnabled,
-        soundEnabled
+        soundEnabled,
+        language
       }).then(() => {
         toast.success(t.toasts.preferenceSaved)
       }).catch(() => {
@@ -188,7 +189,7 @@ const PersonalizationContent = () => {
     return () => {
       clearTimeout(timeoutId)
     }
-  }, [selectedTheme, fontSize, animationsEnabled, soundEnabled, userEmail, isLoading, hasUserMadeChanges])
+  }, [selectedTheme, fontSize, animationsEnabled, soundEnabled, userEmail, isLoading, hasUserMadeChanges, language])
 
   // simple toggle handlers for animations and sound
   const handleAnimationsToggle = () => {
