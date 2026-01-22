@@ -5,22 +5,24 @@ import { Sparkles } from 'lucide-react'
 import { Achievement } from '../types'
 import { getIcon } from '../utils/iconMapper'
 import { useTheme } from '@/contexts/ThemeContext'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface RecentAchievementsProps {
   achievements: Achievement[]
 }
 
-const formatDate = (value?: string) => {
-  if (!value) return ''
-  try {
-    return new Date(value).toLocaleDateString()
-  } catch (err) {
-    return value
-  }
-}
-
 const RecentAchievements: React.FC<RecentAchievementsProps> = ({ achievements }) => {
   const { themeColors } = useTheme()
+  const { t } = useTranslation()
+
+  const formatDate = (value?: string) => {
+    if (!value) return ''
+    try {
+      return new Date(value).toLocaleDateString()
+    } catch (err) {
+      return value
+    }
+  }
 
   const getRarityColor = (rarity: string) => {
     switch (rarity) {
@@ -41,7 +43,7 @@ const RecentAchievements: React.FC<RecentAchievementsProps> = ({ achievements })
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Sparkles className="h-5 w-5" style={{ color: themeColors.accent }} />
-          <span style={{ color: themeColors.primary }}>Recent Achievements</span>
+          <span style={{ color: themeColors.primary }}>{t.gamification.recentAchievements.title}</span>
         </CardTitle>
       </CardHeader>
       <CardContent>

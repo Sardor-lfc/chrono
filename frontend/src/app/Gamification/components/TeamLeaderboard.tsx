@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Crown, Medal, Star, Flame, TrendingUp, Settings, Eye, EyeOff } from 'lucide-react'
 import { useTheme } from '@/contexts/ThemeContext'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface TeamMember {
   id: string
@@ -34,6 +35,7 @@ const TeamLeaderboard: React.FC<TeamLeaderboardProps> = ({
   onToggleVisibility
 }) => {
   const { themeColors } = useTheme()
+  const { t } = useTranslation()
 
   const getTrendIcon = (trend: string) => {
     switch (trend) {
@@ -47,7 +49,7 @@ const TeamLeaderboard: React.FC<TeamLeaderboardProps> = ({
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-bold" style={{ color: themeColors.primary }}>
-          Team Leaderboard
+          {t.gamification.leaderboard.title}
         </h2>
         <div className="flex items-center gap-2">
           <Button
@@ -58,7 +60,7 @@ const TeamLeaderboard: React.FC<TeamLeaderboardProps> = ({
             style={{ borderColor: themeColors.primary, color: themeColors.primary }}
           >
             {leaderboardVisible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            {leaderboardVisible ? 'Hide' : 'Show'} Rankings
+            {leaderboardVisible ? t.gamification.leaderboard.hideRankings : t.gamification.leaderboard.showRankings}
           </Button>
           <Button
             variant="outline"
@@ -67,7 +69,7 @@ const TeamLeaderboard: React.FC<TeamLeaderboardProps> = ({
             style={{ borderColor: themeColors.secondary, color: themeColors.secondary }}
           >
             <Settings className="h-4 w-4" />
-            Privacy Settings
+            {t.gamification.leaderboard.privacySettings}
           </Button>
         </div>
       </div>
@@ -81,22 +83,22 @@ const TeamLeaderboard: React.FC<TeamLeaderboardProps> = ({
                 style={{ borderColor: themeColors.primary }}
               ></div>
               <span className="ml-2" style={{ color: themeColors.secondary }}>
-                Loading team data...
+                {t.gamification.loading.team}
               </span>
             </div>
           ) : error ? (
             <div className="border rounded-lg p-4" style={{ backgroundColor: '#FEE2E2', borderColor: '#FCA5A5' }}>
               <h3 className="text-lg font-medium mb-2" style={{ color: '#991B1B' }}>
-                Error Loading Team Data
+                {t.gamification.leaderboard.errorLoading}
               </h3>
               <p style={{ color: '#B91C1C' }}>{error}</p>
             </div>
           ) : teamMembers.length === 0 ? (
             <div className="border rounded-lg p-4" style={{ backgroundColor: '#FEF3C7', borderColor: '#FCD34D' }}>
               <h3 className="text-lg font-medium mb-2" style={{ color: '#92400E' }}>
-                No Team Members Found
+                {t.gamification.leaderboard.noMembers}
               </h3>
-              <p style={{ color: '#B45309' }}>No team members are currently available in the system.</p>
+              <p style={{ color: '#B45309' }}>{t.gamification.leaderboard.noMembersDesc}</p>
             </div>
           ) : (
             teamMembers.map((member) => (
@@ -141,7 +143,7 @@ const TeamLeaderboard: React.FC<TeamLeaderboardProps> = ({
                             style={{ borderColor: themeColors.secondary, color: themeColors.secondary }}
                           >
                             <Flame className="h-3 w-3" />
-                            {member.streak} day streak
+                            {member.streak} {t.gamification.leaderboard.dayStreak}
                           </Badge>
                           {getTrendIcon(member.trend)}
                         </div>
@@ -153,7 +155,7 @@ const TeamLeaderboard: React.FC<TeamLeaderboardProps> = ({
                         {member.score}
                       </div>
                       <div className="text-sm" style={{ color: themeColors.secondary }}>
-                        {member.weeklyHours}h this week
+                        {member.weeklyHours}h {t.gamification.leaderboard.thisWeek}
                       </div>
                     </div>
 
@@ -189,10 +191,10 @@ const TeamLeaderboard: React.FC<TeamLeaderboardProps> = ({
           <CardContent className="p-12 text-center">
             <EyeOff className="h-12 w-12 mx-auto mb-4" style={{ color: themeColors.secondary }} />
             <h3 className="text-lg font-semibold mb-2" style={{ color: themeColors.primary }}>
-              Leaderboard Hidden
+              {t.gamification.leaderboard.hidden}
             </h3>
             <p style={{ color: themeColors.secondary }}>
-              Rankings are hidden for privacy. Click "Show Rankings" to view.
+              {t.gamification.leaderboard.hiddenDesc}
             </p>
           </CardContent>
         </Card>
