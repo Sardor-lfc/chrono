@@ -1,6 +1,7 @@
 import React from 'react'
 import { Trophy } from 'lucide-react'
 import { useTheme } from '@/contexts/ThemeContext'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface UserStats {
   totalPoints: number
@@ -14,6 +15,7 @@ interface GamificationHeaderProps {
 
 const GamificationHeader: React.FC<GamificationHeaderProps> = ({ userStats }) => {
   const { themeColors } = useTheme()
+  const { t } = useTranslation()
 
   return (
     <div
@@ -33,10 +35,10 @@ const GamificationHeader: React.FC<GamificationHeaderProps> = ({ userStats }) =>
             </div>
             <div>
               <h1 className="text-2xl font-bold" style={{ color: themeColors.primary }}>
-                Gamification Hub
+                {t.gamification.header.title}
               </h1>
               <p className="text-sm" style={{ color: themeColors.secondary }}>
-                Level up your productivity game
+                {t.gamification.header.subtitle}
               </p>
             </div>
           </div>
@@ -46,19 +48,25 @@ const GamificationHeader: React.FC<GamificationHeaderProps> = ({ userStats }) =>
               <div className="text-2xl font-bold" style={{ color: themeColors.primary }}>
                 {userStats.totalPoints}
               </div>
-              <div className="text-xs" style={{ color: themeColors.secondary }}>Total XP</div>
+              <div className="text-xs" style={{ color: themeColors.secondary }}>
+                {t.gamification.header.totalXp}
+              </div>
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold" style={{ color: themeColors.accent }}>
                 #{userStats.rank}
               </div>
-              <div className="text-xs" style={{ color: themeColors.secondary }}>Team Rank</div>
+              <div className="text-xs" style={{ color: themeColors.secondary }}>
+                {t.gamification.header.teamRank}
+              </div>
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold" style={{ color: themeColors.primary }}>
                 {userStats.currentStreak}
               </div>
-              <div className="text-xs" style={{ color: themeColors.secondary }}>Day Streak</div>
+              <div className="text-xs" style={{ color: themeColors.secondary }}>
+                {t.gamification.header.dayStreak}
+              </div>
             </div>
           </div>
         </div>

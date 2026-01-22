@@ -6,22 +6,24 @@ import { CheckCircle } from 'lucide-react'
 import { Achievement } from '../types'
 import { getIcon } from '../utils/iconMapper'
 import { useTheme } from '@/contexts/ThemeContext'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface AchievementGalleryProps {
   achievements: Achievement[]
 }
 
-const formatDate = (value?: string) => {
-  if (!value) return ''
-  try {
-    return new Date(value).toLocaleDateString()
-  } catch (err) {
-    return value
-  }
-}
-
 const AchievementGallery: React.FC<AchievementGalleryProps> = ({ achievements }) => {
   const { themeColors } = useTheme()
+  const { t } = useTranslation()
+
+  const formatDate = (value?: string) => {
+    if (!value) return ''
+    try {
+      return new Date(value).toLocaleDateString()
+    } catch (err) {
+      return value
+    }
+  }
 
   const getRarityColor = (rarity: string) => {
     switch (rarity) {
@@ -40,20 +42,20 @@ const AchievementGallery: React.FC<AchievementGalleryProps> = ({ achievements })
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-bold" style={{ color: themeColors.primary }}>
-          Achievement Gallery
+          {t.gamification.achievementGallery.title}
         </h2>
         <div className="flex gap-2">
           <Badge
             variant="outline"
             style={{ borderColor: themeColors.primary, color: themeColors.primary }}
           >
-            {unlockedCount} Unlocked
+            {unlockedCount} {t.gamification.achievementGallery.unlocked}
           </Badge>
           <Badge
             variant="outline"
             style={{ borderColor: themeColors.secondary, color: themeColors.secondary }}
           >
-            {inProgressCount} In Progress
+            {inProgressCount} {t.gamification.achievementGallery.inProgress}
           </Badge>
         </div>
       </div>
@@ -98,7 +100,7 @@ const AchievementGallery: React.FC<AchievementGalleryProps> = ({ achievements })
               {!achievement.unlocked && (
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm" style={{ color: themeColors.secondary }}>
-                    <span>Progress</span>
+                    <span>{t.gamification.achievementGallery.progress}</span>
                     <span>{achievement.currentProgress}/{achievement.targetValue}</span>
                   </div>
                   <Progress value={(achievement.currentProgress / achievement.targetValue) * 100} className="h-2" />
@@ -108,7 +110,7 @@ const AchievementGallery: React.FC<AchievementGalleryProps> = ({ achievements })
               {achievement.unlocked && achievement.unlockedAt && (
                 <div className="flex items-center gap-2 text-sm" style={{ color: themeColors.secondary }}>
                   <CheckCircle className="h-4 w-4" style={{ color: themeColors.accent }} />
-                  Unlocked on {formatDate(achievement.unlockedAt)}
+                  {t.gamification.achievementGallery.unlockedOn} {formatDate(achievement.unlockedAt)}
                 </div>
               )}
             </CardContent>

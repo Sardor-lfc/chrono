@@ -2,6 +2,7 @@ import React from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Flame, Award, TrendingUp, Zap } from 'lucide-react'
 import { useTheme } from '@/contexts/ThemeContext'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface QuickStatsProps {
   currentStreak: number
@@ -17,30 +18,31 @@ const QuickStats: React.FC<QuickStatsProps> = ({
   productivity
 }) => {
   const { themeColors } = useTheme()
+  const { t } = useTranslation()
 
   const stats = [
     {
       icon: <Flame className="h-6 w-6" style={{ color: themeColors.accent }} />,
       value: currentStreak,
-      label: 'Current Streak',
+      label: t.gamification.stats.currentStreak,
       bgColor: themeColors.accent + '20'
     },
     {
       icon: <Award className="h-6 w-6" style={{ color: themeColors.primary }} />,
       value: totalAchievements,
-      label: 'Achievements',
+      label: t.gamification.stats.achievements,
       bgColor: themeColors.primary + '20'
     },
     {
       icon: <TrendingUp className="h-6 w-6" style={{ color: themeColors.accent }} />,
       value: weeklyScore,
-      label: 'Weekly Score',
+      label: t.gamification.stats.weeklyScore,
       bgColor: themeColors.accent + '20'
     },
     {
       icon: <Zap className="h-6 w-6" style={{ color: themeColors.primary }} />,
       value: `${productivity}%`,
-      label: 'Productivity',
+      label: t.gamification.stats.productivity,
       bgColor: themeColors.primary + '20'
     }
   ]

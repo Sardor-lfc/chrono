@@ -16,6 +16,7 @@ import { useGamificationData } from './hooks/useGamificationData'
 import { useLeaderboardStream } from './hooks/useLeaderboardStream'
 import type { UserStats } from './types'
 import { useTheme } from '@/contexts/ThemeContext'
+import { TranslationProvider, useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 const DEFAULT_STATS: UserStats = {
   totalPoints: 0,
@@ -31,19 +32,16 @@ const DEFAULT_STATS: UserStats = {
 
 const DEFAULT_EMAIL = process.env.NEXT_PUBLIC_GAMIFICATION_DEFAULT_EMAIL || ''
 
-const GamificationPage = () => {
+const GamificationContent = () => {
   const [activeTab, setActiveTab] = useState('overview')
   const [leaderboardVisible, setLeaderboardVisible] = useState(true)
   const { data: session, status } = useSession()
   const { themeColors } = useTheme()
+  const { t } = useTranslation()
 
   const resolvedEmail = useMemo(() => {
-    if (session?.user?.email) {
-      return session.user.email
-    }
-    if (DEFAULT_EMAIL) {
-      return DEFAULT_EMAIL
-    }
+    if (session?.user?.email) return session.user.email
+    if (DEFAULT_EMAIL) return DEFAULT_EMAIL
     return ''
   }, [session?.user?.email])
 
@@ -92,24 +90,26 @@ const GamificationPage = () => {
             }}
           >
             <Loader2 className="h-4 w-4 animate-spin" />
-            <span>Loading session details…</span>
+            <span>{t.gamification.loading.session}</span>
           </div>
         )}
 
         {emailMissing && !sessionLoading && (
-          <div className="rounded-lg border p-6 text-center text-sm shadow"
+          <div
+            className="rounded-lg border p-6 text-center text-sm shadow"
             style={{
               borderColor: '#FCD34D',
               backgroundColor: '#FEF3C7',
               color: '#B45309'
             }}
           >
-            Provide a valid account email or set NEXT_PUBLIC_GAMIFICATION_DEFAULT_EMAIL to view gamification data.
+            {t.gamification.messages.emailRequired}
           </div>
         )}
 
         {aggregatedError && (
-          <div className="rounded-lg border p-4 text-sm shadow"
+          <div
+            className="rounded-lg border p-4 text-sm shadow"
             style={{
               borderColor: '#FCA5A5',
               backgroundColor: '#FEE2E2',
@@ -124,23 +124,23 @@ const GamificationPage = () => {
           <TabsList className="grid w-full grid-cols-5 lg:w-[600px]">
             <TabsTrigger value="overview" className="gap-2">
               <BarChart3 className="h-4 w-4" />
-              Overview
+              {t.gamification.tabs.overview}
             </TabsTrigger>
             <TabsTrigger value="achievements" className="gap-2">
               <Award className="h-4 w-4" />
-              Achievements
+              {t.gamification.tabs.achievements}
             </TabsTrigger>
             <TabsTrigger value="challenges" className="gap-2">
               <Target className="h-4 w-4" />
-              Challenges
+              {t.gamification.tabs.challenges}
             </TabsTrigger>
             <TabsTrigger value="streaks" className="gap-2">
               <Flame className="h-4 w-4" />
-              Streaks
+              {t.gamification.tabs.streaks}
             </TabsTrigger>
             <TabsTrigger value="leaderboard" className="gap-2">
               <Trophy className="h-4 w-4" />
-              Leaderboard
+              {t.gamification.tabs.leaderboard}
             </TabsTrigger>
           </TabsList>
 
@@ -155,7 +155,7 @@ const GamificationPage = () => {
                 }}
               >
                 <Loader2 className="h-4 w-4 animate-spin" />
-                <span>Loading your overview…</span>
+                <span>{t.gamification.loading.overview}</span>
               </div>
             )}
 
@@ -190,7 +190,7 @@ const GamificationPage = () => {
                 }}
               >
                 <Loader2 className="h-4 w-4 animate-spin" />
-                <span>Fetching achievements…</span>
+                <span>{t.gamification.loading.achievements}</span>
               </div>
             ) : (
               <AchievementGallery achievements={achievementsList} />
@@ -208,7 +208,7 @@ const GamificationPage = () => {
                 }}
               >
                 <Loader2 className="h-4 w-4 animate-spin" />
-                <span>Loading challenges…</span>
+                <span>{t.gamification.loading.challenges}</span>
               </div>
             ) : (
               <ActiveChallenges challenges={challengesList} />
@@ -230,7 +230,7 @@ const GamificationPage = () => {
                   color: themeColors.secondary
                 }}
               >
-                Streak information is unavailable until recent activity is logged.
+                {t.gamification.messages.streakUnavailable}
               </div>
             )}
           </TabsContent>
@@ -247,6 +247,16 @@ const GamificationPage = () => {
         </Tabs>
       </div>
     </div>
+  )
+}
+
+const GamificationPage = () => {
+  const { data: session } = useSession()
+
+  return (
+    <TranslationProvider userEmail={session?.user?.email || undefined}>
+      <GamificationContent />
+    </TranslationProvider>
   )
 }
 

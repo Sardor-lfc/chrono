@@ -7,36 +7,34 @@ import { Plus, Users } from 'lucide-react'
 import { Challenge } from '../types'
 import { getIcon } from '../utils/iconMapper'
 import { useTheme } from '@/contexts/ThemeContext'
+import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface ActiveChallengesProps {
   challenges: Challenge[]
 }
 
-const getExpiresIn = (endDate: string) => {
-  const now = new Date()
-  const target = new Date(endDate)
-  const diff = target.getTime() - now.getTime()
-
-  if (Number.isNaN(diff) || diff <= 0) {
-    return 'Expired'
-  }
-
-  const minutes = Math.floor(diff / (1000 * 60))
-  if (minutes < 60) {
-    return `${minutes}m`
-  }
-
-  const hours = Math.floor(minutes / 60)
-  if (hours < 24) {
-    return `${hours}h`
-  }
-
-  const days = Math.floor(hours / 24)
-  return `${days}d`
-}
-
 const ActiveChallenges: React.FC<ActiveChallengesProps> = ({ challenges }) => {
   const { themeColors } = useTheme()
+  const { t } = useTranslation()
+
+  const getExpiresIn = (endDate: string) => {
+    const now = new Date()
+    const target = new Date(endDate)
+    const diff = target.getTime() - now.getTime()
+
+    if (Number.isNaN(diff) || diff <= 0) {
+      return t.gamification.challenges.expired
+    }
+
+    const minutes = Math.floor(diff / (1000 * 60))
+    if (minutes < 60) return `${minutes}m`
+
+    const hours = Math.floor(minutes / 60)
+    if (hours < 24) return `${hours}h`
+
+    const days = Math.floor(hours / 24)
+    return `${days}d`
+  }
 
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty) {
@@ -51,14 +49,14 @@ const ActiveChallenges: React.FC<ActiveChallengesProps> = ({ challenges }) => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-bold" style={{ color: themeColors.primary }}>
-          Active Challenges
+          {t.gamification.challenges.title}
         </h2>
         <Button
           className="gap-2"
           style={{ backgroundColor: themeColors.primary, color: '#fff' }}
         >
           <Plus className="h-4 w-4" />
-          Join Challenge
+          {t.gamification.challenges.joinChallenge}
         </Button>
       </div>
 
@@ -109,7 +107,7 @@ const ActiveChallenges: React.FC<ActiveChallengesProps> = ({ challenges }) => {
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm" style={{ color: themeColors.secondary }}>
-                    <span>Progress</span>
+                    <span>{t.gamification.challenges.progress}</span>
                     <span>{challenge.currentProgress}/{challenge.targetValue}</span>
                   </div>
                   <Progress value={Math.min(progressRatio, 100)} className="h-3" />
@@ -117,19 +115,19 @@ const ActiveChallenges: React.FC<ActiveChallengesProps> = ({ challenges }) => {
 
                 <div className="grid grid-cols-3 gap-4 text-sm">
                   <div>
-                    <p style={{ color: themeColors.secondary }}>Type</p>
+                    <p style={{ color: themeColors.secondary }}>{t.gamification.challenges.type}</p>
                     <p className="font-semibold capitalize" style={{ color: themeColors.primary }}>
                       {challenge.type}
                     </p>
                   </div>
                   <div>
-                    <p style={{ color: themeColors.secondary }}>Expires In</p>
+                    <p style={{ color: themeColors.secondary }}>{t.gamification.challenges.expiresIn}</p>
                     <p className="font-semibold" style={{ color: themeColors.primary }}>
                       {expiresIn}
                     </p>
                   </div>
                   <div>
-                    <p style={{ color: themeColors.secondary }}>Reward</p>
+                    <p style={{ color: themeColors.secondary }}>{t.gamification.challenges.reward}</p>
                     <p className="font-semibold" style={{ color: themeColors.accent }}>
                       {rewardLabel}
                     </p>
@@ -142,13 +140,13 @@ const ActiveChallenges: React.FC<ActiveChallengesProps> = ({ challenges }) => {
                     disabled={challenge.completed}
                     style={!challenge.completed ? { backgroundColor: themeColors.primary, color: '#fff' } : {}}
                   >
-                    {challenge.completed ? 'Completed' : 'Continue Challenge'}
+                    {challenge.completed ? t.gamification.challenges.completed : t.gamification.challenges.continueChallenge}
                   </Button>
                   <Button
                     variant="outline"
                     style={{ borderColor: themeColors.primary, color: themeColors.primary }}
                   >
-                    View Details
+                    {t.gamification.challenges.viewDetails}
                   </Button>
                 </div>
               </CardContent>
