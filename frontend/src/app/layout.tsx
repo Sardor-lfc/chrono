@@ -45,6 +45,7 @@ import { SWRConfig } from 'swr'
 import { swrConfig } from '@/lib/swr-config'
 import { useKeyboardNavigation } from '@/hooks/useKeyboardNavigation'
 import { CommandPalette } from '@/components/CommandPalette'
+import { AICopilotWidget } from '@/components/AICopilotWidget'
 import { TranslationProvider, useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 const inter = Inter({ subsets: ['latin'] });
@@ -189,6 +190,7 @@ function LayoutWithTranslation({ children, isLandingPage }: { children: React.Re
         </div>
         <GlobalMessagesModal />
         <CommandPalette />
+        <AICopilotWidget />
       </ThemedWrapper>
     </TranslationProvider>
   );

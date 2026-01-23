@@ -255,7 +255,7 @@ export const initialMessages: Message[] = [
   {
     id: '1',
     role: 'assistant',
-    content: `Hey! I'm your AI Project Copilot. I can help you understand your projects, team workload, and what needs attention.
+    content: `Hey! I'm AI Cortex. I can help you understand your projects, team workload, and what needs attention.
 
 Try asking me things like:
 - "Which projects are at risk?"
