@@ -246,7 +246,7 @@ export const en = {
     team: 'Team',
     analytics: 'Analytics',
     voiceEntry: 'Voice Entry',
-    aiCopilot: 'AI Copilot',
+    aiCopilot: 'AI Cortex',
     clientPortal: 'Client Portal',
     gamification: 'Gamification',
     personalization: 'Personalization',
