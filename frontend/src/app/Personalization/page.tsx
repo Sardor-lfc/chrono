@@ -30,7 +30,7 @@ import {
   createCustomTheme as createCustomThemeAPI,
   deleteCustomTheme as deleteCustomThemeAPI
 } from '@/services/themePreferenceService'
-import { TranslationProvider, useTranslation } from './i18n/TranslationContext'
+import { useTranslation } from './i18n/TranslationContext'
 import { SupportedLanguage } from './i18n'
 
 // tab config - just icon and value, labels come from translations
@@ -410,15 +410,6 @@ const PersonalizationContent = () => {
   )
 }
 
-const PersonalizationPage = () => {
-  const { data: session } = useSession()
-  const userEmail = session?.user?.email || ''
-
-  return (
-    <TranslationProvider userEmail={userEmail}>
-      <PersonalizationContent />
-    </TranslationProvider>
-  )
+export default function PersonalizationPage() {
+  return <PersonalizationContent />
 }
-
-export default PersonalizationPage
