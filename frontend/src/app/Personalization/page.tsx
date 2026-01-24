@@ -150,21 +150,21 @@ const PersonalizationContent = () => {
   // get the actual color values from our hook
   const themeColors = useThemeApply(currentTheme)
 
-  // whenever selectedTheme changes, update the global theme context
+  // apply theme from database on initial load
   useEffect(() => {
-    if (currentTheme && !isLoading) {
-      const colors = {
-        primary: currentTheme.preview.primary,
-        secondary: currentTheme.preview.secondary,
-        background: currentTheme.preview.background,
-        accent: currentTheme.preview.accent,
-        cardBg: currentTheme.preview.cardBg,
-        border: currentTheme.preview.border
-      }
-      setThemeColors(colors)
-    }
+    if (isLoading || !currentTheme) return
+
+    setThemeColors({
+      primary: currentTheme.preview.primary,
+      secondary: currentTheme.preview.secondary,
+      background: currentTheme.preview.background,
+      accent: currentTheme.preview.accent,
+      cardBg: currentTheme.preview.cardBg,
+      border: currentTheme.preview.border
+    })
+    // only run when loading completes, not on every currentTheme change
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedTheme, isLoading])
+  }, [isLoading])
 
   // save preferences to database when they change (debounced)
   useEffect(() => {
@@ -205,6 +205,19 @@ const PersonalizationContent = () => {
   const handleThemeSelect = (themeId: string) => {
     setSelectedTheme(themeId)
     setHasUserMadeChanges(true)
+
+    // immediately apply theme to global context
+    const theme = availableThemes.find(t => t.id === themeId)
+    if (theme) {
+      setThemeColors({
+        primary: theme.preview.primary,
+        secondary: theme.preview.secondary,
+        background: theme.preview.background,
+        accent: theme.preview.accent,
+        cardBg: theme.preview.cardBg,
+        border: theme.preview.border
+      })
+    }
   }
 
   // handler for font size change

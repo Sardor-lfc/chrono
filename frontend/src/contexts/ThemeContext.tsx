@@ -126,6 +126,9 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // track if we loaded from localStorage to avoid double-loading
   const loadedFromLocalStorageRef = useRef(false)
 
+  // track if user manually changed theme - prevents database load from overwriting
+  const userChangedThemeRef = useRef(false)
+
   // load theme from localStorage on client mount (SSR can't access localStorage)
   useEffect(() => {
     if (loadedFromLocalStorageRef.current) return
@@ -144,10 +147,9 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const currentColorsRef = useRef<ThemeColors>(themeColors)
   currentColorsRef.current = themeColors
 
-  // stable setter that saves to localStorage and bumps version to trigger re-renders
-  const setThemeColorsWithStorage = useCallback((colors: ThemeColors) => {
+  // internal setter - updates state, localStorage, and version
+  const applyTheme = useCallback((colors: ThemeColors) => {
     const prev = currentColorsRef.current
-    // skip update if colors haven't changed
     const isSame = prev.primary === colors.primary &&
       prev.secondary === colors.secondary &&
       prev.background === colors.background &&
@@ -163,13 +165,16 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [])
 
+  // public setter - marks that user changed theme so database load won't overwrite
+  const setThemeColorsWithStorage = useCallback((colors: ThemeColors) => {
+    userChangedThemeRef.current = true
+    applyTheme(colors)
+  }, [applyTheme])
+
   // fetch theme from database when user logs in
   useEffect(() => {
     const loadThemeFromDatabase = async () => {
-      // wait until session is loaded to know if we have a user
-      if (status === 'loading') {
-        return
-      }
+      if (status === 'loading') return
 
       if (!userEmail) {
         loadedForUserRef.current = null
@@ -177,42 +182,37 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         return
       }
 
-      // skip if we already loaded for this user
-      if (loadedForUserRef.current === userEmail) {
-        return
-      }
+      if (loadedForUserRef.current === userEmail) return
 
       try {
-        // mark that we're loading for this user
         loadedForUserRef.current = userEmail
 
-        // fetch user's theme preference from database
         const prefs = await getUserThemePreference(userEmail)
         const selectedThemeId = prefs.selectedThemeId
 
-        // check if it's a default theme
+        // don't overwrite if user already changed theme manually
+        if (userChangedThemeRef.current) {
+          return
+        }
+
         if (defaultThemes[selectedThemeId]) {
-          const dbColors = defaultThemes[selectedThemeId]
-          setThemeColorsWithStorage(dbColors)
+          applyTheme(defaultThemes[selectedThemeId])
         } else if (selectedThemeId.startsWith('custom-')) {
-          // it's a custom theme, fetch custom themes
           const customThemes = await getUserCustomThemes(userEmail)
           const customTheme = customThemes.find(t => t.themeId === selectedThemeId)
 
-          if (customTheme) {
-            const dbColors: ThemeColors = {
+          if (customTheme && !userChangedThemeRef.current) {
+            applyTheme({
               primary: customTheme.primaryColor,
               secondary: customTheme.secondaryColor,
               background: customTheme.backgroundColor,
               accent: customTheme.accentColor,
               cardBg: customTheme.cardBgColor || '#F8FAFC',
               border: customTheme.borderColor || '#E2E8F0'
-            }
-            setThemeColorsWithStorage(dbColors)
+            })
           }
         }
-      } catch (error) {
-        console.error('Failed to load theme from database:', error)
+      } catch (err) {
         // keep using localStorage or default theme
       } finally {
         setIsLoaded(true)
@@ -220,7 +220,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
 
     loadThemeFromDatabase()
-  }, [userEmail, status, setThemeColorsWithStorage])
+  }, [userEmail, status, applyTheme])
 
   return (
     <ThemeContext.Provider value={{ themeColors, setThemeColors: setThemeColorsWithStorage, themeVersion }}>
