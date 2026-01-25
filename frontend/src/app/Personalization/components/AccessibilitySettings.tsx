@@ -14,6 +14,8 @@ interface AccessibilitySettingsProps {
     secondary: string
     background: string
     accent: string
+    cardBg: string
+    border: string
   }
 }
 

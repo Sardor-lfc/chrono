@@ -13,6 +13,8 @@ interface KeyboardShortcutsProps {
     secondary: string
     background: string
     accent: string
+    cardBg: string
+    border: string
   }
 }
 

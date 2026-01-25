@@ -26,6 +26,8 @@ interface ProductivityInsightsProps {
     secondary: string
     background: string
     accent: string
+    cardBg: string
+    border: string
   }
 }
 
