@@ -299,7 +299,9 @@ const PersonalizationContent = () => {
         primaryColor: themeData.primary,
         secondaryColor: themeData.secondary,
         backgroundColor: themeData.background,
-        accentColor: themeData.accent
+        accentColor: themeData.accent,
+        cardBgColor: themeData.cardBg,
+        borderColor: themeData.border
       })
 
       setAvailableThemes([...availableThemes, newTheme])
