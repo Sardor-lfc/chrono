@@ -8,13 +8,15 @@ public class CustomThemeDTO {
     private String secondaryColor;
     private String backgroundColor;
     private String accentColor;
+    private String cardBgColor;
+    private String borderColor;
 
-    // Constructors
     public CustomThemeDTO() {}
 
     public CustomThemeDTO(String themeId, String themeName, String description,
                          String primaryColor, String secondaryColor,
-                         String backgroundColor, String accentColor) {
+                         String backgroundColor, String accentColor,
+                         String cardBgColor, String borderColor) {
         this.themeId = themeId;
         this.themeName = themeName;
         this.description = description;
@@ -22,6 +24,8 @@ public class CustomThemeDTO {
         this.secondaryColor = secondaryColor;
         this.backgroundColor = backgroundColor;
         this.accentColor = accentColor;
+        this.cardBgColor = cardBgColor;
+        this.borderColor = borderColor;
     }
 
     // Getters and Setters
@@ -79,5 +83,21 @@ public class CustomThemeDTO {
 
     public void setAccentColor(String accentColor) {
         this.accentColor = accentColor;
+    }
+
+    public String getCardBgColor() {
+        return cardBgColor;
+    }
+
+    public void setCardBgColor(String cardBgColor) {
+        this.cardBgColor = cardBgColor;
+    }
+
+    public String getBorderColor() {
+        return borderColor;
+    }
+
+    public void setBorderColor(String borderColor) {
+        this.borderColor = borderColor;
     }
 }

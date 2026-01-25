@@ -74,6 +74,8 @@ public class ThemePreferenceService {
         theme.setSecondaryColor(dto.getSecondaryColor());
         theme.setBackgroundColor(dto.getBackgroundColor());
         theme.setAccentColor(dto.getAccentColor());
+        theme.setCardBgColor(dto.getCardBgColor());
+        theme.setBorderColor(dto.getBorderColor());
 
         theme = customThemeRepository.save(theme);
         return convertThemeToDTO(theme);
@@ -110,7 +112,9 @@ public class ThemePreferenceService {
                 theme.getPrimaryColor(),
                 theme.getSecondaryColor(),
                 theme.getBackgroundColor(),
-                theme.getAccentColor()
+                theme.getAccentColor(),
+                theme.getCardBgColor(),
+                theme.getBorderColor()
         );
     }
 }

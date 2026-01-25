@@ -36,6 +36,12 @@ public class CustomTheme {
     @Column(nullable = false)
     private String accentColor;
 
+    @Column(nullable = true)
+    private String cardBgColor;
+
+    @Column(nullable = true)
+    private String borderColor;
+
     // Timestamps
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -134,6 +140,22 @@ public class CustomTheme {
 
     public void setAccentColor(String accentColor) {
         this.accentColor = accentColor;
+    }
+
+    public String getCardBgColor() {
+        return cardBgColor;
+    }
+
+    public void setCardBgColor(String cardBgColor) {
+        this.cardBgColor = cardBgColor;
+    }
+
+    public String getBorderColor() {
+        return borderColor;
+    }
+
+    public void setBorderColor(String borderColor) {
+        this.borderColor = borderColor;
     }
 
     public LocalDateTime getCreatedAt() {
