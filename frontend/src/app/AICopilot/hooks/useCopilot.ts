@@ -1,31 +1,54 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 import { Message } from '../types'
-import { initialMessages, mockResponses } from '../mockData'
+import { fetchCopilotContext, sendChatMessage, CopilotContext } from '@/lib/api/copilot/copilotApi'
 
 function generateId() {
   return Math.random().toString(36).slice(2, 11)
 }
 
-function detectResponseType(message: string): string {
-  const lower = message.toLowerCase()
+const WELCOME_MESSAGE: Message = {
+  id: 'welcome',
+  role: 'assistant',
+  content: `Hey! I'm AI Cortex, your project management assistant.
 
-  if (lower.includes('risk') || lower.includes('deadline') || lower.includes('behind')) return 'risk'
-  if (lower.includes('overload') || lower.includes('workload') || lower.includes('capacity')) return 'overloaded'
-  if (lower.includes('focus') || lower.includes('today') || lower.includes('priority')) return 'focus'
-  if (lower.includes('summary') || lower.includes('week') || lower.includes('productivity')) return 'summary'
-  if (lower.includes('block') || lower.includes('stuck')) return 'blocked'
-  if (lower.includes('budget') || lower.includes('cost') || lower.includes('spend')) return 'budget'
+I have access to your real project data, tasks, and team information. Ask me anything like:
+- "Which projects are at risk of going over budget?"
+- "Who on the team is overloaded?"
+- "What should I focus on today?"
+- "Give me a summary of our current projects"
 
-  return 'focus'
+What would you like to know?`,
+  timestamp: new Date()
 }
 
 export function useCopilot() {
-  const [messages, setMessages] = useState<Message[]>(initialMessages)
+  const [messages, setMessages] = useState<Message[]>([WELCOME_MESSAGE])
   const [isTyping, setIsTyping] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  // cache context to avoid refetching on every message
+  const contextRef = useRef<CopilotContext | null>(null)
+  const contextLoadedRef = useRef(false)
+
+  // load context on mount
+  useEffect(() => {
+    if (contextLoadedRef.current) return
+    contextLoadedRef.current = true
+
+    fetchCopilotContext()
+      .then(ctx => {
+        contextRef.current = ctx
+      })
+      .catch(err => {
+        console.error('Failed to load context:', err)
+      })
+  }, [])
 
   const sendMessage = useCallback(async (content: string) => {
+    setError(null)
+
     const userMessage: Message = {
       id: generateId(),
       role: 'user',
@@ -36,24 +59,60 @@ export function useCopilot() {
     setMessages(prev => [...prev, userMessage])
     setIsTyping(true)
 
-    // fake delay to simulate AI thinking
-    await new Promise(r => setTimeout(r, 1000 + Math.random() * 1000))
+    try {
+      // refresh context if not loaded or stale (refresh every call for now)
+      const context = await fetchCopilotContext()
+      contextRef.current = context
 
-    const type = detectResponseType(content)
-    const response = mockResponses[type] || mockResponses['focus']
+      // build chat history (skip welcome message, only last 10 messages for context window)
+      const chatHistory = messages
+        .filter(m => m.id !== 'welcome')
+        .slice(-10)
+        .map(m => ({ role: m.role, content: m.content }))
 
-    setMessages(prev => [...prev, {
-      id: generateId(),
-      role: 'assistant',
-      content: response,
-      timestamp: new Date()
-    }])
-    setIsTyping(false)
-  }, [])
+      // add current user message
+      chatHistory.push({ role: 'user' as const, content })
+
+      const response = await sendChatMessage(chatHistory, context)
+
+      const assistantMessage: Message = {
+        id: generateId(),
+        role: 'assistant',
+        content: response.message,
+        timestamp: new Date()
+      }
+
+      setMessages(prev => [...prev, assistantMessage])
+
+    } catch (err) {
+      const errorMsg = err instanceof Error ? err.message : 'Something went wrong'
+      setError(errorMsg)
+
+      // show error as assistant message
+      const errorMessage: Message = {
+        id: generateId(),
+        role: 'assistant',
+        content: `Sorry, I ran into an issue: ${errorMsg}\n\nPlease make sure your OpenAI API key is configured in the .env file.`,
+        timestamp: new Date()
+      }
+
+      setMessages(prev => [...prev, errorMessage])
+    } finally {
+      setIsTyping(false)
+    }
+  }, [messages])
 
   const clearMessages = useCallback(() => {
-    setMessages(initialMessages)
+    setMessages([WELCOME_MESSAGE])
+    setError(null)
   }, [])
 
-  return { messages, isTyping, sendMessage, clearMessages }
+  return {
+    messages,
+    isTyping,
+    error,
+    sendMessage,
+    clearMessages,
+    context: contextRef.current
+  }
 }

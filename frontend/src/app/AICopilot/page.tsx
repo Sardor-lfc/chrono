@@ -5,13 +5,15 @@ import ProtectedRoute from '@/components/auth/ProtectedRoute'
 import { useTheme } from '@/contexts/ThemeContext'
 import { ChatContainer, ProjectInsightsSidebar } from './components'
 import { useCopilot } from './hooks/useCopilot'
-import { suggestedQuestions, mockProjectRisks, mockTeamWorkload, mockQuickInsights } from './mockData'
+import { useProjectInsights } from './hooks/useProjectInsights'
+import { suggestedQuestions } from './mockData'
 import { PanelRightClose, PanelRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 function CopilotContent() {
   const { themeColors } = useTheme()
   const { messages, isTyping, sendMessage } = useCopilot()
+  const { projectRisks, teamWorkload, quickInsights } = useProjectInsights()
   const [showSidebar, setShowSidebar] = useState(true)
 
   return (
@@ -51,9 +53,9 @@ function CopilotContent() {
       {showSidebar && (
         <div className="hidden md:block">
           <ProjectInsightsSidebar
-            projectRisks={mockProjectRisks}
-            teamWorkload={mockTeamWorkload}
-            quickInsights={mockQuickInsights}
+            projectRisks={projectRisks}
+            teamWorkload={teamWorkload}
+            quickInsights={quickInsights}
             themeColors={themeColors}
           />
         </div>
