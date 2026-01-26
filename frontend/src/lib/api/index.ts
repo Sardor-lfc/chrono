@@ -204,3 +204,14 @@ export type {
   CreateSchedulePlanRequest
 } from './planning/schedulePlansApi';
 
+// AI COPILOT APIs
+export {
+  fetchCopilotContext,
+  sendChatMessage
+} from './copilot/copilotApi';
+
+export type {
+  CopilotContext,
+  ChatMessage,
+  ChatResponse
+} from './copilot/copilotApi';
