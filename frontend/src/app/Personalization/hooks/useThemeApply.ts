@@ -5,12 +5,12 @@ import { Theme } from '../types'
 export const useThemeApply = (theme: Theme | undefined) => {
   if (!theme) {
     return {
-      primary: '#3B82F6',
-      secondary: '#64748B',
-      background: '#FFFFFF',
-      accent: '#10B981',
-      cardBg: '#F8FAFC',
-      border: '#E2E8F0'
+      primary: '#4F6EF7',
+      secondary: '#6B7280',
+      background: '#F9FAFB',
+      accent: '#22C3A6',
+      cardBg: '#FFFFFF',
+      border: '#E5E7EB'
     }
   }
 
