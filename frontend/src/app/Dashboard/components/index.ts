@@ -14,6 +14,3 @@ export { default as TimeDistributionChart } from './TimeDistributionChart';
 export { default as WeeklyProgressChart } from './WeeklyProgressChart';
 export { default as ClientDistributionChart } from './ClientDistributionChart';
 export { default as ProductivityTrendsChart } from './ProductivityTrendsChart';
-
-// weekly summary section
-export { WeeklySummarySection } from './WeeklySummary'; 

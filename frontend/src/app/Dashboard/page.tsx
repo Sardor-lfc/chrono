@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarElement, LineElement, PointElement } from 'chart.js';
 import { useSession } from 'next-auth/react';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
-import { DashboardHeader, KeyMetrics, ChartsGrid, QuickActions, WeeklySummarySection } from './components';
+import { DashboardHeader, KeyMetrics, ChartsGrid, QuickActions } from './components';
 import { PeriodType } from './types';
 import { calculateEfficiencyRate } from './helpers';
 import { useDashboardData } from './hooks/useDashboardData';
@@ -72,8 +72,6 @@ function DashboardContent() {
             />
 
             <ChartsGrid dailyStats={dailyStats} />
-
-            <WeeklySummarySection themeColors={themeColors} />
 
             <QuickActions />
           </>
