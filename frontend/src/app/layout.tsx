@@ -26,6 +26,7 @@ import {
   Palette,
   LayoutGrid,
   LucideIcon,
+  HeartPulse,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Toaster } from 'sonner'
@@ -50,7 +51,7 @@ import { TranslationProvider, useTranslation } from '@/app/Personalization/i18n/
 
 const inter = Inter({ subsets: ['latin'] });
 
-type SidebarItemKey = 'home' | 'dashboard' | 'projects' | 'kanban' | 'tasks' | 'team' | 'analytics' | 'voiceEntry' | 'aiCopilot' | 'clientPortal' | 'gamification' | 'personalization' | 'settings';
+type SidebarItemKey = 'home' | 'dashboard' | 'projects' | 'kanban' | 'tasks' | 'team' | 'analytics' | 'voiceEntry' | 'aiCopilot' | 'wellness' | 'clientPortal' | 'gamification' | 'personalization' | 'settings';
 
 interface SidebarItem {
   icon: LucideIcon;
@@ -68,6 +69,7 @@ const mainSidebarItems: SidebarItem[] = [
   { icon: BarChart3, labelKey: "analytics", href: "/AdvancedAnalytics" },
   { icon: MicVocal, labelKey: "voiceEntry", href: "/VoiceTimeEntry" },
   { icon: Bot, labelKey: "aiCopilot", href: "/AICopilot" },
+  { icon: HeartPulse, labelKey: "wellness", href: "/Wellness" },
 ]
 
 const bottomSidebarItems: SidebarItem[] = [
