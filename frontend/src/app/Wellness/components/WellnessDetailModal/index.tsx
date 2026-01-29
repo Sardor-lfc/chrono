@@ -4,7 +4,7 @@ import React from 'react'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { useTheme } from '@/contexts/ThemeContext'
 import { TeamMemberWellness } from '../../types'
-import { getScoreColor } from '../../mockData'
+import { getScoreColor } from '../../utils'
 import MemberHeader from './MemberHeader'
 import ScoreCard from './ScoreCard'
 import TrendChart from './TrendChart'
@@ -29,10 +29,7 @@ export default function WellnessDetailModal({ member, open, onClose }: WellnessD
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent
         className="max-w-3xl max-h-[90vh] overflow-y-auto"
-        style={{
-          backgroundColor: themeColors.background,
-          borderColor: `${themeColors.secondary}30`
-        }}
+        style={{ backgroundColor: themeColors.background, borderColor: `${themeColors.secondary}30` }}
       >
         <MemberHeader
           name={member.name}
@@ -42,21 +39,10 @@ export default function WellnessDetailModal({ member, open, onClose }: WellnessD
         />
 
         <div className="space-y-6 mt-4">
-          <ScoreCard
-            score={member.wellnessScore}
-            previousScore={member.previousScore}
-            scoreColor={scoreColor}
-          />
-
-          <TrendChart
-            trends={member.trends}
-            scoreColor={scoreColor}
-          />
-
+          <ScoreCard score={member.wellnessScore} previousScore={member.previousScore} scoreColor={scoreColor} />
+          <TrendChart trends={member.trends} scoreColor={scoreColor} />
           <RiskFactorList factors={member.riskFactors} />
-
           <AlertList alerts={member.alerts} />
-
           <RecommendationList recommendations={member.recommendations} />
         </div>
       </DialogContent>
