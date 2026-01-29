@@ -12,14 +12,11 @@ import {
   WellnessDetailModal,
   RiskFactorsSidebar
 } from './components'
+import SearchFilterBar, { SortOption, FilterOption } from './components/SearchFilterBar'
 import { mockTeamWellness, mockTeamStats } from './mockData'
-import { TeamMemberWellness, RiskLevel } from './types'
-import { Search, Filter, SortAsc } from 'lucide-react'
-import { Input } from '@/components/ui/input'
-import { getTextColor, getSubtextColor } from '@/app/Settings/utils/themeUtils'
-
-type SortOption = 'score-asc' | 'score-desc' | 'name' | 'risk'
-type FilterOption = 'all' | RiskLevel
+import { TeamMemberWellness } from './types'
+import { RISK_ORDER } from './constants'
+import { getSubtextColor } from '@/app/Settings/utils/themeUtils'
 
 function WellnessContent() {
   const { themeColors } = useTheme()
@@ -47,18 +44,11 @@ function WellnessContent() {
 
     result.sort((a, b) => {
       switch (sortBy) {
-        case 'score-asc':
-          return a.wellnessScore - b.wellnessScore
-        case 'score-desc':
-          return b.wellnessScore - a.wellnessScore
-        case 'name':
-          return a.name.localeCompare(b.name)
-        case 'risk':
-          // critical first, then high, moderate, low
-          const riskOrder = { critical: 0, high: 1, moderate: 2, low: 3 }
-          return riskOrder[a.riskLevel] - riskOrder[b.riskLevel]
-        default:
-          return 0
+        case 'score-asc': return a.wellnessScore - b.wellnessScore
+        case 'score-desc': return b.wellnessScore - a.wellnessScore
+        case 'name': return a.name.localeCompare(b.name)
+        case 'risk': return RISK_ORDER[a.riskLevel] - RISK_ORDER[b.riskLevel]
+        default: return 0
       }
     })
 
@@ -71,89 +61,19 @@ function WellnessContent() {
   }
 
   return (
-    <div
-      className="p-6 min-h-screen"
-      style={{ backgroundColor: themeColors.background }}
-    >
+    <div className="p-6 min-h-screen" style={{ backgroundColor: themeColors.background }}>
       <div className="max-w-7xl mx-auto">
         <WellnessHeader lastUpdated={lastUpdated} onRefresh={handleRefresh} />
-
         <WellnessOverviewCards stats={mockTeamStats} />
 
-        <div
-          className="flex flex-col sm:flex-row gap-3 mb-6 p-4 rounded-xl"
-          style={{
-            backgroundColor: themeColors.background,
-            border: `1px solid ${themeColors.secondary}30`
-          }}
-        >
-          <div className="relative flex-1">
-            <Search
-              className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4"
-              style={{ color: getSubtextColor(themeColors.background) }}
-            />
-            <Input
-              placeholder="Search by name, email, or department..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9"
-              style={{
-                backgroundColor: 'transparent',
-                borderColor: `${themeColors.secondary}30`,
-                color: getTextColor(themeColors.background)
-              }}
-            />
-          </div>
-
-          <div className="flex gap-2">
-            <div className="relative">
-              <Filter
-                className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4"
-                style={{ color: getSubtextColor(themeColors.background) }}
-              />
-              <select
-                value={filterBy}
-                onChange={(e) => setFilterBy(e.target.value as FilterOption)}
-                className="pl-9 pr-4 py-2 rounded-md text-sm appearance-none cursor-pointer"
-                style={{
-                  backgroundColor: 'transparent',
-                  borderColor: `${themeColors.secondary}30`,
-                  borderWidth: 1,
-                  color: getTextColor(themeColors.background)
-                }}
-              >
-                <option value="all">All Risk Levels</option>
-                <option value="critical">Critical</option>
-                <option value="high">High Risk</option>
-                <option value="moderate">Moderate</option>
-                <option value="low">Healthy</option>
-              </select>
-            </div>
-
-            <div className="relative">
-              <SortAsc
-                className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4"
-                style={{ color: getSubtextColor(themeColors.background) }}
-              />
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as SortOption)}
-                className="pl-9 pr-4 py-2 rounded-md text-sm appearance-none cursor-pointer"
-                style={{
-                  backgroundColor: 'transparent',
-                  borderColor: `${themeColors.secondary}30`,
-                  borderWidth: 1,
-                  color: getTextColor(themeColors.background)
-                }}
-              >
-                <option value="score-asc">Score: Low to High</option>
-                <option value="score-desc">Score: High to Low</option>
-                <option value="risk">Risk Level</option>
-                <option value="name">Name</option>
-              </select>
-            </div>
-          </div>
-        </div>
+        <SearchFilterBar
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          filterBy={filterBy}
+          onFilterChange={setFilterBy}
+          sortBy={sortBy}
+          onSortChange={setSortBy}
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2">

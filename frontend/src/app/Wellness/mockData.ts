@@ -1,4 +1,4 @@
-import { TeamMemberWellness, TeamWellnessStats, RiskLevel } from './types'
+import { TeamMemberWellness, TeamWellnessStats } from './types'
 
 // simulates 14 days of score history, volatility controls how much it jumps around
 const generateTrends = (baseScore: number, volatility: number) => {
@@ -363,18 +363,3 @@ export const mockTeamStats: TeamWellnessStats = {
   ]
 }
 
-export const getRiskLevelColor = (level: RiskLevel) => {
-  switch (level) {
-    case 'critical': return { bg: 'bg-red-500/10', text: 'text-red-500', border: 'border-red-500/30' }
-    case 'high': return { bg: 'bg-orange-500/10', text: 'text-orange-500', border: 'border-orange-500/30' }
-    case 'moderate': return { bg: 'bg-yellow-500/10', text: 'text-yellow-500', border: 'border-yellow-500/30' }
-    case 'low': return { bg: 'bg-green-500/10', text: 'text-green-500', border: 'border-green-500/30' }
-  }
-}
-
-export const getScoreColor = (score: number) => {
-  if (score >= 80) return '#22c55e'
-  if (score >= 60) return '#eab308'
-  if (score >= 40) return '#f97316'
-  return '#ef4444'
-}
