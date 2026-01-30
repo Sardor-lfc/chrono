@@ -4,12 +4,12 @@ export type PlanningTaskStatus = 'TODO' | 'IN_PROGRESS' | 'DONE' | 'BLOCKED';
 
 export interface PlanningTask {
   id: number;
-  projectId: number;
+  projectId: number | null;
   parentTaskId: number | null;
   title: string;
   description: string | null;
   status: PlanningTaskStatus;
-  startDate: string | null; // ISO date string YYYY-MM-DD
+  startDate: string | null;
   endDate: string | null;
   estimatedHours: number | null;
   loggedHours: number | null;
@@ -19,27 +19,27 @@ export interface PlanningTask {
   createdAt: string;
   updatedAt: string;
 
-  // Hierarchy
+  source?: string | null;
+  team?: string | null;
+  projectName?: string | null;
+
   children: PlanningTask[];
   hasChildren: boolean;
 
-  // Dependencies
   dependsOnIds: number[];
   dependentIds: number[];
 
-  // Rollup values (for parent tasks)
   totalEstimatedHours: number | null;
   totalLoggedHours: number | null;
   computedStatus: PlanningTaskStatus | null;
 
-  // Computed helpers
   remainingHours: number | null;
   isAtRisk: boolean;
   atRiskReason: string | null;
 }
 
 export interface CreatePlanningTaskRequest {
-  projectId: number;
+  projectId?: number | null;
   parentTaskId?: number | null;
   title: string;
   description?: string;
@@ -51,6 +51,8 @@ export interface CreatePlanningTaskRequest {
   assigneeName?: string | null;
   orderIndex?: number;
   dependsOnIds?: number[];
+  source?: 'MANUAL' | 'VOICE';
+  team?: string;
 }
 
 export interface UpdatePlanningTaskRequest {

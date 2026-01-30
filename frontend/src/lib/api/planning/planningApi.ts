@@ -16,6 +16,17 @@ const API_BASE_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/planning-tasks`;
 //
 // GET TASKS BY PROJECT (hierarchical)
 //
+export async function fetchAllPlanningTasks(params?: {
+  status?: string;
+  source?: string;
+}): Promise<PlanningTask[]> {
+  const searchParams = new URLSearchParams();
+  if (params?.status) searchParams.set('status', params.status);
+  if (params?.source) searchParams.set('source', params.source);
+  const qs = searchParams.toString();
+  return fetchGet<PlanningTask[]>(`${API_BASE_URL}${qs ? `?${qs}` : ''}`);
+}
+
 export async function fetchPlanningTasks(
   projectId: number,
   flat = false
