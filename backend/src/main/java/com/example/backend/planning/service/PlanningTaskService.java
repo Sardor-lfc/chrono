@@ -1,8 +1,10 @@
 package com.example.backend.planning.service;
 
+import com.example.backend.ProjectEntry;
 import com.example.backend.ProjectEntryRepository;
 import com.example.backend.planning.PlanningTask;
 import com.example.backend.planning.TaskDependency;
+import com.example.backend.planning.TaskSource;
 import com.example.backend.planning.TaskStatus;
 import com.example.backend.planning.dto.*;
 import com.example.backend.planning.exception.PlanningTaskException;
@@ -77,6 +79,39 @@ public class PlanningTaskService {
     }
 
     /**
+     * Get all tasks across all projects (for the /Tasks page).
+     * Supports optional filtering by status and source.
+     */
+    @Transactional(readOnly = true)
+    public List<PlanningTaskDTO> getAllTasks(String status, String source) {
+        List<PlanningTask> tasks;
+
+        TaskStatus taskStatus = null;
+        TaskSource taskSource = null;
+
+        if (status != null && !status.isBlank()) {
+            try { taskStatus = TaskStatus.valueOf(status); } catch (IllegalArgumentException ignored) {}
+        }
+        if (source != null && !source.isBlank()) {
+            try { taskSource = TaskSource.valueOf(source); } catch (IllegalArgumentException ignored) {}
+        }
+
+        if (taskStatus != null && taskSource != null) {
+            tasks = taskRepository.findByStatusAndSourceOrderByCreatedAtDesc(taskStatus, taskSource);
+        } else if (taskStatus != null) {
+            tasks = taskRepository.findByStatusOrderByCreatedAtDesc(taskStatus);
+        } else if (taskSource != null) {
+            tasks = taskRepository.findBySourceOrderByCreatedAtDesc(taskSource);
+        } else {
+            tasks = taskRepository.findAllByOrderByCreatedAtDesc();
+        }
+
+        return tasks.stream()
+                .map(this::convertToFlatDTOWithProjectName)
+                .collect(Collectors.toList());
+    }
+
+    /**
      * Get a single task by ID.
      */
     @Transactional(readOnly = true)
@@ -99,9 +134,11 @@ public class PlanningTaskService {
     public PlanningTaskDTO createTask(CreatePlanningTaskRequest request) {
         logger.info("Creating task: {} for project: {}", request.getTitle(), request.getProjectId());
 
-        // Validate project exists
-        if (!projectRepository.existsById(request.getProjectId())) {
-            throw new PlanningTaskException(ErrorCode.PROJECT_NOT_FOUND);
+        // Validate project exists (only if projectId is provided)
+        if (request.getProjectId() != null) {
+            if (!projectRepository.existsById(request.getProjectId())) {
+                throw new PlanningTaskException(ErrorCode.PROJECT_NOT_FOUND);
+            }
         }
 
         // Validate parent task if provided
@@ -109,13 +146,17 @@ public class PlanningTaskService {
             PlanningTask parent = taskRepository.findById(request.getParentTaskId())
                     .orElseThrow(() -> new PlanningTaskException(ErrorCode.PARENT_NOT_FOUND));
 
-            if (!parent.getProjectId().equals(request.getProjectId())) {
+            if (request.getProjectId() != null && !parent.getProjectId().equals(request.getProjectId())) {
                 throw new PlanningTaskException(ErrorCode.INVALID_PARENT);
             }
         }
 
-        // Create the task
-        PlanningTask task = new PlanningTask(request.getProjectId(), request.getTitle());
+        PlanningTask task;
+        if (request.getProjectId() != null) {
+            task = new PlanningTask(request.getProjectId(), request.getTitle());
+        } else {
+            task = new PlanningTask(request.getTitle());
+        }
         task.setParentTaskId(request.getParentTaskId());
         task.setDescription(request.getDescription());
         task.setStatus(request.getStatus() != null ? request.getStatus() : TaskStatus.TODO);
@@ -124,15 +165,20 @@ public class PlanningTaskService {
         task.setEstimatedHours(request.getEstimatedHours());
         task.setAssigneeId(request.getAssigneeId());
         task.setAssigneeName(request.getAssigneeName());
+        task.setSource(request.getSource() != null ? request.getSource() : TaskSource.MANUAL);
+        task.setTeam(request.getTeam());
 
         // Set order index
         if (request.getOrderIndex() != null) {
             task.setOrderIndex(request.getOrderIndex());
+        } else if (request.getParentTaskId() != null) {
+            Integer maxIndex = taskRepository.findMaxOrderIndexByParentTaskId(request.getParentTaskId());
+            task.setOrderIndex(maxIndex + 1);
+        } else if (request.getProjectId() != null) {
+            Integer maxIndex = taskRepository.findMaxOrderIndexByProjectIdAndParentNull(request.getProjectId());
+            task.setOrderIndex(maxIndex + 1);
         } else {
-            // Add at the end
-            Integer maxIndex = request.getParentTaskId() != null
-                    ? taskRepository.findMaxOrderIndexByParentTaskId(request.getParentTaskId())
-                    : taskRepository.findMaxOrderIndexByProjectIdAndParentNull(request.getProjectId());
+            Integer maxIndex = taskRepository.findMaxOrderIndexByProjectNullAndParentNull();
             task.setOrderIndex(maxIndex + 1);
         }
 
@@ -251,8 +297,9 @@ public class PlanningTaskService {
         PlanningTask dependsOnTask = taskRepository.findById(dependsOnTaskId)
                 .orElseThrow(() -> new PlanningTaskException(ErrorCode.TASK_NOT_FOUND, "Dependency task not found"));
 
-        // Validate same project
-        if (!dependentTask.getProjectId().equals(dependsOnTask.getProjectId())) {
+        // Validate same project (skip check if either has no project)
+        if (dependentTask.getProjectId() != null && dependsOnTask.getProjectId() != null
+                && !dependentTask.getProjectId().equals(dependsOnTask.getProjectId())) {
             throw new PlanningTaskException(ErrorCode.CROSS_PROJECT_DEPENDENCY);
         }
 
@@ -354,8 +401,9 @@ public class PlanningTaskService {
         PlanningTask newParent = taskRepository.findById(newParentId)
                 .orElseThrow(() -> new PlanningTaskException(ErrorCode.PARENT_NOT_FOUND));
 
-        // Check same project
-        if (!newParent.getProjectId().equals(task.getProjectId())) {
+        // Check same project (skip if either has no project)
+        if (newParent.getProjectId() != null && task.getProjectId() != null
+                && !newParent.getProjectId().equals(task.getProjectId())) {
             throw new PlanningTaskException(ErrorCode.INVALID_PARENT);
         }
 
@@ -428,6 +476,15 @@ public class PlanningTaskService {
         return dto;
     }
 
+    private PlanningTaskDTO convertToFlatDTOWithProjectName(PlanningTask task) {
+        PlanningTaskDTO dto = convertToFlatDTO(task);
+        if (task.getProjectId() != null) {
+            projectRepository.findById(task.getProjectId())
+                    .ifPresent(project -> dto.setProjectName(project.getName()));
+        }
+        return dto;
+    }
+
     private PlanningTaskDTO convertToFlatDTO(PlanningTask task) {
         PlanningTaskDTO dto = new PlanningTaskDTO();
         dto.setId(task.getId());
@@ -445,6 +502,8 @@ public class PlanningTaskService {
         dto.setOrderIndex(task.getOrderIndex());
         dto.setCreatedAt(task.getCreatedAt());
         dto.setUpdatedAt(task.getUpdatedAt());
+        dto.setSource(task.getSource() != null ? task.getSource().name() : TaskSource.MANUAL.name());
+        dto.setTeam(task.getTeam());
 
         // Get dependencies
         List<Long> dependsOnIds = dependencyRepository.findDependsOnIdsByTaskId(task.getId());

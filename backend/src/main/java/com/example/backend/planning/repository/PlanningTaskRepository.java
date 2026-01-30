@@ -1,6 +1,7 @@
 package com.example.backend.planning.repository;
 
 import com.example.backend.planning.PlanningTask;
+import com.example.backend.planning.TaskSource;
 import com.example.backend.planning.TaskStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -13,7 +14,19 @@ import java.util.Optional;
 @Repository
 public interface PlanningTaskRepository extends JpaRepository<PlanningTask, Long> {
 
-    // Find all tasks for a project
+    // All tasks ordered by newest first (for /Tasks page)
+    List<PlanningTask> findAllByOrderByCreatedAtDesc();
+
+    List<PlanningTask> findByStatusOrderByCreatedAtDesc(TaskStatus status);
+
+    List<PlanningTask> findBySourceOrderByCreatedAtDesc(TaskSource source);
+
+    List<PlanningTask> findByStatusAndSourceOrderByCreatedAtDesc(TaskStatus status, TaskSource source);
+
+    // Max order index for tasks without a project (standalone tasks)
+    @Query("SELECT COALESCE(MAX(t.orderIndex), -1) FROM PlanningTask t WHERE t.projectId IS NULL AND t.parentTaskId IS NULL")
+    Integer findMaxOrderIndexByProjectNullAndParentNull();
+
     List<PlanningTask> findByProjectIdOrderByOrderIndexAsc(Long projectId);
 
     // Find root tasks (no parent) for a project

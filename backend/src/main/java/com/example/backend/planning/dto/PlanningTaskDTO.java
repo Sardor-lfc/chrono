@@ -1,5 +1,6 @@
 package com.example.backend.planning.dto;
 
+import com.example.backend.planning.TaskSource;
 import com.example.backend.planning.TaskStatus;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -45,8 +46,12 @@ public class PlanningTaskDTO {
 
     // Computed helpers
     private Double remainingHours;
-    private boolean isAtRisk; // true if start date is before any dependency end date
+    private boolean isAtRisk;
     private String atRiskReason;
+
+    private String source;
+    private String team;
+    private String projectName;
 
     // Constructors
     public PlanningTaskDTO() {}
@@ -251,5 +256,29 @@ public class PlanningTaskDTO {
 
     public void setAtRiskReason(String atRiskReason) {
         this.atRiskReason = atRiskReason;
+    }
+
+    public String getSource() {
+        return source;
+    }
+
+    public void setSource(String source) {
+        this.source = source;
+    }
+
+    public String getTeam() {
+        return team;
+    }
+
+    public void setTeam(String team) {
+        this.team = team;
+    }
+
+    public String getProjectName() {
+        return projectName;
+    }
+
+    public void setProjectName(String projectName) {
+        this.projectName = projectName;
     }
 }
