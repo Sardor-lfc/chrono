@@ -1,18 +1,14 @@
 package com.example.backend.planning.dto;
 
+import com.example.backend.planning.TaskSource;
 import com.example.backend.planning.TaskStatus;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import java.time.LocalDate;
 import java.util.List;
 
-/**
- * Request DTO for creating a new planning task.
- */
 public class CreatePlanningTaskRequest {
 
-    @NotNull(message = "Project ID is required")
     private Long projectId;
 
     private Long parentTaskId;
@@ -37,8 +33,11 @@ public class CreatePlanningTaskRequest {
 
     private Integer orderIndex;
 
-    // IDs of tasks this task depends on
     private List<Long> dependsOnIds;
+
+    private TaskSource source;
+
+    private String team;
 
     // Getters and Setters
     public Long getProjectId() {
@@ -135,5 +134,21 @@ public class CreatePlanningTaskRequest {
 
     public void setDependsOnIds(List<Long> dependsOnIds) {
         this.dependsOnIds = dependsOnIds;
+    }
+
+    public TaskSource getSource() {
+        return source;
+    }
+
+    public void setSource(TaskSource source) {
+        this.source = source;
+    }
+
+    public String getTeam() {
+        return team;
+    }
+
+    public void setTeam(String team) {
+        this.team = team;
     }
 }

@@ -23,9 +23,16 @@ public class PlanningTaskController {
         this.taskService = taskService;
     }
 
-    /**
-     * Get all tasks for a project (hierarchical structure).
-     */
+    @GetMapping
+    public ResponseEntity<List<PlanningTaskDTO>> getAllTasks(
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String source) {
+
+        logger.info("Fetching all tasks, status: {}, source: {}", status, source);
+        List<PlanningTaskDTO> tasks = taskService.getAllTasks(status, source);
+        return ResponseEntity.ok(tasks);
+    }
+
     @GetMapping("/project/{projectId}")
     public ResponseEntity<List<PlanningTaskDTO>> getTasksByProject(
             @PathVariable Long projectId,

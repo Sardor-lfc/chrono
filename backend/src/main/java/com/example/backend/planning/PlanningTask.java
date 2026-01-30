@@ -23,7 +23,7 @@ public class PlanningTask {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "project_id", nullable = false)
+    @Column(name = "project_id")
     private Long projectId;
 
     @Column(name = "parent_task_id")
@@ -56,6 +56,13 @@ public class PlanningTask {
 
     @Column(name = "assignee_name")
     private String assigneeName;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "source")
+    private TaskSource source = TaskSource.MANUAL;
+
+    @Column(name = "team")
+    private String team;
 
     @Column(name = "order_index", nullable = false)
     private Integer orderIndex = 0;
@@ -91,6 +98,11 @@ public class PlanningTask {
     public PlanningTask() {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
+    }
+
+    public PlanningTask(String title) {
+        this();
+        this.title = title;
     }
 
     public PlanningTask(Long projectId, String title) {
@@ -203,6 +215,22 @@ public class PlanningTask {
     public void setAssigneeName(String assigneeName) {
         this.assigneeName = assigneeName;
         this.updatedAt = LocalDateTime.now();
+    }
+
+    public TaskSource getSource() {
+        return source;
+    }
+
+    public void setSource(TaskSource source) {
+        this.source = source;
+    }
+
+    public String getTeam() {
+        return team;
+    }
+
+    public void setTeam(String team) {
+        this.team = team;
     }
 
     public Integer getOrderIndex() {
