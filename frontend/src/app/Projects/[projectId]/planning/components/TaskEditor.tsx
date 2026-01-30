@@ -132,7 +132,7 @@ export default function TaskEditor({
               <div className="mt-2">
                 <AttachmentsSection
                   taskId={task.id}
-                  projectId={task.projectId}
+                  projectId={task.projectId ?? undefined}
                   title={t.projects.taskEditor.taskFiles}
                   collapsible={false}
                   className="border-0 shadow-none"
