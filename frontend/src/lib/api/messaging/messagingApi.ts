@@ -7,7 +7,7 @@ async function getAuthHeaders(): Promise<HeadersInit> {
   const session = await getSession();
   return {
     'Content-Type': 'application/json',
-    'Authorization': `Bearer ${session?.accessToken}`,
+    ...(session?.accessToken ? { 'Authorization': `Bearer ${session.accessToken}` } : {}),
   };
 }
 

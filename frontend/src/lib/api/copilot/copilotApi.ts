@@ -1,4 +1,4 @@
-import { fetchGet } from '../fetchWithRetry'
+import { fetchGet, fetchPost } from '../fetchWithRetry'
 import type { ProjectEntryDTO, TeamMemberDTO } from '@/types'
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080'
@@ -90,16 +90,5 @@ export async function sendChatMessage(
   messages: ChatMessage[],
   context: CopilotContext
 ): Promise<ChatResponse> {
-  const response = await fetch('/api/copilot/chat', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ messages, context })
-  })
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({ error: 'Request failed' }))
-    throw new Error(error.message || error.error || 'Failed to get response')
-  }
-
-  return response.json()
+  return fetchPost<ChatResponse>(`${API_BASE}/api/copilot/chat`, { messages, context })
 }
