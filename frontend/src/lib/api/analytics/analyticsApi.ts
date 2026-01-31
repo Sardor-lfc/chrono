@@ -99,14 +99,7 @@ export async function fetchTimeCategories(): Promise<TimeCategoryDTO[]> {
 
     return timeCategories;
   } catch {
-    // Return fallback data if API fails after retries
-    return [
-      { category: 'Development', hours: 18.5, color: 'bg-blue-500', percentage: 45 },
-      { category: 'Design', hours: 8.2, color: 'bg-purple-500', percentage: 20 },
-      { category: 'Meetings', hours: 6.1, color: 'bg-green-500', percentage: 15 },
-      { category: 'Admin', hours: 4.9, color: 'bg-yellow-500', percentage: 12 },
-      { category: 'Learning', hours: 3.3, color: 'bg-pink-500', percentage: 8 }
-    ];
+    return [];
   }
 }
 

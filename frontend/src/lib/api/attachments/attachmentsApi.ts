@@ -1,5 +1,6 @@
 import type { AttachmentDTO } from '@/types';
 import { fetchGet, fetchDelete } from '../fetchWithRetry';
+import { getSession } from 'next-auth/react';
 
 const API_BASE_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/attachments`;
 
@@ -16,8 +17,15 @@ export async function uploadAttachment(
   if (taskId) formData.append('taskId', taskId.toString());
   if (uploadedBy) formData.append('uploadedBy', uploadedBy);
 
+  const session = await getSession();
+  const headers: HeadersInit = {};
+  if (session?.accessToken) {
+    headers['Authorization'] = `Bearer ${session.accessToken}`;
+  }
+
   const response = await fetch(API_BASE_URL, {
     method: 'POST',
+    headers,
     body: formData,
   });
 
