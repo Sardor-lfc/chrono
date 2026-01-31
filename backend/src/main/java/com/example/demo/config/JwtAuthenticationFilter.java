@@ -25,13 +25,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Autowired
     private UserDetailsService userDetailsService;
 
-    // Skip JWT filter for these paths
-    @Override
-    protected boolean shouldNotFilter(HttpServletRequest request) {
-        String path = request.getRequestURI();
-        return path.startsWith("/api/planning-tasks");
-    }
-
     @Override
     protected void doFilterInternal(
             HttpServletRequest request,
