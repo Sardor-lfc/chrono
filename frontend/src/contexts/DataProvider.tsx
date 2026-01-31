@@ -1,6 +1,6 @@
 "use client"
 
-import React, { createContext, useContext, useCallback } from 'react'
+import React, { createContext, useContext, useCallback, useMemo } from 'react'
 import useSWR from 'swr'
 import { API_KEYS, fetcher } from '@/lib/swr-config'
 import type { ClientEntryDTO, ProjectEntryDTO, TeamMemberDTO } from '@/types'
@@ -99,7 +99,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     ])
   }, [mutateClients, mutateProjects, mutateTeamMembers])
 
-  const value: DataContextType = {
+  const value = useMemo<DataContextType>(() => ({
     clients,
     clientsLoading,
     clientsError: clientsError?.message || null,
@@ -116,7 +116,12 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     refreshTeamMembers,
 
     refreshAll
-  }
+  }), [
+    clients, clientsLoading, clientsError, refreshClients,
+    projects, projectsLoading, projectsError, refreshProjects,
+    teamMembers, teamMembersLoading, teamMembersError, refreshTeamMembers,
+    refreshAll
+  ])
 
   return (
     <DataContext.Provider value={value}>

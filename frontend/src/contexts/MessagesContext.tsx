@@ -1,6 +1,6 @@
 'use client'
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react'
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react'
 import type { Conversation, AvailableUser, Message } from '@/types'
 import {
   fetchConversations,
@@ -19,7 +19,7 @@ interface MessagesContextType {
   conversations: Conversation[]
   createNewConversation: (user: AvailableUser) => Promise<Conversation | null>
   addMessageToConversation: (conversationId: string, message: Omit<Message, 'id'>) => Promise<void>
-  markConversationAsRead: (conversationId: string) => void
+  markConversationAsRead: (conversationId: string) => Promise<void>
   deleteConversation: (conversationId: string) => Promise<void>
   refreshConversations: () => Promise<void>
   isLoading: boolean
@@ -65,16 +65,16 @@ export const MessagesProvider: React.FC<MessagesProviderProps> = ({ children }) 
     refreshConversations()
   }, [refreshConversations])
 
-  const openMessages = () => {
+  const openMessages = useCallback(() => {
     setShowMessagesModal(true)
     refreshConversations()
-  }
+  }, [refreshConversations])
 
-  const closeMessages = () => {
+  const closeMessages = useCallback(() => {
     setShowMessagesModal(false)
-  }
+  }, [])
 
-  const createNewConversation = async (user: AvailableUser): Promise<Conversation | null> => {
+  const createNewConversation = useCallback(async (user: AvailableUser): Promise<Conversation | null> => {
     try {
       const conv = await apiCreateConversation(user.id)
       await refreshConversations()
@@ -83,9 +83,9 @@ export const MessagesProvider: React.FC<MessagesProviderProps> = ({ children }) 
       console.error('Failed to create conversation:', err?.message || err)
       return null
     }
-  }
+  }, [refreshConversations])
 
-  const addMessageToConversation = async (conversationId: string, message: Omit<Message, 'id'>): Promise<void> => {
+  const addMessageToConversation = useCallback(async (conversationId: string, message: Omit<Message, 'id'>): Promise<void> => {
     try {
       const newMsg = await apiSendMessage(conversationId, message.content)
 
@@ -105,9 +105,9 @@ export const MessagesProvider: React.FC<MessagesProviderProps> = ({ children }) 
     } catch (err) {
       console.error('Failed to send message:', err)
     }
-  }
+  }, [])
 
-  const markConversationAsRead = async (conversationId: string): Promise<void> => {
+  const markConversationAsRead = useCallback(async (conversationId: string): Promise<void> => {
     try {
       await apiMarkAsRead(conversationId)
 
@@ -129,31 +129,38 @@ export const MessagesProvider: React.FC<MessagesProviderProps> = ({ children }) 
     } catch (err) {
       console.error('Failed to mark as read:', err)
     }
-  }
+  }, [])
 
-  const deleteConversation = async (conversationId: string): Promise<void> => {
+  const deleteConversation = useCallback(async (conversationId: string): Promise<void> => {
     try {
       await apiDeleteConversation(conversationId)
       setConversations(prev => prev.filter(conv => conv.id !== conversationId))
     } catch (err) {
       console.error('Failed to delete conversation:', err)
     }
-  }
+  }, [])
+
+  const value = useMemo<MessagesContextType>(() => ({
+    showMessagesModal,
+    openMessages,
+    closeMessages,
+    unreadCount,
+    conversations,
+    createNewConversation,
+    addMessageToConversation,
+    markConversationAsRead,
+    deleteConversation,
+    refreshConversations,
+    isLoading
+  }), [
+    showMessagesModal, unreadCount, conversations, isLoading,
+    openMessages, closeMessages, createNewConversation,
+    addMessageToConversation, markConversationAsRead,
+    deleteConversation, refreshConversations
+  ])
 
   return (
-    <MessagesContext.Provider value={{
-      showMessagesModal,
-      openMessages,
-      closeMessages,
-      unreadCount,
-      conversations,
-      createNewConversation,
-      addMessageToConversation,
-      markConversationAsRead,
-      deleteConversation,
-      refreshConversations,
-      isLoading
-    }}>
+    <MessagesContext.Provider value={value}>
       {children}
     </MessagesContext.Provider>
   )
