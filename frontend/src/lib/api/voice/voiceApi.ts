@@ -1,6 +1,6 @@
 import { fetchGet, fetchDelete, fetchWithRetry } from '../fetchWithRetry';
 
-const VOICE_API_BASE = 'http://localhost:8000';
+const VOICE_API_BASE = process.env.NEXT_PUBLIC_VOICE_API_URL || 'http://localhost:8000';
 
 export interface Transcription {
   filename: string;

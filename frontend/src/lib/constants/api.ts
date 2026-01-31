@@ -10,7 +10,7 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL || '';
 
 // Auth endpoints
 export const AUTH_ENDPOINTS = {
-  LOGIN: '/api/auth/signout',
+  LOGIN: '/api/auth/login',
   REGISTER: `${API_BASE}/api/auth/register`,
   VERIFY_2FA: `${API_BASE}/api/auth/verify-2fa`,
   SETUP_2FA: `${API_BASE}/api/2fa/setup`,
