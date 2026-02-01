@@ -1,15 +1,13 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { fetchCopilotContext, CopilotContext } from '@/lib/api/copilot/copilotApi'
+import { useMemo } from 'react'
+import { CopilotContext } from '@/lib/api/copilot/copilotApi'
 import type { ProjectRisk, TeamMemberWorkload, QuickInsight } from '../types'
 
 export interface ProjectInsights {
   projectRisks: ProjectRisk[]
   teamWorkload: TeamMemberWorkload[]
   quickInsights: QuickInsight[]
-  isLoading: boolean
-  error: string | null
 }
 
 function calculateRiskLevel(project: {
@@ -19,13 +17,13 @@ function calculateRiskLevel(project: {
 }): 'low' | 'medium' | 'high' | 'critical' {
   if (project.status === 'completed') return 'low'
 
-  const budgetUsedPercent = project.budgetHours > 0
+  const pct = project.budgetHours > 0
     ? (project.timeSpent / project.budgetHours) * 100
     : 0
 
-  if (budgetUsedPercent > 100) return 'critical'
-  if (budgetUsedPercent > 85) return 'high'
-  if (budgetUsedPercent > 70) return 'medium'
+  if (pct > 100) return 'critical'
+  if (pct > 85) return 'high'
+  if (pct > 70) return 'medium'
   return 'low'
 }
 
@@ -34,14 +32,14 @@ function getRiskReason(project: {
   timeSpent: number
   status: string
 }): string {
-  const budgetUsedPercent = project.budgetHours > 0
+  const pct = project.budgetHours > 0
     ? Math.round((project.timeSpent / project.budgetHours) * 100)
     : 0
 
   if (project.status === 'completed') return 'Completed'
-  if (budgetUsedPercent > 100) return `Over budget by ${budgetUsedPercent - 100}%`
-  if (budgetUsedPercent > 85) return `${budgetUsedPercent}% of budget used`
-  if (budgetUsedPercent > 70) return `Approaching budget limit (${budgetUsedPercent}%)`
+  if (pct > 100) return `Over budget by ${pct - 100}%`
+  if (pct > 85) return `${pct}% of budget used`
+  if (pct > 70) return `Approaching budget limit (${pct}%)`
   return 'On track'
 }
 
@@ -51,40 +49,38 @@ function getWorkloadStatus(workload: number): 'underloaded' | 'optimal' | 'overl
   return 'optimal'
 }
 
-function transformContext(context: CopilotContext): Omit<ProjectInsights, 'isLoading' | 'error'> {
-  // transform projects to risks
+function transformContext(context: CopilotContext) {
   const projectRisks: ProjectRisk[] = context.projects
     .filter(p => p.status === 'in-progress')
     .map(p => {
-      const budgetUsedPercent = p.budgetHours > 0
+      const budgetUsedPct = p.budgetHours > 0
         ? Math.round((p.timeSpent / p.budgetHours) * 100)
         : 0
 
-      // estimate days until deadline (fake it based on budget remaining)
+      // we don't have real deadline data, so show remaining budget hours instead
       const budgetRemaining = Math.max(0, p.budgetHours - p.timeSpent)
-      const daysEstimate = Math.max(1, Math.round(budgetRemaining / 8))
 
       return {
         projectId: String(p.id),
         projectName: p.name,
         riskLevel: calculateRiskLevel(p),
-        daysUntilDeadline: daysEstimate,
-        completionPercentage: budgetUsedPercent,
-        blockedTasks: 0, // we don't track blocked status in current schema
+        budgetUsedPercent: budgetUsedPct,
+        budgetRemainingHours: Math.round(budgetRemaining),
+        blockedTasks: 0,
         reason: getRiskReason(p)
       }
     })
     .sort((a, b) => {
-      const riskOrder = { critical: 0, high: 1, medium: 2, low: 3 }
-      return riskOrder[a.riskLevel] - riskOrder[b.riskLevel]
+      const order = { critical: 0, high: 1, medium: 2, low: 3 }
+      return order[a.riskLevel] - order[b.riskLevel]
     })
     .slice(0, 5)
 
-  // transform team members to workload
   const teamWorkload: TeamMemberWorkload[] = context.team.map(m => ({
     id: String(m.id),
     name: m.firstName,
-    hoursThisWeek: m.hoursToday ? m.hoursToday * 5 : 0, // estimate weekly from daily
+    // only show today's actual hours, don't fake weekly numbers
+    hoursToday: m.hoursToday || 0,
     capacity: 40,
     utilizationPercent: m.workload || 0,
     currentTasks: m.currentTask ? 1 : 0,
@@ -93,7 +89,6 @@ function transformContext(context: CopilotContext): Omit<ProjectInsights, 'isLoa
     .sort((a, b) => b.utilizationPercent - a.utilizationPercent)
     .slice(0, 5)
 
-  // build quick insights
   const atRiskCount = projectRisks.filter(p => p.riskLevel === 'high' || p.riskLevel === 'critical').length
   const overloadedCount = teamWorkload.filter(m => m.status === 'overloaded').length
 
@@ -128,49 +123,10 @@ function transformContext(context: CopilotContext): Omit<ProjectInsights, 'isLoa
   return { projectRisks, teamWorkload, quickInsights }
 }
 
-export function useProjectInsights(): ProjectInsights {
-  const [state, setState] = useState<ProjectInsights>({
-    projectRisks: [],
-    teamWorkload: [],
-    quickInsights: [],
-    isLoading: true,
-    error: null
-  })
-
-  useEffect(() => {
-    let cancelled = false
-
-    async function load() {
-      try {
-        const context = await fetchCopilotContext()
-        if (cancelled) return
-
-        const insights = transformContext(context)
-        setState({
-          ...insights,
-          isLoading: false,
-          error: null
-        })
-      } catch (err) {
-        if (cancelled) return
-        setState(prev => ({
-          ...prev,
-          isLoading: false,
-          error: err instanceof Error ? err.message : 'Failed to load insights'
-        }))
-      }
-    }
-
-    load()
-
-    // refresh every 30 seconds
-    const interval = setInterval(load, 30000)
-
-    return () => {
-      cancelled = true
-      clearInterval(interval)
-    }
-  }, [])
-
-  return state
+// takes context from useCopilot so we don't create a second fetch cycle
+export function useProjectInsights(context: CopilotContext | null): ProjectInsights {
+  return useMemo(() => {
+    if (!context) return { projectRisks: [], teamWorkload: [], quickInsights: [] }
+    return transformContext(context)
+  }, [context])
 }

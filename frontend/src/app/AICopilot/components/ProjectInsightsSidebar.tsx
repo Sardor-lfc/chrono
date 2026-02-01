@@ -112,12 +112,12 @@ export function ProjectInsightsSidebar({ projectRisks, teamWorkload, quickInsigh
 
                 <div className="mt-2 space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span style={{ opacity: 0.6 }}>Completion</span>
-                    <span className="font-medium">{project.completionPercentage}%</span>
+                    <span style={{ opacity: 0.6 }}>Budget Used</span>
+                    <span className="font-medium">{project.budgetUsedPercent}%</span>
                   </div>
-                  <Progress value={project.completionPercentage} className="h-1.5" />
+                  <Progress value={Math.min(project.budgetUsedPercent, 100)} className="h-1.5" />
                   <div className="flex items-center justify-between text-xs">
-                    <span style={{ opacity: 0.6 }}>{project.daysUntilDeadline} days left</span>
+                    <span style={{ opacity: 0.6 }}>{project.budgetRemainingHours}h remaining</span>
                     {project.blockedTasks > 0 && <span className="text-red-500">{project.blockedTasks} blocked</span>}
                   </div>
                 </div>
@@ -161,7 +161,7 @@ export function ProjectInsightsSidebar({ projectRisks, teamWorkload, quickInsigh
                   </div>
                   <div className="flex items-center justify-between mt-1">
                     <span className="text-xs" style={{ color: themeColors.secondary, opacity: 0.5 }}>
-                      {member.hoursThisWeek}h / {member.capacity}h
+                      {member.hoursToday}h today
                     </span>
                     <span className="text-xs" style={{ color: themeColors.secondary, opacity: 0.5 }}>
                       {member.currentTasks} tasks
