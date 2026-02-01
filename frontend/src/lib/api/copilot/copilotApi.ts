@@ -18,6 +18,8 @@ export interface CopilotContext {
   tasks: TaskApiResponse[]
   team: TeamMemberDTO[]
   summary: ContextSummary
+  // tracks which fetches failed so the UI can warn the user
+  warnings: string[]
 }
 
 export interface ContextSummary {
@@ -63,17 +65,38 @@ function calculateSummary(
   }
 }
 
+// wraps a fetch so we get the data or a named warning, never a silent failure
+async function fetchOrWarn<T>(
+  url: string,
+  label: string
+): Promise<{ data: T; warning: string | null }> {
+  try {
+    const data = await fetchGet<T>(url)
+    return { data, warning: null }
+  } catch {
+    return { data: [] as unknown as T, warning: `Failed to load ${label}` }
+  }
+}
+
 export async function fetchCopilotContext(): Promise<CopilotContext> {
-  // fetch all data in parallel for speed
-  const [projects, tasks, team] = await Promise.all([
-    fetchGet<ProjectEntryDTO[]>(`${API_BASE}/api/projects?paginated=false`).catch(() => []),
-    fetchGet<TaskApiResponse[]>(`${API_BASE}/api/tasks`).catch(() => []),
-    fetchGet<TeamMemberDTO[]>(`${API_BASE}/api/team-members?paginated=false`).catch(() => [])
+  const [projectsResult, tasksResult, teamResult] = await Promise.all([
+    fetchOrWarn<ProjectEntryDTO[]>(`${API_BASE}/api/projects?paginated=false`, 'projects'),
+    fetchOrWarn<TaskApiResponse[]>(`${API_BASE}/api/tasks`, 'tasks'),
+    fetchOrWarn<TeamMemberDTO[]>(`${API_BASE}/api/team-members?paginated=false`, 'team members')
   ])
 
-  const summary = calculateSummary(projects, tasks, team)
+  const warnings = [projectsResult.warning, tasksResult.warning, teamResult.warning]
+    .filter((w): w is string => w !== null)
 
-  return { projects, tasks, team, summary }
+  const summary = calculateSummary(projectsResult.data, tasksResult.data, teamResult.data)
+
+  return {
+    projects: projectsResult.data,
+    tasks: tasksResult.data,
+    team: teamResult.data,
+    summary,
+    warnings
+  }
 }
 
 export interface ChatMessage {
