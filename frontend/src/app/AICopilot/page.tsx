@@ -12,8 +12,8 @@ import { Button } from '@/components/ui/button'
 
 function CopilotContent() {
   const { themeColors } = useTheme()
-  const { messages, isTyping, sendMessage } = useCopilot()
-  const { projectRisks, teamWorkload, quickInsights } = useProjectInsights()
+  const { messages, isTyping, sendMessage, context } = useCopilot()
+  const { projectRisks, teamWorkload, quickInsights } = useProjectInsights(context)
   const [showSidebar, setShowSidebar] = useState(true)
 
   return (

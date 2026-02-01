@@ -6,7 +6,6 @@ import { ChatMessage } from './ChatMessage'
 import { ChatInput } from './ChatInput'
 import { SuggestedQuestions } from './SuggestedQuestions'
 import { TypingIndicator } from './TypingIndicator'
-import { ScrollArea } from '@/components/ui/scroll-area'
 
 interface ChatContainerProps {
   messages: Message[]
@@ -32,6 +31,8 @@ export function ChatContainer({
   onSelectQuestion,
   themeColors
 }: ChatContainerProps) {
+  // use a plain div with overflow instead of Radix ScrollArea
+  // so we can reliably control scrollTop
   const scrollRef = useRef<HTMLDivElement>(null)
   const showSuggestions = messages.length <= 1
 
@@ -43,7 +44,11 @@ export function ChatContainer({
 
   return (
     <div className="flex flex-col h-full">
-      <ScrollArea ref={scrollRef} className="flex-1 px-6" style={{ backgroundColor: themeColors.background }}>
+      <div
+        ref={scrollRef}
+        className="flex-1 overflow-y-auto px-6"
+        style={{ backgroundColor: themeColors.background }}
+      >
         <div className="max-w-3xl mx-auto py-4">
           {messages.map((msg) => (
             <ChatMessage key={msg.id} message={msg} themeColors={themeColors} />
@@ -57,7 +62,7 @@ export function ChatContainer({
             </div>
           )}
         </div>
-      </ScrollArea>
+      </div>
 
       <div className="px-6 py-3 shrink-0">
         <div className="max-w-3xl mx-auto">

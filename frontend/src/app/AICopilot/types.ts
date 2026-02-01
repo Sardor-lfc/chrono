@@ -10,8 +10,8 @@ export interface ProjectRisk {
   projectId: string
   projectName: string
   riskLevel: 'low' | 'medium' | 'high' | 'critical'
-  daysUntilDeadline: number
-  completionPercentage: number
+  budgetUsedPercent: number
+  budgetRemainingHours: number
   blockedTasks: number
   reason: string
 }
@@ -20,7 +20,7 @@ export interface TeamMemberWorkload {
   id: string
   name: string
   avatar?: string
-  hoursThisWeek: number
+  hoursToday: number
   capacity: number
   utilizationPercent: number
   currentTasks: number

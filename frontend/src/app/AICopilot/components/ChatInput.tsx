@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
-import { Send, Mic, Sparkles } from 'lucide-react'
+import { Send, Sparkles } from 'lucide-react'
 
 interface ChatInputProps {
   onSend: (message: string) => void
@@ -60,17 +60,6 @@ export function ChatInput({ onSend, disabled, themeColors }: ChatInputProps) {
           className="flex-1 resize-none bg-transparent border-0 focus:outline-none focus:ring-0 text-sm disabled:opacity-50 py-1"
           style={{ minHeight: '20px', maxHeight: '100px', color: themeColors.secondary }}
         />
-
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="h-7 w-7 rounded-full opacity-50 hover:opacity-100 transition-opacity shrink-0"
-          style={{ color: themeColors.secondary }}
-          disabled={disabled}
-        >
-          <Mic className="h-3.5 w-3.5" />
-        </Button>
 
         <Button
           type="submit"
