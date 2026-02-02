@@ -8,6 +8,7 @@
  * - Shorthand methods for common HTTP verbs
  */
 
+import { getSession } from 'next-auth/react';
 import { showApiError } from './apiToast';
 import { RETRY_TIMING, ERROR_MESSAGES } from '../constants';
 
@@ -263,10 +264,21 @@ export async function fetchWithRetry<T = unknown>(
 ): Promise<T> {
   const config: ResolvedConfig = { ...DEFAULT_CONFIG, ...retryConfig };
 
+  const authHeaders: Record<string, string> = {};
+  try {
+    const session = await getSession();
+    if ((session as any)?.accessToken) {
+      authHeaders['Authorization'] = `Bearer ${(session as any).accessToken}`;
+    }
+  } catch {
+    // no session available, proceed without auth
+  }
+
   const requestOptions: RequestInit = {
     ...options,
     headers: {
       ...DEFAULT_HEADERS,
+      ...authHeaders,
       ...options.headers,
     },
   };
@@ -312,6 +324,31 @@ export function fetchPatch<T = unknown>(url: string, body: unknown, config?: Ret
  */
 export function fetchDelete<T = unknown>(url: string, config?: RetryConfig): Promise<T> {
   return fetchWithRetry<T>(url, { method: 'DELETE' }, config);
+}
+
+/**
+ * Drop-in replacement for fetch() that auto-attaches the JWT token.
+ * Use this in places that need raw Response handling instead of fetchWithRetry's
+ * automatic JSON parsing and retry logic.
+ */
+export async function authFetch(url: string, options: RequestInit = {}): Promise<Response> {
+  const authHeaders: Record<string, string> = {};
+  try {
+    const session = await getSession();
+    if ((session as any)?.accessToken) {
+      authHeaders['Authorization'] = `Bearer ${(session as any).accessToken}`;
+    }
+  } catch {
+    // no session, proceed without auth
+  }
+
+  return fetch(url, {
+    ...options,
+    headers: {
+      ...authHeaders,
+      ...options.headers,
+    },
+  });
 }
 
 export default fetchWithRetry;

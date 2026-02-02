@@ -1,6 +1,7 @@
 'use client'; // for client-side rendering if using app directory
 
 import { useEffect, useState } from 'react';
+import { authFetch } from '@/lib/api/fetchWithRetry';
 import { ProjectEntry } from '@/types/ProjectEntry';
 
 const ProjectList = () => {
@@ -12,7 +13,7 @@ const ProjectList = () => {
     const fetchProjects = async () => {
       try {
         setLoading(true);
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/projects?paginated=false`);
+        const res = await authFetch(`${process.env.NEXT_PUBLIC_API_URL}/api/projects?paginated=false`);
 
         if (!res.ok) {
           throw new Error(`Failed to fetch projects: ${res.status}`);

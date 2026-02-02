@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { authFetch } from "@/lib/api/fetchWithRetry";
 import { PROJECTS, CLIENTS } from "../../lib/constants";
 
 // hook to fetch projects from API
@@ -12,7 +13,7 @@ export const useProjectOptions = () => {
   useEffect(() => {
     const fetchProjects = async () => {
       try {
-        const response = await fetch(
+        const response = await authFetch(
           `${process.env.NEXT_PUBLIC_API_URL}/api/projects?paginated=false`
         );
         if (response.ok) {
@@ -46,7 +47,7 @@ export const useClientOptions = () => {
     const fetchClients = async () => {
       try {
         // try dedicated clients endpoint first
-        const response = await fetch(
+        const response = await authFetch(
           `${process.env.NEXT_PUBLIC_API_URL}/api/projects/clients`
         );
 
@@ -55,7 +56,7 @@ export const useClientOptions = () => {
           setClients(data.filter(Boolean));
         } else {
           // fallback: get clients from projects
-          const projectsRes = await fetch(
+          const projectsRes = await authFetch(
             `${process.env.NEXT_PUBLIC_API_URL}/api/projects?paginated=false`
           );
           if (projectsRes.ok) {
