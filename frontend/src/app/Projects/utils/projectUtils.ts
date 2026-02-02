@@ -1,4 +1,5 @@
 import { ProjectEntry, CreateProjectData } from '@/types/ProjectEntry';
+import { authFetch } from '@/lib/api/fetchWithRetry';
 
 // Backend API URL - change this if your backend runs somewhere else
 const API_BASE_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/projects`;
@@ -7,7 +8,7 @@ const API_BASE_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/projects`;
 export const projectApi = {
   // Gets all projects
   async getProjects(): Promise<ProjectEntry[]> {
-    const response = await fetch(`${API_BASE_URL}?paginated=false`);
+    const response = await authFetch(`${API_BASE_URL}?paginated=false`);
     if (!response.ok) {
       throw new Error(`Failed to fetch projects: ${response.status}`);
     }
@@ -16,7 +17,7 @@ export const projectApi = {
 
   // Creates a new project
   async createProject(projectData: CreateProjectData): Promise<ProjectEntry> {
-    const response = await fetch(API_BASE_URL, {
+    const response = await authFetch(API_BASE_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(projectData),
@@ -29,7 +30,7 @@ export const projectApi = {
 
   // Updates an existing project
   async updateProject(id: number, projectData: ProjectEntry): Promise<ProjectEntry> {
-    const response = await fetch(`${API_BASE_URL}/${id}`, {
+    const response = await authFetch(`${API_BASE_URL}/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(projectData),
@@ -42,7 +43,7 @@ export const projectApi = {
 
   // Deletes a project
   async deleteProject(id: number): Promise<void> {
-    const response = await fetch(`${API_BASE_URL}/${id}`, {
+    const response = await authFetch(`${API_BASE_URL}/${id}`, {
       method: 'DELETE',
     });
     if (!response.ok) {
@@ -52,7 +53,7 @@ export const projectApi = {
 
   // Gets list of unique clients from all projects
   async getClients(): Promise<string[]> {
-    const response = await fetch(`${API_BASE_URL}/clients`);
+    const response = await authFetch(`${API_BASE_URL}/clients`);
     if (!response.ok) {
       return [];
     }

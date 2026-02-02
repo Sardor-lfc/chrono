@@ -1,5 +1,6 @@
 "use client";
 
+import { authFetch } from "@/lib/api/fetchWithRetry";
 import { ActivityFormData } from "../types";
 
 export function useActivityHandlers(
@@ -16,7 +17,7 @@ export function useActivityHandlers(
   // grabs all activities from the backend
   const fetchActivities = async () => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/activities`);
+      const response = await authFetch(`${process.env.NEXT_PUBLIC_API_URL}/api/activities`);
 
       if (!response.ok) {
         throw new Error(`Failed to fetch activities: ${response.status}`);
@@ -40,7 +41,7 @@ export function useActivityHandlers(
     try {
       if (data.id) {
         // updating existing activity
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/activities/${data.id}`, {
+        const response = await authFetch(`${process.env.NEXT_PUBLIC_API_URL}/api/activities/${data.id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(data),
@@ -63,7 +64,7 @@ export function useActivityHandlers(
         });
       } else {
         // creating new activity
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/activities`, {
+        const response = await authFetch(`${process.env.NEXT_PUBLIC_API_URL}/api/activities`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(data),
@@ -107,7 +108,7 @@ export function useActivityHandlers(
   // removes an activity from the system
   const handleDeleteActivity = async (activityId: number) => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/activities/${activityId}`, {
+      const response = await authFetch(`${process.env.NEXT_PUBLIC_API_URL}/api/activities/${activityId}`, {
         method: 'DELETE',
       });
 

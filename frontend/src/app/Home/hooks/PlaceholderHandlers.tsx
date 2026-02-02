@@ -3,6 +3,7 @@
 import { SessionFormData, PlannedSessionFormData, PlanScheduleFormData } from "../types";
 import { fetchSessions, createSession } from "@/lib/api/calendar/calendarApi";
 import { createSchedulePlan } from "@/lib/api/planning/schedulePlansApi";
+import { authFetch } from "@/lib/api/fetchWithRetry";
 
 interface PlaceholderHandlersDeps {
   setSessions: React.Dispatch<React.SetStateAction<SessionFormData[]>>;
@@ -105,7 +106,7 @@ export function usePlaceholderHandlers({
       const deletePromises = sessions
         .filter(s => s.id)
         .map(session =>
-          fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/sessions/${session.id}`, {
+          authFetch(`${process.env.NEXT_PUBLIC_API_URL}/api/sessions/${session.id}`, {
             method: 'DELETE'
           })
         );

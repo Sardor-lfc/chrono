@@ -1,5 +1,6 @@
 "use client";
 
+import { authFetch } from "@/lib/api/fetchWithRetry";
 import { SessionFormData } from "../types";
 
 export function useSessionHandlers(
@@ -16,7 +17,7 @@ export function useSessionHandlers(
   // loads all sessions from the backend
   const fetchSessions = async () => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/sessions`);
+      const response = await authFetch(`${process.env.NEXT_PUBLIC_API_URL}/api/sessions`);
 
       // check if request was successful before parsing
       if (!response.ok) {
@@ -55,7 +56,7 @@ export function useSessionHandlers(
     try {
       if (data.id) {
         // updating existing session
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/sessions/${data.id}`, {
+        const response = await authFetch(`${process.env.NEXT_PUBLIC_API_URL}/api/sessions/${data.id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(data),
@@ -73,7 +74,7 @@ export function useSessionHandlers(
         });
       } else {
         // creating new session
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/sessions`, {
+        const response = await authFetch(`${process.env.NEXT_PUBLIC_API_URL}/api/sessions`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(data),
@@ -111,7 +112,7 @@ export function useSessionHandlers(
   // removes a session from the system
   const handleDeleteSession = async (sessionId: number) => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/sessions/${sessionId}`, {
+      const response = await authFetch(`${process.env.NEXT_PUBLIC_API_URL}/api/sessions/${sessionId}`, {
         method: 'DELETE',
       });
 
