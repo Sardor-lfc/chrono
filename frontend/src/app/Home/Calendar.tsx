@@ -21,6 +21,8 @@ import { GanttView } from "./components/Gantt";
 import SuccessModal from "./components/SuccessModal";
 import PDFReportsModal from "./components/PDFReportsModal";
 import ConfirmModal from "./components/ConfirmModal";
+import DailyPlanPanel from "./components/DailyPlanPanel";
+import { useDailyPlan } from "./hooks/useDailyPlan";
 
 import { generateCalendarEvents } from "./lib";
 
@@ -28,6 +30,8 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
   const { themeColors } = useTheme();
   const { t } = useTranslation();
   const [view, setView] = useState<'day' | 'week' | 'month' | 'gantt'>('week');
+  const [showDailyPlan, setShowDailyPlan] = useState(false);
+  const dailyPlan = useDailyPlan();
 
   // state for delete confirmation modal
   const [deleteConfirm, setDeleteConfirm] = useState<{
@@ -315,6 +319,10 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
         onNavigate={handleNavigate}
         onViewChange={handleViewChange}
         onExportPDF={() => state.setShowPDFReports(true)}
+        onPlanMyDay={() => {
+          setShowDailyPlan(true);
+          if (!dailyPlan.plan) dailyPlan.generate();
+        }}
       />
 
       <ProductivityTabs
@@ -388,6 +396,20 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
         projectEntries={state.projectEntries}
         taskEntries={state.taskEntries}
         sessions={state.sessions}
+      />
+
+      <DailyPlanPanel
+        isOpen={showDailyPlan}
+        plan={dailyPlan.plan}
+        loading={dailyPlan.loading}
+        error={dailyPlan.error}
+        onClose={() => setShowDailyPlan(false)}
+        onGenerate={dailyPlan.generate}
+        onAccept={async () => {
+          await dailyPlan.accept();
+          setShowDailyPlan(false);
+        }}
+        onRemoveBlock={dailyPlan.removeBlock}
       />
 
       <FormModals

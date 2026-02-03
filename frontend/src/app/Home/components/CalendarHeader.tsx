@@ -3,7 +3,7 @@
 import React from 'react';
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, FileDown } from "lucide-react";
+import { ChevronLeft, ChevronRight, FileDown, CalendarClock } from "lucide-react";
 import { CalendarView, NavigationAction } from '../types';
 import { useTheme } from "@/contexts/ThemeContext";
 import { useTranslation } from "@/app/Personalization/i18n/TranslationContext";
@@ -14,6 +14,7 @@ interface CalendarHeaderProps {
   onNavigate: (action: NavigationAction) => void;
   onViewChange: (view: CalendarView) => void;
   onExportPDF?: () => void;
+  onPlanMyDay?: () => void;
 }
 
 export default function CalendarHeader({
@@ -21,7 +22,8 @@ export default function CalendarHeader({
   selectedView,
   onNavigate,
   onViewChange,
-  onExportPDF
+  onExportPDF,
+  onPlanMyDay
 }: CalendarHeaderProps) {
   const { themeColors } = useTheme();
   const { t } = useTranslation();
@@ -100,6 +102,23 @@ export default function CalendarHeader({
 
         {/* Right side - View Controls */}
         <div className="flex items-center gap-3">
+          {onPlanMyDay && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onPlanMyDay}
+              className="flex items-center gap-2"
+              title="Plan My Day with AI"
+              style={{
+                borderColor: themeColors.accent + '60',
+                color: themeColors.accent
+              }}
+            >
+              <CalendarClock className="h-4 w-4" />
+              Plan My Day
+            </Button>
+          )}
+
           {onExportPDF && (
             <Button
               variant="outline"
