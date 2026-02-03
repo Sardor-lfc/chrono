@@ -204,6 +204,22 @@ export type {
   CreateSchedulePlanRequest
 } from './planning/schedulePlansApi';
 
+// AI DAILY PLAN APIs
+export {
+  fetchPlanContext,
+  generatePlan,
+  savePlan,
+  fetchTodaysPlan,
+  updatePlan,
+  deletePlan
+} from './dailyPlan/dailyPlanApi';
+
+export type {
+  DailyPlan,
+  DailyPlanBlock,
+  PlanContext
+} from './dailyPlan/dailyPlanApi';
+
 // AI COPILOT APIs
 export {
   fetchCopilotContext,
