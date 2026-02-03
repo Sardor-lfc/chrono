@@ -6,3 +6,4 @@ export { useProjectHandlers } from './ProjectHandlers';
 export { useTaskHandlers } from './TaskHandlers';
 export { useSessionHandlers } from './SessionHandlers';
 export { usePlaceholderHandlers } from './PlaceholderHandlers';
+export { useDailyPlan } from './useDailyPlan';

@@ -6,6 +6,8 @@ export { default as FormModals } from './FormModals';
 export { DayView, WeekView, MonthView } from './CalendarViews';
 export { default as SuccessModal } from './SuccessModal';
 export { default as PDFReportsModal } from './PDFReportsModal';
+export { default as DailyPlanPanel } from './DailyPlanPanel';
+export { default as DailyPlanBlockCard } from './DailyPlanBlock';
 
 // Hooks from components
 export { useCalendarState } from './CalendarState';
