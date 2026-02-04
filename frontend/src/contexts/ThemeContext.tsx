@@ -60,7 +60,7 @@ const getInitialTheme = (): ThemeColors => {
   return defaultColors
 }
 
-// default themes mapping
+// must match IDs in Personalization/data/mockThemes.ts
 const defaultThemes: Record<string, ThemeColors> = {
   'default-light': {
     primary: '#4F6EF7',
@@ -73,42 +73,42 @@ const defaultThemes: Record<string, ThemeColors> = {
   'default-dark': {
     primary: '#60A5FA',
     secondary: '#94A3B8',
-    background: '#1F2937',
+    background: '#1E293B',
     accent: '#34D399',
-    cardBg: '#374151',
-    border: '#4B5563'
+    cardBg: '#334155',
+    border: '#475569'
   },
   'ocean-breeze': {
     primary: '#0EA5E9',
-    secondary: '#06B6D4',
+    secondary: '#0284C7',
     background: '#F0F9FF',
-    accent: '#22D3EE',
+    accent: '#06B6D4',
     cardBg: '#E0F2FE',
     border: '#BAE6FD'
   },
-  'sunset-glow': {
-    primary: '#F59E0B',
-    secondary: '#EF4444',
-    background: '#FFF7ED',
-    accent: '#FB923C',
-    cardBg: '#FFEDD5',
-    border: '#FED7AA'
-  },
-  'forest-calm': {
-    primary: '#10B981',
-    secondary: '#059669',
+  'forest-green': {
+    primary: '#059669',
+    secondary: '#047857',
     background: '#F0FDF4',
-    accent: '#34D399',
+    accent: '#10B981',
     cardBg: '#DCFCE7',
     border: '#BBF7D0'
   },
-  'purple-haze': {
-    primary: '#A855F7',
-    secondary: '#8B5CF6',
-    background: '#FAF5FF',
-    accent: '#C084FC',
-    cardBg: '#F3E8FF',
-    border: '#E9D5FF'
+  'midnight-purple': {
+    primary: '#8B5CF6',
+    secondary: '#7C3AED',
+    background: '#1E1B4B',
+    accent: '#A855F7',
+    cardBg: '#312E81',
+    border: '#4338CA'
+  },
+  'high-contrast': {
+    primary: '#000000',
+    secondary: '#4B5563',
+    background: '#FFFFFF',
+    accent: '#DC2626',
+    cardBg: '#F3F4F6',
+    border: '#D1D5DB'
   }
 }
 

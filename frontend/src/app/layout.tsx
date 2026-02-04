@@ -81,17 +81,15 @@ const bottomSidebarItems: SidebarItem[] = [
 
 // Themed wrapper that applies background color from theme context
 function ThemedWrapper({ children, isLandingPage }: { children: React.ReactNode; isLandingPage: boolean }) {
-  const { themeColors, themeVersion } = useTheme();
+  const { themeColors } = useTheme();
 
   // landing page uses its own styling
   if (isLandingPage) {
     return <div className="min-h-screen">{children}</div>;
   }
 
-  // themeVersion in key forces re-render when theme changes from database
   return (
     <div
-      key={`themed-wrapper-${themeVersion}`}
       className="min-h-screen transition-colors duration-300"
       style={{ backgroundColor: themeColors.background }}
     >
@@ -103,14 +101,13 @@ function ThemedWrapper({ children, isLandingPage }: { children: React.ReactNode;
 // Sidebar component - uses themeVersion to ensure re-render when theme changes
 function Sidebar() {
   const pathname = usePathname();
-  const { themeColors, themeVersion } = useTheme();
+  const { themeColors } = useTheme();
   const { t } = useTranslation();
 
   const getLabel = (key: SidebarItemKey) => t.sidebar[key];
 
   return (
     <aside
-      key={`sidebar-${themeVersion}`}
       className="hidden sm:flex flex-col fixed left-0 top-16 gap-2 p-3 border-r h-[calc(100vh-4rem)] w-[60px] hover:w-[200px] transition-all duration-300 z-10 group"
       style={{ backgroundColor: themeColors.background, borderColor: themeColors.secondary + '30' }}
     >

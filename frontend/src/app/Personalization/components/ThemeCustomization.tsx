@@ -263,7 +263,7 @@ const ThemeCustomization: React.FC<ThemeCustomizationProps> = ({
             theme={theme}
             isSelected={isThemeSelected(theme.id, selectedTheme)}
             onSelect={() => onThemeSelect(theme.id)}
-            onDelete={onDeleteTheme}
+            onDelete={theme.category === 'custom' ? onDeleteTheme : undefined}
             colorLabels={colorLabels}
           />
         ))}

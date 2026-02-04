@@ -18,7 +18,6 @@ public class BackendApplication {
             .ignoreIfMissing()
             .load();
 
-        // Set environment variables from .env file
         dotenv.entries().forEach(entry ->
             System.setProperty(entry.getKey(), entry.getValue())
         );
