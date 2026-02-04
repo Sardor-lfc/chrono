@@ -60,6 +60,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/milestones/**").authenticated()
                 .requestMatchers("/api/attachments/**").authenticated()
                 .requestMatchers("/api/messages/**").authenticated()
+                .requestMatchers("/api/copilot/**").authenticated()
                 .anyRequest().authenticated()
             )
             .sessionManagement(session -> session
