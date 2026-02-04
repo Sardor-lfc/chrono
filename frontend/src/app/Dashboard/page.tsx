@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
-import { Chart as ChartJS, ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarElement, LineElement, PointElement } from 'chart.js';
+import { Chart as ChartJS, ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarElement, LineElement, PointElement, Filler } from 'chart.js';
 import { useSession } from 'next-auth/react';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { DashboardHeader, KeyMetrics, ChartsGrid, QuickActions } from './components';
@@ -11,8 +11,7 @@ import { useDashboardData } from './hooks/useDashboardData';
 import { useTheme } from '@/contexts/ThemeContext';
 import { TranslationProvider, useTranslation } from '@/app/Personalization/i18n/TranslationContext';
 
-// register chart components
-ChartJS.register(ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarElement, LineElement, PointElement);
+ChartJS.register(ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarElement, LineElement, PointElement, Filler);
 
 // loading skeleton for the dashboard
 function DashboardSkeleton() {

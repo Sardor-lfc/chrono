@@ -1,10 +1,15 @@
 import { ActivityFormData, ClientEntryFormData, EntryFormData, TaskEntryFormData, SessionFormData } from '@/app/Home/types';
 import type { ActivityDTO, ClientEntryDTO, ProjectEntryDTO, TaskEntryDTO } from '@/types';
 
-// converts backend response objects to our frontend calendar types
-// we pass through createdAt so date filtering works correctly
+// some endpoints return paginated { content: [...] } objects, others return plain arrays
+function toArray(val: any): any[] {
+  if (Array.isArray(val)) return val;
+  if (val && Array.isArray(val.content)) return val.content;
+  return [];
+}
+
 export function mapBackendDataToCalendarFormat(data: any) {
-  const activities: (ActivityFormData & { createdAt?: string })[] = (data.activities || []).map((activity: ActivityDTO) => ({
+  const activities: (ActivityFormData & { createdAt?: string })[] = toArray(data.activities).map((activity: ActivityDTO) => ({
     id: activity.id,
     startTime: activity.startTime || '',
     endTime: activity.endTime || '',
@@ -12,7 +17,7 @@ export function mapBackendDataToCalendarFormat(data: any) {
     createdAt: activity.createdAt,
   }));
 
-  const clients: (ClientEntryFormData & { createdAt?: string })[] = (data.clients || []).map((client: ClientEntryDTO) => ({
+  const clients: (ClientEntryFormData & { createdAt?: string })[] = toArray(data.clients).map((client: ClientEntryDTO) => ({
     id: client.id,
     startTime: client.startTime || '',
     endTime: client.endTime || '',
@@ -23,7 +28,7 @@ export function mapBackendDataToCalendarFormat(data: any) {
 
   // projects dont have startTime/endTime in the API, so we skip them for time calculations
   // they're used for other purposes like project lists
-  const projects: (EntryFormData & { createdAt?: string })[] = (data.projects || []).map((project: ProjectEntryDTO) => ({
+  const projects: (EntryFormData & { createdAt?: string })[] = toArray(data.projects).map((project: ProjectEntryDTO) => ({
     id: project.id,
     startTime: '', // projects dont track time directly
     endTime: '',
@@ -32,7 +37,7 @@ export function mapBackendDataToCalendarFormat(data: any) {
     createdAt: project.createdAt,
   }));
 
-  const tasks: (TaskEntryFormData & { createdAt?: string })[] = (data.tasks || []).map((task: TaskEntryDTO) => ({
+  const tasks: (TaskEntryFormData & { createdAt?: string })[] = toArray(data.tasks).map((task: TaskEntryDTO) => ({
     id: task.id,
     startTime: task.startTime || '',
     endTime: task.endTime || '',
@@ -46,7 +51,7 @@ export function mapBackendDataToCalendarFormat(data: any) {
     createdAt: task.createdAt,
   }));
 
-  const sessions: (SessionFormData & { createdAt?: string })[] = (data.sessions || []).map((session: any) => ({
+  const sessions: (SessionFormData & { createdAt?: string })[] = toArray(data.sessions).map((session: any) => ({
     id: session.id,
     startTime: session.startTime || '',
     endTime: session.endTime || '',

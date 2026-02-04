@@ -24,11 +24,11 @@ export async function fetchActivities(): Promise<ActivityDTO[]> {
 }
 
 export async function fetchClients(): Promise<ClientEntryDTO[]> {
-  return fetchGet<ClientEntryDTO[]>(CLIENTS_API_URL);
+  return fetchGet<ClientEntryDTO[]>(`${CLIENTS_API_URL}?paginated=false`);
 }
 
 export async function fetchProjects(): Promise<ProjectEntryDTO[]> {
-  return fetchGet<ProjectEntryDTO[]>(PROJECTS_API_URL);
+  return fetchGet<ProjectEntryDTO[]>(`${PROJECTS_API_URL}?paginated=false`);
 }
 
 export async function fetchTasks(): Promise<TaskEntryDTO[]> {
