@@ -43,7 +43,7 @@ export function ChatContainer({
   }, [messages, isTyping])
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full overflow-hidden" style={{ backgroundColor: themeColors.background }}>
       <div
         ref={scrollRef}
         className="flex-1 overflow-y-auto px-6"
@@ -64,7 +64,7 @@ export function ChatContainer({
         </div>
       </div>
 
-      <div className="px-6 py-3 shrink-0">
+      <div className="px-6 py-3 shrink-0" style={{ backgroundColor: themeColors.background }}>
         <div className="max-w-3xl mx-auto">
           <ChatInput onSend={onSendMessage} disabled={isTyping} themeColors={themeColors} />
         </div>

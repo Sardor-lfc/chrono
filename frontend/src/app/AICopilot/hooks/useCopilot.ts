@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useCallback, useRef } from 'react'
+import { useState, useCallback, useRef, useEffect } from 'react'
 import { Message } from '../types'
-import { sendChatMessage } from '@/lib/api/copilot/copilotApi'
+import { sendChatMessage, fetchConversations, fetchConversation, type ConversationDTO } from '@/lib/api/copilot/copilotApi'
 import { useCopilotContext } from './useCopilotContext'
 
 function generateId() {
@@ -30,16 +30,70 @@ export function useCopilot() {
   const [messages, setMessages] = useState<Message[]>([WELCOME_MESSAGE])
   const [isTyping, setIsTyping] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [conversationId, setConversationId] = useState<number | null>(null)
+  const [conversations, setConversations] = useState<ConversationDTO[]>([])
 
-  // keep a ref so sendMessage always sees the latest messages
-  // without needing messages in the dependency array (avoids stale closure)
   const messagesRef = useRef<Message[]>(messages)
   messagesRef.current = messages
 
-  // guards against double-sends while a request is in flight
   const sendingRef = useRef(false)
 
   const { context, refresh: refreshContext } = useCopilotContext()
+
+  // load the most recent conversation on mount so messages survive a refresh
+  useEffect(() => {
+    async function restoreLastConversation() {
+      try {
+        const convos = await fetchConversations()
+        setConversations(convos)
+
+        if (convos.length > 0) {
+          const latest = await fetchConversation(convos[0].id)
+          if (latest.messages && latest.messages.length > 0) {
+            const restored: Message[] = [WELCOME_MESSAGE]
+            for (const msg of latest.messages) {
+              restored.push({
+                id: generateId(),
+                role: msg.role as 'user' | 'assistant',
+                content: msg.content,
+                timestamp: new Date(msg.createdAt)
+              })
+            }
+            setMessages(restored)
+            setConversationId(latest.id)
+          }
+        }
+      } catch {
+        // failed to load, just start fresh
+      }
+    }
+
+    restoreLastConversation()
+  }, [])
+
+  const loadConversations = useCallback(async () => {
+    try {
+      const data = await fetchConversations()
+      setConversations(data)
+    } catch {
+      // not critical, just skip
+    }
+  }, [])
+
+  const loadConversation = useCallback((conv: ConversationDTO) => {
+    const loaded: Message[] = [WELCOME_MESSAGE]
+    for (const msg of conv.messages) {
+      loaded.push({
+        id: generateId(),
+        role: msg.role as 'user' | 'assistant',
+        content: msg.content,
+        timestamp: new Date(msg.createdAt)
+      })
+    }
+    setMessages(loaded)
+    setConversationId(conv.id)
+    setError(null)
+  }, [])
 
   const sendMessage = useCallback(async (content: string) => {
     if (sendingRef.current) return
@@ -55,7 +109,6 @@ export function useCopilot() {
 
     setMessages(prev => {
       const next = [...prev, userMessage]
-      // cap to prevent unbounded growth in long sessions
       if (next.length > MAX_MESSAGES) return next.slice(next.length - MAX_MESSAGES)
       return next
     })
@@ -64,7 +117,6 @@ export function useCopilot() {
     try {
       const ctx = await refreshContext()
 
-      // read from ref so we always get the latest, not a stale closure snapshot
       const current = messagesRef.current
       const chatHistory = current
         .filter(m => m.id !== 'welcome')
@@ -73,7 +125,12 @@ export function useCopilot() {
 
       chatHistory.push({ role: 'user' as const, content })
 
-      const response = await sendChatMessage(chatHistory, ctx)
+      const response = await sendChatMessage(chatHistory, ctx, conversationId)
+
+      // track the conversation id from the backend
+      if (response.conversationId) {
+        setConversationId(response.conversationId)
+      }
 
       const assistantMessage: Message = {
         id: generateId(),
@@ -103,12 +160,24 @@ export function useCopilot() {
       setIsTyping(false)
       sendingRef.current = false
     }
-  }, [refreshContext])
+  }, [refreshContext, conversationId])
 
   const clearMessages = useCallback(() => {
     setMessages([WELCOME_MESSAGE])
+    setConversationId(null)
     setError(null)
   }, [])
 
-  return { messages, isTyping, error, sendMessage, clearMessages, context }
+  return {
+    messages,
+    isTyping,
+    error,
+    sendMessage,
+    clearMessages,
+    context,
+    conversationId,
+    conversations,
+    loadConversations,
+    loadConversation
+  }
 }
