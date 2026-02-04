@@ -13,6 +13,8 @@ import {
 } from '@/components/ui/sheet'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { cn } from '@/lib/utils'
+import { sendChatMessage, fetchCopilotContext, fetchConversations, fetchConversation } from '@/lib/api/copilot/copilotApi'
+import type { CopilotContext } from '@/lib/api/copilot/copilotApi'
 
 interface Message {
   id: string
@@ -28,21 +30,6 @@ const initialMessage: Message = {
   timestamp: new Date()
 }
 
-const mockResponses: Record<string, string> = {
-  'risk': `**2 projects** need attention:\n\n**Mobile App Redesign** - HIGH RISK\n- 3 days until deadline, only 45% complete\n- 2 blocked tasks\n\n**API Migration** - MEDIUM RISK\n- John logged 0 hours this week`,
-  'overloaded': `**Sarah Chen** is overloaded:\n- 45 hours this week (112% capacity)\n- 8 active tasks\n\nConsider reassigning tasks to Mike (45% utilized).`,
-  'focus': `**Your priorities today:**\n\n1. Review Sarah's design mockups (blocking 2 tasks)\n2. API endpoint testing (due tomorrow)\n3. Update project docs (due in 3 days)`,
-  'default': `I can help you with:\n- Project risks and deadlines\n- Team workload analysis\n- Daily priorities\n- Blocked tasks\n\nWhat would you like to know?`
-}
-
-function detectResponseType(message: string): string {
-  const lower = message.toLowerCase()
-  if (lower.includes('risk') || lower.includes('deadline') || lower.includes('behind')) return 'risk'
-  if (lower.includes('overload') || lower.includes('workload') || lower.includes('capacity')) return 'overloaded'
-  if (lower.includes('focus') || lower.includes('today') || lower.includes('priority')) return 'focus'
-  return 'default'
-}
-
 function generateId() {
   return Math.random().toString(36).slice(2, 11)
 }
@@ -55,15 +42,49 @@ export function AICopilotWidget() {
   const [messages, setMessages] = useState<Message[]>([initialMessage])
   const [input, setInput] = useState('')
   const [isTyping, setIsTyping] = useState(false)
+  const [conversationId, setConversationId] = useState<number | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
+  const sendingRef = useRef(false)
+  const contextRef = useRef<CopilotContext | null>(null)
+  const loadedRef = useRef(false)
 
-  // don't show on landing or on the full AI Copilot page
   const isLandingPage = pathname === '/'
   const isAICopilotPage = pathname === '/AICopilot'
   const shouldShow = !isLandingPage && !isAICopilotPage
 
-  // keyboard shortcut: Cmd/Ctrl + J
+  // load last conversation when widget opens for the first time
+  useEffect(() => {
+    if (!isOpen || loadedRef.current) return
+    loadedRef.current = true
+
+    async function restore() {
+      try {
+        const convos = await fetchConversations()
+        if (convos.length > 0) {
+          const latest = await fetchConversation(convos[0].id)
+          if (latest.messages && latest.messages.length > 0) {
+            const restored: Message[] = [initialMessage]
+            for (const msg of latest.messages) {
+              restored.push({
+                id: generateId(),
+                role: msg.role as 'user' | 'assistant',
+                content: msg.content,
+                timestamp: new Date(msg.createdAt)
+              })
+            }
+            setMessages(restored)
+            setConversationId(latest.id)
+          }
+        }
+      } catch {
+        // no saved conversations, just use the welcome message
+      }
+    }
+
+    restore()
+  }, [isOpen])
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'j') {
@@ -77,21 +98,22 @@ export function AICopilotWidget() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [isAICopilotPage])
 
-  // auto-scroll when messages change
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight
     }
   }, [messages, isTyping])
 
-  // focus input when opened
   useEffect(() => {
     if (isOpen && inputRef.current) {
       setTimeout(() => inputRef.current?.focus(), 100)
     }
   }, [isOpen])
 
-  const sendMessage = useCallback(async (content: string) => {
+  const handleSend = useCallback(async (content: string) => {
+    if (sendingRef.current) return
+    sendingRef.current = true
+
     const userMessage: Message = {
       id: generateId(),
       role: 'user',
@@ -101,24 +123,47 @@ export function AICopilotWidget() {
     setMessages(prev => [...prev, userMessage])
     setIsTyping(true)
 
-    await new Promise(r => setTimeout(r, 800 + Math.random() * 700))
+    try {
+      // fetch context if we don't have it yet
+      if (!contextRef.current) {
+        contextRef.current = await fetchCopilotContext()
+      }
 
-    const type = detectResponseType(content)
-    const response = mockResponses[type] || mockResponses['default']
+      const chatHistory = messages
+        .filter(m => m.id !== '1')
+        .slice(-10)
+        .map(m => ({ role: m.role, content: m.content }))
+      chatHistory.push({ role: 'user' as const, content })
 
-    setMessages(prev => [...prev, {
-      id: generateId(),
-      role: 'assistant',
-      content: response,
-      timestamp: new Date()
-    }])
-    setIsTyping(false)
-  }, [])
+      const response = await sendChatMessage(chatHistory, contextRef.current, conversationId)
+
+      if (response.conversationId) {
+        setConversationId(response.conversationId)
+      }
+
+      setMessages(prev => [...prev, {
+        id: generateId(),
+        role: 'assistant',
+        content: response.message,
+        timestamp: new Date()
+      }])
+    } catch {
+      setMessages(prev => [...prev, {
+        id: generateId(),
+        role: 'assistant',
+        content: 'Sorry, something went wrong. Try again.',
+        timestamp: new Date()
+      }])
+    } finally {
+      setIsTyping(false)
+      sendingRef.current = false
+    }
+  }, [messages, conversationId])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!input.trim() || isTyping) return
-    sendMessage(input.trim())
+    handleSend(input.trim())
     setInput('')
   }
 
@@ -138,7 +183,6 @@ export function AICopilotWidget() {
 
   return (
     <>
-      {/* Floating button */}
       <button
         onClick={() => setIsOpen(true)}
         className="fixed bottom-6 right-6 z-50 flex items-center justify-center w-14 h-14 rounded-2xl shadow-xl transition-all duration-200 hover:scale-110 hover:shadow-2xl active:scale-95 group"
@@ -153,14 +197,12 @@ export function AICopilotWidget() {
         </div>
       </button>
 
-      {/* Sheet panel */}
       <Sheet open={isOpen} onOpenChange={setIsOpen}>
         <SheetContent
           side="right"
           className="w-full sm:max-w-md p-0 flex flex-col [&>button]:hidden"
           style={{ backgroundColor: themeColors.background, borderColor: themeColors.border }}
         >
-          {/* Header */}
           <div
             className="flex items-center justify-between px-4 py-3 border-b shrink-0"
             style={{ borderColor: themeColors.border }}
@@ -197,7 +239,6 @@ export function AICopilotWidget() {
             </div>
           </div>
 
-          {/* Messages */}
           <ScrollArea ref={scrollRef} className="flex-1 px-4 py-3">
             <div className="space-y-4">
               {messages.map((msg) => (
@@ -241,7 +282,6 @@ export function AICopilotWidget() {
             </div>
           </ScrollArea>
 
-          {/* Input */}
           <form onSubmit={handleSubmit} className="px-4 py-3 border-t shrink-0" style={{ borderColor: themeColors.border }}>
             <div
               className="flex items-center gap-2 px-3 py-2 rounded-lg border"

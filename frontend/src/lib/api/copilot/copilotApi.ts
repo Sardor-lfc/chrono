@@ -106,12 +106,46 @@ export interface ChatMessage {
 
 export interface ChatResponse {
   message: string
+  conversationId?: number
   error?: string
+}
+
+export interface ConversationDTO {
+  id: number
+  title: string
+  createdAt: string
+  updatedAt: string
+  messages: MessageDTO[]
+}
+
+export interface MessageDTO {
+  id: number
+  role: 'user' | 'assistant'
+  content: string
+  createdAt: string
 }
 
 export async function sendChatMessage(
   messages: ChatMessage[],
-  context: CopilotContext
+  context: CopilotContext,
+  conversationId?: number | null
 ): Promise<ChatResponse> {
-  return fetchPost<ChatResponse>(`${API_BASE}/api/copilot/chat`, { messages, context })
+  return fetchPost<ChatResponse>(`${API_BASE}/api/copilot/chat`, {
+    messages,
+    context,
+    conversationId: conversationId || null
+  })
+}
+
+export async function fetchConversations(): Promise<ConversationDTO[]> {
+  return fetchGet<ConversationDTO[]>(`${API_BASE}/api/copilot/conversations`)
+}
+
+export async function fetchConversation(id: number): Promise<ConversationDTO> {
+  return fetchGet<ConversationDTO>(`${API_BASE}/api/copilot/conversations/${id}`)
+}
+
+export async function deleteConversation(id: number): Promise<void> {
+  const { fetchDelete } = await import('../fetchWithRetry')
+  return fetchDelete(`${API_BASE}/api/copilot/conversations/${id}`)
 }
