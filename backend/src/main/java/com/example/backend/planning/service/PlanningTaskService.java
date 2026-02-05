@@ -39,17 +39,10 @@ public class PlanningTaskService {
         this.projectRepository = projectRepository;
     }
 
-    /**
-     * Get all tasks for a project as a hierarchical structure.
-     */
     @Transactional(readOnly = true)
-    public List<PlanningTaskDTO> getTasksByProject(Long projectId) {
-        logger.info("Fetching tasks for project: {}", projectId);
+    public List<PlanningTaskDTO> getTasksByProject(String userEmail, Long projectId) {
+        List<PlanningTask> allTasks = taskRepository.findByUserEmailAndProjectIdOrderByOrderIndexAsc(userEmail, projectId);
 
-        // Get all tasks for the project
-        List<PlanningTask> allTasks = taskRepository.findByProjectIdOrderByOrderIndexAsc(projectId);
-
-        // Build hierarchy
         Map<Long, List<PlanningTask>> childrenMap = new HashMap<>();
         List<PlanningTask> rootTasks = new ArrayList<>();
 
@@ -61,29 +54,21 @@ public class PlanningTaskService {
             }
         }
 
-        // Convert to DTOs with hierarchy
         return rootTasks.stream()
                 .map(task -> convertToDTO(task, childrenMap))
                 .collect(Collectors.toList());
     }
 
-    /**
-     * Get all tasks for a project as a flat list (useful for dependency selection).
-     */
     @Transactional(readOnly = true)
-    public List<PlanningTaskDTO> getTasksByProjectFlat(Long projectId) {
-        List<PlanningTask> tasks = taskRepository.findByProjectIdOrderByOrderIndexAsc(projectId);
+    public List<PlanningTaskDTO> getTasksByProjectFlat(String userEmail, Long projectId) {
+        List<PlanningTask> tasks = taskRepository.findByUserEmailAndProjectIdOrderByOrderIndexAsc(userEmail, projectId);
         return tasks.stream()
                 .map(this::convertToFlatDTO)
                 .collect(Collectors.toList());
     }
 
-    /**
-     * Get all tasks across all projects (for the /Tasks page).
-     * Supports optional filtering by status and source.
-     */
     @Transactional(readOnly = true)
-    public List<PlanningTaskDTO> getAllTasks(String status, String source) {
+    public List<PlanningTaskDTO> getAllTasks(String userEmail, String status, String source) {
         List<PlanningTask> tasks;
 
         TaskStatus taskStatus = null;
@@ -97,13 +82,13 @@ public class PlanningTaskService {
         }
 
         if (taskStatus != null && taskSource != null) {
-            tasks = taskRepository.findByStatusAndSourceOrderByCreatedAtDesc(taskStatus, taskSource);
+            tasks = taskRepository.findByUserEmailAndStatusAndSourceOrderByCreatedAtDesc(userEmail, taskStatus, taskSource);
         } else if (taskStatus != null) {
-            tasks = taskRepository.findByStatusOrderByCreatedAtDesc(taskStatus);
+            tasks = taskRepository.findByUserEmailAndStatusOrderByCreatedAtDesc(userEmail, taskStatus);
         } else if (taskSource != null) {
-            tasks = taskRepository.findBySourceOrderByCreatedAtDesc(taskSource);
+            tasks = taskRepository.findByUserEmailAndSourceOrderByCreatedAtDesc(userEmail, taskSource);
         } else {
-            tasks = taskRepository.findAllByOrderByCreatedAtDesc();
+            tasks = taskRepository.findByUserEmailOrderByCreatedAtDesc(userEmail);
         }
 
         return tasks.stream()
@@ -111,15 +96,11 @@ public class PlanningTaskService {
                 .collect(Collectors.toList());
     }
 
-    /**
-     * Get a single task by ID.
-     */
     @Transactional(readOnly = true)
-    public PlanningTaskDTO getTask(Long taskId) {
-        PlanningTask task = taskRepository.findById(taskId)
+    public PlanningTaskDTO getTask(String userEmail, Long taskId) {
+        PlanningTask task = taskRepository.findByIdAndUserEmail(taskId, userEmail)
                 .orElseThrow(() -> new PlanningTaskException(ErrorCode.TASK_NOT_FOUND));
 
-        // Get children for this task
         List<PlanningTask> children = taskRepository.findByParentTaskIdOrderByOrderIndexAsc(taskId);
         Map<Long, List<PlanningTask>> childrenMap = new HashMap<>();
         childrenMap.put(taskId, children);
@@ -127,23 +108,18 @@ public class PlanningTaskService {
         return convertToDTO(task, childrenMap);
     }
 
-    /**
-     * Create a new task.
-     */
     @Transactional
-    public PlanningTaskDTO createTask(CreatePlanningTaskRequest request) {
-        logger.info("Creating task: {} for project: {}", request.getTitle(), request.getProjectId());
+    public PlanningTaskDTO createTask(String userEmail, CreatePlanningTaskRequest request) {
+        logger.info("Creating task: {} for user: {}", request.getTitle(), userEmail);
 
-        // Validate project exists (only if projectId is provided)
         if (request.getProjectId() != null) {
-            if (!projectRepository.existsById(request.getProjectId())) {
+            if (!projectRepository.existsByIdAndUserEmail(request.getProjectId(), userEmail)) {
                 throw new PlanningTaskException(ErrorCode.PROJECT_NOT_FOUND);
             }
         }
 
-        // Validate parent task if provided
         if (request.getParentTaskId() != null) {
-            PlanningTask parent = taskRepository.findById(request.getParentTaskId())
+            PlanningTask parent = taskRepository.findByIdAndUserEmail(request.getParentTaskId(), userEmail)
                     .orElseThrow(() -> new PlanningTaskException(ErrorCode.PARENT_NOT_FOUND));
 
             if (request.getProjectId() != null && !parent.getProjectId().equals(request.getProjectId())) {
@@ -157,6 +133,7 @@ public class PlanningTaskService {
         } else {
             task = new PlanningTask(request.getTitle());
         }
+        task.setUserEmail(userEmail);
         task.setParentTaskId(request.getParentTaskId());
         task.setDescription(request.getDescription());
         task.setStatus(request.getStatus() != null ? request.getStatus() : TaskStatus.TODO);
@@ -168,7 +145,6 @@ public class PlanningTaskService {
         task.setSource(request.getSource() != null ? request.getSource() : TaskSource.MANUAL);
         task.setTeam(request.getTeam());
 
-        // Set order index
         if (request.getOrderIndex() != null) {
             task.setOrderIndex(request.getOrderIndex());
         } else if (request.getParentTaskId() != null) {
@@ -178,13 +154,12 @@ public class PlanningTaskService {
             Integer maxIndex = taskRepository.findMaxOrderIndexByProjectIdAndParentNull(request.getProjectId());
             task.setOrderIndex(maxIndex + 1);
         } else {
-            Integer maxIndex = taskRepository.findMaxOrderIndexByProjectNullAndParentNull();
+            Integer maxIndex = taskRepository.findMaxOrderIndexByUserEmailAndProjectNullAndParentNull(userEmail);
             task.setOrderIndex(maxIndex + 1);
         }
 
         task = taskRepository.save(task);
 
-        // Add dependencies if provided
         if (request.getDependsOnIds() != null && !request.getDependsOnIds().isEmpty()) {
             addDependencies(task, request.getDependsOnIds());
         }
@@ -193,55 +168,29 @@ public class PlanningTaskService {
         return convertToFlatDTO(task);
     }
 
-    /**
-     * Update an existing task.
-     */
     @Transactional
-    public PlanningTaskDTO updateTask(Long taskId, UpdatePlanningTaskRequest request) {
-        logger.info("Updating task: {}", taskId);
-
-        PlanningTask task = taskRepository.findById(taskId)
+    public PlanningTaskDTO updateTask(String userEmail, Long taskId, UpdatePlanningTaskRequest request) {
+        PlanningTask task = taskRepository.findByIdAndUserEmail(taskId, userEmail)
                 .orElseThrow(() -> new PlanningTaskException(ErrorCode.TASK_NOT_FOUND));
 
-        // Update parent if changed
         if (request.getParentTaskId() != null && !request.getParentTaskId().equals(task.getParentTaskId())) {
             validateParentChange(task, request.getParentTaskId());
             task.setParentTaskId(request.getParentTaskId());
         }
 
-        // Update other fields if provided
-        if (request.getTitle() != null) {
-            task.setTitle(request.getTitle());
-        }
-        if (request.getDescription() != null) {
-            task.setDescription(request.getDescription());
-        }
-        if (request.getStatus() != null) {
-            task.setStatus(request.getStatus());
-        }
-        if (request.getStartDate() != null) {
-            task.setStartDate(request.getStartDate());
-        }
-        if (request.getEndDate() != null) {
-            task.setEndDate(request.getEndDate());
-        }
-        if (request.getEstimatedHours() != null) {
-            task.setEstimatedHours(request.getEstimatedHours());
-        }
-        if (request.getAssigneeId() != null) {
-            task.setAssigneeId(request.getAssigneeId());
-        }
-        if (request.getAssigneeName() != null) {
-            task.setAssigneeName(request.getAssigneeName());
-        }
-        if (request.getOrderIndex() != null) {
-            task.setOrderIndex(request.getOrderIndex());
-        }
+        if (request.getTitle() != null) task.setTitle(request.getTitle());
+        if (request.getDescription() != null) task.setDescription(request.getDescription());
+        if (request.getStatus() != null) task.setStatus(request.getStatus());
+        if (request.getStartDate() != null) task.setStartDate(request.getStartDate());
+        if (request.getEndDate() != null) task.setEndDate(request.getEndDate());
+        if (request.getEstimatedHours() != null) task.setEstimatedHours(request.getEstimatedHours());
+        if (request.getAssigneeId() != null) task.setAssigneeId(request.getAssigneeId());
+        if (request.getAssigneeName() != null) task.setAssigneeName(request.getAssigneeName());
+        if (request.getOrderIndex() != null) task.setOrderIndex(request.getOrderIndex());
 
         task.setUpdatedAt(LocalDateTime.now());
         task = taskRepository.save(task);
 
-        // Update dependencies if provided
         if (request.getDependsOnIds() != null) {
             updateDependencies(task, request.getDependsOnIds());
         }
@@ -249,95 +198,49 @@ public class PlanningTaskService {
         return convertToFlatDTO(task);
     }
 
-    /**
-     * Delete a task.
-     */
     @Transactional
-    public void deleteTask(Long taskId) {
-        logger.info("Deleting task: {}", taskId);
-
-        PlanningTask task = taskRepository.findById(taskId)
+    public void deleteTask(String userEmail, Long taskId) {
+        PlanningTask task = taskRepository.findByIdAndUserEmail(taskId, userEmail)
                 .orElseThrow(() -> new PlanningTaskException(ErrorCode.TASK_NOT_FOUND));
 
-        // Check for children
         if (taskRepository.existsByParentTaskId(taskId)) {
             throw new PlanningTaskException(ErrorCode.HAS_CHILDREN);
         }
 
-        // Check for dependents (tasks that depend on this one)
         List<Long> dependentIds = dependencyRepository.findDependentIdsByTaskId(taskId);
         if (!dependentIds.isEmpty()) {
             throw new PlanningTaskException(ErrorCode.HAS_DEPENDENTS,
                     "Cannot delete task. The following tasks depend on it: " + dependentIds);
         }
 
-        // Delete dependencies where this task is the dependent
         dependencyRepository.deleteByDependentTaskId(taskId);
-
-        // Delete the task
         taskRepository.delete(task);
-        logger.info("Deleted task: {}", taskId);
     }
 
-    /**
-     * Add a dependency between two tasks.
-     */
     @Transactional
-    public void addDependency(Long dependentTaskId, Long dependsOnTaskId) {
-        logger.info("Adding dependency: {} depends on {}", dependentTaskId, dependsOnTaskId);
-
-        // Validate self-dependency
-        if (dependentTaskId.equals(dependsOnTaskId)) {
-            throw new PlanningTaskException(ErrorCode.SELF_DEPENDENCY);
-        }
-
-        PlanningTask dependentTask = taskRepository.findById(dependentTaskId)
+    public void addDependency(String userEmail, Long dependentTaskId, Long dependsOnTaskId) {
+        // verify the user owns both tasks
+        taskRepository.findByIdAndUserEmail(dependentTaskId, userEmail)
                 .orElseThrow(() -> new PlanningTaskException(ErrorCode.TASK_NOT_FOUND, "Dependent task not found"));
-
-        PlanningTask dependsOnTask = taskRepository.findById(dependsOnTaskId)
+        taskRepository.findByIdAndUserEmail(dependsOnTaskId, userEmail)
                 .orElseThrow(() -> new PlanningTaskException(ErrorCode.TASK_NOT_FOUND, "Dependency task not found"));
 
-        // Validate same project (skip check if either has no project)
-        if (dependentTask.getProjectId() != null && dependsOnTask.getProjectId() != null
-                && !dependentTask.getProjectId().equals(dependsOnTask.getProjectId())) {
-            throw new PlanningTaskException(ErrorCode.CROSS_PROJECT_DEPENDENCY);
-        }
-
-        // Check for existing dependency
-        if (dependencyRepository.existsByDependentTaskIdAndDependsOnTaskId(dependentTaskId, dependsOnTaskId)) {
-            return; // Already exists, no-op
-        }
-
-        // Check for circular dependency
-        if (wouldCreateCycle(dependentTaskId, dependsOnTaskId)) {
-            throw new PlanningTaskException(ErrorCode.CIRCULAR_DEPENDENCY);
-        }
-
-        // Create the dependency
-        TaskDependency dependency = new TaskDependency(dependentTask, dependsOnTask);
-        dependencyRepository.save(dependency);
-
-        logger.info("Added dependency: {} depends on {}", dependentTaskId, dependsOnTaskId);
+        addDependencyInternal(dependentTaskId, dependsOnTaskId);
     }
 
-    /**
-     * Remove a dependency between two tasks.
-     */
     @Transactional
-    public void removeDependency(Long dependentTaskId, Long dependsOnTaskId) {
-        logger.info("Removing dependency: {} depends on {}", dependentTaskId, dependsOnTaskId);
+    public void removeDependency(String userEmail, Long dependentTaskId, Long dependsOnTaskId) {
+        taskRepository.findByIdAndUserEmail(dependentTaskId, userEmail)
+                .orElseThrow(() -> new PlanningTaskException(ErrorCode.TASK_NOT_FOUND));
 
         dependencyRepository.findByDependentTaskIdAndDependsOnTaskId(dependentTaskId, dependsOnTaskId)
                 .ifPresent(dependencyRepository::delete);
     }
 
-    /**
-     * Reorder tasks within a project or parent.
-     */
     @Transactional
-    public void reorderTasks(ReorderTasksRequest request) {
+    public void reorderTasks(String userEmail, ReorderTasksRequest request) {
         for (ReorderTasksRequest.TaskOrderItem item : request.getTaskOrder()) {
-            taskRepository.findById(item.getTaskId()).ifPresent(task -> {
+            taskRepository.findByIdAndUserEmail(item.getTaskId(), userEmail).ifPresent(task -> {
                 task.setOrderIndex(item.getOrderIndex());
                 task.setUpdatedAt(LocalDateTime.now());
                 taskRepository.save(task);
@@ -345,12 +248,9 @@ public class PlanningTaskService {
         }
     }
 
-    /**
-     * Log time to a task.
-     */
     @Transactional
-    public PlanningTaskDTO logTime(Long taskId, Double hours) {
-        PlanningTask task = taskRepository.findById(taskId)
+    public PlanningTaskDTO logTime(String userEmail, Long taskId, Double hours) {
+        PlanningTask task = taskRepository.findByIdAndUserEmail(taskId, userEmail)
                 .orElseThrow(() -> new PlanningTaskException(ErrorCode.TASK_NOT_FOUND));
 
         Double currentLogged = task.getLoggedHours() != null ? task.getLoggedHours() : 0.0;
@@ -361,97 +261,102 @@ public class PlanningTaskService {
         return convertToFlatDTO(task);
     }
 
-    // ========== Helper Methods ==========
+    // ========== internal helpers ==========
 
     private void addDependencies(PlanningTask task, List<Long> dependsOnIds) {
         for (Long dependsOnId : dependsOnIds) {
             try {
-                addDependency(task.getId(), dependsOnId);
+                addDependencyInternal(task.getId(), dependsOnId);
             } catch (PlanningTaskException e) {
                 logger.warn("Failed to add dependency {} -> {}: {}", task.getId(), dependsOnId, e.getMessage());
             }
         }
     }
 
+    private void addDependencyInternal(Long dependentTaskId, Long dependsOnTaskId) {
+        if (dependentTaskId.equals(dependsOnTaskId)) {
+            throw new PlanningTaskException(ErrorCode.SELF_DEPENDENCY);
+        }
+
+        PlanningTask dependentTask = taskRepository.findById(dependentTaskId)
+                .orElseThrow(() -> new PlanningTaskException(ErrorCode.TASK_NOT_FOUND));
+        PlanningTask dependsOnTask = taskRepository.findById(dependsOnTaskId)
+                .orElseThrow(() -> new PlanningTaskException(ErrorCode.TASK_NOT_FOUND));
+
+        if (dependentTask.getProjectId() != null && dependsOnTask.getProjectId() != null
+                && !dependentTask.getProjectId().equals(dependsOnTask.getProjectId())) {
+            throw new PlanningTaskException(ErrorCode.CROSS_PROJECT_DEPENDENCY);
+        }
+
+        if (dependencyRepository.existsByDependentTaskIdAndDependsOnTaskId(dependentTaskId, dependsOnTaskId)) {
+            return;
+        }
+
+        if (wouldCreateCycle(dependentTaskId, dependsOnTaskId)) {
+            throw new PlanningTaskException(ErrorCode.CIRCULAR_DEPENDENCY);
+        }
+
+        TaskDependency dependency = new TaskDependency(dependentTask, dependsOnTask);
+        dependencyRepository.save(dependency);
+    }
+
     private void updateDependencies(PlanningTask task, List<Long> newDependsOnIds) {
-        // Get current dependencies
         List<Long> currentDependsOnIds = dependencyRepository.findDependsOnIdsByTaskId(task.getId());
 
-        // Remove dependencies that are no longer in the list
         for (Long currentId : currentDependsOnIds) {
             if (!newDependsOnIds.contains(currentId)) {
-                removeDependency(task.getId(), currentId);
+                dependencyRepository.findByDependentTaskIdAndDependsOnTaskId(task.getId(), currentId)
+                        .ifPresent(dependencyRepository::delete);
             }
         }
 
-        // Add new dependencies
         for (Long newId : newDependsOnIds) {
             if (!currentDependsOnIds.contains(newId)) {
-                addDependency(task.getId(), newId);
+                addDependencyInternal(task.getId(), newId);
             }
         }
     }
 
     private void validateParentChange(PlanningTask task, Long newParentId) {
-        if (newParentId == null) {
-            return; // Moving to root is always valid
-        }
+        if (newParentId == null) return;
 
-        // Check parent exists
         PlanningTask newParent = taskRepository.findById(newParentId)
                 .orElseThrow(() -> new PlanningTaskException(ErrorCode.PARENT_NOT_FOUND));
 
-        // Check same project (skip if either has no project)
         if (newParent.getProjectId() != null && task.getProjectId() != null
                 && !newParent.getProjectId().equals(task.getProjectId())) {
             throw new PlanningTaskException(ErrorCode.INVALID_PARENT);
         }
 
-        // Check not setting parent to self
         if (newParentId.equals(task.getId())) {
             throw new PlanningTaskException(ErrorCode.INVALID_PARENT, "A task cannot be its own parent");
         }
 
-        // Check not setting parent to a descendant (would create cycle)
         if (isDescendant(newParentId, task.getId())) {
             throw new PlanningTaskException(ErrorCode.INVALID_PARENT, "Cannot move a task under its own descendant");
         }
     }
 
     private boolean isDescendant(Long taskId, Long ancestorId) {
-        // Check if taskId is a descendant of ancestorId
         List<PlanningTask> children = taskRepository.findByParentTaskIdOrderByOrderIndexAsc(ancestorId);
         for (PlanningTask child : children) {
-            if (child.getId().equals(taskId)) {
-                return true;
-            }
-            if (isDescendant(taskId, child.getId())) {
-                return true;
-            }
+            if (child.getId().equals(taskId)) return true;
+            if (isDescendant(taskId, child.getId())) return true;
         }
         return false;
     }
 
     private boolean wouldCreateCycle(Long dependentTaskId, Long dependsOnTaskId) {
-        // Check if dependsOnTask already depends (directly or indirectly) on dependentTask
-        // This would create a cycle: A -> B -> A
         Set<Long> visited = new HashSet<>();
         Queue<Long> queue = new LinkedList<>();
         queue.add(dependsOnTaskId);
 
         while (!queue.isEmpty()) {
             Long current = queue.poll();
-            if (current.equals(dependentTaskId)) {
-                return true; // Found a path back to dependentTask
-            }
-            if (visited.contains(current)) {
-                continue;
-            }
+            if (current.equals(dependentTaskId)) return true;
+            if (visited.contains(current)) continue;
             visited.add(current);
-
-            // Get tasks that 'current' depends on
-            List<Long> deps = dependencyRepository.findDependsOnIdsByTaskId(current);
-            queue.addAll(deps);
+            queue.addAll(dependencyRepository.findDependsOnIdsByTaskId(current));
         }
 
         return false;
@@ -460,7 +365,6 @@ public class PlanningTaskService {
     private PlanningTaskDTO convertToDTO(PlanningTask task, Map<Long, List<PlanningTask>> childrenMap) {
         PlanningTaskDTO dto = convertToFlatDTO(task);
 
-        // Add children recursively
         List<PlanningTask> children = childrenMap.get(task.getId());
         if (children != null && !children.isEmpty()) {
             List<PlanningTaskDTO> childDTOs = children.stream()
@@ -468,8 +372,6 @@ public class PlanningTaskService {
                     .collect(Collectors.toList());
             dto.setChildren(childDTOs);
             dto.setHasChildren(true);
-
-            // Calculate rollups
             calculateRollups(dto, childDTOs);
         }
 
@@ -505,22 +407,17 @@ public class PlanningTaskService {
         dto.setSource(task.getSource() != null ? task.getSource().name() : TaskSource.MANUAL.name());
         dto.setTeam(task.getTeam());
 
-        // Get dependencies
         List<Long> dependsOnIds = dependencyRepository.findDependsOnIdsByTaskId(task.getId());
         dto.setDependsOnIds(dependsOnIds);
 
         List<Long> dependentIds = dependencyRepository.findDependentIdsByTaskId(task.getId());
         dto.setDependentIds(dependentIds);
 
-        // Calculate remaining hours
         Double est = task.getEstimatedHours() != null ? task.getEstimatedHours() : 0.0;
         Double logged = task.getLoggedHours() != null ? task.getLoggedHours() : 0.0;
         dto.setRemainingHours(Math.max(0, est - logged));
 
-        // Check at-risk status (soft enforcement)
         checkAtRiskStatus(dto, dependsOnIds);
-
-        // Check if has children
         dto.setHasChildren(taskRepository.existsByParentTaskId(task.getId()));
 
         return dto;
@@ -534,7 +431,6 @@ public class PlanningTaskService {
         boolean allDone = true;
 
         for (PlanningTaskDTO child : children) {
-            // Use child's total (which includes its own children) if available
             Double childEstimated = child.getTotalEstimatedHours() != null
                     ? child.getTotalEstimatedHours()
                     : (child.getEstimatedHours() != null ? child.getEstimatedHours() : 0);
@@ -546,31 +442,19 @@ public class PlanningTaskService {
             totalLogged += childLogged;
 
             TaskStatus childStatus = child.getComputedStatus() != null ? child.getComputedStatus() : child.getStatus();
-            if (childStatus == TaskStatus.BLOCKED) {
-                hasBlocked = true;
-            }
-            if (childStatus == TaskStatus.IN_PROGRESS) {
-                hasInProgress = true;
-            }
-            if (childStatus != TaskStatus.DONE) {
-                allDone = false;
-            }
+            if (childStatus == TaskStatus.BLOCKED) hasBlocked = true;
+            if (childStatus == TaskStatus.IN_PROGRESS) hasInProgress = true;
+            if (childStatus != TaskStatus.DONE) allDone = false;
         }
 
         parent.setTotalEstimatedHours(totalEstimated);
         parent.setTotalLoggedHours(totalLogged);
         parent.setRemainingHours(Math.max(0, totalEstimated - totalLogged));
 
-        // Status rollup: BLOCKED > IN_PROGRESS > TODO > DONE
-        if (hasBlocked) {
-            parent.setComputedStatus(TaskStatus.BLOCKED);
-        } else if (hasInProgress) {
-            parent.setComputedStatus(TaskStatus.IN_PROGRESS);
-        } else if (allDone) {
-            parent.setComputedStatus(TaskStatus.DONE);
-        } else {
-            parent.setComputedStatus(TaskStatus.TODO);
-        }
+        if (hasBlocked) parent.setComputedStatus(TaskStatus.BLOCKED);
+        else if (hasInProgress) parent.setComputedStatus(TaskStatus.IN_PROGRESS);
+        else if (allDone) parent.setComputedStatus(TaskStatus.DONE);
+        else parent.setComputedStatus(TaskStatus.TODO);
     }
 
     private void checkAtRiskStatus(PlanningTaskDTO dto, List<Long> dependsOnIds) {
