@@ -6,26 +6,19 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface ActivityEntryRepository extends JpaRepository<ActivityEntry, Long> {
-    
-    // Find activities by category
-    List<ActivityEntry> findByCategory(String category);
-    
-    // Find activities within a date range (assuming startTime is in a parseable format)
-    @Query("SELECT a FROM ActivityEntry a WHERE a.startTime >= :startDate AND a.endTime <= :endDate")
-    List<ActivityEntry> findActivitiesInDateRange(@Param("startDate") String startDate, @Param("endDate") String endDate);
-    
-    // Find activities by category with filtering options
-    @Query("SELECT a FROM ActivityEntry a WHERE " +
-           "(:category IS NULL OR :category = '' OR :category = 'all' OR a.category = :category)")
-    List<ActivityEntry> findActivitiesWithFilters(@Param("category") String category);
-    
-    // Get unique list of categories for dropdown filter
-    @Query("SELECT DISTINCT a.category FROM ActivityEntry a WHERE a.category IS NOT NULL AND a.category != ''")
-    List<String> findDistinctCategories();
-    
-    // Order activities by creation date (most recent first)
-    List<ActivityEntry> findAllByOrderByCreatedAtDesc();
-} 
+
+    List<ActivityEntry> findByUserEmailAndCategory(String userEmail, String category);
+
+    List<ActivityEntry> findByUserEmailOrderByCreatedAtDesc(String userEmail);
+
+    @Query("SELECT DISTINCT a.category FROM ActivityEntry a WHERE a.userEmail = :userEmail AND a.category IS NOT NULL AND a.category != ''")
+    List<String> findDistinctCategoriesByUserEmail(@Param("userEmail") String userEmail);
+
+    Optional<ActivityEntry> findByIdAndUserEmail(Long id, String userEmail);
+
+    boolean existsByIdAndUserEmail(Long id, String userEmail);
+}

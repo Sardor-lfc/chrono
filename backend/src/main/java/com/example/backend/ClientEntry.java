@@ -8,13 +8,17 @@ import java.time.LocalDateTime;
 @Table(name = "client_entries", indexes = {
     @Index(name = "idx_client_status", columnList = "status"),
     @Index(name = "idx_client_name", columnList = "client_name"),
-    @Index(name = "idx_client_created_at", columnList = "created_at")
+    @Index(name = "idx_client_created_at", columnList = "created_at"),
+    @Index(name = "idx_client_user_email", columnList = "user_email")
 })
 public class ClientEntry {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "user_email", nullable = false)
+    private String userEmail;
 
     @Column(name = "client_name")
     private String clientName;
@@ -176,5 +180,13 @@ public class ClientEntry {
 
     public void setEntryDate(LocalDate entryDate) {
         this.entryDate = entryDate;
+    }
+
+    public String getUserEmail() {
+        return userEmail;
+    }
+
+    public void setUserEmail(String userEmail) {
+        this.userEmail = userEmail;
     }
 } 

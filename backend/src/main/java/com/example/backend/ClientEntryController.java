@@ -8,6 +8,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -19,18 +20,20 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/clients")
-@CrossOrigin(origins = "${FRONTEND_URL:http://localhost:3000}") // allow frontend requests
+@CrossOrigin(origins = "${FRONTEND_URL:http://localhost:3000}")
 public class ClientEntryController {
 
     private static final Logger logger = LoggerFactory.getLogger(ClientEntryController.class);
-    
     private final ClientEntryRepository clientEntryRepository;
 
     public ClientEntryController(ClientEntryRepository clientEntryRepository) {
         this.clientEntryRepository = clientEntryRepository;
     }
 
-    // Helper method to convert Entity to DTO
+    private String getCurrentUserEmail() {
+        return SecurityContextHolder.getContext().getAuthentication().getName();
+    }
+
     private ClientEntryDTO convertToDTO(ClientEntry entity) {
         ClientEntryDTO dto = new ClientEntryDTO();
         dto.setId(entity.getId());
@@ -45,14 +48,12 @@ public class ClientEntryController {
         dto.setDescription(entity.getDescription());
         dto.setCreatedAt(entity.getCreatedAt());
         dto.setUpdatedAt(entity.getUpdatedAt());
-        // convert LocalDate to String for frontend
         if (entity.getEntryDate() != null) {
             dto.setEntryDate(entity.getEntryDate().toString());
         }
         return dto;
     }
 
-    // Helper method to convert DTO to Entity
     private ClientEntry convertToEntity(ClientEntryDTO dto) {
         ClientEntry entity = new ClientEntry();
         entity.setId(dto.getId());
@@ -65,7 +66,6 @@ public class ClientEntryController {
         entity.setStartTime(dto.getStartTime());
         entity.setEndTime(dto.getEndTime());
         entity.setDescription(dto.getDescription());
-        // convert String to LocalDate for database
         if (dto.getEntryDate() != null && !dto.getEntryDate().isEmpty()) {
             entity.setEntryDate(LocalDate.parse(dto.getEntryDate()));
         }
@@ -80,29 +80,20 @@ public class ClientEntryController {
 
     @PostMapping
     public ResponseEntity<ClientEntryDTO> createClientEntry(@RequestBody ClientEntryDTO entry) {
-        logger.info("Received client entry:");
-        logger.info("Client Name: {}", entry.getClientName());
-        logger.info("Max Hours: {}", entry.getMaxHours());
-        logger.info("Hourly Rate: {}", entry.getHourlyRate());
-        logger.info("Projects: {}", entry.getProjects());
-        logger.info("Team: {}", entry.getTeam());
+        String userEmail = getCurrentUserEmail();
+        logger.info("Creating client for user: {}", userEmail);
 
-        // Convert DTO to Entity and save to database
         ClientEntry entity = convertToEntity(entry);
-        entity.setId(null); // Let the database generate the ID
-        
-        // Ensure timestamps are set
+        entity.setId(null);
+        entity.setUserEmail(userEmail);
+
         LocalDateTime now = LocalDateTime.now();
         entity.setCreatedAt(now);
         entity.setUpdatedAt(now);
-        
-        ClientEntry savedEntity = clientEntryRepository.save(entity);
-        
-        // Convert back to DTO for response
-        ClientEntryDTO savedDTO = convertToDTO(savedEntity);
-        
-        logger.info("Client entry saved with ID: {} at {}", savedDTO.getId(), savedDTO.getCreatedAt());
-        return ResponseEntity.ok(savedDTO);
+
+        ClientEntry saved = clientEntryRepository.save(entity);
+        logger.info("Client saved with ID: {}", saved.getId());
+        return ResponseEntity.ok(convertToDTO(saved));
     }
 
     @GetMapping
@@ -112,20 +103,18 @@ public class ClientEntryController {
             @RequestParam(defaultValue = "id") String sortBy,
             @RequestParam(required = false) Boolean paginated) {
 
-        // Support both paginated and non-paginated (for backward compatibility)
+        String userEmail = getCurrentUserEmail();
+
         if (paginated != null && !paginated) {
-            List<ClientEntry> entities = clientEntryRepository.findAll();
+            List<ClientEntry> entities = clientEntryRepository.findByUserEmail(userEmail);
             List<ClientEntryDTO> dtos = entities.stream()
                     .map(this::convertToDTO)
                     .collect(Collectors.toList());
-
-            logger.info("Fetching all client entries (non-paginated). Count: {}", dtos.size());
             return ResponseEntity.ok(dtos);
         }
 
-        // Paginated response
         Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy).descending());
-        Page<ClientEntry> pageResult = clientEntryRepository.findAll(pageable);
+        Page<ClientEntry> pageResult = clientEntryRepository.findByUserEmail(userEmail, pageable);
 
         List<ClientEntryDTO> dtos = pageResult.getContent().stream()
                 .map(this::convertToDTO)
@@ -137,41 +126,35 @@ public class ClientEntryController {
         response.put("totalItems", pageResult.getTotalElements());
         response.put("totalPages", pageResult.getTotalPages());
 
-        logger.info("Fetching client entries page {} of {}. Items: {}",
-                    pageResult.getNumber(), pageResult.getTotalPages(), dtos.size());
-
         return ResponseEntity.ok(response);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<ClientEntryDTO> updateClientEntry(@PathVariable Long id, @RequestBody ClientEntryDTO updatedEntry) {
-        logger.info("Updating client entry with ID: {}", id);
+        String userEmail = getCurrentUserEmail();
 
-        ClientEntry existingEntry = clientEntryRepository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Client", "id", id));
+        ClientEntry existing = clientEntryRepository.findByIdAndUserEmail(id, userEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("Client", "id", id));
 
         ClientEntry entity = convertToEntity(updatedEntry);
         entity.setId(id);
-        entity.setCreatedAt(existingEntry.getCreatedAt());
+        entity.setUserEmail(userEmail);
+        entity.setCreatedAt(existing.getCreatedAt());
         entity.setUpdatedAt(LocalDateTime.now());
 
-        ClientEntry savedEntity = clientEntryRepository.save(entity);
-        ClientEntryDTO savedDTO = convertToDTO(savedEntity);
-
-        logger.info("Client entry updated: {}", savedDTO.getClientName());
-        return ResponseEntity.ok(savedDTO);
+        ClientEntry saved = clientEntryRepository.save(entity);
+        return ResponseEntity.ok(convertToDTO(saved));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Map<String, String>> deleteClientEntry(@PathVariable Long id) {
-        logger.info("Deleting client entry with ID: {}", id);
+        String userEmail = getCurrentUserEmail();
 
-        if (!clientEntryRepository.existsById(id)) {
+        if (!clientEntryRepository.existsByIdAndUserEmail(id, userEmail)) {
             throw new ResourceNotFoundException("Client", "id", id);
         }
 
         clientEntryRepository.deleteById(id);
-        logger.info("Client entry deleted successfully");
         return ResponseEntity.ok(Map.of("message", "Client deleted successfully"));
     }
 }

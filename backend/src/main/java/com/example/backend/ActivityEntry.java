@@ -5,11 +5,16 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "activity_entries")
+@Table(name = "activity_entries", indexes = {
+    @Index(name = "idx_activity_user_email", columnList = "user_email")
+})
 public class ActivityEntry {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "user_email", nullable = false)
+    private String userEmail;
 
     @Column(name = "start_time", nullable = false)
     private String startTime;
@@ -101,5 +106,13 @@ public class ActivityEntry {
 
     public void setEntryDate(LocalDate entryDate) {
         this.entryDate = entryDate;
+    }
+
+    public String getUserEmail() {
+        return userEmail;
+    }
+
+    public void setUserEmail(String userEmail) {
+        this.userEmail = userEmail;
     }
 } 
