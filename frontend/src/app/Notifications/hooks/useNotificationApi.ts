@@ -8,8 +8,7 @@ interface UseNotificationApiProps {
   userEmail: string | null | undefined
 }
 
-// this hook handles all the notification logic
-// keeps the context file clean and easy to read
+// handles all notification logic so the context stays clean
 export function useNotificationApi({ userEmail }: UseNotificationApiProps) {
   const router = useRouter()
 
@@ -18,10 +17,8 @@ export function useNotificationApi({ userEmail }: UseNotificationApiProps) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  // counts how many notifications are unread
   const countUnread = (items: Notification[]) => items.filter((n) => !n.read).length
 
-  // loads notifications from the server
   const fetchNotifications = useCallback(async () => {
     if (!userEmail) {
       setNotifications([])
@@ -33,7 +30,8 @@ export function useNotificationApi({ userEmail }: UseNotificationApiProps) {
     setError(null)
 
     try {
-      const data = await api.fetchNotifications(userEmail)
+      // backend now gets userEmail from JWT, no need to pass it
+      const data = await api.fetchNotifications()
       setNotifications(data)
       setUnreadCount(countUnread(data))
     } catch (err) {
@@ -44,15 +42,13 @@ export function useNotificationApi({ userEmail }: UseNotificationApiProps) {
     }
   }, [userEmail])
 
-  // marks one notification as read and updates local state
   const markAsRead = useCallback(
     async (notificationId: number) => {
       if (!userEmail) return
 
       try {
-        await api.markNotificationAsRead(notificationId, userEmail)
+        await api.markNotificationAsRead(notificationId)
 
-        // update the notification in our local list
         setNotifications((prev) =>
           prev.map((n) =>
             n.id === notificationId
@@ -68,14 +64,12 @@ export function useNotificationApi({ userEmail }: UseNotificationApiProps) {
     [userEmail]
   )
 
-  // marks everything as read at once
   const markAllAsRead = useCallback(async () => {
     if (!userEmail) return
 
     try {
-      await api.markAllNotificationsAsRead(userEmail)
+      await api.markAllNotificationsAsRead()
 
-      // update all notifications in local state
       setNotifications((prev) =>
         prev.map((n) => ({ ...n, read: true, readAt: new Date().toISOString() }))
       )
@@ -85,15 +79,12 @@ export function useNotificationApi({ userEmail }: UseNotificationApiProps) {
     }
   }, [userEmail])
 
-  // takes you to whatever the notification is about
   const navigateToNotification = useCallback(
     (notification: Notification) => {
-      // mark it read when they click
       if (!notification.read) {
         markAsRead(notification.id)
       }
 
-      // figure out where to go based on type
       const { entityType, entityId } = notification
 
       if (entityType === 'project' && entityId) {
@@ -105,13 +96,11 @@ export function useNotificationApi({ userEmail }: UseNotificationApiProps) {
     [markAsRead, router]
   )
 
-  // fetch on mount and set up polling
   useEffect(() => {
     if (!userEmail) return
 
     fetchNotifications()
 
-    // check for new notifications every 30 seconds
     const interval = setInterval(fetchNotifications, POLLING_INTERVAL)
     return () => clearInterval(interval)
   }, [userEmail, fetchNotifications])

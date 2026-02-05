@@ -1,32 +1,25 @@
-//
-// GAMIFICATION API FUNCTIONS
-//
-
 import type { Achievement, Challenge, LeaderboardEntry, UserStats } from '@/types'
 import { fetchWithRetry } from '../fetchWithRetry'
 
 const BASE_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/gamification`
 
-const buildQuery = (path: string, email: string) =>
-  `${BASE_URL}/${path}?email=${encodeURIComponent(email)}`
-
-export async function fetchUserStats(email: string): Promise<UserStats> {
+export async function fetchUserStats(): Promise<UserStats> {
   return fetchWithRetry<UserStats>(
-    buildQuery('user-stats', email),
+    `${BASE_URL}/user-stats`,
     { method: 'GET', credentials: 'include' }
   )
 }
 
-export async function fetchAchievements(email: string): Promise<Achievement[]> {
+export async function fetchAchievements(): Promise<Achievement[]> {
   return fetchWithRetry<Achievement[]>(
-    buildQuery('achievements', email),
+    `${BASE_URL}/achievements`,
     { method: 'GET', credentials: 'include' }
   )
 }
 
-export async function fetchChallenges(email: string): Promise<Challenge[]> {
+export async function fetchChallenges(): Promise<Challenge[]> {
   return fetchWithRetry<Challenge[]>(
-    buildQuery('challenges', email),
+    `${BASE_URL}/challenges`,
     { method: 'GET', credentials: 'include' }
   )
 }

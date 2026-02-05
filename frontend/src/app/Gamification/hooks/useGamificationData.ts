@@ -6,10 +6,9 @@ import { Achievement, Challenge, UserStats } from '../types'
 
 const BASE_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/gamification`
 
-const buildUrl = (path: string, email: string) =>
-  `${BASE_URL}/${path}?email=${encodeURIComponent(email)}`
-
 export const useGamificationData = (email?: string) => {
+  // we still need to know if the user is logged in before we fetch,
+  // but the backend gets the actual email from the JWT token now
   const shouldFetch = Boolean(email)
 
   const {
@@ -18,7 +17,7 @@ export const useGamificationData = (email?: string) => {
     isLoading: statsLoading,
     mutate: mutateStats,
   } = useSWR<UserStats>(
-    shouldFetch ? buildUrl('user-stats', email!) : null,
+    shouldFetch ? `${BASE_URL}/user-stats` : null,
     fetcher,
     { revalidateOnFocus: false, refreshInterval: 60000 }
   )
@@ -29,7 +28,7 @@ export const useGamificationData = (email?: string) => {
     isLoading: achievementsLoading,
     mutate: mutateAchievements,
   } = useSWR<Achievement[]>(
-    shouldFetch ? buildUrl('achievements', email!) : null,
+    shouldFetch ? `${BASE_URL}/achievements` : null,
     fetcher,
     { revalidateOnFocus: false, refreshInterval: 90000 }
   )
@@ -40,7 +39,7 @@ export const useGamificationData = (email?: string) => {
     isLoading: challengesLoading,
     mutate: mutateChallenges,
   } = useSWR<Challenge[]>(
-    shouldFetch ? buildUrl('challenges', email!) : null,
+    shouldFetch ? `${BASE_URL}/challenges` : null,
     fetcher,
     { revalidateOnFocus: false, refreshInterval: 90000 }
   )
@@ -64,4 +63,3 @@ export const useGamificationData = (email?: string) => {
     },
   }
 }
-
