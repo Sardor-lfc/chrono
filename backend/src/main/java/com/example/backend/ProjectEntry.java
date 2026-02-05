@@ -10,12 +10,16 @@ import java.util.List;
     @Index(name = "idx_project_status", columnList = "status"),
     @Index(name = "idx_project_client", columnList = "client"),
     @Index(name = "idx_project_team", columnList = "team"),
-    @Index(name = "idx_project_created_at", columnList = "created_at")
+    @Index(name = "idx_project_created_at", columnList = "created_at"),
+    @Index(name = "idx_project_user_email", columnList = "user_email")
 })
 public class ProjectEntry {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "user_email", nullable = false)
+    private String userEmail;
     @Column(nullable = false)
     private String name;
     @Column(name = "budget_hours")
@@ -284,5 +288,13 @@ public class ProjectEntry {
 
     public void setEntryDate(LocalDate entryDate) {
         this.entryDate = entryDate;
+    }
+
+    public String getUserEmail() {
+        return userEmail;
+    }
+
+    public void setUserEmail(String userEmail) {
+        this.userEmail = userEmail;
     }
 }

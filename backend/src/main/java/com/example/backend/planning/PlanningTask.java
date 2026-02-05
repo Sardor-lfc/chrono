@@ -15,13 +15,17 @@ import java.util.List;
     @Index(name = "idx_planning_task_project", columnList = "project_id"),
     @Index(name = "idx_planning_task_parent", columnList = "parent_task_id"),
     @Index(name = "idx_planning_task_status", columnList = "status"),
-    @Index(name = "idx_planning_task_assignee", columnList = "assignee_id")
+    @Index(name = "idx_planning_task_assignee", columnList = "assignee_id"),
+    @Index(name = "idx_planning_task_user_email", columnList = "user_email")
 })
 public class PlanningTask {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "user_email", nullable = false)
+    private String userEmail;
 
     @Column(name = "project_id")
     private Long projectId;
@@ -313,6 +317,14 @@ public class PlanningTask {
     // Helper to check if this is a subtask
     public boolean isSubtask() {
         return parentTaskId != null;
+    }
+
+    public String getUserEmail() {
+        return userEmail;
+    }
+
+    public void setUserEmail(String userEmail) {
+        this.userEmail = userEmail;
     }
 
     // Helper to get remaining hours

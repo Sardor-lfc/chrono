@@ -8,10 +8,10 @@ import com.example.backend.gamification.service.GamificationService;
 import com.example.backend.gamification.service.LeaderboardStreamService;
 import java.util.List;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
@@ -31,19 +31,23 @@ public class GamificationController {
         this.leaderboardStreamService = leaderboardStreamService;
     }
 
+    private String getCurrentUserEmail() {
+        return SecurityContextHolder.getContext().getAuthentication().getName();
+    }
+
     @GetMapping("/user-stats")
-    public GamificationUserStatsDto getUserStats(@RequestParam("email") String email) {
-        return gamificationService.getUserStats(email);
+    public GamificationUserStatsDto getUserStats() {
+        return gamificationService.getUserStats(getCurrentUserEmail());
     }
 
     @GetMapping("/achievements")
-    public List<AchievementProgressDto> getAchievementProgress(@RequestParam("email") String email) {
-        return gamificationService.getAchievementProgress(email);
+    public List<AchievementProgressDto> getAchievementProgress() {
+        return gamificationService.getAchievementProgress(getCurrentUserEmail());
     }
 
     @GetMapping("/challenges")
-    public List<ChallengeProgressDto> getChallengeProgress(@RequestParam("email") String email) {
-        return gamificationService.getChallengeProgress(email);
+    public List<ChallengeProgressDto> getChallengeProgress() {
+        return gamificationService.getChallengeProgress(getCurrentUserEmail());
     }
 
     @GetMapping("/leaderboard")
@@ -58,4 +62,3 @@ public class GamificationController {
         return emitter;
     }
 }
-
