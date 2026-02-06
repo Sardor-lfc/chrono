@@ -4,6 +4,7 @@ import com.example.backend.exception.ResourceNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -18,14 +19,17 @@ import java.util.stream.Collectors;
 public class TaskEntryController {
 
     private static final Logger logger = LoggerFactory.getLogger(TaskEntryController.class);
-    
+
     private final TaskEntryRepository taskEntryRepository;
 
     public TaskEntryController(TaskEntryRepository taskEntryRepository) {
         this.taskEntryRepository = taskEntryRepository;
     }
 
-    // Helper method to convert Entity to DTO
+    private String getCurrentUserEmail() {
+        return SecurityContextHolder.getContext().getAuthentication().getName();
+    }
+
     private TaskEntryDTO convertToDTO(TaskEntry entity) {
         TaskEntryDTO dto = new TaskEntryDTO();
         dto.setId(entity.getId());
@@ -40,14 +44,12 @@ public class TaskEntryController {
         dto.setEndTime(entity.getEndTime());
         dto.setCreatedAt(entity.getCreatedAt());
         dto.setUpdatedAt(entity.getUpdatedAt());
-        // convert LocalDate to String for frontend
         if (entity.getEntryDate() != null) {
             dto.setEntryDate(entity.getEntryDate().toString());
         }
         return dto;
     }
 
-    // Helper method to convert DTO to Entity
     private TaskEntry convertToEntity(TaskEntryDTO dto) {
         TaskEntry entity = new TaskEntry();
         entity.setId(dto.getId());
@@ -60,7 +62,6 @@ public class TaskEntryController {
         entity.setDescription(dto.getDescription());
         entity.setStartTime(dto.getStartTime());
         entity.setEndTime(dto.getEndTime());
-        // convert String to LocalDate for database
         if (dto.getEntryDate() != null && !dto.getEntryDate().isEmpty()) {
             entity.setEntryDate(LocalDate.parse(dto.getEntryDate()));
         }
@@ -71,30 +72,21 @@ public class TaskEntryController {
 
     @PostMapping
     public ResponseEntity<TaskEntryDTO> createTaskEntry(@RequestBody TaskEntryDTO entry) {
-        logger.info("Received task entry:");
-        logger.info("Task Name: {}", entry.getTaskName());
-        logger.info("Hours to Spend: {}", entry.getHoursToSpend());
-        logger.info("Budget Hours: {}", entry.getBudgetHours());
-        logger.info("Project: {}", entry.getProject());
-        logger.info("Team: {}", entry.getTeam());
-        logger.info("Status: {}", entry.getStatus());
-        logger.info("Description: {}", entry.getDescription());
-        
-        // Set default status if not provided
+        String userEmail = getCurrentUserEmail();
+        logger.info("Creating task for user: {}", userEmail);
+
         if (entry.getStatus() == null || entry.getStatus().isEmpty()) {
             entry.setStatus("In Progress");
         }
-        
-        // Convert DTO to Entity and save to database
+
         TaskEntry entity = convertToEntity(entry);
-        entity.setId(null); // Let the database generate the ID
-        // Timestamps will be set automatically in the constructor
+        entity.setId(null);
+        entity.setUserEmail(userEmail);
+
         TaskEntry savedEntity = taskEntryRepository.save(entity);
-        
-        // Convert back to DTO for response
         TaskEntryDTO savedDTO = convertToDTO(savedEntity);
-        
-        logger.info("Task entry saved with ID: {} at: {}", savedDTO.getId(), savedDTO.getCreatedAt());
+
+        logger.info("Task saved with ID: {}", savedDTO.getId());
         return ResponseEntity.ok(savedDTO);
     }
 
@@ -102,63 +94,72 @@ public class TaskEntryController {
     public ResponseEntity<List<TaskEntryDTO>> getAllTaskEntries(
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String project) {
-        
-        // Use the custom query method for filtering
-        List<TaskEntry> entities = taskEntryRepository.findTasksWithFilters(status, project);
+
+        String userEmail = getCurrentUserEmail();
+        List<TaskEntry> entities = taskEntryRepository.findTasksWithFilters(userEmail, status, project);
+
         List<TaskEntryDTO> dtos = entities.stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
-        
-        logger.info("Fetching task entries with filters - Status: {}, Project: {}", status, project);
-        logger.info("Returning {} filtered tasks", dtos.size());
+
+        logger.info("Returning {} tasks for user: {}", dtos.size(), userEmail);
         return ResponseEntity.ok(dtos);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<TaskEntryDTO> updateTaskEntry(@PathVariable Long id, @RequestBody TaskEntryDTO updatedEntry) {
-        logger.info("Updating task entry with ID: {}", id);
+        String userEmail = getCurrentUserEmail();
 
-        TaskEntry existingEntity = taskEntryRepository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Task", "id", id));
+        TaskEntry existingEntity = taskEntryRepository.findByIdAndUserEmail(id, userEmail)
+            .orElse(null);
+
+        if (existingEntity == null) {
+            return ResponseEntity.notFound().build();
+        }
 
         TaskEntry entity = convertToEntity(updatedEntry);
         entity.setId(id);
+        entity.setUserEmail(userEmail);
         entity.setCreatedAt(existingEntity.getCreatedAt());
         entity.setUpdatedAt(LocalDateTime.now());
 
         TaskEntry savedEntity = taskEntryRepository.save(entity);
         TaskEntryDTO savedDTO = convertToDTO(savedEntity);
 
-        logger.info("Task entry updated: {}", savedDTO.getTaskName());
+        logger.info("Task updated: {}", savedDTO.getTaskName());
         return ResponseEntity.ok(savedDTO);
     }
 
     @PatchMapping("/{id}/status")
     public ResponseEntity<TaskEntryDTO> updateTaskStatus(@PathVariable Long id, @RequestParam String status) {
-        logger.info("Updating task status for ID: {} to: {}", id, status);
+        String userEmail = getCurrentUserEmail();
 
-        TaskEntry entity = taskEntryRepository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Task", "id", id));
+        TaskEntry entity = taskEntryRepository.findByIdAndUserEmail(id, userEmail)
+            .orElse(null);
+
+        if (entity == null) {
+            return ResponseEntity.notFound().build();
+        }
 
         entity.setStatus(status);
         entity.setUpdatedAt(LocalDateTime.now());
         TaskEntry savedEntity = taskEntryRepository.save(entity);
         TaskEntryDTO savedDTO = convertToDTO(savedEntity);
 
-        logger.info("Task status updated successfully");
+        logger.info("Task status updated for ID: {}", id);
         return ResponseEntity.ok(savedDTO);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Map<String, String>> deleteTaskEntry(@PathVariable Long id) {
-        logger.info("Deleting task entry with ID: {}", id);
+        String userEmail = getCurrentUserEmail();
 
-        if (!taskEntryRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Task", "id", id);
+        if (!taskEntryRepository.existsByIdAndUserEmail(id, userEmail)) {
+            return ResponseEntity.notFound().build();
         }
 
         taskEntryRepository.deleteById(id);
-        logger.info("Task entry deleted successfully");
+        logger.info("Task deleted: {}", id);
         return ResponseEntity.ok(Map.of("message", "Task deleted successfully"));
     }
 }

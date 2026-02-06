@@ -7,13 +7,17 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "task_entries", indexes = {
     @Index(name = "idx_task_status", columnList = "status"),
-    @Index(name = "idx_task_project", columnList = "project")
+    @Index(name = "idx_task_project", columnList = "project"),
+    @Index(name = "idx_task_user_email", columnList = "user_email")
 })
 public class TaskEntry {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "user_email")
+    private String userEmail;
 
     @Column(name = "task_name")
     private String taskName;
@@ -174,5 +178,13 @@ public class TaskEntry {
 
     public void setEndTime(String endTime) {
         this.endTime = endTime;
+    }
+
+    public String getUserEmail() {
+        return userEmail;
+    }
+
+    public void setUserEmail(String userEmail) {
+        this.userEmail = userEmail;
     }
 } 
