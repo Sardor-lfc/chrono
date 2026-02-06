@@ -10,7 +10,11 @@ import java.util.Optional;
 @Repository
 public interface DailyPlanRepository extends JpaRepository<DailyPlan, Long> {
 
-    Optional<DailyPlan> findByUserIdAndPlanDate(String userId, LocalDate planDate);
+    Optional<DailyPlan> findByUserEmailAndPlanDate(String userEmail, LocalDate planDate);
 
-    List<DailyPlan> findByUserIdOrderByCreatedAtDesc(String userId);
+    List<DailyPlan> findByUserEmailOrderByCreatedAtDesc(String userEmail);
+
+    Optional<DailyPlan> findByIdAndUserEmail(Long id, String userEmail);
+
+    boolean existsByIdAndUserEmail(Long id, String userEmail);
 }

@@ -18,7 +18,7 @@ public class ProjectEntry {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "user_email", nullable = false)
+    @Column(name = "user_email")
     private String userEmail;
     @Column(nullable = false)
     private String name;

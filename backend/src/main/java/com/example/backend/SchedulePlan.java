@@ -4,11 +4,16 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "schedule_plans")
+@Table(name = "schedule_plans", indexes = {
+    @Index(name = "idx_schedule_plan_user_email", columnList = "user_email")
+})
 public class SchedulePlan {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "user_email")
+    private String userEmail;
 
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
@@ -35,6 +40,14 @@ public class SchedulePlan {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public String getUserEmail() {
+        return userEmail;
+    }
+
+    public void setUserEmail(String userEmail) {
+        this.userEmail = userEmail;
     }
 
     public String getDescription() {
