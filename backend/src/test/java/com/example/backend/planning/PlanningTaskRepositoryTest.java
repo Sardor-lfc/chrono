@@ -19,36 +19,37 @@ class PlanningTaskRepositoryTest {
     @Autowired
     private PlanningTaskRepository repository;
 
+    private static final String TEST_USER = "test@example.com";
+
     @Test
-    void findByProjectId_ReturnsTasksOrdered() {
-        // Arrange
+    void findByUserEmailAndProjectId_ReturnsTasksOrdered() {
         PlanningTask task1 = new PlanningTask(1L, "Task 1");
         task1.setOrderIndex(1);
         task1.setStatus(TaskStatus.TODO);
+        task1.setUserEmail(TEST_USER);
 
         PlanningTask task2 = new PlanningTask(1L, "Task 2");
         task2.setOrderIndex(0);
         task2.setStatus(TaskStatus.TODO);
+        task2.setUserEmail(TEST_USER);
 
         entityManager.persist(task1);
         entityManager.persist(task2);
         entityManager.flush();
 
-        // Act
-        List<PlanningTask> result = repository.findByProjectIdOrderByOrderIndexAsc(1L);
+        List<PlanningTask> result = repository.findByUserEmailAndProjectIdOrderByOrderIndexAsc(TEST_USER, 1L);
 
-        // Assert
         assertEquals(2, result.size());
-        assertEquals("Task 2", result.get(0).getTitle()); // Order 0 first
-        assertEquals("Task 1", result.get(1).getTitle()); // Order 1 second
+        assertEquals("Task 2", result.get(0).getTitle());
+        assertEquals("Task 1", result.get(1).getTitle());
     }
 
     @Test
-    void findByProjectIdAndParentTaskIdIsNull_ReturnsRootTasks() {
-        // Arrange
+    void findByUserEmailAndProjectIdAndParentNull_ReturnsRootTasks() {
         PlanningTask rootTask = new PlanningTask(1L, "Root Task");
         rootTask.setOrderIndex(0);
         rootTask.setStatus(TaskStatus.TODO);
+        rootTask.setUserEmail(TEST_USER);
         entityManager.persist(rootTask);
         entityManager.flush();
 
@@ -56,23 +57,22 @@ class PlanningTaskRepositoryTest {
         childTask.setParentTaskId(rootTask.getId());
         childTask.setOrderIndex(0);
         childTask.setStatus(TaskStatus.TODO);
+        childTask.setUserEmail(TEST_USER);
         entityManager.persist(childTask);
         entityManager.flush();
 
-        // Act
-        List<PlanningTask> result = repository.findByProjectIdAndParentTaskIdIsNullOrderByOrderIndexAsc(1L);
+        List<PlanningTask> result = repository.findByUserEmailAndProjectIdAndParentTaskIdIsNullOrderByOrderIndexAsc(TEST_USER, 1L);
 
-        // Assert
         assertEquals(1, result.size());
         assertEquals("Root Task", result.get(0).getTitle());
     }
 
     @Test
     void findByParentTaskId_ReturnsChildren() {
-        // Arrange
         PlanningTask rootTask = new PlanningTask(1L, "Root Task");
         rootTask.setOrderIndex(0);
         rootTask.setStatus(TaskStatus.TODO);
+        rootTask.setUserEmail(TEST_USER);
         entityManager.persist(rootTask);
         entityManager.flush();
 
@@ -80,20 +80,20 @@ class PlanningTaskRepositoryTest {
         child1.setParentTaskId(rootTask.getId());
         child1.setOrderIndex(0);
         child1.setStatus(TaskStatus.TODO);
+        child1.setUserEmail(TEST_USER);
 
         PlanningTask child2 = new PlanningTask(1L, "Child 2");
         child2.setParentTaskId(rootTask.getId());
         child2.setOrderIndex(1);
         child2.setStatus(TaskStatus.TODO);
+        child2.setUserEmail(TEST_USER);
 
         entityManager.persist(child1);
         entityManager.persist(child2);
         entityManager.flush();
 
-        // Act
         List<PlanningTask> result = repository.findByParentTaskIdOrderByOrderIndexAsc(rootTask.getId());
 
-        // Assert
         assertEquals(2, result.size());
         assertEquals("Child 1", result.get(0).getTitle());
         assertEquals("Child 2", result.get(1).getTitle());
@@ -101,10 +101,10 @@ class PlanningTaskRepositoryTest {
 
     @Test
     void existsByParentTaskId_ReturnsTrueWhenChildrenExist() {
-        // Arrange
         PlanningTask rootTask = new PlanningTask(1L, "Root Task");
         rootTask.setOrderIndex(0);
         rootTask.setStatus(TaskStatus.TODO);
+        rootTask.setUserEmail(TEST_USER);
         entityManager.persist(rootTask);
         entityManager.flush();
 
@@ -112,46 +112,44 @@ class PlanningTaskRepositoryTest {
         child.setParentTaskId(rootTask.getId());
         child.setOrderIndex(0);
         child.setStatus(TaskStatus.TODO);
+        child.setUserEmail(TEST_USER);
         entityManager.persist(child);
         entityManager.flush();
 
-        // Act & Assert
         assertTrue(repository.existsByParentTaskId(rootTask.getId()));
     }
 
     @Test
     void existsByParentTaskId_ReturnsFalseWhenNoChildren() {
-        // Arrange
         PlanningTask rootTask = new PlanningTask(1L, "Root Task");
         rootTask.setOrderIndex(0);
         rootTask.setStatus(TaskStatus.TODO);
+        rootTask.setUserEmail(TEST_USER);
         entityManager.persist(rootTask);
         entityManager.flush();
 
-        // Act & Assert
         assertFalse(repository.existsByParentTaskId(rootTask.getId()));
     }
 
     @Test
     void findByProjectIdAndStatus_FiltersCorrectly() {
-        // Arrange
         PlanningTask todoTask = new PlanningTask(1L, "Todo Task");
         todoTask.setStatus(TaskStatus.TODO);
         todoTask.setOrderIndex(0);
+        todoTask.setUserEmail(TEST_USER);
 
         PlanningTask doneTask = new PlanningTask(1L, "Done Task");
         doneTask.setStatus(TaskStatus.DONE);
         doneTask.setOrderIndex(1);
+        doneTask.setUserEmail(TEST_USER);
 
         entityManager.persist(todoTask);
         entityManager.persist(doneTask);
         entityManager.flush();
 
-        // Act
         List<PlanningTask> todoTasks = repository.findByProjectIdAndStatus(1L, TaskStatus.TODO);
         List<PlanningTask> doneTasks = repository.findByProjectIdAndStatus(1L, TaskStatus.DONE);
 
-        // Assert
         assertEquals(1, todoTasks.size());
         assertEquals("Todo Task", todoTasks.get(0).getTitle());
         assertEquals(1, doneTasks.size());
@@ -160,41 +158,37 @@ class PlanningTaskRepositoryTest {
 
     @Test
     void findMaxOrderIndex_ReturnsCorrectValue() {
-        // Arrange
         PlanningTask task1 = new PlanningTask(1L, "Task 1");
         task1.setOrderIndex(5);
         task1.setStatus(TaskStatus.TODO);
+        task1.setUserEmail(TEST_USER);
 
         PlanningTask task2 = new PlanningTask(1L, "Task 2");
         task2.setOrderIndex(10);
         task2.setStatus(TaskStatus.TODO);
+        task2.setUserEmail(TEST_USER);
 
         entityManager.persist(task1);
         entityManager.persist(task2);
         entityManager.flush();
 
-        // Act
         Integer maxIndex = repository.findMaxOrderIndexByProjectIdAndParentNull(1L);
 
-        // Assert
         assertEquals(10, maxIndex);
     }
 
     @Test
     void findMaxOrderIndex_ReturnsMinusOneWhenEmpty() {
-        // Act
         Integer maxIndex = repository.findMaxOrderIndexByProjectIdAndParentNull(999L);
-
-        // Assert
         assertEquals(-1, maxIndex);
     }
 
     @Test
     void sumEstimatedHours_CalculatesCorrectly() {
-        // Arrange
         PlanningTask rootTask = new PlanningTask(1L, "Root");
         rootTask.setOrderIndex(0);
         rootTask.setStatus(TaskStatus.TODO);
+        rootTask.setUserEmail(TEST_USER);
         entityManager.persist(rootTask);
         entityManager.flush();
 
@@ -203,21 +197,44 @@ class PlanningTaskRepositoryTest {
         child1.setEstimatedHours(5.0);
         child1.setOrderIndex(0);
         child1.setStatus(TaskStatus.TODO);
+        child1.setUserEmail(TEST_USER);
 
         PlanningTask child2 = new PlanningTask(1L, "Child 2");
         child2.setParentTaskId(rootTask.getId());
         child2.setEstimatedHours(3.0);
         child2.setOrderIndex(1);
         child2.setStatus(TaskStatus.TODO);
+        child2.setUserEmail(TEST_USER);
 
         entityManager.persist(child1);
         entityManager.persist(child2);
         entityManager.flush();
 
-        // Act
         Double sum = repository.sumEstimatedHoursByParentTaskId(rootTask.getId());
 
-        // Assert
         assertEquals(8.0, sum);
+    }
+
+    @Test
+    void testUserIsolation() {
+        String otherUser = "other@example.com";
+
+        PlanningTask myTask = new PlanningTask(1L, "My Task");
+        myTask.setOrderIndex(0);
+        myTask.setStatus(TaskStatus.TODO);
+        myTask.setUserEmail(TEST_USER);
+
+        PlanningTask otherTask = new PlanningTask(1L, "Other Task");
+        otherTask.setOrderIndex(0);
+        otherTask.setStatus(TaskStatus.TODO);
+        otherTask.setUserEmail(otherUser);
+
+        entityManager.persist(myTask);
+        entityManager.persist(otherTask);
+        entityManager.flush();
+
+        List<PlanningTask> myTasks = repository.findByUserEmailAndProjectIdOrderByOrderIndexAsc(TEST_USER, 1L);
+        assertEquals(1, myTasks.size());
+        assertEquals("My Task", myTasks.get(0).getTitle());
     }
 }
