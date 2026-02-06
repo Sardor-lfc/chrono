@@ -3,10 +3,10 @@ package com.example.backend;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,11 +36,17 @@ public class DailyPlanController {
         this.teamMemberRepository = teamMemberRepository;
     }
 
+    private String getCurrentUserEmail() {
+        return SecurityContextHolder.getContext().getAuthentication().getName();
+    }
+
     @GetMapping("/context")
     public ResponseEntity<Map<String, Object>> getPlanContext() {
         try {
-            List<TaskEntry> tasks = taskEntryRepository.findAll();
-            List<ProjectEntry> projects = projectEntryRepository.findAll();
+            String userEmail = getCurrentUserEmail();
+
+            List<TaskEntry> tasks = taskEntryRepository.findByUserEmail(userEmail);
+            List<ProjectEntry> projects = projectEntryRepository.findByUserEmailWithFilters(userEmail, null, null);
             List<TeamMember> team = teamMemberRepository.findAll();
 
             List<Map<String, Object>> taskList = tasks.stream().map(t -> {
@@ -81,8 +87,8 @@ public class DailyPlanController {
             context.put("projects", projectList);
             context.put("team", teamList);
 
-            logger.info("Fetched plan context: {} tasks, {} projects, {} team members",
-                    taskList.size(), projectList.size(), teamList.size());
+            logger.info("Fetched plan context for user {}: {} tasks, {} projects",
+                    userEmail, taskList.size(), projectList.size());
 
             return ResponseEntity.ok(context);
         } catch (Exception e) {
@@ -94,8 +100,10 @@ public class DailyPlanController {
     @PostMapping
     public ResponseEntity<DailyPlanDTO> createPlan(@RequestBody DailyPlanDTO planDTO) {
         try {
+            String userEmail = getCurrentUserEmail();
+
             DailyPlan plan = new DailyPlan();
-            plan.setUserId(planDTO.getUserId() != null ? planDTO.getUserId() : "default");
+            plan.setUserEmail(userEmail);
             plan.setPlanDate(planDTO.getPlanDate() != null ? planDTO.getPlanDate() : LocalDate.now());
             plan.setSummary(planDTO.getSummary());
             plan.setTotalPlannedHours(planDTO.getTotalPlannedHours());
@@ -109,7 +117,7 @@ public class DailyPlanController {
             }
 
             DailyPlan saved = dailyPlanRepository.save(plan);
-            logger.info("Created daily plan with ID: {}", saved.getId());
+            logger.info("Created daily plan for user: {}", userEmail);
             return ResponseEntity.ok(convertToDTO(saved));
         } catch (Exception e) {
             logger.error("Error creating daily plan: {}", e.getMessage());
@@ -118,20 +126,20 @@ public class DailyPlanController {
     }
 
     @GetMapping
-    public ResponseEntity<?> getPlan(
-            @RequestParam(required = false) String date,
-            @RequestParam(required = false, defaultValue = "default") String userId) {
+    public ResponseEntity<?> getPlan(@RequestParam(required = false) String date) {
         try {
+            String userEmail = getCurrentUserEmail();
+
             if (date != null) {
                 LocalDate planDate = LocalDate.parse(date);
-                Optional<DailyPlan> plan = dailyPlanRepository.findByUserIdAndPlanDate(userId, planDate);
+                Optional<DailyPlan> plan = dailyPlanRepository.findByUserEmailAndPlanDate(userEmail, planDate);
                 if (plan.isPresent()) {
                     return ResponseEntity.ok(convertToDTO(plan.get()));
                 }
                 return ResponseEntity.ok(null);
             }
 
-            List<DailyPlanDTO> plans = dailyPlanRepository.findByUserIdOrderByCreatedAtDesc(userId)
+            List<DailyPlanDTO> plans = dailyPlanRepository.findByUserEmailOrderByCreatedAtDesc(userEmail)
                     .stream()
                     .map(this::convertToDTO)
                     .collect(Collectors.toList());
@@ -145,7 +153,9 @@ public class DailyPlanController {
     @PutMapping("/{id}")
     public ResponseEntity<DailyPlanDTO> updatePlan(@PathVariable Long id, @RequestBody DailyPlanDTO planDTO) {
         try {
-            Optional<DailyPlan> existing = dailyPlanRepository.findById(id);
+            String userEmail = getCurrentUserEmail();
+
+            Optional<DailyPlan> existing = dailyPlanRepository.findByIdAndUserEmail(id, userEmail);
             if (existing.isEmpty()) {
                 return ResponseEntity.notFound().build();
             }
@@ -175,12 +185,15 @@ public class DailyPlanController {
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deletePlan(@PathVariable Long id) {
         try {
-            if (dailyPlanRepository.existsById(id)) {
-                dailyPlanRepository.deleteById(id);
-                logger.info("Deleted daily plan ID: {}", id);
-                return ResponseEntity.ok("Daily plan deleted");
+            String userEmail = getCurrentUserEmail();
+
+            if (!dailyPlanRepository.existsByIdAndUserEmail(id, userEmail)) {
+                return ResponseEntity.notFound().build();
             }
-            return ResponseEntity.notFound().build();
+
+            dailyPlanRepository.deleteById(id);
+            logger.info("Deleted daily plan ID: {}", id);
+            return ResponseEntity.ok("Daily plan deleted");
         } catch (Exception e) {
             logger.error("Error deleting daily plan: {}", e.getMessage());
             return ResponseEntity.badRequest().build();
@@ -190,7 +203,7 @@ public class DailyPlanController {
     private DailyPlanDTO convertToDTO(DailyPlan entity) {
         DailyPlanDTO dto = new DailyPlanDTO();
         dto.setId(entity.getId());
-        dto.setUserId(entity.getUserId());
+        dto.setUserEmail(entity.getUserEmail());
         dto.setPlanDate(entity.getPlanDate());
         dto.setSummary(entity.getSummary());
         dto.setTotalPlannedHours(entity.getTotalPlannedHours());

@@ -8,8 +8,8 @@ import java.util.List;
 
 @Entity
 @Table(name = "daily_plans", indexes = {
-    @Index(name = "idx_daily_plan_user_date", columnList = "user_id, plan_date"),
-    @Index(name = "idx_daily_plan_user", columnList = "user_id")
+    @Index(name = "idx_daily_plan_user_date", columnList = "user_email, plan_date"),
+    @Index(name = "idx_daily_plan_user", columnList = "user_email")
 })
 public class DailyPlan {
 
@@ -17,8 +17,8 @@ public class DailyPlan {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "user_id", nullable = false)
-    private String userId;
+    @Column(name = "user_email")
+    private String userEmail;
 
     @Column(name = "plan_date", nullable = false)
     private LocalDate planDate;
@@ -58,8 +58,8 @@ public class DailyPlan {
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
-    public String getUserId() { return userId; }
-    public void setUserId(String userId) { this.userId = userId; }
+    public String getUserEmail() { return userEmail; }
+    public void setUserEmail(String userEmail) { this.userEmail = userEmail; }
 
     public LocalDate getPlanDate() { return planDate; }
     public void setPlanDate(LocalDate planDate) { this.planDate = planDate; }
