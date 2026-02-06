@@ -19,7 +19,7 @@ public class Notification {
     private Long id;
 
     // User email that should receive this notification
-    @Column(name = "user_email", nullable = false)
+    @Column(name = "user_email")
     private String userEmail;
 
     // Notification type (e.g., COMMENT, MENTION, REPLY)
