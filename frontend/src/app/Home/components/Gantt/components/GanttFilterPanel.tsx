@@ -36,20 +36,20 @@ export function GanttFilterPanel({
 
   return (
     <div
-      className="flex items-center gap-4 px-4 py-3 border-b"
+      className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 px-3 sm:px-4 py-2 sm:py-3 border-b"
       style={{
         borderColor: themeColors.secondary + '30',
         backgroundColor: themeColors.secondary + '05'
       }}
     >
       <div className="flex items-center gap-2">
-        <Search className="w-4 h-4" style={{ color: themeColors.secondary }} />
+        <Search className="w-4 h-4 flex-shrink-0" style={{ color: themeColors.secondary }} />
         <input
           type="text"
           placeholder={t.home.gantt.searchPlaceholder}
           value={searchQuery}
           onChange={e => onSearchChange(e.target.value)}
-          className="px-3 py-1.5 text-sm border rounded-md w-56"
+          className="px-3 py-1.5 text-sm border rounded-md w-full sm:w-56"
           style={{
             borderColor: themeColors.secondary + '40',
             backgroundColor: themeColors.background
@@ -58,7 +58,7 @@ export function GanttFilterPanel({
       </div>
 
       <div className="flex items-center gap-2">
-        <LayoutGrid className="w-4 h-4" style={{ color: themeColors.secondary }} />
+        <LayoutGrid className="w-4 h-4 flex-shrink-0" style={{ color: themeColors.secondary }} />
         <select
           value={groupMode}
           onChange={e => onGroupModeChange(e.target.value as GanttGroupMode)}
@@ -71,7 +71,7 @@ export function GanttFilterPanel({
         </select>
       </div>
 
-      <div className="flex items-center gap-2 ml-4">
+      <div className="flex items-center gap-1.5 sm:gap-2 sm:ml-4 flex-wrap">
         <span className="text-xs" style={{ color: themeColors.secondary }}>{t.home.gantt.show}</span>
         {allTypes.map(type => {
           const isVisible = visibleTypes.includes(type);
@@ -81,7 +81,7 @@ export function GanttFilterPanel({
             <button
               key={type}
               onClick={() => onToggleType(type)}
-              className="flex items-center gap-1 px-2 py-1 text-xs rounded-md transition-all"
+              className="flex items-center gap-1 px-1.5 sm:px-2 py-1 text-[11px] sm:text-xs rounded-md transition-all"
               style={{
                 backgroundColor: isVisible ? typeColor + '20' : themeColors.secondary + '10',
                 color: isVisible ? typeColor : themeColors.secondary,

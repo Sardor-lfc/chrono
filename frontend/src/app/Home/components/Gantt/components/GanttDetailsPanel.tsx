@@ -43,10 +43,10 @@ export function GanttDetailsPanel({
 
   return (
     <div
-      className="flex-shrink-0 border-l overflow-y-auto"
+      className="flex-shrink-0 border-l overflow-y-auto w-full sm:w-[280px] md:w-[320px]"
       style={{
-        width: 320,
-        borderColor: themeColors.secondary + '30'
+        borderColor: themeColors.secondary + '30',
+        backgroundColor: themeColors.background
       }}
     >
       <div

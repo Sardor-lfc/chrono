@@ -4,7 +4,7 @@
 // shows calendar events as a timeline with groups, filters, and details panel
 // supports drag and drop to reschedule events
 
-import React, { useRef, useCallback } from 'react';
+import React, { useRef, useCallback, useState } from 'react';
 import { format } from 'date-fns';
 import { useTheme } from '@/contexts/ThemeContext';
 import { GanttViewProps, GanttItem } from './types';
@@ -30,6 +30,7 @@ import {
 export default function GanttView({ events, currentDate, onEditEvent, onRefresh }: GanttViewProps) {
   const { themeColors } = useTheme();
   const hourColumnRef = useRef<HTMLDivElement>(null);
+  const [showMobileSidebar, setShowMobileSidebar] = useState(false);
 
   // sync hour column scroll with timeline scroll
   const handleTimelineScroll = useCallback((scrollTop: number) => {
@@ -156,7 +157,6 @@ export default function GanttView({ events, currentDate, onEditEvent, onRefresh 
 
   return (
     <div className="flex flex-col h-full overflow-hidden" style={{ backgroundColor: themeColors.background }}>
-      {/* top header with nav and controls */}
       <GanttHeader
         themeColors={themeColors}
         dateRange={dateRange}
@@ -170,9 +170,9 @@ export default function GanttView({ events, currentDate, onEditEvent, onRefresh 
         onZoomIn={handleZoomIn}
         onZoomOut={handleZoomOut}
         onToggleFilters={toggleFilters}
+        onToggleSidebar={() => setShowMobileSidebar(prev => !prev)}
       />
 
-      {/* filter panel - hidden by default */}
       {showFilters && (
         <GanttFilterPanel
           themeColors={themeColors}
@@ -185,29 +185,42 @@ export default function GanttView({ events, currentDate, onEditEvent, onRefresh 
         />
       )}
 
-      {/* main content area */}
-      <div className="flex flex-1 overflow-hidden">
-        {/* left sidebar with groups */}
-        <GanttSidebar
-          themeColors={themeColors}
-          config={config}
-          groups={groups}
-          collapsedGroups={collapsedGroups}
-          selectedItem={selectedItem}
-          onToggleGroup={toggleGroup}
-          onSelectItem={handleBarClick}
-        />
-
-        {/* hour column - only show for day and week views */}
-        {(viewMode === 'day' || viewMode === 'week') && (
-          <HourColumn
-            ref={hourColumnRef}
+      <div className="flex flex-1 overflow-hidden relative">
+        {/* sidebar - hidden on mobile unless toggled */}
+        <div className={`${showMobileSidebar ? 'absolute inset-y-0 left-0 z-30' : 'hidden'} md:relative md:block`}>
+          <GanttSidebar
             themeColors={themeColors}
             config={config}
+            groups={groups}
+            collapsedGroups={collapsedGroups}
+            selectedItem={selectedItem}
+            onToggleGroup={toggleGroup}
+            onSelectItem={(item) => {
+              handleBarClick(item);
+              setShowMobileSidebar(false);
+            }}
+          />
+        </div>
+
+        {/* backdrop when mobile sidebar is open */}
+        {showMobileSidebar && (
+          <div
+            className="absolute inset-0 bg-black/20 z-20 md:hidden"
+            onClick={() => setShowMobileSidebar(false)}
           />
         )}
 
-        {/* center timeline - supports drag and drop */}
+        {/* hour column - hidden on small screens */}
+        {(viewMode === 'day' || viewMode === 'week') && (
+          <div className="hidden sm:block">
+            <HourColumn
+              ref={hourColumnRef}
+              themeColors={themeColors}
+              config={config}
+            />
+          </div>
+        )}
+
         <GanttTimeline
           themeColors={themeColors}
           config={config}
@@ -224,18 +237,19 @@ export default function GanttView({ events, currentDate, onEditEvent, onRefresh 
           onVerticalScroll={handleTimelineScroll}
         />
 
-        {/* right details panel - only visible when item selected */}
+        {/* details panel - overlay on mobile, inline on desktop */}
         {selectedItem && (
-          <GanttDetailsPanel
-            themeColors={themeColors}
-            item={selectedItem}
-            onClose={closeDetails}
-            onEdit={onEditEvent}
-          />
+          <div className="absolute inset-y-0 right-0 z-30 md:relative">
+            <GanttDetailsPanel
+              themeColors={themeColors}
+              item={selectedItem}
+              onClose={closeDetails}
+              onEdit={onEditEvent}
+            />
+          </div>
         )}
       </div>
 
-      {/* hover tooltip */}
       {tooltip && (
         <GanttTooltip data={tooltip} themeColors={themeColors} />
       )}
