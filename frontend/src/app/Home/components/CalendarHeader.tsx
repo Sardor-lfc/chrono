@@ -37,16 +37,15 @@ export default function CalendarHeader({
 
   return (
     <div
-      className="border-b px-6 py-4"
+      className="border-b px-3 sm:px-6 py-3 sm:py-4"
       style={{
         backgroundColor: themeColors.background,
         borderColor: themeColors.secondary + '40'
       }}
     >
-      <div className="flex items-center justify-between w-full">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 w-full">
 
-        {/* Left side - Navigation */}
-        <div className="flex items-center gap-6">
+        <div className="flex items-center justify-between sm:justify-start gap-3 sm:gap-6">
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
@@ -90,24 +89,21 @@ export default function CalendarHeader({
             {t.home.calendar.today}
           </Button>
 
-          <div className="flex items-center gap-4">
-            <h1
-              className="text-xl font-semibold"
-              style={{ color: themeColors.primary }}
-            >
-              {format(date, "MMMM yyyy")}
-            </h1>
-          </div>
+          <h1
+            className="text-base sm:text-xl font-semibold truncate"
+            style={{ color: themeColors.primary }}
+          >
+            {format(date, "MMMM yyyy")}
+          </h1>
         </div>
 
-        {/* Right side - View Controls */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 overflow-x-auto">
           {onPlanMyDay && (
             <Button
               variant="outline"
               size="sm"
               onClick={onPlanMyDay}
-              className="flex items-center gap-2"
+              className="flex items-center gap-2 flex-shrink-0"
               title="Plan My Day with AI"
               style={{
                 borderColor: themeColors.accent + '60',
@@ -115,7 +111,7 @@ export default function CalendarHeader({
               }}
             >
               <CalendarClock className="h-4 w-4" />
-              Plan My Day
+              <span className="hidden sm:inline">Plan My Day</span>
             </Button>
           )}
 
@@ -124,7 +120,7 @@ export default function CalendarHeader({
               variant="outline"
               size="sm"
               onClick={onExportPDF}
-              className="flex items-center gap-2"
+              className="flex items-center gap-2 flex-shrink-0"
               title={t.home.calendar.exportCalendar}
               style={{
                 borderColor: themeColors.secondary + '60',
@@ -132,19 +128,19 @@ export default function CalendarHeader({
               }}
             >
               <FileDown className="h-4 w-4" />
-              {t.home.calendar.exportPdf}
+              <span className="hidden sm:inline">{t.home.calendar.exportPdf}</span>
             </Button>
           )}
 
           <div
-            className="flex items-center gap-1 rounded-lg p-1"
+            className="flex items-center gap-1 rounded-lg p-1 flex-shrink-0"
             style={{ backgroundColor: themeColors.secondary + '20' }}
           >
             {calendarViews.map((view) => (
               <button
                 key={view.id}
                 onClick={() => onViewChange(view.id)}
-                className="px-3 py-1.5 text-sm font-medium rounded-md transition-all duration-200"
+                className="px-2 sm:px-3 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-all duration-200"
                 style={{
                   backgroundColor: selectedView === view.id ? themeColors.primary : 'transparent',
                   color: selectedView === view.id ? '#FFFFFF' : themeColors.secondary,

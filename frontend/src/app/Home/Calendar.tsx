@@ -332,7 +332,7 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
       />
 
       <div
-        className="flex-1 rounded-lg shadow-sm border overflow-hidden"
+        className="flex-1 rounded-none sm:rounded-lg shadow-sm border overflow-hidden mx-0 sm:mx-0"
         style={{
           backgroundColor: themeColors.background,
           borderColor: themeColors.secondary + '40'
