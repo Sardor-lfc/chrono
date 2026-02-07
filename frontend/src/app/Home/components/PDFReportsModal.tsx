@@ -251,9 +251,9 @@ const PDFReportsModal: React.FC<PDFReportsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-end sm:items-center justify-center sm:p-4">
       <div
-        className="rounded-lg shadow-xl w-full max-w-md p-6 transform transition-all"
+        className="rounded-t-2xl sm:rounded-lg shadow-xl w-full max-w-md p-4 sm:p-6 transform transition-all"
         style={{ backgroundColor: themeColors.background }}
       >
         <div className="flex items-center justify-between mb-6">

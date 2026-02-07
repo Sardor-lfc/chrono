@@ -103,7 +103,7 @@ export default function DailyPlanBlockCard({
 
         <button
           onClick={onRemove}
-          className="opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded hover:bg-red-50"
+          className="sm:opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded hover:bg-red-50"
           title="Remove block"
         >
           <X className="h-3.5 w-3.5 text-red-400" />

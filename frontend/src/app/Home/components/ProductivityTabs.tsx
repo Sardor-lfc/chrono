@@ -111,16 +111,16 @@ export default function ProductivityTabs({
   }, [showPopup, closePopupMenu]);
 
   return (
-    <div className="px-4 py-2">
+    <div className="px-2 sm:px-4 py-2">
       <div className="w-full">
         <div
-          className="flex gap-2 backdrop-blur-sm rounded-2xl p-2 border justify-between items-center"
+          className="flex backdrop-blur-sm rounded-2xl p-1.5 sm:p-2 border items-center overflow-x-auto"
           style={{
             backgroundColor: themeColors.background + 'CC',
             borderColor: themeColors.secondary + '40'
           }}
         >
-          <div className="flex gap-2">
+          <div className="flex gap-1 sm:gap-2">
             {productivityTabs.map((tab) => {
               const IconComponent = tab.icon;
               const isActive = activeTab === tab.id;
@@ -128,10 +128,10 @@ export default function ProductivityTabs({
               const menuItems = tabMenuItems[tab.id as TabType];
 
               return (
-                <div key={tab.id} className="relative flex items-center">
+                <div key={tab.id} className="relative flex items-center flex-shrink-0">
                   <button
                     onClick={() => handleTabClick(tab.id)}
-                    className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl transition-all duration-300"
+                    className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-xl transition-all duration-300"
                     style={{
                       backgroundColor: isActive ? themeColors.primary : 'transparent',
                       color: isActive ? '#FFFFFF' : themeColors.secondary,
@@ -139,30 +139,29 @@ export default function ProductivityTabs({
                     }}
                     title={`Switch to ${tab.label} view`}
                   >
-                    {/* colored dot showing entry type color */}
                     <div
-                      className="w-2.5 h-2.5 rounded-full flex-shrink-0"
+                      className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full flex-shrink-0"
                       style={{ backgroundColor: ENTRY_TYPE_COLORS[TAB_TO_ENTRY_TYPE[tab.id]] }}
                     />
-                    <IconComponent className="h-4 w-4" />
-                    {tab.label}
+                    <IconComponent className="h-4 w-4 flex-shrink-0" />
+                    <span className="hidden sm:inline">{tab.label}</span>
                   </button>
 
-                  <div className="relative ml-1">
+                  <div className="relative ml-0.5 sm:ml-1">
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-8 w-8 p-0 rounded-full"
+                      className="h-7 w-7 sm:h-8 sm:w-8 p-0 rounded-full"
                       onClick={(e) => handleMenuClick(tab.id, e)}
                       title={`Open menu for ${tab.label}`}
                       style={{ color: themeColors.secondary }}
                     >
-                      <MoreVertical className="h-4 w-4" />
+                      <MoreVertical className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                     </Button>
 
                     {isPopupVisible && (
                       <div
-                        className="absolute left-full top-1/2 -translate-y-1/2 ml-2 border rounded-xl shadow-xl z-50 min-w-[200px]"
+                        className="absolute top-full mt-1 right-0 sm:left-full sm:top-1/2 sm:-translate-y-1/2 sm:mt-0 sm:ml-2 border rounded-xl shadow-xl z-50 min-w-[180px] sm:min-w-[200px]"
                         style={{
                           backgroundColor: themeColors.background,
                           borderColor: themeColors.secondary + '40'
@@ -174,7 +173,7 @@ export default function ProductivityTabs({
                           return (
                             <button
                               key={item.label}
-                              className="w-full px-4 py-3 text-sm flex items-center gap-3 transition-colors border-b last:border-b-0 first:rounded-t-xl last:rounded-b-xl"
+                              className="w-full px-3 sm:px-4 py-2.5 sm:py-3 text-sm flex items-center gap-3 transition-colors border-b last:border-b-0 first:rounded-t-xl last:rounded-b-xl"
                               onClick={() => handleMenuItemClick(item.action)}
                               title={item.label}
                               style={{

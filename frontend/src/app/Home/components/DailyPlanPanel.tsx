@@ -40,17 +40,15 @@ export default function DailyPlanPanel({
         onClick={onClose}
       />
 
-      {/* panel */}
       <div
-        className="fixed right-0 top-0 h-full w-full max-w-md z-50 shadow-xl flex flex-col"
+        className="fixed right-0 top-0 h-full w-full sm:max-w-md z-50 shadow-xl flex flex-col"
         style={{
           backgroundColor: themeColors.background,
           borderLeft: `1px solid ${themeColors.secondary}30`
         }}
       >
-        {/* header */}
         <div
-          className="flex items-center justify-between px-5 py-4 border-b"
+          className="flex items-center justify-between px-4 sm:px-5 py-3 sm:py-4 border-b"
           style={{ borderColor: themeColors.secondary + '30' }}
         >
           <div className="flex items-center gap-2">
@@ -64,8 +62,7 @@ export default function DailyPlanPanel({
           </button>
         </div>
 
-        {/* content */}
-        <div className="flex-1 overflow-y-auto px-5 py-4">
+        <div className="flex-1 overflow-y-auto px-4 sm:px-5 py-3 sm:py-4">
           {loading && (
             <div className="flex flex-col items-center justify-center py-16 gap-3">
               <div
@@ -143,10 +140,9 @@ export default function DailyPlanPanel({
           )}
         </div>
 
-        {/* footer actions */}
         {!loading && plan && (
           <div
-            className="px-5 py-3 border-t flex items-center gap-2"
+            className="px-4 sm:px-5 py-3 border-t flex items-center gap-2"
             style={{ borderColor: themeColors.secondary + '30' }}
           >
             <Button
