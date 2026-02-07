@@ -109,7 +109,7 @@ export const TaskEntryForm = ({
           customPlaceholder={t.home.forms.task.customTask}
         />
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <NumberInput
             label={t.home.forms.task.hoursToSpend}
             value={formData.hoursToSpend}
@@ -122,7 +122,7 @@ export const TaskEntryForm = ({
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <SelectInput
             label={t.home.forms.project.project}
             value={formData.project}

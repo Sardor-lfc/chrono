@@ -270,9 +270,9 @@ export const SelectWithCustomInput = ({
       <label className="text-xs font-medium" style={styles.label}>
         {label}
       </label>
-      <div className="flex gap-2">
+      <div className="flex flex-col sm:flex-row gap-2">
         <select
-          className="flex-1 px-2.5 py-1.5 border rounded-md text-sm"
+          className="w-full sm:flex-1 px-2.5 py-1.5 border rounded-md text-sm"
           style={styles.input}
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -286,7 +286,7 @@ export const SelectWithCustomInput = ({
         <input
           type="text"
           placeholder={customPlaceholder}
-          className="flex-1 px-2.5 py-1.5 border rounded-md text-sm"
+          className="w-full sm:flex-1 px-2.5 py-1.5 border rounded-md text-sm"
           style={styles.input}
           value={value}
           onChange={(e) => onChange(e.target.value)}

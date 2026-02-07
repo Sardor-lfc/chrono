@@ -41,7 +41,7 @@ export const PlannedSessionForm = ({
       <FormHeader icon={Video} title={t.home.forms.plannedSession.title} onClose={onClose} />
 
       <form onSubmit={handleSubmit} className="space-y-2.5">
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <TimeInput
             label={t.home.forms.common.startTime}
             value={formData.startTime}
