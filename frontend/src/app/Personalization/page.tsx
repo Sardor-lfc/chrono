@@ -52,7 +52,7 @@ const PersonalizationTabTrigger: React.FC<{
 }> = ({ value, icon: Icon, label, isActive, primaryColor, accentColor }) => (
   <TabsTrigger
     value={value}
-    className="gap-2 transition-colors"
+    className="gap-1.5 sm:gap-2 transition-colors px-2 sm:px-3"
     style={
       isActive && primaryColor
         ? { backgroundColor: primaryColor, color: 'white' }
@@ -61,8 +61,8 @@ const PersonalizationTabTrigger: React.FC<{
         : {}
     }
   >
-    <Icon className="h-4 w-4" />
-    {label}
+    <Icon className="h-4 w-4 flex-shrink-0" />
+    <span className="hidden sm:inline">{label}</span>
   </TabsTrigger>
 )
 
@@ -350,7 +350,7 @@ const PersonalizationContent = () => {
       className="min-h-screen transition-colors duration-300"
       style={{ backgroundColor: themeColors.background }}
     >
-      <div className="max-w-7xl mx-auto px-6 py-8">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList className="grid w-full grid-cols-5 lg:w-[600px]">
             {Object.values(TABS).map((tabValue) => (
