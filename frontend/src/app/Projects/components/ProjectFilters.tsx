@@ -55,7 +55,7 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
 
   return (
     <div
-      className="flex items-center justify-between mb-6 p-4 rounded-lg border"
+      className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 sm:mb-6 p-3 sm:p-4 rounded-lg border"
       style={{
         backgroundColor: themeColors.background,
         borderColor: themeColors.secondary + '40',
@@ -63,14 +63,14 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
     >
       <div className="flex items-center gap-2">
         <span
-          className="text-sm font-medium mr-2"
+          className="text-sm font-medium mr-1 sm:mr-2 hidden sm:inline"
           style={{ color: themeColors.primary }}
         >
           {t.projects.filters.status}
         </span>
 
         <div
-          className="flex rounded-lg p-1"
+          className="flex rounded-lg p-1 w-full sm:w-auto"
           style={{ backgroundColor: themeColors.secondary + '20' }}
         >
           {STATUS_OPTIONS.map((option) => (
@@ -79,7 +79,7 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
               variant={statusFilter === option.value ? 'default' : 'ghost'}
               size="sm"
               onClick={() => onStatusChange(option.value)}
-              className="px-4 py-2 text-sm font-medium rounded-md transition-colors"
+              className="flex-1 sm:flex-none px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-md transition-colors"
               style={getButtonStyle(option.value)}
             >
               {option.label}
@@ -88,18 +88,18 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
         </div>
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4">
         <div className="flex items-center gap-2">
           <Label
             htmlFor="clientFilter"
-            className="text-sm font-medium"
+            className="text-sm font-medium whitespace-nowrap"
             style={{ color: themeColors.primary }}
           >
             {t.projects.filters.client}
           </Label>
           <Select value={clientFilter} onValueChange={onClientChange}>
             <SelectTrigger
-              className="w-[150px]"
+              className="w-[130px] sm:w-[150px]"
               style={{
                 borderColor: themeColors.secondary + '60',
                 color: themeColors.primary,
@@ -124,7 +124,7 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
           </Select>
         </div>
 
-        <span className="text-sm" style={{ color: themeColors.secondary }}>
+        <span className="text-xs sm:text-sm whitespace-nowrap" style={{ color: themeColors.secondary }}>
           {t.projects.filters.projectCount
             .replace('{filtered}', String(filteredCount))
             .replace('{total}', String(totalCount))}

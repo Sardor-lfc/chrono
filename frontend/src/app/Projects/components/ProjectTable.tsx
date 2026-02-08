@@ -132,155 +132,242 @@ const ProjectTable: React.FC<ProjectTableProps> = ({
         borderColor: themeColors.secondary + '40',
       }}
     >
-      {/* Table header row */}
-      <div
-        className="px-6 py-3 border-b"
-        style={{
-          backgroundColor: themeColors.secondary + '10',
-          borderColor: themeColors.secondary + '40',
-        }}
-      >
+      {/* Desktop table - hidden on mobile */}
+      <div className="hidden lg:block">
         <div
-          className="grid grid-cols-12 gap-4 text-sm font-medium"
-          style={{ color: themeColors.primary }}
+          className="px-6 py-3 border-b"
+          style={{
+            backgroundColor: themeColors.secondary + '10',
+            borderColor: themeColors.secondary + '40',
+          }}
         >
-          {TABLE_COLUMNS.map((col) => (
-            <div key={col.key} className={`col-span-${col.span}`}>
-              {col.label}
+          <div
+            className="grid grid-cols-12 gap-4 text-sm font-medium"
+            style={{ color: themeColors.primary }}
+          >
+            {TABLE_COLUMNS.map((col) => (
+              <div key={col.key} className={`col-span-${col.span}`}>
+                {col.label}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="divide-y" style={{ borderColor: themeColors.secondary + '30' }}>
+          {projects.map((project) => (
+            <div
+              key={project.id}
+              className="px-6 py-4 transition-colors"
+              style={{ backgroundColor: themeColors.background }}
+            >
+              <div className="grid grid-cols-12 gap-4 items-center">
+                <div className="col-span-2">
+                  <div className="font-medium" style={{ color: themeColors.primary }}>
+                    {project.name}
+                  </div>
+                  <div className="text-sm" style={{ color: themeColors.secondary }}>
+                    {formatCurrency(project.budgetUsed || 0)} {t.projects.table.used}
+                  </div>
+                </div>
+
+                <div className="col-span-1">
+                  <Badge
+                    className="text-xs cursor-pointer transition-colors"
+                    style={getStatusBadgeStyle(project.status || 'in-progress')}
+                    onClick={() => onStatusToggle(project)}
+                    title={project.status === 'in-progress' ? t.projects.table.markAsCompleted : t.projects.table.markAsInProgress}
+                  >
+                    {project.status === 'in-progress' ? t.projects.filters.inProgress : t.projects.filters.completed}
+                  </Badge>
+                </div>
+
+                <div className="col-span-1">
+                  <span className="text-sm" style={{ color: themeColors.primary }}>
+                    {project.team}
+                  </span>
+                </div>
+
+                <div className="col-span-1">
+                  <span className="text-sm" style={{ color: themeColors.primary }}>
+                    {project.client}
+                  </span>
+                </div>
+
+                <div className="col-span-1">
+                  <div className="text-sm font-medium" style={{ color: themeColors.primary }}>
+                    {project.timeSpent || 0}h
+                  </div>
+                  <div className="text-xs" style={{ color: themeColors.secondary }}>
+                    {t.projects.table.of} {project.budgetHours}h
+                  </div>
+                </div>
+
+                <div className="col-span-1">
+                  <div className="text-sm font-medium" style={{ color: themeColors.primary }}>
+                    {formatCurrency(project.budgetUsed || 0)}
+                  </div>
+                </div>
+
+                <div className="col-span-1">
+                  <span className="text-sm" style={{ color: themeColors.primary }}>
+                    {formatCurrency(project.hourlyRate)}/h
+                  </span>
+                </div>
+
+                <div className="col-span-2">
+                  <TaskBadges tasks={project.tasks || []} themeColors={themeColors} noTasksText={t.projects.table.noTasks} />
+                </div>
+
+                <div className="col-span-1">
+                  <span className="text-sm" style={{ color: themeColors.secondary }}>
+                    {formatDate(project.lastActivity || '')}
+                  </span>
+                </div>
+
+                <div className="col-span-1">
+                  <div className="flex gap-1">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => router.push(`/Projects/${project.id}/planning`)}
+                      className="h-8 w-8 p-0"
+                      style={{ color: themeColors.accent }}
+                      title={t.projects.table.taskPlanning}
+                    >
+                      <ListTodo className="w-4 h-4" />
+                    </Button>
+
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => onStatusToggle(project)}
+                      className="h-8 w-8 p-0"
+                      style={{
+                        color: project.status === 'completed'
+                          ? themeColors.primary
+                          : themeColors.accent,
+                      }}
+                      title={project.status === 'in-progress' ? t.projects.table.markAsCompleted : t.projects.table.markAsInProgress}
+                    >
+                      {project.status === 'completed' ? (
+                        <Clock className="w-4 h-4" />
+                      ) : (
+                        <CheckCircle className="w-4 h-4" />
+                      )}
+                    </Button>
+
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => onEditProject(project)}
+                      className="h-8 w-8 p-0"
+                      style={{ color: themeColors.primary }}
+                    >
+                      <Edit className="w-4 h-4" />
+                    </Button>
+
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => onDeleteProject(project.id!)}
+                      className="h-8 w-8 p-0 text-red-600 hover:text-red-700 hover:bg-red-50"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Project rows */}
-      <div className="divide-y" style={{ borderColor: themeColors.secondary + '30' }}>
+      {/* Mobile card layout */}
+      <div className="lg:hidden divide-y" style={{ borderColor: themeColors.secondary + '20' }}>
         {projects.map((project) => (
           <div
             key={project.id}
-            className="px-6 py-4 transition-colors"
+            className="p-3 sm:p-4"
             style={{ backgroundColor: themeColors.background }}
           >
-            <div className="grid grid-cols-12 gap-4 items-center">
-              <div className="col-span-2">
-                <div className="font-medium" style={{ color: themeColors.primary }}>
+            <div className="flex items-start justify-between gap-2 mb-2">
+              <div className="min-w-0 flex-1">
+                <h3 className="font-medium truncate" style={{ color: themeColors.primary }}>
                   {project.name}
-                </div>
-                <div className="text-sm" style={{ color: themeColors.secondary }}>
-                  {formatCurrency(project.budgetUsed || 0)} {t.projects.table.used}
+                </h3>
+                <div className="flex items-center gap-2 mt-1 flex-wrap">
+                  <Badge
+                    className="text-xs cursor-pointer transition-colors"
+                    style={getStatusBadgeStyle(project.status || 'in-progress')}
+                    onClick={() => onStatusToggle(project)}
+                  >
+                    {project.status === 'in-progress' ? t.projects.filters.inProgress : t.projects.filters.completed}
+                  </Badge>
+                  {project.client && (
+                    <span className="text-xs" style={{ color: themeColors.secondary }}>
+                      {project.client}
+                    </span>
+                  )}
                 </div>
               </div>
-
-              <div className="col-span-1">
-                <Badge
-                  className="text-xs cursor-pointer transition-colors"
-                  style={getStatusBadgeStyle(project.status || 'in-progress')}
-                  onClick={() => onStatusToggle(project)}
-                  title={project.status === 'in-progress' ? t.projects.table.markAsCompleted : t.projects.table.markAsInProgress}
+              <div className="flex gap-0.5 shrink-0">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => router.push(`/Projects/${project.id}/planning`)}
+                  className="h-8 w-8 p-0"
+                  style={{ color: themeColors.accent }}
                 >
-                  {project.status === 'in-progress' ? t.projects.filters.inProgress : t.projects.filters.completed}
-                </Badge>
+                  <ListTodo className="w-4 h-4" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onEditProject(project)}
+                  className="h-8 w-8 p-0"
+                  style={{ color: themeColors.primary }}
+                >
+                  <Edit className="w-4 h-4" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onDeleteProject(project.id!)}
+                  className="h-8 w-8 p-0 text-red-600"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </Button>
               </div>
+            </div>
 
-              {/* Team name */}
-              <div className="col-span-1">
-                <span className="text-sm" style={{ color: themeColors.primary }}>
-                  {project.team}
+            {/* Stats row */}
+            <div className="grid grid-cols-3 gap-2 text-xs mt-2">
+              <div>
+                <span style={{ color: themeColors.secondary }}>{t.projects.table.time}: </span>
+                <span className="font-medium" style={{ color: themeColors.primary }}>
+                  {project.timeSpent || 0}h / {project.budgetHours}h
                 </span>
               </div>
-
-              {/* Client name */}
-              <div className="col-span-1">
-                <span className="text-sm" style={{ color: themeColors.primary }}>
-                  {project.client}
-                </span>
-              </div>
-
-              <div className="col-span-1">
-                <div className="text-sm font-medium" style={{ color: themeColors.primary }}>
-                  {project.timeSpent || 0}h
-                </div>
-                <div className="text-xs" style={{ color: themeColors.secondary }}>
-                  {t.projects.table.of} {project.budgetHours}h
-                </div>
-              </div>
-
-              <div className="col-span-1">
-                <div className="text-sm font-medium" style={{ color: themeColors.primary }}>
-                  {formatCurrency(project.budgetUsed || 0)}
-                </div>
-              </div>
-
-              <div className="col-span-1">
-                <span className="text-sm" style={{ color: themeColors.primary }}>
+              <div>
+                <span style={{ color: themeColors.secondary }}>{t.projects.table.rate}: </span>
+                <span className="font-medium" style={{ color: themeColors.primary }}>
                   {formatCurrency(project.hourlyRate)}/h
                 </span>
               </div>
-
-              <div className="col-span-2">
-                <TaskBadges tasks={project.tasks || []} themeColors={themeColors} noTasksText={t.projects.table.noTasks} />
-              </div>
-
-              <div className="col-span-1">
-                <span className="text-sm" style={{ color: themeColors.secondary }}>
-                  {formatDate(project.lastActivity || '')}
+              <div>
+                <span style={{ color: themeColors.secondary }}>{t.projects.table.budget}: </span>
+                <span className="font-medium" style={{ color: themeColors.primary }}>
+                  {formatCurrency(project.budgetUsed || 0)}
                 </span>
               </div>
-
-              <div className="col-span-1">
-                <div className="flex gap-1">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => router.push(`/Projects/${project.id}/planning`)}
-                    className="h-8 w-8 p-0"
-                    style={{ color: themeColors.accent }}
-                    title={t.projects.table.taskPlanning}
-                  >
-                    <ListTodo className="w-4 h-4" />
-                  </Button>
-
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => onStatusToggle(project)}
-                    className="h-8 w-8 p-0"
-                    style={{
-                      color: project.status === 'completed'
-                        ? themeColors.primary
-                        : themeColors.accent,
-                    }}
-                    title={project.status === 'in-progress' ? t.projects.table.markAsCompleted : t.projects.table.markAsInProgress}
-                  >
-                    {project.status === 'completed' ? (
-                      <Clock className="w-4 h-4" />
-                    ) : (
-                      <CheckCircle className="w-4 h-4" />
-                    )}
-                  </Button>
-
-                  {/* Edit button */}
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => onEditProject(project)}
-                    className="h-8 w-8 p-0"
-                    style={{ color: themeColors.primary }}
-                  >
-                    <Edit className="w-4 h-4" />
-                  </Button>
-
-                  {/* Delete button */}
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => onDeleteProject(project.id!)}
-                    className="h-8 w-8 p-0 text-red-600 hover:text-red-700 hover:bg-red-50"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </Button>
-                </div>
-              </div>
             </div>
+
+            {/* Tasks */}
+            {project.tasks && project.tasks.length > 0 && (
+              <div className="mt-2">
+                <TaskBadges tasks={project.tasks} themeColors={themeColors} noTasksText={t.projects.table.noTasks} />
+              </div>
+            )}
           </div>
         ))}
       </div>

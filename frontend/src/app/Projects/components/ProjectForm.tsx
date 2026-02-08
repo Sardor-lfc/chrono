@@ -54,7 +54,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
         <div>
           <Label htmlFor={isEdit ? 'editName' : 'name'} style={{ color: themeColors.primary }}>
             {t.projects.form.projectName}
@@ -84,7 +84,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
         <div>
           <Label htmlFor={isEdit ? 'editClient' : 'client'} style={{ color: themeColors.primary }}>
             {t.projects.form.client}
@@ -115,7 +115,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
         </div>
       </div>
 
-      <div className={isEdit ? 'grid grid-cols-2 gap-4' : ''}>
+      <div className={isEdit ? 'grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4' : 'space-y-3'}>
         <div>
           <Label htmlFor={isEdit ? 'editTeam' : 'team'} style={{ color: themeColors.primary }}>
             {t.projects.form.team}
