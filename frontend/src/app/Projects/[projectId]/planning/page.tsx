@@ -17,12 +17,12 @@ function PlanningContent({ projectId }: { projectId: number }) {
   const { t } = useTranslation();
 
   return (
-    <div className="min-h-screen p-6" style={{ backgroundColor: themeColors.background }}>
+    <div className="min-h-screen p-3 sm:p-4 md:p-6" style={{ backgroundColor: themeColors.background }}>
       <div className="max-w-7xl mx-auto">
         <Button
           variant="ghost"
           onClick={() => router.push('/Projects')}
-          className="mb-4"
+          className="mb-3 sm:mb-4 text-sm"
           style={{ color: themeColors.secondary }}
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
@@ -31,7 +31,7 @@ function PlanningContent({ projectId }: { projectId: number }) {
 
         <TaskBreakdown projectId={projectId} />
 
-        <div className="mt-6">
+        <div className="mt-4 sm:mt-6">
           <AttachmentsSection
             projectId={projectId}
             title={t.projects.planning.projectAttachments}

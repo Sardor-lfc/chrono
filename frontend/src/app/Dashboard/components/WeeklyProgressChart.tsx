@@ -46,8 +46,8 @@ const WeeklyProgressChart = React.memo(function WeeklyProgressChart() {
   if (loading) {
     return (
       <ChartCard title={t.dashboard.charts.weeklyProgress}>
-        <div className="flex items-center justify-center h-64">
-          <div style={{ color: themeColors.secondary }}>{t.dashboard.messages.loadingWeekly}</div>
+        <div className="flex items-center justify-center h-full">
+          <div className="text-sm" style={{ color: themeColors.secondary }}>{t.dashboard.messages.loadingWeekly}</div>
         </div>
       </ChartCard>
     );
@@ -56,8 +56,8 @@ const WeeklyProgressChart = React.memo(function WeeklyProgressChart() {
   if (error) {
     return (
       <ChartCard title={t.dashboard.charts.weeklyProgress}>
-        <div className="flex items-center justify-center h-64">
-          <div style={{ color: '#EF4444' }}>{t.dashboard.messages.errorPrefix}{error}</div>
+        <div className="flex items-center justify-center h-full">
+          <div className="text-sm" style={{ color: '#EF4444' }}>{t.dashboard.messages.errorPrefix}{error}</div>
         </div>
       </ChartCard>
     );

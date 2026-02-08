@@ -55,7 +55,7 @@ function ProjectsContent() {
 
   if (loading) {
     return (
-      <div className="p-6" style={{ backgroundColor: themeColors.background }}>
+      <div className="p-3 sm:p-4 md:p-6" style={{ backgroundColor: themeColors.background }}>
         <div className="flex items-center justify-center py-8">
           <div
             className="animate-spin rounded-full h-8 w-8 border-b-2"
@@ -71,9 +71,9 @@ function ProjectsContent() {
 
   if (error) {
     return (
-      <div className="p-6" style={{ backgroundColor: themeColors.background }}>
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-          <h3 className="text-lg font-medium text-red-800 mb-2">
+      <div className="p-3 sm:p-4 md:p-6" style={{ backgroundColor: themeColors.background }}>
+        <div className="bg-red-50 border border-red-200 rounded-lg p-3 sm:p-4">
+          <h3 className="text-base sm:text-lg font-medium text-red-800 mb-2">
             {t.projects.errors.loadingTitle}
           </h3>
           <p className="text-red-600">{error}</p>
@@ -91,14 +91,14 @@ function ProjectsContent() {
   }
 
   return (
-    <div className="min-h-screen p-6" style={{ backgroundColor: themeColors.background }}>
+    <div className="min-h-screen p-3 sm:p-4 md:p-6" style={{ backgroundColor: themeColors.background }}>
       <div className="max-w-7xl mx-auto">
-        <div className="flex justify-between items-center mb-6">
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4 sm:mb-6">
           <div>
-            <h1 className="text-3xl font-bold" style={{ color: themeColors.primary }}>
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold" style={{ color: themeColors.primary }}>
               {t.projects.header.title}
             </h1>
-            <p className="mt-1" style={{ color: themeColors.secondary }}>
+            <p className="text-sm sm:text-base mt-0.5 sm:mt-1" style={{ color: themeColors.secondary }}>
               {t.projects.header.subtitle}
             </p>
           </div>
@@ -107,7 +107,7 @@ function ProjectsContent() {
             <DialogTrigger asChild>
               <Button
                 style={{ backgroundColor: themeColors.primary, color: '#FFFFFF' }}
-                className="hover:opacity-90"
+                className="hover:opacity-90 w-full sm:w-auto"
               >
                 <Plus className="w-4 h-4 mr-2" />
                 {t.projects.buttons.addNewProject}

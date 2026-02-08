@@ -53,16 +53,16 @@ export default function QuickActions() {
 
   return (
     <div
-      className="rounded-xl shadow-sm p-6"
+      className="rounded-xl shadow-sm p-3 sm:p-4 md:p-6"
       style={{
         backgroundColor: themeColors.background,
         border: `1px solid ${themeColors.secondary}30`
       }}
     >
-      <h3 className="text-lg font-semibold mb-4" style={{ color: themeColors.primary }}>
+      <h3 className="text-base sm:text-lg font-semibold mb-3 md:mb-4" style={{ color: themeColors.primary }}>
         {t.dashboard.quickActions.title}
       </h3>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3 md:gap-4">
         {actions.map((action) => (
           <QuickActionItem
             key={action.title}
