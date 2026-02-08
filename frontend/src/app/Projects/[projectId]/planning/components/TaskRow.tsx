@@ -57,17 +57,19 @@ export default function TaskRow({
     return t.projects.taskRow.dependsOn.replace('{tasks}', names.join(', '));
   };
 
+  // cap indent on mobile so deeply nested tasks don't fly off screen
+  const mobileIndent = Math.min(indent, 48);
+
   return (
     <>
+      {/* Desktop row - 12 col grid */}
       <div
-        className="grid grid-cols-12 gap-2 px-4 py-3 items-center hover:bg-opacity-50 transition-colors"
+        className="hidden md:grid grid-cols-12 gap-2 px-4 py-3 items-center hover:bg-opacity-50 transition-colors"
         style={{
           backgroundColor: level % 2 === 0 ? 'transparent' : `${themeColors.cardBg}40`,
         }}
       >
-        {/* Task name with expand/collapse and indent */}
         <div className="col-span-5 flex items-center" style={{ paddingLeft: `${indent}px` }}>
-          {/* Expand/collapse button for tasks with children */}
           {task.hasChildren ? (
             <button
               onClick={() => setExpanded(!expanded)}
@@ -83,7 +85,6 @@ export default function TaskRow({
             <span className="w-6" />
           )}
 
-          {/* Task title */}
           <span
             className="font-medium truncate"
             style={{ color: themeColors.primary }}
@@ -92,7 +93,6 @@ export default function TaskRow({
             {task.title}
           </span>
 
-          {/* Dependency indicator */}
           {dependencyCount > 0 && (
             <span
               className="ml-2 flex items-center text-xs"
@@ -115,24 +115,20 @@ export default function TaskRow({
           )}
         </div>
 
-        {/* Status badge */}
         <div className="col-span-2">
           <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(displayStatus)}`}>
             {getStatusDisplayName(displayStatus)}
           </span>
         </div>
 
-        {/* Estimated hours */}
         <div className="col-span-1 text-right" style={{ color: themeColors.secondary }}>
           {formatHours(displayEstimated)}
         </div>
 
-        {/* Logged hours */}
         <div className="col-span-1 text-right" style={{ color: themeColors.secondary }}>
           {formatHours(displayLogged)}
         </div>
 
-        {/* Assignee */}
         <div
           className="col-span-2 truncate text-sm"
           style={{ color: themeColors.secondary }}
@@ -172,7 +168,70 @@ export default function TaskRow({
         </div>
       </div>
 
-      {/* Render children if expanded */}
+      {/* Mobile card layout */}
+      <div
+        className="md:hidden px-3 py-2.5"
+        style={{
+          backgroundColor: level % 2 === 0 ? 'transparent' : `${themeColors.cardBg}40`,
+          paddingLeft: `${mobileIndent + 12}px`,
+        }}
+      >
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center min-w-0 flex-1">
+            {task.hasChildren ? (
+              <button
+                onClick={() => setExpanded(!expanded)}
+                className="p-1 mr-1 rounded shrink-0"
+              >
+                {expanded ? (
+                  <ChevronDown className="w-4 h-4" style={{ color: themeColors.secondary }} />
+                ) : (
+                  <ChevronRight className="w-4 h-4" style={{ color: themeColors.secondary }} />
+                )}
+              </button>
+            ) : (
+              <span className="w-6 shrink-0" />
+            )}
+            <span
+              className="font-medium text-sm truncate"
+              style={{ color: themeColors.primary }}
+              title={task.title}
+            >
+              {task.title}
+            </span>
+            {task.isAtRisk && (
+              <AlertTriangle className="w-3 h-3 ml-1 shrink-0 text-amber-600" />
+            )}
+          </div>
+          <div className="flex gap-0.5 shrink-0">
+            <Button variant="ghost" size="sm" onClick={() => onAddSubtask(task.id)} className="p-1 h-7 w-7">
+              <Plus className="w-3.5 h-3.5" style={{ color: themeColors.secondary }} />
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => onEdit(task)} className="p-1 h-7 w-7">
+              <Edit2 className="w-3.5 h-3.5" style={{ color: themeColors.secondary }} />
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => setDeleteDialogOpen(true)} className="p-1 h-7 w-7">
+              <Trash2 className="w-3.5 h-3.5 text-red-500" />
+            </Button>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 mt-1 ml-6 flex-wrap">
+          <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getStatusColor(displayStatus)}`}>
+            {getStatusDisplayName(displayStatus)}
+          </span>
+          {(displayEstimated || displayLogged) && (
+            <span className="text-xs" style={{ color: themeColors.secondary }}>
+              {formatHours(displayEstimated)} est / {formatHours(displayLogged)} log
+            </span>
+          )}
+          {task.assigneeName && (
+            <span className="text-xs truncate" style={{ color: themeColors.secondary }}>
+              {task.assigneeName}
+            </span>
+          )}
+        </div>
+      </div>
+
       {expanded && task.children && task.children.length > 0 && (
         <>
           {task.children.map(child => (

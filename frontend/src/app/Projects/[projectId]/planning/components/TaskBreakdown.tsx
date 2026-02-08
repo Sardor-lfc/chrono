@@ -130,65 +130,70 @@ export default function TaskBreakdown({ projectId }: TaskBreakdownProps) {
 
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold" style={{ color: themeColors.primary }}>
+      <div className="mb-4 sm:mb-6">
+        <h1 className="text-lg sm:text-xl md:text-2xl font-bold" style={{ color: themeColors.primary }}>
           {t.projects.planning.title.replace('{projectName}', project?.name || 'Project')}
         </h1>
-        <p style={{ color: themeColors.secondary }}>
+        <p className="text-sm sm:text-base" style={{ color: themeColors.secondary }}>
           {t.projects.planning.subtitle}
         </p>
       </div>
 
       <div
-        className="grid grid-cols-4 gap-4 mb-6 p-4 rounded-lg"
+        className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-4 sm:mb-6 p-3 sm:p-4 rounded-lg"
         style={{ backgroundColor: themeColors.cardBg }}
       >
         <div>
-          <p className="text-sm" style={{ color: themeColors.secondary }}>{t.projects.planning.stats.totalTasks}</p>
-          <p className="text-xl font-semibold" style={{ color: themeColors.primary }}>
+          <p className="text-xs sm:text-sm" style={{ color: themeColors.secondary }}>{t.projects.planning.stats.totalTasks}</p>
+          <p className="text-lg sm:text-xl font-semibold" style={{ color: themeColors.primary }}>
             {totalTasks}
           </p>
         </div>
         <div>
-          <p className="text-sm" style={{ color: themeColors.secondary }}>{t.projects.planning.stats.completed}</p>
-          <p className="text-xl font-semibold" style={{ color: themeColors.primary }}>
+          <p className="text-xs sm:text-sm" style={{ color: themeColors.secondary }}>{t.projects.planning.stats.completed}</p>
+          <p className="text-lg sm:text-xl font-semibold" style={{ color: themeColors.primary }}>
             {completedTasks} / {totalTasks}
           </p>
         </div>
         <div>
-          <p className="text-sm" style={{ color: themeColors.secondary }}>{t.projects.planning.stats.estimatedHours}</p>
-          <p className="text-xl font-semibold" style={{ color: themeColors.primary }}>
+          <p className="text-xs sm:text-sm" style={{ color: themeColors.secondary }}>{t.projects.planning.stats.estimatedHours}</p>
+          <p className="text-lg sm:text-xl font-semibold" style={{ color: themeColors.primary }}>
             {totalEstimated.toFixed(1)}h
           </p>
         </div>
         <div>
-          <p className="text-sm" style={{ color: themeColors.secondary }}>{t.projects.planning.stats.loggedHours}</p>
-          <p className="text-xl font-semibold" style={{ color: themeColors.primary }}>
+          <p className="text-xs sm:text-sm" style={{ color: themeColors.secondary }}>{t.projects.planning.stats.loggedHours}</p>
+          <p className="text-lg sm:text-xl font-semibold" style={{ color: themeColors.primary }}>
             {totalLogged.toFixed(1)}h
           </p>
         </div>
       </div>
 
-      <div className="flex justify-between items-center mb-4">
+      <div className="flex justify-between items-center mb-3 sm:mb-4">
         <Button
           onClick={() => handleAddTask(null)}
+          size="sm"
+          className="text-sm"
           style={{ backgroundColor: themeColors.primary, color: '#FFFFFF' }}
         >
-          <Plus className="w-4 h-4 mr-2" />
+          <Plus className="w-4 h-4 mr-1 sm:mr-2" />
           {t.projects.buttons.addTask}
         </Button>
         <Button
           variant="outline"
+          size="sm"
+          className="text-sm"
           onClick={() => mutate()}
           style={{ borderColor: themeColors.border, color: themeColors.secondary }}
         >
-          <RefreshCw className="w-4 h-4 mr-2" />
+          <RefreshCw className="w-4 h-4 mr-1 sm:mr-2" />
           {t.projects.buttons.refresh}
         </Button>
       </div>
 
+      {/* Column headers - desktop only */}
       <div
-        className="grid grid-cols-12 gap-2 px-4 py-2 text-sm font-medium rounded-t-lg"
+        className="hidden md:grid grid-cols-12 gap-2 px-4 py-2 text-sm font-medium rounded-t-lg"
         style={{ backgroundColor: themeColors.cardBg, color: themeColors.secondary }}
       >
         <div className="col-span-5">{t.projects.planning.taskList.task}</div>
@@ -200,7 +205,7 @@ export default function TaskBreakdown({ projectId }: TaskBreakdownProps) {
       </div>
 
       <div
-        className="border rounded-b-lg divide-y"
+        className="border rounded-b-lg md:rounded-t-none rounded-t-lg divide-y"
         style={{ borderColor: themeColors.border }}
       >
         {tasks && tasks.length > 0 ? (

@@ -66,7 +66,7 @@ export default function DependencyPicker({
           {availableTasks.map(tsk => (
             <label
               key={tsk.id}
-              className="flex items-center gap-2 px-3 py-2 hover:bg-opacity-50 cursor-pointer"
+              className="flex items-center gap-2 px-3 py-2.5 sm:py-2 hover:bg-opacity-50 cursor-pointer text-sm"
               style={{
                 backgroundColor: selected.includes(tsk.id)
                   ? `${themeColors.primary}20`
