@@ -47,7 +47,7 @@ export default function KeyMetrics({
   const { t } = useTranslation();
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 md:gap-4">
       <MetricsCard
         title={t.dashboard.metrics.todayFocus}
         value={formatDuration(totalFocusToday)}

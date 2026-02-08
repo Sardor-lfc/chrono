@@ -18,7 +18,7 @@ export default function DashboardHeader({ selectedPeriod, onPeriodChange }: Dash
 
   const getPeriodButtonStyles = (period: PeriodType) => {
     const isSelected = selectedPeriod === period;
-    return `px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+    return `px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200 ${
       isSelected ? 'shadow-sm' : ''
     }`;
   };
@@ -33,12 +33,12 @@ export default function DashboardHeader({ selectedPeriod, onPeriodChange }: Dash
   };
 
   return (
-    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
       <div>
-        <h1 className="text-3xl font-bold" style={{ color: themeColors.primary }}>
+        <h1 className="text-xl sm:text-2xl md:text-3xl font-bold" style={{ color: themeColors.primary }}>
           {t.dashboard.header.title}
         </h1>
-        <p className="mt-1" style={{ color: themeColors.secondary }}>
+        <p className="text-sm sm:text-base mt-0.5 sm:mt-1" style={{ color: themeColors.secondary }}>
           {t.dashboard.header.subtitle}
         </p>
       </div>

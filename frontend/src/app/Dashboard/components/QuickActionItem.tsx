@@ -19,7 +19,7 @@ export default function QuickActionItem({ title, description, icon, color, onCli
 
   return (
     <button
-      className="flex items-center gap-3 p-4 rounded-xl transition-all duration-200"
+      className="flex items-center gap-2.5 sm:gap-3 p-3 sm:p-4 rounded-xl transition-all duration-200 w-full active:scale-[0.98]"
       onClick={onClick}
       style={{
         backgroundColor: `${themeColors.accent}10`,
@@ -33,16 +33,16 @@ export default function QuickActionItem({ title, description, icon, color, onCli
       }}
     >
       <div
-        className="w-10 h-10 rounded-xl flex items-center justify-center"
+        className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0"
         style={{ backgroundColor: themeColors.primary }}
       >
-        <div className="w-5 h-5 text-white">{icon}</div>
+        <div className="w-4 h-4 sm:w-5 sm:h-5 text-white">{icon}</div>
       </div>
-      <div className="text-left">
-        <p className="font-medium" style={{ color: themeColors.primary }}>
+      <div className="text-left min-w-0">
+        <p className="text-sm sm:text-base font-medium truncate" style={{ color: themeColors.primary }}>
           {title}
         </p>
-        <p className="text-sm" style={{ color: themeColors.secondary }}>
+        <p className="text-xs sm:text-sm truncate" style={{ color: themeColors.secondary }}>
           {description}
         </p>
       </div>

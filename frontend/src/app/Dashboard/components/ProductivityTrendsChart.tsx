@@ -60,7 +60,7 @@ const ProductivityTrendsChart = React.memo(function ProductivityTrendsChart() {
   if (loading) {
     return (
       <ChartCard title={t.dashboard.charts.productivityTrends}>
-        <div className="flex items-center justify-center h-64">
+        <div className="flex items-center justify-center h-full">
           <div style={{ color: themeColors.secondary }}>{t.dashboard.messages.loadingProductivity}</div>
         </div>
       </ChartCard>
@@ -70,7 +70,7 @@ const ProductivityTrendsChart = React.memo(function ProductivityTrendsChart() {
   if (error) {
     return (
       <ChartCard title={t.dashboard.charts.productivityTrends}>
-        <div className="flex items-center justify-center h-64">
+        <div className="flex items-center justify-center h-full">
           <div style={{ color: '#EF4444' }}>{t.dashboard.messages.errorPrefix}{error}</div>
         </div>
       </ChartCard>
