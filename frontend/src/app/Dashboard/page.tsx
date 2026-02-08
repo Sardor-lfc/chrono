@@ -16,16 +16,16 @@ ChartJS.register(ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarEle
 // loading skeleton for the dashboard
 function DashboardSkeleton() {
   return (
-    <div className="animate-pulse space-y-6">
-      <div className="h-8 bg-gray-200 rounded w-1/4"></div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="animate-pulse space-y-4 md:space-y-6">
+      <div className="h-8 bg-gray-200 rounded w-1/3 sm:w-1/4"></div>
+      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
         {[1, 2, 3, 4].map(i => (
-          <div key={i} className="h-24 bg-gray-200 rounded-lg"></div>
+          <div key={i} className="h-20 md:h-24 bg-gray-200 rounded-lg"></div>
         ))}
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
         {[1, 2, 3, 4].map(i => (
-          <div key={i} className="h-64 bg-gray-200 rounded-lg"></div>
+          <div key={i} className="h-48 md:h-64 bg-gray-200 rounded-lg"></div>
         ))}
       </div>
     </div>
@@ -45,8 +45,8 @@ function DashboardContent() {
   const efficiencyRate = calculateEfficiencyRate(totalFocusToday, totalWorkToday);
 
   return (
-    <div className="p-6" style={{ backgroundColor: themeColors.background }}>
-      <div className="max-w-7xl mx-auto space-y-6">
+    <div className="p-3 sm:p-4 md:p-6" style={{ backgroundColor: themeColors.background }}>
+      <div className="max-w-7xl mx-auto space-y-4 md:space-y-6">
         <DashboardHeader selectedPeriod={selectedPeriod} onPeriodChange={setSelectedPeriod} />
 
         {loading ? (

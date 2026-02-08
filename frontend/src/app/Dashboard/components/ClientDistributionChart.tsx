@@ -81,7 +81,7 @@ const ClientDistributionChart = React.memo<ClientDistributionChartProps>(functio
   if (loading) {
     return (
       <ChartCard title={t.dashboard.charts.clientDistribution}>
-        <div className="flex items-center justify-center h-64">
+        <div className="flex items-center justify-center h-full">
           <div style={{ color: themeColors.secondary }}>{t.dashboard.messages.loadingClient}</div>
         </div>
       </ChartCard>
@@ -91,7 +91,7 @@ const ClientDistributionChart = React.memo<ClientDistributionChartProps>(functio
   if (clientsError && !useFallback) {
     return (
       <ChartCard title={t.dashboard.charts.clientDistribution}>
-        <div className="flex items-center justify-center h-64">
+        <div className="flex items-center justify-center h-full">
           <div style={{ color: '#EF4444' }}>{clientsError}</div>
         </div>
       </ChartCard>
@@ -101,7 +101,7 @@ const ClientDistributionChart = React.memo<ClientDistributionChartProps>(functio
   if (clients.length === 0 && !useFallback) {
     return (
       <ChartCard title={t.dashboard.charts.clientDistribution}>
-        <div className="flex items-center justify-center h-64">
+        <div className="flex items-center justify-center h-full">
           <div style={{ color: themeColors.secondary }}>{t.dashboard.messages.noClientData}</div>
         </div>
       </ChartCard>
