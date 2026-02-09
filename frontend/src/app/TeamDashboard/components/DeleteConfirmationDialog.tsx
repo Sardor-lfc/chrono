@@ -47,7 +47,7 @@ const DeleteConfirmationDialog: React.FC<DeleteConfirmationDialogProps> = ({ mem
         </Button>
       </DialogTrigger>
       <DialogContent
-        className="sm:max-w-[425px]"
+        className="max-w-[95vw] sm:max-w-[425px]"
         style={{
           backgroundColor: themeColors.background,
           borderColor: themeColors.accent
@@ -65,7 +65,7 @@ const DeleteConfirmationDialog: React.FC<DeleteConfirmationDialogProps> = ({ mem
 
         {message && <FormMessage type={message.type} text={message.text} />}
 
-        <div className="bg-red-50 p-4 rounded-lg border border-red-200">
+        <div className="bg-red-50 p-3 sm:p-4 rounded-lg border border-red-200">
           <div className="flex items-center gap-3">
             <div className="bg-red-100 p-2 rounded-full">
               <AlertTriangle className="h-4 w-4 text-red-600" />
@@ -81,7 +81,7 @@ const DeleteConfirmationDialog: React.FC<DeleteConfirmationDialogProps> = ({ mem
           </div>
         </div>
 
-        <DialogFooter className="gap-2">
+        <DialogFooter className="flex-col-reverse sm:flex-row gap-2">
           <Button
             type="button"
             variant="outline"

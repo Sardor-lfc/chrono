@@ -94,7 +94,7 @@ const AddTeamMemberForm: React.FC<AddTeamMemberFormProps> = ({ onTeamMemberAdded
         </Button>
       </DialogTrigger>
       <DialogContent
-        className="sm:max-w-[425px]"
+        className="max-w-[95vw] sm:max-w-[425px]"
         style={{
           backgroundColor: themeColors.background,
           borderColor: themeColors.accent
@@ -102,14 +102,14 @@ const AddTeamMemberForm: React.FC<AddTeamMemberFormProps> = ({ onTeamMemberAdded
       >
         <DialogHeader>
           <DialogTitle
-            className="flex items-center gap-2"
+            className="flex items-center gap-2 text-base sm:text-lg"
             style={{ color: getTextColor(themeColors.background) }}
           >
             <UserPlus className="h-5 w-5" style={{ color: themeColors.primary }} />
             {t.teamDashboard.addMember.title}
           </DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
           {message && <FormMessage type={message.type} text={message.text} />}
 
           <div className="space-y-2">
@@ -203,7 +203,7 @@ const AddTeamMemberForm: React.FC<AddTeamMemberFormProps> = ({ onTeamMemberAdded
             </div>
           )}
 
-          <div className="flex gap-2 pt-4">
+          <div className="flex flex-col-reverse sm:flex-row gap-2 pt-4">
             <Button
               type="button"
               variant="outline"

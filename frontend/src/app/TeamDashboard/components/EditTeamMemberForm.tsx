@@ -117,7 +117,7 @@ const EditTeamMemberForm: React.FC<EditTeamMemberFormProps> = ({ member, onTeamM
         </Button>
       </DialogTrigger>
       <DialogContent
-        className="sm:max-w-[425px]"
+        className="max-w-[95vw] sm:max-w-[425px]"
         style={{
           backgroundColor: themeColors.background,
           borderColor: themeColors.accent
@@ -125,14 +125,14 @@ const EditTeamMemberForm: React.FC<EditTeamMemberFormProps> = ({ member, onTeamM
       >
         <DialogHeader>
           <DialogTitle
-            className="flex items-center gap-2"
+            className="flex items-center gap-2 text-base sm:text-lg"
             style={{ color: getTextColor(themeColors.background) }}
           >
             <Edit2 className="h-5 w-5" style={{ color: themeColors.primary }} />
             {t.teamDashboard.editMember.title}
           </DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
           {message && <FormMessage type={message.type} text={message.text} />}
 
           <div className="space-y-2">
@@ -244,7 +244,7 @@ const EditTeamMemberForm: React.FC<EditTeamMemberFormProps> = ({ member, onTeamM
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <div className="space-y-2">
               <Label htmlFor="hoursToday" style={{ color: getTextColor(themeColors.background) }}>
                 {t.teamDashboard.editMember.hoursToday}
@@ -318,7 +318,7 @@ const EditTeamMemberForm: React.FC<EditTeamMemberFormProps> = ({ member, onTeamM
             </Select>
           </div>
 
-          <div className="flex gap-2 pt-4">
+          <div className="flex flex-col-reverse sm:flex-row gap-2 pt-4">
             <Button
               type="button"
               variant="outline"

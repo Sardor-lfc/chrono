@@ -18,24 +18,24 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({ selectedView, onViewC
   const { t } = useTranslation()
 
   return (
-    <div className="mb-8">
-      <div className="flex items-center justify-between">
+    <div className="mb-4 sm:mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-0">
         <div>
           <h1
-            className="text-3xl font-bold mb-2"
+            className="text-2xl sm:text-3xl font-bold mb-1 sm:mb-2"
             style={{ color: getTextColor(themeColors.background) }}
           >
             {t.teamDashboard.header.title}
           </h1>
-          <p style={{ color: getSubtextColor(themeColors.background) }}>
+          <p className="text-sm sm:text-base" style={{ color: getSubtextColor(themeColors.background) }}>
             {t.teamDashboard.header.subtitle}
           </p>
         </div>
-        <div className="flex items-center gap-2 -mt-6">
+        <div className="flex items-center gap-2 sm:-mt-6">
           <Button
             variant={selectedView === 'overview' ? 'default' : 'outline'}
             onClick={() => onViewChange('overview')}
-            className="gap-2"
+            className="gap-2 w-full sm:w-auto"
             style={selectedView === 'overview' ? {
               backgroundColor: themeColors.primary,
               color: getTextColor(themeColors.primary),
