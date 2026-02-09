@@ -31,14 +31,14 @@ const EmptyState: React.FC<{
   const { t } = useTranslation()
 
   return (
-    <div className="text-center py-12">
+    <div className="text-center py-8 sm:py-12 px-4">
       <div
-        className="mx-auto w-24 h-24 rounded-full flex items-center justify-center mb-4 transition-colors"
+        className="mx-auto w-16 h-16 sm:w-24 sm:h-24 rounded-full flex items-center justify-center mb-3 sm:mb-4 transition-colors"
         style={{ backgroundColor: `${themeColors.secondary}20` }}
       >
-        <Clock className="w-8 h-8" style={{ color: themeColors.secondary }} />
+        <Clock className="w-6 h-6 sm:w-8 sm:h-8" style={{ color: themeColors.secondary }} />
       </div>
-      <h3 className="text-lg font-medium mb-2 transition-colors" style={{ color: themeColors.primary }}>
+      <h3 className="text-base sm:text-lg font-medium mb-2 transition-colors" style={{ color: themeColors.primary }}>
         {t.tasks.messages.noTasks}
       </h3>
       <p className="mb-4 transition-colors" style={{ color: themeColors.secondary }}>

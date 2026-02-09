@@ -35,7 +35,7 @@ const ActiveProjectsPanel: React.FC<ActiveProjectsPanelProps> = ({ activeProject
           {t.teamDashboard.activeProjects.title}
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-3 sm:space-y-4 px-3 sm:px-6">
         {activeProjects.map((project) => (
           <ProjectCard key={project.id} project={project} teamMembers={teamMembers} />
         ))}
