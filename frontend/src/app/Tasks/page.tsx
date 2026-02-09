@@ -57,23 +57,22 @@ function TasksContent() {
       className="min-h-screen transition-colors duration-300"
       style={{ backgroundColor: themeColors.background }}
     >
-      <div className="container mx-auto px-4 py-8">
-        {/* header section */}
-        <div className="flex justify-between items-center mb-6">
+      <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-8">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-0 mb-4 sm:mb-6">
           <TaskHeader onAddTask={openCreateDialog} themeColors={themeColors} />
           <Button
             onClick={handleRefresh}
             variant="outline"
             size="sm"
             disabled={isLoading}
-            className="flex items-center gap-2"
+            className="flex items-center gap-2 self-end sm:self-auto"
             style={{ borderColor: themeColors.accent }}
           >
             <RefreshCw
               className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`}
               style={{ color: themeColors.secondary }}
             />
-            {t.tasks.buttons.refresh}
+            <span className="hidden sm:inline">{t.tasks.buttons.refresh}</span>
           </Button>
         </div>
 

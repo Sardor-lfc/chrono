@@ -35,7 +35,7 @@ const StatusFilter: React.FC<{
         {t.tasks.labels.status}
       </Label>
       <Select value={value} onValueChange={onChange}>
-        <SelectTrigger className="w-40 transition-colors" style={{ borderColor: themeColors.accent }}>
+        <SelectTrigger className="w-full sm:w-40 transition-colors" style={{ borderColor: themeColors.accent }}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent
@@ -83,7 +83,7 @@ const ProjectFilter: React.FC<{
         {t.tasks.labels.project}
       </Label>
       <Select value={value} onValueChange={onChange}>
-        <SelectTrigger className="w-40 transition-colors" style={{ borderColor: themeColors.accent }}>
+        <SelectTrigger className="w-full sm:w-40 transition-colors" style={{ borderColor: themeColors.accent }}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent
@@ -126,7 +126,7 @@ const SourceFilter: React.FC<{
         {t.tasks.labels.source}
       </Label>
       <Select value={value} onValueChange={onChange}>
-        <SelectTrigger className="w-40 transition-colors" style={{ borderColor: themeColors.accent }}>
+        <SelectTrigger className="w-full sm:w-40 transition-colors" style={{ borderColor: themeColors.accent }}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent
@@ -172,7 +172,7 @@ export const TaskFilters: React.FC<TaskFiltersProps> = ({
 
   return (
     <div
-      className="flex flex-col md:flex-row gap-4 mb-6 p-4 rounded-lg transition-colors"
+      className="flex flex-col md:flex-row gap-3 sm:gap-4 mb-4 sm:mb-6 p-3 sm:p-4 rounded-lg transition-colors"
       style={{ backgroundColor: `${themeColors.secondary}10`, borderColor: themeColors.accent }}
     >
       <div className="flex items-center gap-2">
@@ -182,7 +182,7 @@ export const TaskFilters: React.FC<TaskFiltersProps> = ({
         </span>
       </div>
 
-      <div className="flex flex-col md:flex-row gap-4">
+      <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
         <StatusFilter
           value={filters.status}
           onChange={(value) => onFiltersChange({ status: value })}
@@ -203,7 +203,7 @@ export const TaskFilters: React.FC<TaskFiltersProps> = ({
         />
       </div>
 
-      <div className="ml-auto text-sm transition-colors" style={{ color: themeColors.secondary }}>
+      <div className="text-sm transition-colors sm:ml-auto" style={{ color: themeColors.secondary }}>
         {filteredCount} / {totalTasks}
       </div>
     </div>

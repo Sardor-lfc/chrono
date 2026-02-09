@@ -238,7 +238,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent
-        className="sm:max-w-[600px] transition-colors"
+        className="max-w-[95vw] sm:max-w-[600px] transition-colors"
         style={{
           backgroundColor: themeColors.background,
           borderColor: themeColors.accent,
@@ -251,8 +251,8 @@ export const TaskForm: React.FC<TaskFormProps> = ({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-3 sm:space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
             <TaskNameField register={register} errors={errors} themeColors={themeColors} />
 
             <HoursField
@@ -291,7 +291,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({
 
           <DescriptionField register={register} themeColors={themeColors} />
 
-          <DialogFooter>
+          <DialogFooter className="flex-col sm:flex-row gap-2">
             <Button
               type="button"
               variant="outline"

@@ -350,7 +350,7 @@ export const TaskCard = React.memo<TaskCardProps>(({
 }) => {
   return (
     <div
-      className="rounded-lg p-4 border hover:shadow-md transition-all duration-200"
+      className="rounded-lg p-3 sm:p-4 border hover:shadow-md transition-all duration-200"
       style={{
         backgroundColor: themeColors.background,
         borderColor: themeColors.accent,
