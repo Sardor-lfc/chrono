@@ -31,7 +31,7 @@ const TeamMemberCard = React.memo<TeamMemberCardProps>(({ member, onTeamMemberUp
   return (
     <div className="group">
       <div
-        className="flex flex-col gap-4 p-4 rounded-xl hover:shadow-md transition-all duration-200"
+        className="flex flex-col gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl hover:shadow-md transition-all duration-200"
         style={{
           backgroundColor: themeColors.background,
           borderColor: `${themeColors.accent}40`,
@@ -39,12 +39,13 @@ const TeamMemberCard = React.memo<TeamMemberCardProps>(({ member, onTeamMemberUp
           borderStyle: 'solid'
         }}
       >
-        <div className="flex items-center gap-4">
-          <div className="relative">
-            <Avatar className="h-12 w-12">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+          <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
+          <div className="relative flex-shrink-0">
+            <Avatar className="h-10 w-10 sm:h-12 sm:w-12">
               <AvatarImage src={member.avatar} alt={firstName} />
               <AvatarFallback
-                className="font-semibold"
+                className="font-semibold text-sm sm:text-base"
                 style={{
                   backgroundColor: `${themeColors.primary}20`,
                   color: themeColors.primary
@@ -54,22 +55,22 @@ const TeamMemberCard = React.memo<TeamMemberCardProps>(({ member, onTeamMemberUp
               </AvatarFallback>
             </Avatar>
             <div
-              className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 ${getStatusColor(member.status)}`}
+              className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border-2 ${getStatusColor(member.status)}`}
               style={{ borderColor: themeColors.background }}
             ></div>
           </div>
 
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 mb-1">
+            <div className="flex items-center gap-2 mb-1 flex-wrap">
               <h3
-                className="font-semibold"
+                className="font-semibold text-sm sm:text-base"
                 style={{ color: getTextColor(themeColors.background) }}
               >
                 {firstName}
               </h3>
               <Badge
                 variant={member.status === 'active' ? 'default' : 'secondary'}
-                className="gap-1"
+                className="gap-1 text-xs"
                 style={member.status === 'active' ? {
                   backgroundColor: themeColors.primary,
                   color: getTextColor(themeColors.primary)
@@ -83,7 +84,7 @@ const TeamMemberCard = React.memo<TeamMemberCardProps>(({ member, onTeamMemberUp
               </Badge>
             </div>
             <p
-              className="text-sm truncate"
+              className="text-xs sm:text-sm truncate"
               style={{ color: getSubtextColor(themeColors.background) }}
             >
               {currentTask}
@@ -97,60 +98,63 @@ const TeamMemberCard = React.memo<TeamMemberCardProps>(({ member, onTeamMemberUp
               </p>
             )}
           </div>
-
-          <div className="text-right">
-            <div className="flex items-center gap-2 mb-2">
-              <Clock className="h-4 w-4" style={{ color: `${themeColors.secondary}80` }} />
-              <span
-                className="text-sm font-medium"
-                style={{ color: getTextColor(themeColors.background) }}
-              >
-                {hoursToday}h
-              </span>
-            </div>
-            <div
-              className={`text-xs px-2 py-1 rounded-full ${getWorkloadColor(workload)}`}
-            >
-              {workload}% {t.teamDashboard.memberCard.capacity}
-            </div>
           </div>
 
-          <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-            <EditTeamMemberForm
-              member={member}
-              onTeamMemberUpdated={onTeamMemberUpdated || (() => {})}
-            />
-            <DeleteConfirmationDialog
-              member={member}
-              onTeamMemberDeleted={onTeamMemberUpdated || (() => {})}
-            />
+          <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 pl-13 sm:pl-0">
+            <div className="flex items-center gap-3 sm:flex-col sm:items-end">
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" style={{ color: `${themeColors.secondary}80` }} />
+                <span
+                  className="text-sm font-medium"
+                  style={{ color: getTextColor(themeColors.background) }}
+                >
+                  {hoursToday}h
+                </span>
+              </div>
+              <div
+                className={`text-xs px-2 py-1 rounded-full ${getWorkloadColor(workload)}`}
+              >
+                {workload}% {t.teamDashboard.memberCard.capacity}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+              <EditTeamMemberForm
+                member={member}
+                onTeamMemberUpdated={onTeamMemberUpdated || (() => {})}
+              />
+              <DeleteConfirmationDialog
+                member={member}
+                onTeamMemberDeleted={onTeamMemberUpdated || (() => {})}
+              />
+            </div>
           </div>
         </div>
 
         <div
-          className="flex flex-wrap gap-4 pt-2 border-t"
+          className="flex flex-col sm:flex-row flex-wrap gap-2 sm:gap-4 pt-2 border-t"
           style={{ borderColor: `${themeColors.accent}30` }}
         >
           <div
-            className="flex items-center gap-2 text-sm"
+            className="flex items-center gap-2 text-xs sm:text-sm"
             style={{ color: getSubtextColor(themeColors.background) }}
           >
-            <Mail className="h-4 w-4" />
+            <Mail className="h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0" />
             <span className="truncate">{email}</span>
           </div>
           <div
-            className="flex items-center gap-2 text-sm"
+            className="flex items-center gap-2 text-xs sm:text-sm"
             style={{ color: getSubtextColor(themeColors.background) }}
           >
-            <Briefcase className="h-4 w-4" />
+            <Briefcase className="h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0" />
             <span>{getTeamOfWorkDisplay(teamOfWork, t)}</span>
           </div>
           {member.dateAdded && (
             <div
-              className="flex items-center gap-2 text-sm"
+              className="flex items-center gap-2 text-xs sm:text-sm"
               style={{ color: getSubtextColor(themeColors.background) }}
             >
-              <Calendar className="h-4 w-4" />
+              <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0" />
               <span>{t.teamDashboard.memberCard.added} {formatDate(member.dateAdded)}</span>
             </div>
           )}

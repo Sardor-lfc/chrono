@@ -33,10 +33,10 @@ const TeamStatusPanel: React.FC<TeamStatusPanelProps> = ({ teamMembers = [] }) =
       }}
     >
       <CardHeader>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-0">
           <div>
             <CardTitle
-              className="flex items-center gap-2"
+              className="flex items-center gap-2 text-base sm:text-lg"
               style={{ color: getTextColor(themeColors.background) }}
             >
               <Users className="h-5 w-5" style={{ color: themeColors.primary }} />
@@ -49,7 +49,7 @@ const TeamStatusPanel: React.FC<TeamStatusPanelProps> = ({ teamMembers = [] }) =
           <AddTeamMemberForm onTeamMemberAdded={handleRefresh} />
         </div>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-3 sm:space-y-4 px-3 sm:px-6">
         {loading && (
           <div className="flex items-center justify-center py-8">
             <Loader2 className="h-6 w-6 animate-spin" style={{ color: themeColors.primary }} />

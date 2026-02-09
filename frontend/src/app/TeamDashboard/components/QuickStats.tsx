@@ -37,7 +37,7 @@ const QuickStats: React.FC<QuickStatsProps> = ({ teamMembers, activeProjects }) 
   ]
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 mt-4 sm:mt-6">
       {stats.map((stat, index) => (
         <Card
           key={index}
@@ -48,7 +48,7 @@ const QuickStats: React.FC<QuickStatsProps> = ({ teamMembers, activeProjects }) 
             borderColor: `${themeColors.accent}50`
           }}
         >
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
                 <p
@@ -58,7 +58,7 @@ const QuickStats: React.FC<QuickStatsProps> = ({ teamMembers, activeProjects }) 
                   {stat.title}
                 </p>
                 <p
-                  className="text-2xl font-bold"
+                  className="text-xl sm:text-2xl font-bold"
                   style={{ color: themeColors.primary }}
                 >
                   {stat.value}

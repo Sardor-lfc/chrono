@@ -20,7 +20,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, teamMembers }) => {
 
   return (
     <div
-      className="p-4 rounded-xl"
+      className="p-3 sm:p-4 rounded-xl"
       style={{
         background: `linear-gradient(to right, ${themeColors.secondary}30, ${themeColors.primary}20)`,
         borderColor: `${themeColors.accent}80`,
@@ -28,9 +28,9 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, teamMembers }) => {
         borderStyle: 'solid'
       }}
     >
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex items-center justify-between mb-2 sm:mb-3">
         <h3
-          className="font-semibold"
+          className="font-semibold text-sm sm:text-base"
           style={{ color: getTextColor(themeColors.background) }}
         >
           {project.name}
