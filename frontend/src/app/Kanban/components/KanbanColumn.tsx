@@ -42,7 +42,7 @@ export default function KanbanColumn({
   return (
     <div
       className={`
-        flex flex-col w-72 min-w-[288px] rounded-lg transition-all duration-200
+        flex flex-col w-64 sm:w-72 min-w-[256px] sm:min-w-[288px] rounded-lg transition-all duration-200
         ${isDragOver ? 'ring-2 ring-offset-2' : ''}
       `}
       style={{
@@ -77,7 +77,7 @@ export default function KanbanColumn({
       </div>
 
       {/* cards */}
-      <div className={`flex-1 p-2 space-y-2 overflow-y-auto max-h-[calc(100vh-240px)] ${isDragOver ? 'bg-opacity-80' : ''}`}>
+      <div className={`flex-1 p-1.5 sm:p-2 space-y-2 overflow-y-auto max-h-[calc(100vh-200px)] sm:max-h-[calc(100vh-240px)] ${isDragOver ? 'bg-opacity-80' : ''}`}>
         {tasks.length === 0 ? (
           <div
             className={`text-center py-8 text-sm text-gray-400 border-2 border-dashed rounded-lg ${isDragOver ? 'border-solid' : ''}`}

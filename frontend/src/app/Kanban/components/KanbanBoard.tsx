@@ -174,9 +174,9 @@ export default function KanbanBoard({
 
   return (
     <div className="h-full flex flex-col">
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex items-center justify-between mb-3 sm:mb-4">
         <div className="flex items-center gap-2">
-          <h2 className="text-lg font-semibold text-gray-800">
+          <h2 className="text-base sm:text-lg font-semibold text-gray-800">
             {taskCountText}
           </h2>
           <Button
@@ -192,12 +192,13 @@ export default function KanbanBoard({
 
         <Button onClick={handleCreate} size="sm">
           <Plus className="h-4 w-4 mr-1" />
-          {t.kanban.board.addTask}
+          <span className="hidden sm:inline">{t.kanban.board.addTask}</span>
+          <span className="sm:hidden">Add</span>
         </Button>
       </div>
 
-      <div className="flex-1 overflow-x-auto">
-        <div className="flex gap-4 pb-4 min-w-max">
+      <div className="flex-1 overflow-x-auto -mx-3 px-3 sm:mx-0 sm:px-0">
+        <div className="flex gap-3 sm:gap-4 pb-4 min-w-max">
           {KANBAN_COLUMNS.map((column) => (
             <KanbanColumn
               key={column.id}

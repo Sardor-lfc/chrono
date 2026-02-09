@@ -83,22 +83,21 @@ function KanbanContent() {
   }
 
   return (
-    <div className="min-h-screen p-6" style={{ backgroundColor: themeColors.background }}>
-      <div className="mb-6">
-        <div className="flex items-center gap-3 mb-2">
-          <LayoutGrid className="h-6 w-6" style={{ color: themeColors.primary }} />
-          <h1 className="text-2xl font-bold" style={{ color: themeColors.primary }}>
+    <div className="min-h-screen p-3 sm:p-6" style={{ backgroundColor: themeColors.background }}>
+      <div className="mb-4 sm:mb-6">
+        <div className="flex items-center gap-2 sm:gap-3 mb-2">
+          <LayoutGrid className="h-5 w-5 sm:h-6 sm:w-6" style={{ color: themeColors.primary }} />
+          <h1 className="text-xl sm:text-2xl font-bold" style={{ color: themeColors.primary }}>
             {t.kanban.header.title}
           </h1>
         </div>
-        <p className="text-gray-500">{t.kanban.header.subtitle}</p>
+        <p className="text-sm sm:text-base text-gray-500">{t.kanban.header.subtitle}</p>
       </div>
 
-      {/* project selector */}
-      <div className="mb-6">
+      <div className="mb-4 sm:mb-6">
         <Popover open={projectDropdownOpen} onOpenChange={setProjectDropdownOpen}>
           <PopoverTrigger asChild>
-            <Button variant="outline" className="min-w-[200px] justify-between" disabled={isLoadingProjects}>
+            <Button variant="outline" className="w-full sm:w-auto sm:min-w-[200px] justify-between" disabled={isLoadingProjects}>
               {isLoadingProjects ? t.kanban.loading.projects : selectedProject ? (
                 <span className="truncate">{selectedProject.name}</span>
               ) : t.kanban.project.select}
@@ -128,10 +127,10 @@ function KanbanContent() {
 
       {!selectedProject ? (
         <div
-          className="flex flex-col items-center justify-center py-20 rounded-lg border-2 border-dashed"
+          className="flex flex-col items-center justify-center py-12 sm:py-20 rounded-lg border-2 border-dashed px-4"
           style={{ borderColor: themeColors.border }}
         >
-          <LayoutGrid className="h-12 w-12 text-gray-300 mb-4" />
+          <LayoutGrid className="h-10 w-10 sm:h-12 sm:w-12 text-gray-300 mb-4" />
           <p className="text-gray-500 text-center">
             {isLoadingProjects ? t.kanban.loading.projects : projects.length === 0 ? t.kanban.project.noProjectsHint : t.kanban.project.selectToView}
           </p>

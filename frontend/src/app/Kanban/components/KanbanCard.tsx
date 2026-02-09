@@ -32,15 +32,15 @@ export default function KanbanCard({
   return (
     <div
       className={`
-        bg-white rounded-lg border p-3 cursor-grab active:cursor-grabbing
+        bg-white rounded-lg border p-2.5 sm:p-3 cursor-grab active:cursor-grabbing
         transition-all duration-200
         ${isDragging ? 'opacity-50 rotate-2 scale-105 shadow-lg' : 'shadow-sm hover:shadow-md'}
         ${task.isAtRisk ? 'border-l-4 border-l-amber-500' : ''}
       `}
       draggable
     >
-      <div className="flex items-start justify-between gap-2 mb-2">
-        <h4 className="font-medium text-gray-900 text-sm leading-tight flex-1">
+      <div className="flex items-start justify-between gap-1.5 sm:gap-2 mb-1.5 sm:mb-2">
+        <h4 className="font-medium text-gray-900 text-xs sm:text-sm leading-tight flex-1">
           {task.title}
         </h4>
         <Popover>
@@ -129,7 +129,7 @@ export default function KanbanCard({
       </div>
 
       {task.hasChildren && (
-        <div className="mt-2 pt-2 border-t text-xs text-gray-400">
+        <div className="mt-1.5 sm:mt-2 pt-1.5 sm:pt-2 border-t text-xs text-gray-400">
           {task.children.length === 1
             ? t.kanban.card.subtask.replace('{count}', '1')
             : t.kanban.card.subtaskPlural.replace('{count}', String(task.children.length))}

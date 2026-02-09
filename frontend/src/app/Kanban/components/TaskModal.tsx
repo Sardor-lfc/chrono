@@ -101,9 +101,9 @@ export default function TaskModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div className="absolute inset-0 bg-black/50" onClick={onClose} />
 
-      <div className="relative bg-white rounded-lg shadow-xl w-full max-w-md mx-4">
-        <div className="flex items-center justify-between px-4 py-3 border-b">
-          <h2 className="text-lg font-semibold">
+      <div className="relative bg-white rounded-lg shadow-xl w-full max-w-md mx-3 sm:mx-4">
+        <div className="flex items-center justify-between px-3 sm:px-4 py-3 border-b">
+          <h2 className="text-base sm:text-lg font-semibold">
             {isEditing ? t.kanban.modal.editTask : t.kanban.modal.newTask}
           </h2>
           <Button variant="ghost" size="sm" onClick={onClose} className="h-8 w-8 p-0">
@@ -111,7 +111,7 @@ export default function TaskModal({
           </Button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-4 space-y-4">
+        <form onSubmit={handleSubmit} className="p-3 sm:p-4 space-y-3 sm:space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">{t.kanban.modal.titleLabel}</label>
             <input
@@ -135,7 +135,7 @@ export default function TaskModal({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">{t.kanban.modal.statusLabel}</label>
               <select
@@ -174,7 +174,7 @@ export default function TaskModal({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">{t.kanban.modal.startDateLabel}</label>
               <input
@@ -196,7 +196,7 @@ export default function TaskModal({
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2">
             <Button type="button" variant="outline" onClick={onClose}>{t.kanban.modal.cancel}</Button>
             <Button type="submit" disabled={isSaving || !title.trim()}>
               {isSaving ? t.kanban.modal.saving : isEditing ? t.kanban.modal.update : t.kanban.modal.create}
