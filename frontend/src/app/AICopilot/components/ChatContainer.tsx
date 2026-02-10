@@ -7,20 +7,15 @@ import { ChatInput } from './ChatInput'
 import { SuggestedQuestions } from './SuggestedQuestions'
 import { TypingIndicator } from './TypingIndicator'
 
+import type { ThemeColors } from '@/contexts/ThemeContext'
+
 interface ChatContainerProps {
   messages: Message[]
   isTyping: boolean
   suggestedQuestions: SuggestedQuestion[]
   onSendMessage: (message: string) => void
   onSelectQuestion: (question: string) => void
-  themeColors: {
-    primary: string
-    secondary: string
-    background: string
-    accent: string
-    cardBg: string
-    border: string
-  }
+  themeColors: ThemeColors
 }
 
 export function ChatContainer({

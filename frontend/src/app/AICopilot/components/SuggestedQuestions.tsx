@@ -2,18 +2,12 @@
 
 import React from 'react'
 import { SuggestedQuestion } from '../types'
+import type { ThemeColors } from '@/contexts/ThemeContext'
 
 interface SuggestedQuestionsProps {
   questions: SuggestedQuestion[]
   onSelect: (question: string) => void
-  themeColors: {
-    primary: string
-    secondary: string
-    background: string
-    accent: string
-    cardBg: string
-    border: string
-  }
+  themeColors: ThemeColors
 }
 
 export function SuggestedQuestions({ questions, onSelect, themeColors }: SuggestedQuestionsProps) {

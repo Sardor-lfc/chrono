@@ -6,18 +6,13 @@ import { cn } from '@/lib/utils'
 import { Progress } from '@/components/ui/progress'
 import { AlertTriangle, TrendingUp, TrendingDown, Minus, Users, Calendar, Trophy, ChevronRight } from 'lucide-react'
 
+import type { ThemeColors } from '@/contexts/ThemeContext'
+
 interface Props {
   projectRisks: ProjectRisk[]
   teamWorkload: TeamMemberWorkload[]
   quickInsights: QuickInsight[]
-  themeColors: {
-    primary: string
-    secondary: string
-    background: string
-    accent: string
-    cardBg: string
-    border: string
-  }
+  themeColors: ThemeColors
 }
 
 const riskStyles = {

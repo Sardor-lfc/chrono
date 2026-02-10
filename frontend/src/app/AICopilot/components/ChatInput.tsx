@@ -3,18 +3,12 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Send, Sparkles } from 'lucide-react'
+import type { ThemeColors } from '@/contexts/ThemeContext'
 
 interface ChatInputProps {
   onSend: (message: string) => void
   disabled?: boolean
-  themeColors: {
-    primary: string
-    secondary: string
-    background: string
-    accent: string
-    cardBg: string
-    border: string
-  }
+  themeColors: ThemeColors
 }
 
 export function ChatInput({ onSend, disabled, themeColors }: ChatInputProps) {

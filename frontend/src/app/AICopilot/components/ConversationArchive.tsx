@@ -7,18 +7,13 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { fetchConversations, fetchConversation, deleteConversation } from '@/lib/api/copilot/copilotApi'
 import type { ConversationDTO } from '@/lib/api/copilot/copilotApi'
 
+import type { ThemeColors } from '@/contexts/ThemeContext'
+
 interface ConversationArchiveProps {
   activeConversationId: number | null
   onSelectConversation: (conv: ConversationDTO) => void
   onNewConversation: () => void
-  themeColors: {
-    primary: string
-    secondary: string
-    background: string
-    cardBg: string
-    border: string
-    [key: string]: string
-  }
+  themeColors: ThemeColors
 }
 
 function timeAgo(dateStr: string): string {

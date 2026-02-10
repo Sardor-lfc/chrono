@@ -6,17 +6,11 @@ import { Message } from '../types'
 import { cn } from '@/lib/utils'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Bot, User } from 'lucide-react'
+import type { ThemeColors } from '@/contexts/ThemeContext'
 
 interface ChatMessageProps {
   message: Message
-  themeColors: {
-    primary: string
-    secondary: string
-    background: string
-    accent: string
-    cardBg: string
-    border: string
-  }
+  themeColors: ThemeColors
 }
 
 function formatTime(date: Date): string {
