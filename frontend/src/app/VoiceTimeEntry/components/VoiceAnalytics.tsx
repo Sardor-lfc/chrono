@@ -100,23 +100,23 @@ const VoiceAnalytics: React.FC = () => {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
           {analyticsItems.map((item, index) => {
             const IconComponent = item.icon;
             return (
-              <div key={index} className="rounded-xl p-4 border-2 hover:shadow-md transition-shadow duration-200" style={{
+              <div key={index} className="rounded-xl p-3 sm:p-4 border-2 hover:shadow-md transition-shadow duration-200" style={{
                 backgroundColor: `${themeColors.primary}08`,
                 borderColor: `${themeColors.primary}30`
               }}>
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg shadow-sm" style={{ backgroundColor: themeColors.background }}>
-                    <IconComponent className="h-5 w-5" style={{ color: themeColors.accent }} />
+                <div className="flex items-center gap-2 sm:gap-3">
+                  <div className="p-1.5 sm:p-2 rounded-lg shadow-sm" style={{ backgroundColor: themeColors.background }}>
+                    <IconComponent className="h-4 w-4 sm:h-5 sm:w-5" style={{ color: themeColors.accent }} />
                   </div>
                   <div>
-                    <div className="text-2xl font-bold mb-1" style={{ color: themeColors.primary }}>
+                    <div className="text-lg sm:text-xl md:text-2xl font-bold mb-0.5 sm:mb-1" style={{ color: themeColors.primary }}>
                       {item.value}
                     </div>
-                    <div className="text-xs font-medium" style={{ color: themeColors.secondary }}>
+                    <div className="text-[10px] sm:text-xs font-medium" style={{ color: themeColors.secondary }}>
                       {item.label}
                     </div>
                   </div>

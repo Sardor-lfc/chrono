@@ -44,13 +44,13 @@ const VoiceCommandHistory: React.FC<VoiceCommandHistoryProps> = ({
         ) : transcriptions.length > 0 ? (
           <div className="space-y-4">
             {transcriptions.slice(0, 5).map((transcription, index) => (
-              <div key={transcription.key} className="p-4 rounded-lg border-2" style={{
+              <div key={transcription.key} className="p-3 sm:p-4 rounded-lg border-2" style={{
                 backgroundColor: `${themeColors.primary}08`,
                 borderColor: `${themeColors.primary}20`
               }}>
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex items-center gap-2">
-                    <Badge className="border" style={{
+                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-3">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Badge className="border text-xs" style={{
                       backgroundColor: `${themeColors.accent}20`,
                       color: themeColors.accent,
                       borderColor: themeColors.accent
@@ -61,7 +61,7 @@ const VoiceCommandHistory: React.FC<VoiceCommandHistoryProps> = ({
                       {new Date(transcription.timestamp).toLocaleString()}
                     </span>
                   </div>
-                  <Badge variant="outline" className="text-xs" style={{
+                  <Badge variant="outline" className="text-xs w-fit" style={{
                     borderColor: themeColors.secondary,
                     color: themeColors.secondary
                   }}>
@@ -70,9 +70,9 @@ const VoiceCommandHistory: React.FC<VoiceCommandHistoryProps> = ({
                 </div>
 
                 <div className="space-y-3">
-                  <p className="text-sm" style={{ color: themeColors.primary }}>{transcription.text}</p>
+                  <p className="text-xs sm:text-sm" style={{ color: themeColors.primary }}>{transcription.text}</p>
 
-                  <div className="flex items-center justify-end space-x-2">
+                  <div className="flex items-center justify-end gap-1.5 sm:space-x-2 flex-wrap">
                     <button
                       onClick={() => copyToClipboard(transcription.text)}
                       className="px-3 py-1 text-xs rounded-md transition-opacity hover:opacity-80"
