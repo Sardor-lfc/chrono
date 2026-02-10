@@ -31,16 +31,16 @@ export function ChatMessage({ message, themeColors }: ChatMessageProps) {
   const isUser = message.role === 'user'
 
   return (
-    <div className={cn('flex gap-3 py-4', isUser ? 'flex-row-reverse' : 'flex-row')}>
-      <Avatar className={cn('h-8 w-8 shrink-0', isUser ? 'bg-blue-500' : 'bg-gradient-to-br from-violet-500 to-purple-600')}>
+    <div className={cn('flex gap-2 sm:gap-3 py-3 sm:py-4', isUser ? 'flex-row-reverse' : 'flex-row')}>
+      <Avatar className={cn('h-7 w-7 sm:h-8 sm:w-8 shrink-0', isUser ? 'bg-blue-500' : 'bg-gradient-to-br from-violet-500 to-purple-600')}>
         <AvatarFallback className={cn('text-white', isUser ? 'bg-blue-500' : 'bg-gradient-to-br from-violet-500 to-purple-600')}>
-          {isUser ? <User className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
+          {isUser ? <User className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> : <Bot className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
         </AvatarFallback>
       </Avatar>
 
-      <div className={cn('flex flex-col max-w-[80%]', isUser ? 'items-end' : 'items-start')}>
+      <div className={cn('flex flex-col max-w-[85%] sm:max-w-[80%]', isUser ? 'items-end' : 'items-start')}>
         <div
-          className={cn('rounded-2xl px-4 py-3 text-sm', isUser ? 'rounded-tr-sm' : 'rounded-tl-sm')}
+          className={cn('rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 text-sm', isUser ? 'rounded-tr-sm' : 'rounded-tl-sm')}
           style={{
             backgroundColor: isUser ? themeColors.primary : themeColors.cardBg,
             color: isUser ? '#ffffff' : themeColors.secondary,
