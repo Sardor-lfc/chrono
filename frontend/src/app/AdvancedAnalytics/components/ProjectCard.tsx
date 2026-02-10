@@ -22,12 +22,12 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
   const profitColor = project.profit >= 0 ? 'text-green-600' : 'text-red-600'
 
   return (
-    <div className="p-4 bg-white border rounded-lg hover:shadow-md transition-shadow">
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-3">
+    <div className="p-3 sm:p-4 bg-white border rounded-lg hover:shadow-md transition-shadow">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+        <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
           <div className="flex flex-col">
-            <span className="font-medium text-gray-900">{project.name}</span>
-            <span className="text-sm text-gray-500">
+            <span className="font-medium text-gray-900 text-sm sm:text-base">{project.name}</span>
+            <span className="text-xs sm:text-sm text-gray-500">
               {t.advancedAnalytics.projectCard.client} {project.client}
             </span>
           </div>
@@ -35,46 +35,46 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
             {statusLabel}
           </Badge>
         </div>
-        <Badge variant="outline" className={`${getMarginBadgeColor(project.margin)} border`}>
+        <Badge variant="outline" className={`${getMarginBadgeColor(project.margin)} border shrink-0`}>
           {project.margin.toFixed(1)}% {t.advancedAnalytics.projectCard.profit}
         </Badge>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-3">
-        <div className="text-sm">
-          <span className="text-gray-500">{t.advancedAnalytics.projectCard.plannedIncome}</span>
-          <span className="font-medium text-green-600 ml-1">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4 mb-3">
+        <div className="text-xs sm:text-sm">
+          <span className="text-gray-500 block sm:inline">{t.advancedAnalytics.projectCard.plannedIncome}</span>
+          <span className="font-medium text-green-600 sm:ml-1">
             {formatters.currency(project.revenue)}
           </span>
         </div>
-        <div className="text-sm">
-          <span className="text-gray-500">{t.advancedAnalytics.projectCard.actualCost}</span>
-          <span className="font-medium text-blue-600 ml-1">
+        <div className="text-xs sm:text-sm">
+          <span className="text-gray-500 block sm:inline">{t.advancedAnalytics.projectCard.actualCost}</span>
+          <span className="font-medium text-blue-600 sm:ml-1">
             {formatters.currency(project.cost)}
           </span>
         </div>
-        <div className="text-sm">
-          <span className="text-gray-500">{t.advancedAnalytics.projectCard.profitLoss}</span>
-          <span className={`font-medium ml-1 ${profitColor}`}>
+        <div className="text-xs sm:text-sm">
+          <span className="text-gray-500 block sm:inline">{t.advancedAnalytics.projectCard.profitLoss}</span>
+          <span className={`font-medium sm:ml-1 ${profitColor}`}>
             {formatters.currency(project.profit)}
           </span>
         </div>
-        <div className="text-sm">
-          <span className="text-gray-500">{t.advancedAnalytics.projectCard.timeUsed}</span>
-          <span className="font-medium text-gray-700 ml-1">
+        <div className="text-xs sm:text-sm">
+          <span className="text-gray-500 block sm:inline">{t.advancedAnalytics.projectCard.timeUsed}</span>
+          <span className="font-medium text-gray-700 sm:ml-1">
             {project.timeSpent}h {t.advancedAnalytics.projectCard.of} {project.budgetHours}h
           </span>
         </div>
       </div>
 
-      <div className="w-full bg-gray-200 rounded-full h-2">
+      <div className="w-full bg-gray-200 rounded-full h-1.5 sm:h-2">
         <div
-          className={`h-2 rounded-full transition-all duration-500 ${getProgressBarColor(project.margin)}`}
+          className={`h-1.5 sm:h-2 rounded-full transition-all duration-500 ${getProgressBarColor(project.margin)}`}
           style={{ width: `${Math.min(Math.max(project.margin, 0), 100)}%` }}
         />
       </div>
 
-      <div className="flex items-center justify-between text-xs text-gray-500 mt-2">
+      <div className="flex items-center justify-between text-[10px] sm:text-xs text-gray-500 mt-2">
         <span>{t.advancedAnalytics.projectCard.hourlyRate} {formatters.currency(project.hourlyRate)}</span>
         <span>{getBudgetStatusText(project.timeSpent, project.budgetHours, t)}</span>
       </div>

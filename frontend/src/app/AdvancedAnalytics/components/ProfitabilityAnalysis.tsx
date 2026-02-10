@@ -59,7 +59,7 @@ const ProfitabilityAnalysis: React.FC<ProfitabilityAnalysisProps> = ({
 
   return (
     <Card className="shadow-lg border-0">
-      <CardContent>
+      <CardContent className="p-3 sm:p-6">
         <div className="space-y-6">
           <div className="space-y-3">
             <h4 className="font-semibold text-gray-900 flex items-center gap-2">

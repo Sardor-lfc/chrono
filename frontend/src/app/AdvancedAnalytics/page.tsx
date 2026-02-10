@@ -30,7 +30,7 @@ const AnalyticsContent = () => {
   } = useAnalyticsData()
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-purple-50 p-6">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-purple-50 p-3 sm:p-4 md:p-6">
       <PageHeader
         timeRange={timeRange}
         onTimeRangeChange={setTimeRange}
@@ -45,7 +45,7 @@ const AnalyticsContent = () => {
         overallMargin={overallMetrics.overallMargin}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         <div className="lg:col-span-2">
           <ProfitabilityAnalysis
             overallMetrics={overallMetrics}
@@ -55,7 +55,7 @@ const AnalyticsContent = () => {
           />
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-4 sm:space-y-6">
           <ProjectOverview
             completedProjects={completedProjects}
             inProgressProjects={inProgressProjects}

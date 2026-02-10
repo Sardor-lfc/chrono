@@ -21,20 +21,20 @@ const PageHeader: React.FC<PageHeaderProps> = ({
   }
 
   return (
-    <div className="mb-8">
-      <div className="flex items-center justify-between">
+    <div className="mb-4 sm:mb-6 md:mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
+          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 mb-1 sm:mb-2">
             {t.advancedAnalytics.header.title}
           </h1>
-          <p className="text-gray-600">
+          <p className="text-sm sm:text-base text-gray-600">
             {t.advancedAnalytics.header.subtitle}
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <Select value={timeRange} onValueChange={handleChange}>
-            <SelectTrigger className="w-40">
+            <SelectTrigger className="w-32 sm:w-40">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -45,9 +45,10 @@ const PageHeader: React.FC<PageHeaderProps> = ({
             </SelectContent>
           </Select>
 
-          <Button className="gap-2">
+          <Button className="gap-2 text-sm">
             <LineChart className="h-4 w-4" />
-            {t.advancedAnalytics.header.exportReport}
+            <span className="hidden sm:inline">{t.advancedAnalytics.header.exportReport}</span>
+            <span className="sm:hidden">Export</span>
           </Button>
         </div>
       </div>
