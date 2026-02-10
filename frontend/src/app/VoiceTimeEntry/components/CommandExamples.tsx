@@ -29,7 +29,7 @@ const CommandExamples: React.FC = () => {
             return (
               <div
                 key={index}
-                className="rounded-lg p-4 border-2 transition-all duration-200 hover:shadow-md"
+                className="rounded-lg p-3 sm:p-4 border-2 transition-all duration-200 hover:shadow-md"
                 style={{
                   backgroundColor: `${themeColors.primary}08`,
                   borderColor: `${themeColors.primary}30`
@@ -40,10 +40,10 @@ const CommandExamples: React.FC = () => {
                     <IconComponent className="h-4 w-4" style={{ color: themeColors.accent }} />
                   </div>
                   <div className="flex-1">
-                    <div className="font-medium text-sm mb-1" style={{ color: themeColors.primary }}>
+                    <div className="font-medium text-xs sm:text-sm mb-1" style={{ color: themeColors.primary }}>
                       "{example.command}"
                     </div>
-                    <div className="text-xs" style={{ color: themeColors.secondary }}>
+                    <div className="text-[10px] sm:text-xs" style={{ color: themeColors.secondary }}>
                       {example.description}
                     </div>
                   </div>

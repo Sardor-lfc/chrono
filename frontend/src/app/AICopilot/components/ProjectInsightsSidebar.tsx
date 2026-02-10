@@ -56,7 +56,7 @@ function TrendIcon({ trend }: { trend?: 'up' | 'down' | 'stable' }) {
 export function ProjectInsightsSidebar({ projectRisks, teamWorkload, quickInsights, themeColors }: Props) {
   return (
     <div
-      className="w-80 border-l flex flex-col h-full overflow-hidden"
+      className="w-72 sm:w-80 border-l flex flex-col h-full overflow-hidden"
       style={{ backgroundColor: themeColors.background, borderColor: themeColors.border }}
     >
       <div className="p-4 border-b" style={{ borderColor: themeColors.border }}>

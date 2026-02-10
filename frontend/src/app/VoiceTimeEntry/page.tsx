@@ -45,8 +45,8 @@ const VoiceTimeEntryPage = () => {
   };
 
   return (
-    <div className="p-6" style={{ backgroundColor: themeColors.background }}>
-      <div className="max-w-6xl mx-auto space-y-8">
+    <div className="p-3 sm:p-4 md:p-6" style={{ backgroundColor: themeColors.background }}>
+      <div className="max-w-6xl mx-auto space-y-4 sm:space-y-6 md:space-y-8">
 
         <VoiceHeader />
 
@@ -91,7 +91,7 @@ const VoiceTimeEntryPage = () => {
           onNewRecording={handleNewRecording}
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 md:gap-8">
           <CommandExamples />
 
           <VoiceCommandHistory
