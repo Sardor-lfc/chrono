@@ -3,16 +3,10 @@
 import React from 'react'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Bot } from 'lucide-react'
+import type { ThemeColors } from '@/contexts/ThemeContext'
 
 interface TypingIndicatorProps {
-  themeColors: {
-    primary: string
-    secondary: string
-    background: string
-    accent: string
-    cardBg: string
-    border: string
-  }
+  themeColors: ThemeColors
 }
 
 export function TypingIndicator({ themeColors }: TypingIndicatorProps) {

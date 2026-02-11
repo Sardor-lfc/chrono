@@ -16,6 +16,7 @@ import { GanttItem, EntryType } from '../types';
 import { CalendarEvent } from '../../../types';
 import { formatDate, formatTime, getDurationText } from '../utils';
 import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
+import type { ThemeColors } from '@/contexts/ThemeContext';
 
 // icons for entry types
 const TYPE_ICONS: Record<EntryType, React.ReactNode> = {
@@ -27,7 +28,7 @@ const TYPE_ICONS: Record<EntryType, React.ReactNode> = {
 };
 
 interface GanttDetailsPanelProps {
-  themeColors: { primary: string; secondary: string; background: string };
+  themeColors: ThemeColors;
   item: GanttItem;
   onClose: () => void;
   onEdit: (event: CalendarEvent) => void;
@@ -151,7 +152,7 @@ function InfoRow({
   icon: React.ReactNode;
   label: string;
   value: string;
-  themeColors: { primary: string; secondary: string };
+  themeColors: ThemeColors;
 }) {
   return (
     <div className="flex items-center gap-2 text-sm">
@@ -170,7 +171,7 @@ function DetailField({
 }: {
   label: string;
   value: string;
-  themeColors: { primary: string; secondary: string };
+  themeColors: ThemeColors;
 }) {
   return (
     <div>

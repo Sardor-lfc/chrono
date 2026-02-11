@@ -14,9 +14,10 @@ import {
 import { GanttViewMode, DateRange } from '../types';
 import { ZOOM_LEVELS } from '../constants';
 import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
+import type { ThemeColors } from '@/contexts/ThemeContext';
 
 interface GanttHeaderProps {
-  themeColors: { primary: string; secondary: string; background: string };
+  themeColors: ThemeColors;
   dateRange: DateRange;
   viewMode: GanttViewMode;
   zoomLevel: number;
@@ -142,7 +143,7 @@ function ViewModeToggle({
   onViewModeChange,
   viewModes
 }: {
-  themeColors: { primary: string; secondary: string };
+  themeColors: ThemeColors;
   viewMode: GanttViewMode;
   onViewModeChange: (mode: GanttViewMode) => void;
   viewModes: { id: GanttViewMode; label: string; days: number }[];
@@ -176,7 +177,7 @@ function ZoomControls({
   onZoomOut,
   zoomLabels
 }: {
-  themeColors: { secondary: string };
+  themeColors: ThemeColors;
   zoomLevel: number;
   onZoomIn: () => void;
   onZoomOut: () => void;

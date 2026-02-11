@@ -3,9 +3,10 @@ import { Search, LayoutGrid, Eye, EyeOff } from 'lucide-react';
 import { EntryType, GanttGroupMode } from '../types';
 import { ENTRY_TYPE_COLORS } from '../constants';
 import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
+import type { ThemeColors } from '@/contexts/ThemeContext';
 
 interface GanttFilterPanelProps {
-  themeColors: { primary: string; secondary: string; background: string };
+  themeColors: ThemeColors;
   searchQuery: string;
   groupMode: GanttGroupMode;
   visibleTypes: EntryType[];

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { GanttGroup, GanttItem, GanttConfig, EntryType } from '../types';
 import { formatTime } from '../utils';
+import type { ThemeColors } from '@/contexts/ThemeContext';
 
 // icons for each entry type
 const TYPE_ICONS: Record<EntryType, React.ReactNode> = {
@@ -25,7 +26,7 @@ const TYPE_ICONS: Record<EntryType, React.ReactNode> = {
 };
 
 interface GanttSidebarProps {
-  themeColors: { primary: string; secondary: string; background: string };
+  themeColors: ThemeColors;
   config: GanttConfig;
   groups: GanttGroup[];
   collapsedGroups: Set<string>;
@@ -91,7 +92,7 @@ export function GanttSidebar({
 }
 
 // empty state when no items match filters
-function EmptyState({ themeColors }: { themeColors: { secondary: string } }) {
+function EmptyState({ themeColors }: { themeColors: ThemeColors }) {
   return (
     <div className="flex flex-col items-center justify-center py-12 px-4">
       <Calendar className="w-12 h-12 mb-3" style={{ color: themeColors.secondary + '40' }} />
@@ -113,7 +114,7 @@ function GroupSection({
   onSelectItem
 }: {
   group: GanttGroup;
-  themeColors: { primary: string; secondary: string };
+  themeColors: ThemeColors;
   config: GanttConfig;
   isCollapsed: boolean;
   selectedItem: GanttItem | null;
@@ -169,7 +170,7 @@ function SidebarItem({
   onSelect
 }: {
   item: GanttItem;
-  themeColors: { primary: string; secondary: string };
+  themeColors: ThemeColors;
   config: GanttConfig;
   isSelected: boolean;
   onSelect: () => void;

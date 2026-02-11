@@ -7,11 +7,12 @@ import { Project } from '../../types'
 import MilestoneItem from './MilestoneItem'
 import { getBorderColor } from '@/app/Settings/utils/themeUtils'
 import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
+import type { ThemeColors } from '@/contexts/ThemeContext'
 
 interface Props {
   project: Project
   milestones: Milestone[]
-  themeColors: { background: string; primary: string; secondary: string; accent: string }
+  themeColors: ThemeColors
   textColor: string
   subtextColor: string
   onAdd: () => void
