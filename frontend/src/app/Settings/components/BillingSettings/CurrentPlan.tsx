@@ -4,13 +4,7 @@ import { Badge } from '@/components/ui/badge'
 import { Crown } from 'lucide-react'
 import { BillingInfo } from '../../types'
 import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
-
-interface ThemeColors {
-  primary: string
-  secondary: string
-  background: string
-  accent: string
-}
+import type { ThemeColors } from '@/contexts/ThemeContext'
 
 export interface CurrentPlanProps {
   billingInfo: BillingInfo

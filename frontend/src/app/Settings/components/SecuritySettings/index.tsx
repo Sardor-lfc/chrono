@@ -4,13 +4,7 @@ import TwoFactorAuthSection from './TwoFactorAuthSection'
 import PasswordSection from './PasswordSection'
 
 import ActiveSessionsSection from './ActiveSessionsSection'
-
-interface ThemeColors {
-  primary: string
-  secondary: string
-  background: string
-  accent: string
-}
+import type { ThemeColors } from '@/contexts/ThemeContext'
 
 interface SecuritySettingsProps {
   securitySettings: SecuritySettingsType

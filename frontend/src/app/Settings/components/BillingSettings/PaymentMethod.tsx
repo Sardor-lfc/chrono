@@ -7,13 +7,7 @@ import AddPaymentMethodForm from './AddPaymentMethodForm'
 import UpdatePaymentMethodForm from './UpdatePaymentMethodForm'
 import { fetchPaymentMethods, deletePaymentMethod, type PaymentMethodDTO } from '@/lib/api/payment/paymentApi'
 import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
-
-interface ThemeColors {
-  primary: string
-  secondary: string
-  background: string
-  accent: string
-}
+import type { ThemeColors } from '@/contexts/ThemeContext'
 
 export interface PaymentMethodProps {
   billingInfo: BillingInfo
