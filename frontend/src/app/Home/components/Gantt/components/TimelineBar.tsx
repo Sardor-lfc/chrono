@@ -4,6 +4,7 @@
 import React from 'react';
 import { GanttItem, GanttConfig, BarPosition } from '../types';
 import { getDurationText } from '../utils';
+import type { ThemeColors } from '@/contexts/ThemeContext';
 
 interface TimelineBarProps {
   item: GanttItem;
@@ -11,7 +12,7 @@ interface TimelineBarProps {
   config: GanttConfig;
   isSelected: boolean;
   isDragging?: boolean;
-  themeColors: { primary: string };
+  themeColors: ThemeColors;
   onClick: () => void;
   onMouseEnter: (e: React.MouseEvent) => void;
   onMouseLeave: () => void;

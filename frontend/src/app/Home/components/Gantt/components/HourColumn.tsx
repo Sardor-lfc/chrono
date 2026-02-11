@@ -3,9 +3,10 @@
 
 import React, { forwardRef, useState, useEffect } from 'react';
 import { GanttConfig } from '../types';
+import type { ThemeColors } from '@/contexts/ThemeContext';
 
 interface HourColumnProps {
-  themeColors: { primary: string; secondary: string; background: string };
+  themeColors: ThemeColors;
   config: GanttConfig;
 }
 

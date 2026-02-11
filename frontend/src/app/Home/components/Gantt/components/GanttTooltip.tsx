@@ -3,10 +3,11 @@
 import React from 'react';
 import { TooltipData } from '../types';
 import { formatDateRange, getDurationText } from '../utils';
+import type { ThemeColors } from '@/contexts/ThemeContext';
 
 interface GanttTooltipProps {
   data: TooltipData;
-  themeColors: { primary: string; secondary: string; background: string };
+  themeColors: ThemeColors;
 }
 
 export function GanttTooltip({ data, themeColors }: GanttTooltipProps) {

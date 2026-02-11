@@ -8,12 +8,13 @@ import { CalendarEvent } from '../../../types';
 import { isDayWeekend, isDayToday, calculateBarPosition } from '../utils';
 import { TimelineBar } from './TimelineBar';
 import { useGanttDrag } from '../hooks';
+import type { ThemeColors } from '@/contexts/ThemeContext';
 
 // all 24 hours for hour-based view
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
 
 interface GanttTimelineProps {
-  themeColors: { primary: string; secondary: string; background: string };
+  themeColors: ThemeColors;
   config: GanttConfig;
   days: Date[];
   dateRange: DateRange;
@@ -183,7 +184,7 @@ function DayHeaders({
   days: Date[];
   dayWidth: number;
   config: GanttConfig;
-  themeColors: { primary: string; secondary: string; background: string };
+  themeColors: ThemeColors;
   todayRef: React.RefObject<HTMLDivElement>;
   timelineWidth: number;
 }) {
@@ -254,7 +255,7 @@ function CurrentTimeIndicator({
   days: Date[];
   dayWidth: number;
   config: GanttConfig;
-  themeColors: { primary: string };
+  themeColors: ThemeColors;
   isHourBasedView: boolean;
 }) {
   const [now, setNow] = useState(new Date());
@@ -327,7 +328,7 @@ function TodayLine({
 }: {
   days: Date[];
   dayWidth: number;
-  themeColors: { primary: string };
+  themeColors: ThemeColors;
 }) {
   const todayIndex = days.findIndex(d => isDayToday(d));
   if (todayIndex === -1) return null;
@@ -352,7 +353,7 @@ function GridLines({
 }: {
   days: Date[];
   dayWidth: number;
-  themeColors: { secondary: string };
+  themeColors: ThemeColors;
 }) {
   return (
     <div className="absolute inset-0 pointer-events-none">
@@ -388,7 +389,7 @@ function GroupBars({
   dateRange: DateRange;
   dayWidth: number;
   config: GanttConfig;
-  themeColors: { primary: string };
+  themeColors: ThemeColors;
   selectedItem: GanttItem | null;
   onBarClick: (item: GanttItem) => void;
   onBarHover: (item: GanttItem | null, e?: React.MouseEvent) => void;
@@ -450,7 +451,7 @@ function HourBasedGrid({
   days: Date[];
   dayWidth: number;
   config: GanttConfig;
-  themeColors: { primary: string; secondary: string; background: string };
+  themeColors: ThemeColors;
   groups: GanttGroup[];
   selectedItem: GanttItem | null;
   onBarClick: (item: GanttItem) => void;
