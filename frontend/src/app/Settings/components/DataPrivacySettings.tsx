@@ -18,13 +18,7 @@ import {
 import { DataPrivacySettings as DataPrivacySettingsType, BackupSettings } from '../types'
 import { getTextColor, getSubtextColor, getBorderColor } from '../utils/themeUtils'
 import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
-
-interface ThemeColors {
-  primary: string
-  secondary: string
-  background: string
-  accent: string
-}
+import type { ThemeColors } from '@/contexts/ThemeContext'
 
 interface DataPrivacySettingsProps {
   dataPrivacySettings: DataPrivacySettingsType

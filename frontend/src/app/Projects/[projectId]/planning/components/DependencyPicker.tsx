@@ -5,18 +5,14 @@ import { X, Link2 } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
 import type { PlanningTask } from '@/types';
+import type { ThemeColors } from '@/contexts/ThemeContext';
 
 interface DependencyPickerProps {
   task: PlanningTask | null;
   allTasks: PlanningTask[];
   selected: number[];
   onToggle: (taskId: number) => void;
-  themeColors: {
-    primary: string;
-    secondary: string;
-    border: string;
-    cardBg: string;
-  };
+  themeColors: ThemeColors;
 }
 
 function getDescendantIds(taskId: number, allTasks: PlanningTask[]): number[] {
@@ -124,10 +120,7 @@ export default function DependencyPicker({
 interface DependentTasksProps {
   task: PlanningTask;
   allTasks: PlanningTask[];
-  themeColors: {
-    secondary: string;
-    cardBg: string;
-  };
+  themeColors: ThemeColors;
 }
 
 export function DependentTasks({ task, allTasks, themeColors }: DependentTasksProps) {

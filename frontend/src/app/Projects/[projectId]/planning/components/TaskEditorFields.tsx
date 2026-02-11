@@ -4,13 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
 import type { PlanningTaskStatus } from '@/types';
-
-interface ThemeColors {
-  primary: string;
-  secondary: string;
-  border: string;
-  background: string;
-}
+import type { ThemeColors } from '@/contexts/ThemeContext';
 
 interface FieldProps {
   themeColors: ThemeColors;

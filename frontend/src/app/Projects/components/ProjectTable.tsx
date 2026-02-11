@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Trash2, Edit, CheckCircle, Clock, ListTodo } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTheme } from '@/contexts/ThemeContext';
+import type { ThemeColors } from '@/contexts/ThemeContext';
 import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
 
 interface ProjectTableProps {
@@ -41,7 +42,7 @@ const EmptyState: React.FC<{ color: string; text: string }> = ({ color, text }) 
 
 const TaskBadges: React.FC<{
   tasks: string[];
-  themeColors: { secondary: string };
+  themeColors: ThemeColors;
   noTasksText: string;
 }> = ({ tasks, themeColors, noTasksText }) => {
   if (!tasks || tasks.length === 0) {
