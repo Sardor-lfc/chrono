@@ -5,17 +5,11 @@ import { Download, RotateCcw, Info, ArrowUp, ArrowDown, ArrowLeft, ArrowRight } 
 import { KeyboardShortcut } from '../types'
 import { SHORTCUT_CATEGORIES, KEY_SYMBOLS } from '../constants'
 import { useTranslation } from '../i18n/TranslationContext'
+import type { ThemeColors } from '@/contexts/ThemeContext'
 
 interface KeyboardShortcutsProps {
   keyboardShortcuts: KeyboardShortcut[]
-  themeColors: {
-    primary: string
-    secondary: string
-    background: string
-    accent: string
-    cardBg: string
-    border: string
-  }
+  themeColors: ThemeColors
 }
 
 // Get icon for arrow keys

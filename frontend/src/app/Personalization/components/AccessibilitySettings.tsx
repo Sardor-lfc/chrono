@@ -6,17 +6,11 @@ import { Settings, Type, Contrast, MousePointer } from 'lucide-react'
 import { AccessibilityFeature } from '../types'
 import { getAccessibilityIconClasses } from '../utils'
 import { useTranslation } from '../i18n/TranslationContext'
+import type { ThemeColors } from '@/contexts/ThemeContext'
 
 interface AccessibilitySettingsProps {
   accessibilityFeatures: AccessibilityFeature[]
-  themeColors: {
-    primary: string
-    secondary: string
-    background: string
-    accent: string
-    cardBg: string
-    border: string
-  }
+  themeColors: ThemeColors
 }
 
 const AccessibilityFeatureCard: React.FC<{

@@ -7,19 +7,13 @@ import { Language } from '../types'
 import { DATE_FORMATS, TIME_FORMATS, CURRENCIES, TRANSLATION_STATUS } from '../constants'
 import { getLanguageCardClasses, isLanguageSelected } from '../utils'
 import { useTranslation } from '../i18n/TranslationContext'
+import type { ThemeColors } from '@/contexts/ThemeContext'
 
 interface LanguageSettingsProps {
   languages: Language[]
   selectedLanguage: string
   onLanguageSelect: (languageCode: string) => void
-  themeColors: {
-    primary: string
-    secondary: string
-    background: string
-    accent: string
-    cardBg: string
-    border: string
-  }
+  themeColors: ThemeColors
 }
 
 // Language selection card

@@ -11,6 +11,7 @@ import {
   isThemeSelected
 } from '../utils'
 import { useTranslation } from '../i18n/TranslationContext'
+import type { ThemeColors } from '@/contexts/ThemeContext'
 
 interface ThemeCustomizationProps {
   themes: Theme[]
@@ -18,14 +19,7 @@ interface ThemeCustomizationProps {
   fontSize: number
   animationsEnabled: boolean
   soundEnabled: boolean
-  themeColors: {
-    primary: string
-    secondary: string
-    background: string
-    accent: string
-    cardBg: string
-    border: string
-  }
+  themeColors: ThemeColors
   onThemeSelect: (themeId: string) => void
   onFontSizeChange: (fontSize: number) => void
   onAnimationsToggle: () => void

@@ -18,17 +18,11 @@ import { ProductivityInsight } from '../types'
 import { PERFORMANCE_METRICS } from '../constants'
 import { getInsightColorClasses } from '../utils'
 import { useTranslation } from '../i18n/TranslationContext'
+import type { ThemeColors } from '@/contexts/ThemeContext'
 
 interface ProductivityInsightsProps {
   productivityInsights: ProductivityInsight[]
-  themeColors: {
-    primary: string
-    secondary: string
-    background: string
-    accent: string
-    cardBg: string
-    border: string
-  }
+  themeColors: ThemeColors
 }
 
 // Get icon component for different insight types
