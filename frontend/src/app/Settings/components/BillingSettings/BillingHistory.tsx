@@ -11,13 +11,7 @@ import {
 } from 'lucide-react'
 import { BillingInfo } from '../../types'
 import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
-
-interface ThemeColors {
-  primary: string
-  secondary: string
-  background: string
-  accent: string
-}
+import type { ThemeColors } from '@/contexts/ThemeContext'
 
 export interface BillingHistoryProps {
   billingInfo: BillingInfo

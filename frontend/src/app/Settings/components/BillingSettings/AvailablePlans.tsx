@@ -5,13 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { CheckCircle } from 'lucide-react'
 import { SubscriptionPlan } from '../../types'
 import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
-
-interface ThemeColors {
-  primary: string
-  secondary: string
-  background: string
-  accent: string
-}
+import type { ThemeColors } from '@/contexts/ThemeContext'
 
 export interface AvailablePlansProps {
   subscriptionPlans: SubscriptionPlan[]

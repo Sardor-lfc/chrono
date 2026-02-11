@@ -5,13 +5,7 @@ import AvailablePlans from './AvailablePlans'
 import PaymentMethod from './PaymentMethod'
 import BillingHistory from './BillingHistory'
 import { BillingInfo, SubscriptionPlan } from '../../types'
-
-interface ThemeColors {
-  primary: string
-  secondary: string
-  background: string
-  accent: string
-}
+import type { ThemeColors } from '@/contexts/ThemeContext'
 
 interface BillingSettingsProps {
   billingInfo: BillingInfo

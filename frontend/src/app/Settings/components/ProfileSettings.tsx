@@ -29,6 +29,7 @@ import { TIMEZONE_OPTIONS, DEFAULT_TIMEZONE, SUCCESS_MESSAGES, ERROR_MESSAGES } 
 import { formatDate, getInitials, getErrorMessage, logError } from '../utils';
 import { getTextColor, getSubtextColor, getBorderColor } from '../utils/themeUtils';
 import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
+import type { ThemeColors } from '@/contexts/ThemeContext';
 
 interface UserProfileData {
   id: string;
@@ -41,13 +42,6 @@ interface UserProfileData {
   phoneNumber?: string;
   timezone?: string;
   bio?: string;
-}
-
-interface ThemeColors {
-  primary: string
-  secondary: string
-  background: string
-  accent: string
 }
 
 interface ProfileSettingsProps {

@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Settings, Save, Download, Upload, User } from 'lucide-react'
 import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
+import type { ThemeColors } from '@/contexts/ThemeContext'
 
 interface UserProfileData {
   id: string;
@@ -16,13 +17,6 @@ interface UserProfileData {
   lastLogin?: string;
   phoneNumber?: string;
   bio?: string;
-}
-
-interface ThemeColors {
-  primary: string
-  secondary: string
-  background: string
-  accent: string
 }
 
 interface SettingsHeaderProps {
