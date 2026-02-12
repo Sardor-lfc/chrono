@@ -4,8 +4,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { useSession } from 'next-auth/react'
 import { getUserThemePreference, getUserCustomThemes } from '@/services/themePreferenceService'
 
-// theme color values
-interface ThemeColors {
+export interface ThemeColors {
   primary: string
   secondary: string
   background: string

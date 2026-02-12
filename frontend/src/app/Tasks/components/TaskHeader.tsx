@@ -2,13 +2,7 @@ import React from 'react'
 import { Button } from '@/components/ui/button'
 import { Plus } from 'lucide-react'
 import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
-
-interface ThemeColors {
-  primary: string
-  secondary: string
-  background: string
-  accent: string
-}
+import type { ThemeColors } from '@/contexts/ThemeContext'
 
 interface TaskHeaderProps {
   onAddTask: () => void

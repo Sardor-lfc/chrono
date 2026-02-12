@@ -4,15 +4,7 @@ import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { AlertTriangle, Trash2 } from 'lucide-react';
-
-interface ThemeColors {
-  primary: string;
-  secondary: string;
-  background: string;
-  accent: string;
-  cardBg: string;
-  border: string;
-}
+import type { ThemeColors } from '@/contexts/ThemeContext';
 
 interface ConfirmDialogProps {
   open: boolean;

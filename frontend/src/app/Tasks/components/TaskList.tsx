@@ -4,13 +4,7 @@ import { Plus, Clock } from 'lucide-react'
 import { Task } from '../types'
 import { TaskCard } from './TaskCard'
 import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
-
-interface ThemeColors {
-  primary: string
-  secondary: string
-  background: string
-  accent: string
-}
+import type { ThemeColors } from '@/contexts/ThemeContext'
 
 interface TaskListProps {
   tasks: Task[]
