@@ -14,17 +14,11 @@ import {
   verifyTwoFactorCode,
 } from '@/lib/api/security/securityApi';
 import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
+import type { ThemeColors } from '@/contexts/ThemeContext';
 
 interface QRData {
   otpauthUrl: string;
   secret: string;
-}
-
-interface ThemeColors {
-  primary: string;
-  secondary: string;
-  background: string;
-  accent: string;
 }
 
 interface TwoFactorAuthSectionProps {

@@ -2,13 +2,7 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { XCircle, RefreshCw } from 'lucide-react';
 import { getBorderColor, getTextColor } from '../../utils/themeUtils';
-
-interface ThemeColors {
-  primary: string
-  secondary: string
-  background: string
-  accent: string
-}
+import type { ThemeColors } from '@/contexts/ThemeContext';
 
 interface SessionActionsProps {
   sessionsCount: number;
