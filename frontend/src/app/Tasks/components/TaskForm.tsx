@@ -8,13 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Task, TaskFormData } from '../types'
 import { VALIDATION, TEAMS } from '../constants'
 import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
-
-interface ThemeColors {
-  primary: string
-  secondary: string
-  background: string
-  accent: string
-}
+import type { ThemeColors } from '@/contexts/ThemeContext'
 
 interface TaskFormProps {
   isOpen: boolean

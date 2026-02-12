@@ -5,13 +5,7 @@ import { Filter } from 'lucide-react'
 import { TaskFilters as TaskFiltersType } from '../types'
 import { TASK_STATUS, TASK_SOURCE } from '../constants'
 import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
-
-interface ThemeColors {
-  primary: string
-  secondary: string
-  background: string
-  accent: string
-}
+import type { ThemeColors } from '@/contexts/ThemeContext'
 
 interface TaskFiltersProps {
   filters: TaskFiltersType

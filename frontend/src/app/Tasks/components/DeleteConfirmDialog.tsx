@@ -2,15 +2,7 @@ import React from 'react'
 import ConfirmDialog from '@/components/ui/confirm-dialog'
 import { Task } from '../types'
 import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
-
-interface ThemeColors {
-  primary: string
-  secondary: string
-  background: string
-  accent: string
-  cardBg: string
-  border: string
-}
+import type { ThemeColors } from '@/contexts/ThemeContext'
 
 interface DeleteConfirmDialogProps {
   isOpen: boolean

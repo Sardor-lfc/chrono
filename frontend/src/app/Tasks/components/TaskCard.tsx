@@ -8,13 +8,7 @@ import { Task } from '../types'
 import { formatTimestamp, canEditTask } from '../utils'
 import { VALIDATION, TASK_STATUS } from '../constants'
 import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
-
-interface ThemeColors {
-  primary: string
-  secondary: string
-  background: string
-  accent: string
-}
+import type { ThemeColors } from '@/contexts/ThemeContext'
 
 interface TaskCardProps {
   task: Task
