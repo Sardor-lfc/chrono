@@ -25,41 +25,42 @@ const PortalHeader: React.FC<PortalHeaderProps> = () => {
         borderColor: getBorderColor(themeColors.accent, '30')
       }}
     >
-      <div className="max-w-7xl mx-auto px-6 py-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
+      <div className="max-w-7xl mx-auto px-3 py-2.5 sm:px-6 sm:py-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
             <div
-              className="h-10 w-10 rounded-lg flex items-center justify-center"
+              className="h-9 w-9 sm:h-10 sm:w-10 rounded-lg flex items-center justify-center flex-shrink-0"
               style={{
-                background: `linear-gradient(to right, ${themeColors.primary}, ${themeColors.accent})`
+                background: `linear-gradient(135deg, ${themeColors.primary}, ${themeColors.accent})`
               }}
             >
               <span
-                className="font-bold"
+                className="font-bold text-sm sm:text-base"
                 style={{ color: getTextColor(themeColors.primary) }}
               >
                 C
               </span>
             </div>
-            <div>
+            <div className="min-w-0">
               <h1
-                className="text-xl font-bold"
+                className="text-sm sm:text-xl font-bold truncate"
                 style={{ color: textColor }}
               >
                 {t.clientPortal.header.title}
               </h1>
               <p
-                className="text-sm"
+                className="text-[11px] sm:text-sm truncate"
                 style={{ color: subtextColor }}
               >
                 {t.clientPortal.header.subtitle}
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
             <Button
               variant="outline"
-              className="gap-2"
+              size="sm"
+              className="gap-1.5 sm:gap-2 h-8 sm:h-9 px-2.5 sm:px-3"
               onClick={openMessages}
               style={{
                 borderColor: themeColors.primary,
@@ -67,15 +68,17 @@ const PortalHeader: React.FC<PortalHeaderProps> = () => {
               }}
             >
               <MessageCircle className="h-4 w-4" />
-              {t.clientPortal.header.messages}
+              <span className="hidden sm:inline">{t.clientPortal.header.messages}</span>
             </Button>
             <Avatar
+              className="h-8 w-8 sm:h-10 sm:w-10"
               style={{
                 border: `2px solid ${themeColors.primary}`
               }}
             >
               <AvatarImage src="/api/placeholder/32/32" alt="Client" />
               <AvatarFallback
+                className="text-xs sm:text-sm"
                 style={{
                   backgroundColor: getBorderColor(themeColors.primary, '20'),
                   color: themeColors.primary

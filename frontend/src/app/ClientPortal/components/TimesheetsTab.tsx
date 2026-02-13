@@ -39,11 +39,11 @@ const TimesheetsTab: React.FC<TimesheetsTabProps> = ({ timesheets, onOpenComment
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold" style={{ color: textColor }}>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <h2 className="text-xl sm:text-2xl font-bold" style={{ color: textColor }}>
           {t.clientPortal.timesheets.title}
         </h2>
-        <div className="flex gap-2 items-center">
+        <div className="flex gap-2 items-center flex-wrap">
           <Badge
             variant="outline"
             className="gap-1"
@@ -57,6 +57,7 @@ const TimesheetsTab: React.FC<TimesheetsTabProps> = ({ timesheets, onOpenComment
           </Badge>
           <Button
             onClick={() => setShowAddForm(true)}
+            size="sm"
             className="gap-2"
             style={{
               backgroundColor: themeColors.primary,
@@ -113,19 +114,19 @@ const TimesheetsTab: React.FC<TimesheetsTabProps> = ({ timesheets, onOpenComment
                 border: `1px solid ${getBorderColor(themeColors.accent, '30')}`
               }}
             >
-            <CardHeader>
-              <div className="flex items-center justify-between">
+            <CardHeader className="p-3 sm:p-6">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
-                  <CardTitle className="text-lg" style={{ color: textColor }}>
+                  <CardTitle className="text-base sm:text-lg" style={{ color: textColor }}>
                     {timesheet.week}
                   </CardTitle>
-                  <CardDescription style={{ color: subtextColor }}>
+                  <CardDescription className="text-xs sm:text-sm" style={{ color: subtextColor }}>
                     {timesheet.projectName} • {t.clientPortal.timesheets.submittedBy} {timesheet.submittedBy}
                   </CardDescription>
                 </div>
-                <div className="text-right">
+                <div className="flex sm:flex-col items-center sm:items-end gap-2 sm:gap-0">
                   <Badge
-                    className="gap-1 mb-2"
+                    className="gap-1"
                     style={{
                       backgroundColor: themeColors.accent,
                       color: getTextColor(themeColors.accent),
@@ -135,47 +136,49 @@ const TimesheetsTab: React.FC<TimesheetsTabProps> = ({ timesheets, onOpenComment
                     {StatusIcon(timesheet.status)}
                     {timesheet.status}
                   </Badge>
-                  <p className="text-sm" style={{ color: subtextColor }}>
-                    {timesheet.totalHours}h @ ${timesheet.hourlyRate}/hr
-                  </p>
-                  <p
-                    className="font-bold text-lg"
-                    style={{ color: themeColors.primary }}
-                  >
-                    ${(timesheet.totalHours * timesheet.hourlyRate).toLocaleString()}
-                  </p>
+                  <div className="flex items-center gap-2 sm:flex-col sm:items-end sm:mt-1">
+                    <p className="text-xs sm:text-sm" style={{ color: subtextColor }}>
+                      {timesheet.totalHours}h @ ${timesheet.hourlyRate}/hr
+                    </p>
+                    <p
+                      className="font-bold text-base sm:text-lg"
+                      style={{ color: themeColors.primary }}
+                    >
+                      ${(timesheet.totalHours * timesheet.hourlyRate).toLocaleString()}
+                    </p>
+                  </div>
                 </div>
               </div>
             </CardHeader>
 
-            <CardContent className="space-y-4">
-              {/* Time Breakdown */}
+            <CardContent className="space-y-4 p-3 pt-0 sm:p-6 sm:pt-0">
               <div>
-                <h4 className="font-medium mb-3" style={{ color: textColor }}>
+                <h4 className="font-medium mb-2 sm:mb-3 text-sm sm:text-base" style={{ color: textColor }}>
                   {t.clientPortal.timesheets.timeBreakdown}
                 </h4>
-                <div className="space-y-2">
+                <div className="space-y-1.5 sm:space-y-2">
                   {timesheet.breakdown.map((entry, index) => (
                     <div
                       key={index}
-                      className="flex items-center justify-between p-2 rounded"
+                      className="flex items-center justify-between p-1.5 sm:p-2 rounded"
                       style={{
                         backgroundColor: getBorderColor(themeColors.secondary, '10')
                       }}
                     >
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
                         <span
-                          className="text-sm font-medium w-20"
+                          className="text-xs sm:text-sm font-medium w-16 sm:w-20 flex-shrink-0"
                           style={{ color: textColor }}
                         >
                           {new Date(entry.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                         </span>
-                        <span className="text-sm" style={{ color: subtextColor }}>
+                        <span className="text-xs sm:text-sm truncate" style={{ color: subtextColor }}>
                           {entry.task}
                         </span>
                       </div>
                       <Badge
                         variant="outline"
+                        className="flex-shrink-0 ml-2 text-xs"
                         style={{
                           borderColor: themeColors.primary,
                           color: themeColors.primary
@@ -188,14 +191,14 @@ const TimesheetsTab: React.FC<TimesheetsTabProps> = ({ timesheets, onOpenComment
                 </div>
               </div>
 
-              {/* Actions */}
               {timesheet.status === 'pending' && (
                 <div
-                  className="flex gap-2 pt-4"
+                  className="flex flex-col sm:flex-row gap-2 pt-4"
                   style={{ borderTop: `1px solid ${getBorderColor(themeColors.accent, '30')}` }}
                 >
                   <Button
                     className="flex-1 gap-2"
+                    size="sm"
                     style={{
                       backgroundColor: themeColors.primary,
                       color: getTextColor(themeColors.primary)
@@ -206,6 +209,7 @@ const TimesheetsTab: React.FC<TimesheetsTabProps> = ({ timesheets, onOpenComment
                   </Button>
                   <Button
                     variant="outline"
+                    size="sm"
                     className="gap-2"
                     onClick={() => onOpenCommentSystem('timesheet', timesheet.id)}
                     style={{
@@ -218,6 +222,7 @@ const TimesheetsTab: React.FC<TimesheetsTabProps> = ({ timesheets, onOpenComment
                   </Button>
                   <Button
                     variant="destructive"
+                    size="sm"
                     className="gap-2"
                     style={{
                       backgroundColor: themeColors.accent,
@@ -260,11 +265,12 @@ const TimesheetsTab: React.FC<TimesheetsTabProps> = ({ timesheets, onOpenComment
 
               {timesheet.status === 'approved' && (
                 <div
-                  className="flex gap-2 pt-4"
+                  className="flex flex-col sm:flex-row gap-2 pt-4"
                   style={{ borderTop: `1px solid ${getBorderColor(themeColors.accent, '30')}` }}
                 >
                   <Button
                     variant="outline"
+                    size="sm"
                     className="gap-2"
                     style={{
                       borderColor: themeColors.primary,
@@ -276,6 +282,7 @@ const TimesheetsTab: React.FC<TimesheetsTabProps> = ({ timesheets, onOpenComment
                   </Button>
                   <Button
                     variant="outline"
+                    size="sm"
                     className="gap-2"
                     style={{
                       borderColor: themeColors.primary,

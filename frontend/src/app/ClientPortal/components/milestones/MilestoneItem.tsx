@@ -43,21 +43,21 @@ export default function MilestoneItem({
   const showDays = daysUntilDue !== 0 && status !== 'COMPLETED'
 
   return (
-    <div className="relative flex items-start gap-4 pb-6">
-      <div className={`w-8 h-8 rounded-full border-2 flex items-center justify-center z-10 ${getStatusCircleClass(status)}`}>
+    <div className="relative flex items-start gap-2 sm:gap-4 pb-4 sm:pb-6">
+      <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 flex items-center justify-center z-10 flex-shrink-0 ${getStatusCircleClass(status)}`}>
         <StatusIcon status={status} />
       </div>
 
-      <div className="flex-1">
-        <div className="flex items-start justify-between">
-          <div>
-            <h4 className="font-medium" style={{ color: textColor }}>{title}</h4>
+      <div className="flex-1 min-w-0">
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+          <div className="min-w-0">
+            <h4 className="font-medium text-sm sm:text-base" style={{ color: textColor }}>{title}</h4>
             {description && (
-              <p className="text-sm mt-1" style={{ color: subtextColor }}>{description}</p>
+              <p className="text-xs sm:text-sm mt-1 line-clamp-2" style={{ color: subtextColor }}>{description}</p>
             )}
-            <div className="flex items-center gap-2 mt-2">
+            <div className="flex items-center gap-2 mt-1.5 sm:mt-2">
               <Calendar className="h-3 w-3" style={{ color: subtextColor }} />
-              <span className="text-sm" style={{ color: subtextColor }}>{formatDate(dueDate)}</span>
+              <span className="text-xs sm:text-sm" style={{ color: subtextColor }}>{formatDate(dueDate)}</span>
               {showDays && (
                 <span className={`text-xs ${daysUntilDue < 0 ? 'text-red-500' : 'text-gray-500'}`}>
                   {getDaysLabel(daysUntilDue)}
@@ -66,27 +66,27 @@ export default function MilestoneItem({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <Badge className={`${getStatusBadgeClass(status)} border`}>
+          <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+            <Badge className={`${getStatusBadgeClass(status)} border text-xs`}>
               {status.toLowerCase()}
             </Badge>
 
             {status !== 'COMPLETED' ? (
-              <Button size="sm" variant="ghost" onClick={onComplete} title={t.clientPortal.milestones.markComplete}>
-                <CheckCircle className="h-4 w-4 text-green-500" />
+              <Button size="sm" variant="ghost" onClick={onComplete} title={t.clientPortal.milestones.markComplete} className="h-7 w-7 sm:h-8 sm:w-8 p-0">
+                <CheckCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-green-500" />
               </Button>
             ) : (
-              <Button size="sm" variant="ghost" onClick={onReopen} title={t.clientPortal.milestones.reopen}>
-                <RotateCcw className="h-4 w-4 text-gray-500" />
+              <Button size="sm" variant="ghost" onClick={onReopen} title={t.clientPortal.milestones.reopen} className="h-7 w-7 sm:h-8 sm:w-8 p-0">
+                <RotateCcw className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-gray-500" />
               </Button>
             )}
 
-            <Button size="sm" variant="ghost" onClick={onEdit}>
-              <Edit2 className="h-4 w-4" style={{ color: subtextColor }} />
+            <Button size="sm" variant="ghost" onClick={onEdit} className="h-7 w-7 sm:h-8 sm:w-8 p-0">
+              <Edit2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" style={{ color: subtextColor }} />
             </Button>
 
-            <Button size="sm" variant="ghost" onClick={onDelete}>
-              <Trash2 className="h-4 w-4 text-red-500" />
+            <Button size="sm" variant="ghost" onClick={onDelete} className="h-7 w-7 sm:h-8 sm:w-8 p-0">
+              <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-red-500" />
             </Button>
           </div>
         </div>

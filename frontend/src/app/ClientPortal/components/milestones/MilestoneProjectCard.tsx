@@ -45,14 +45,15 @@ export default function MilestoneProjectCard({
         border: `1px solid ${getBorderColor(themeColors.accent, '30')}`,
       }}
     >
-      <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle className="flex items-center gap-2" style={{ color: textColor }}>
-          <FolderKanban className="h-5 w-5" style={{ color: themeColors.primary }} />
-          {project.name}
+      <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 p-3 sm:p-6">
+        <CardTitle className="flex items-center gap-2 text-base sm:text-lg" style={{ color: textColor }}>
+          <FolderKanban className="h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0" style={{ color: themeColors.primary }} />
+          <span className="truncate">{project.name}</span>
         </CardTitle>
         <Button
           size="sm"
           onClick={onAdd}
+          className="flex-shrink-0"
           style={{ backgroundColor: themeColors.primary, color: '#fff' }}
         >
           <Plus className="h-4 w-4 mr-1" />

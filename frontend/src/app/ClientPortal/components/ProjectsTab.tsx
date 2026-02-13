@@ -96,22 +96,21 @@ const ProjectsTab: React.FC<ProjectsTabProps> = ({ projects, onOpenCommentSystem
                 />
               </div>
 
-              {/* Budget */}
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
                 <div>
-                  <p className="text-sm" style={{ color: subtextColor }}>
+                  <p className="text-xs sm:text-sm" style={{ color: subtextColor }}>
                     {t.clientPortal.projects.budget}
                   </p>
-                  <p className="font-semibold" style={{ color: textColor }}>
+                  <p className="text-sm sm:text-base font-semibold" style={{ color: textColor }}>
                     ${project.budget.toLocaleString()}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm" style={{ color: subtextColor }}>
+                  <p className="text-xs sm:text-sm" style={{ color: subtextColor }}>
                     {t.clientPortal.projects.spent}
                   </p>
                   <p
-                    className="font-semibold"
+                    className="text-sm sm:text-base font-semibold"
                     style={{ color: themeColors.primary }}
                   >
                     ${project.spent.toLocaleString()}
@@ -190,9 +189,10 @@ const ProjectsTab: React.FC<ProjectsTabProps> = ({ projects, onOpenCommentSystem
                 </div>
               </div>
 
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2">
                 <Button
                   className="flex-1"
+                  size="sm"
                   style={{
                     backgroundColor: themeColors.primary,
                     color: getTextColor(themeColors.primary)
@@ -202,6 +202,7 @@ const ProjectsTab: React.FC<ProjectsTabProps> = ({ projects, onOpenCommentSystem
                 </Button>
                 <Button
                   variant="outline"
+                  size="sm"
                   className="gap-2"
                   onClick={() => onOpenCommentSystem('project', project.id)}
                   style={{
