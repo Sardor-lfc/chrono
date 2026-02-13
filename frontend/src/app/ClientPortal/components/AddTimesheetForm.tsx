@@ -101,7 +101,7 @@ const AddTimesheetForm: React.FC<AddTimesheetFormProps> = ({ isOpen, onClose, on
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent
-        className="max-w-3xl max-h-[90vh] overflow-y-auto"
+        className="sm:max-w-3xl max-h-[90vh] overflow-y-auto"
         style={{
           backgroundColor: themeColors.background,
           borderColor: getBorderColor(themeColors.accent, '30')
@@ -116,8 +116,8 @@ const AddTimesheetForm: React.FC<AddTimesheetFormProps> = ({ isOpen, onClose, on
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid grid-cols-2 gap-4">
+        <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <div>
               <Label htmlFor="week" style={{ color: textColor }}>
                 {t.clientPortal.addTimesheetForm.week}
@@ -218,9 +218,9 @@ const AddTimesheetForm: React.FC<AddTimesheetFormProps> = ({ isOpen, onClose, on
             </div>
 
             {entries.map((entry, index) => (
-              <div key={index} className="flex gap-2 items-end">
+              <div key={index} className="flex flex-col sm:flex-row gap-2 sm:items-end p-2 sm:p-0 rounded-lg sm:rounded-none" style={{ backgroundColor: `${getBorderColor(themeColors.secondary, '05')}` }}>
                 <div className="flex-1">
-                  <Label style={{ color: textColor }}>{t.clientPortal.addTimesheetForm.date}</Label>
+                  <Label className="text-xs sm:text-sm" style={{ color: textColor }}>{t.clientPortal.addTimesheetForm.date}</Label>
                   <Input
                     type="date"
                     value={entry.date}
@@ -233,47 +233,50 @@ const AddTimesheetForm: React.FC<AddTimesheetFormProps> = ({ isOpen, onClose, on
                     }}
                   />
                 </div>
-                <div className="w-24">
-                  <Label style={{ color: textColor }}>{t.clientPortal.addTimesheetForm.hours}</Label>
-                  <Input
-                    type="number"
-                    step="0.5"
-                    value={entry.hours || ''}
-                    onChange={(e) => handleEntryChange(index, 'hours', Number(e.target.value))}
-                    required
+                <div className="flex gap-2 items-end">
+                  <div className="w-20 sm:w-24">
+                    <Label className="text-xs sm:text-sm" style={{ color: textColor }}>{t.clientPortal.addTimesheetForm.hours}</Label>
+                    <Input
+                      type="number"
+                      step="0.5"
+                      value={entry.hours || ''}
+                      onChange={(e) => handleEntryChange(index, 'hours', Number(e.target.value))}
+                      required
+                      style={{
+                        backgroundColor: themeColors.background,
+                        borderColor: getBorderColor(themeColors.accent, '30'),
+                        color: textColor
+                      }}
+                    />
+                  </div>
+                  <div className="flex-1">
+                    <Label className="text-xs sm:text-sm" style={{ color: textColor }}>{t.clientPortal.addTimesheetForm.task}</Label>
+                    <Input
+                      placeholder={t.clientPortal.addTimesheetForm.taskPlaceholder}
+                      value={entry.task}
+                      onChange={(e) => handleEntryChange(index, 'task', e.target.value)}
+                      required
+                      style={{
+                        backgroundColor: themeColors.background,
+                        borderColor: getBorderColor(themeColors.accent, '30'),
+                        color: textColor
+                      }}
+                    />
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="flex-shrink-0"
+                    onClick={() => handleRemoveEntry(index)}
+                    disabled={entries.length === 1}
                     style={{
-                      backgroundColor: themeColors.background,
-                      borderColor: getBorderColor(themeColors.accent, '30'),
-                      color: textColor
+                      color: entries.length === 1 ? subtextColor : themeColors.accent
                     }}
-                  />
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
                 </div>
-                <div className="flex-1">
-                  <Label style={{ color: textColor }}>{t.clientPortal.addTimesheetForm.task}</Label>
-                  <Input
-                    placeholder={t.clientPortal.addTimesheetForm.taskPlaceholder}
-                    value={entry.task}
-                    onChange={(e) => handleEntryChange(index, 'task', e.target.value)}
-                    required
-                    style={{
-                      backgroundColor: themeColors.background,
-                      borderColor: getBorderColor(themeColors.accent, '30'),
-                      color: textColor
-                    }}
-                  />
-                </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => handleRemoveEntry(index)}
-                  disabled={entries.length === 1}
-                  style={{
-                    color: entries.length === 1 ? subtextColor : themeColors.accent
-                  }}
-                >
-                  <X className="h-4 w-4" />
-                </Button>
               </div>
             ))}
           </div>
@@ -286,22 +289,22 @@ const AddTimesheetForm: React.FC<AddTimesheetFormProps> = ({ isOpen, onClose, on
             }}
           >
             <div className="flex justify-between items-center">
-              <span className="font-medium" style={{ color: textColor }}>
+              <span className="font-medium text-sm sm:text-base" style={{ color: textColor }}>
                 {t.clientPortal.addTimesheetForm.totalHours}
               </span>
               <span
-                className="text-2xl font-bold"
+                className="text-xl sm:text-2xl font-bold"
                 style={{ color: themeColors.primary }}
               >
                 {formData.totalHours}h
               </span>
             </div>
             <div className="flex justify-between items-center mt-2">
-              <span className="font-medium" style={{ color: textColor }}>
+              <span className="font-medium text-sm sm:text-base" style={{ color: textColor }}>
                 {t.clientPortal.addTimesheetForm.totalAmount}
               </span>
               <span
-                className="text-2xl font-bold"
+                className="text-xl sm:text-2xl font-bold"
                 style={{ color: themeColors.accent }}
               >
                 ${(formData.totalHours * formData.hourlyRate).toFixed(2)}

@@ -49,13 +49,13 @@ const ActiveClientsTab: React.FC<ActiveClientsTabProps> = ({
   const subtextColor = getSubtextColor(themeColors.background)
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
         <div>
-          <h2 className="text-2xl font-bold" style={{ color: textColor }}>
+          <h2 className="text-xl sm:text-2xl font-bold" style={{ color: textColor }}>
             {t.clientPortal.activeClients.title}
           </h2>
-          <p className="mt-1" style={{ color: subtextColor }}>
+          <p className="text-sm sm:text-base mt-1" style={{ color: subtextColor }}>
             {t.clientPortal.activeClients.subtitle}
           </p>
         </div>
@@ -92,7 +92,7 @@ const ActiveClientsTab: React.FC<ActiveClientsTabProps> = ({
         }}
       >
         <div
-          className="px-6 py-4"
+          className="px-3 py-3 sm:px-6 sm:py-4"
           style={{
             borderBottom: `1px solid ${getBorderColor(themeColors.accent, '30')}`
           }}

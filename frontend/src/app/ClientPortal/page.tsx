@@ -116,10 +116,11 @@ const ClientPortalContent = () => {
     >
       <PortalHeader />
 
-      <div className="max-w-7xl mx-auto px-6 py-8">
-        <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-6">
+      <div className="max-w-7xl mx-auto px-3 py-4 sm:px-6 sm:py-8">
+        <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4 sm:space-y-6">
+          {/* horizontal scroll on mobile, neat grid on desktop */}
           <TabsList
-            className="grid w-full grid-cols-6 lg:w-full"
+            className="!flex overflow-x-auto no-scrollbar md:!grid md:grid-cols-6 w-full gap-1 h-auto p-1.5"
             style={{
               backgroundColor: getBorderColor(themeColors.secondary, '10'),
               borderColor: getBorderColor(themeColors.accent, '30')
@@ -127,69 +128,75 @@ const ClientPortalContent = () => {
           >
             <TabsTrigger
               value="projects"
-              className="gap-2"
+              className="gap-1.5 md:gap-2 whitespace-nowrap text-xs md:text-sm flex-shrink-0 px-3 py-2"
               style={{
                 color: activeTab === 'projects' ? getTextColor(themeColors.primary) : textColor,
                 backgroundColor: activeTab === 'projects' ? themeColors.primary : 'transparent'
               }}
             >
               <FolderKanban className="h-4 w-4" />
-              {t.clientPortal.tabs.projects}
+              <span className="hidden md:inline">{t.clientPortal.tabs.projects}</span>
+              <span className="md:hidden">Projects</span>
             </TabsTrigger>
             <TabsTrigger
               value="timesheets"
-              className="gap-2"
+              className="gap-1.5 md:gap-2 whitespace-nowrap text-xs md:text-sm flex-shrink-0 px-3 py-2"
               style={{
                 color: activeTab === 'timesheets' ? getTextColor(themeColors.primary) : textColor,
                 backgroundColor: activeTab === 'timesheets' ? themeColors.primary : 'transparent'
               }}
             >
               <Clock className="h-4 w-4" />
-              {t.clientPortal.tabs.timesheets}
+              <span className="hidden md:inline">{t.clientPortal.tabs.timesheets}</span>
+              <span className="md:hidden">Time</span>
             </TabsTrigger>
             <TabsTrigger
               value="milestones"
-              className="gap-2"
+              className="gap-1.5 md:gap-2 whitespace-nowrap text-xs md:text-sm flex-shrink-0 px-3 py-2"
               style={{
                 color: activeTab === 'milestones' ? getTextColor(themeColors.primary) : textColor,
                 backgroundColor: activeTab === 'milestones' ? themeColors.primary : 'transparent'
               }}
             >
               <Target className="h-4 w-4" />
-              {t.clientPortal.tabs.milestones}
+              <span className="hidden md:inline">{t.clientPortal.tabs.milestones}</span>
+              <span className="md:hidden">Goals</span>
             </TabsTrigger>
             <TabsTrigger
               value="invoices"
-              className="gap-2"
+              className="gap-1.5 md:gap-2 whitespace-nowrap text-xs md:text-sm flex-shrink-0 px-3 py-2"
               style={{
                 color: activeTab === 'invoices' ? getTextColor(themeColors.primary) : textColor,
                 backgroundColor: activeTab === 'invoices' ? themeColors.primary : 'transparent'
               }}
             >
               <DollarSign className="h-4 w-4" />
-              {t.clientPortal.tabs.invoices}
+              <span className="hidden md:inline">{t.clientPortal.tabs.invoices}</span>
+              <span className="md:hidden">Bills</span>
             </TabsTrigger>
             <TabsTrigger
               value="client-active"
-              className="gap-2"
+              className="gap-1.5 md:gap-2 whitespace-nowrap text-xs md:text-sm flex-shrink-0 px-3 py-2"
               style={{
                 color: activeTab === 'client-active' ? getTextColor(themeColors.primary) : textColor,
                 backgroundColor: activeTab === 'client-active' ? themeColors.primary : 'transparent'
               }}
             >
               <UserCheck className="h-4 w-4" />
-              {t.clientPortal.tabs.activeClients}
+              <span className="hidden md:inline">{t.clientPortal.tabs.activeClients}</span>
+              <span className="md:hidden">Active</span>
             </TabsTrigger>
             <TabsTrigger
               value="client-archived"
-              className="gap-2"
+              className="gap-1.5 md:gap-2 whitespace-nowrap text-xs md:text-sm flex-shrink-0 px-3 py-2"
               style={{
                 color: activeTab === 'client-archived' ? getTextColor(themeColors.primary) : textColor,
                 backgroundColor: activeTab === 'client-archived' ? themeColors.primary : 'transparent'
               }}
             >
               <Archive className="h-4 w-4" />
-              {t.clientPortal.tabs.archivedClients}
+              <span className="hidden md:inline">{t.clientPortal.tabs.archivedClients}</span>
+              <span className="md:hidden">Archive</span>
             </TabsTrigger>
           </TabsList>
 
