@@ -25,7 +25,7 @@ const CommentSystemModal: React.FC<CommentSystemModalProps> = ({
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent
-        className="max-w-4xl max-h-[80vh] overflow-y-auto"
+        className="sm:max-w-4xl max-h-[85vh] overflow-y-auto"
         style={{
           backgroundColor: themeColors.background,
           borderColor: getBorderColor(themeColors.accent, '30')

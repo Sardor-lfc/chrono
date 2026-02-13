@@ -7,6 +7,8 @@ import { Label } from '@/components/ui/label'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { CreateClientData, Project, Team } from '../types/Client'
+import { useTheme } from '@/contexts/ThemeContext'
+import { getTextColor, getBorderColor } from '@/app/Settings/utils/themeUtils'
 import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface EditClientFormProps {
@@ -31,28 +33,41 @@ export default function EditClientForm({
   onProjectSelect
 }: EditClientFormProps) {
   const { t } = useTranslation()
+  const { themeColors } = useTheme()
+  const textColor = getTextColor(themeColors.background)
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent
+        className="sm:max-w-[500px]"
+        style={{
+          backgroundColor: themeColors.background,
+          borderColor: getBorderColor(themeColors.accent, '30')
+        }}
+      >
         <DialogHeader>
-          <DialogTitle>{t.clientPortal.editClientForm.title}</DialogTitle>
+          <DialogTitle style={{ color: textColor }}>{t.clientPortal.editClientForm.title}</DialogTitle>
         </DialogHeader>
         <form onSubmit={onSubmit} className="space-y-6">
           <div className="space-y-2">
-            <Label htmlFor="edit-name">{t.clientPortal.editClientForm.clientName}</Label>
+            <Label htmlFor="edit-name" style={{ color: textColor }}>{t.clientPortal.editClientForm.clientName}</Label>
             <Input
               id="edit-name"
               value={formData.name}
               onChange={(e) => onFormDataChange({ ...formData, name: e.target.value })}
               placeholder={t.clientPortal.editClientForm.clientNamePlaceholder}
               required
+              style={{
+                backgroundColor: themeColors.background,
+                borderColor: getBorderColor(themeColors.accent, '30'),
+                color: textColor
+              }}
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="edit-hours">{t.clientPortal.editClientForm.maxHours}</Label>
+              <Label htmlFor="edit-hours" style={{ color: textColor }}>{t.clientPortal.editClientForm.maxHours}</Label>
               <Input
                 id="edit-hours"
                 type="number"
@@ -61,10 +76,15 @@ export default function EditClientForm({
                 placeholder="0"
                 min="0"
                 required
+                style={{
+                  backgroundColor: themeColors.background,
+                  borderColor: getBorderColor(themeColors.accent, '30'),
+                  color: textColor
+                }}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="edit-hourlyRate">{t.clientPortal.editClientForm.hourlyRate}</Label>
+              <Label htmlFor="edit-hourlyRate" style={{ color: textColor }}>{t.clientPortal.editClientForm.hourlyRate}</Label>
               <Input
                 id="edit-hourlyRate"
                 type="number"
@@ -74,17 +94,33 @@ export default function EditClientForm({
                 placeholder="0.00"
                 min="0"
                 required
+                style={{
+                  backgroundColor: themeColors.background,
+                  borderColor: getBorderColor(themeColors.accent, '30'),
+                  color: textColor
+                }}
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="edit-projects">{t.clientPortal.editClientForm.projects}</Label>
+            <Label htmlFor="edit-projects" style={{ color: textColor }}>{t.clientPortal.editClientForm.projects}</Label>
             <Select value="" onValueChange={(value) => onProjectSelect(value)}>
-              <SelectTrigger>
+              <SelectTrigger
+                style={{
+                  backgroundColor: themeColors.background,
+                  borderColor: getBorderColor(themeColors.accent, '30'),
+                  color: textColor
+                }}
+              >
                 <SelectValue placeholder={`${t.clientPortal.editClientForm.selectProjects} (${projects.length} ${t.clientPortal.editClientForm.available})`} />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent
+                style={{
+                  backgroundColor: themeColors.background,
+                  borderColor: getBorderColor(themeColors.accent, '30')
+                }}
+              >
                 {projects.length === 0 ? (
                   <SelectItem value="no-projects" disabled>
                     {t.clientPortal.editClientForm.noProjects}
@@ -105,13 +141,18 @@ export default function EditClientForm({
                   return (
                     <div
                       key={projectId}
-                      className="bg-blue-100 text-blue-800 px-2 py-1 rounded-md text-sm flex items-center"
+                      className="px-2 py-1 rounded-md text-sm flex items-center"
+                      style={{
+                        backgroundColor: getBorderColor(themeColors.primary, '20'),
+                        color: themeColors.primary
+                      }}
                     >
                       {project?.name}
                       <button
                         type="button"
                         onClick={() => onProjectSelect(projectId)}
-                        className="ml-2 text-blue-600 hover:text-blue-800"
+                        className="ml-2"
+                        style={{ color: themeColors.primary }}
                       >
                         ×
                       </button>
@@ -123,12 +164,23 @@ export default function EditClientForm({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="edit-team">{t.clientPortal.editClientForm.assignTeam}</Label>
+            <Label htmlFor="edit-team" style={{ color: textColor }}>{t.clientPortal.editClientForm.assignTeam}</Label>
             <Select value={formData.team} onValueChange={(value) => onFormDataChange({ ...formData, team: value })}>
-              <SelectTrigger>
+              <SelectTrigger
+                style={{
+                  backgroundColor: themeColors.background,
+                  borderColor: getBorderColor(themeColors.accent, '30'),
+                  color: textColor
+                }}
+              >
                 <SelectValue placeholder={t.clientPortal.editClientForm.selectTeam} />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent
+                style={{
+                  backgroundColor: themeColors.background,
+                  borderColor: getBorderColor(themeColors.accent, '30')
+                }}
+              >
                 {teams.map((team) => (
                   <SelectItem key={team.id} value={team.id}>
                     {team.name}
@@ -139,10 +191,24 @@ export default function EditClientForm({
           </div>
 
           <div className="flex justify-end space-x-2 pt-4">
-            <Button type="button" variant="outline" onClick={onClose}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              style={{
+                borderColor: themeColors.accent,
+                color: themeColors.accent
+              }}
+            >
               {t.clientPortal.editClientForm.cancel}
             </Button>
-            <Button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white">
+            <Button
+              type="submit"
+              style={{
+                backgroundColor: themeColors.primary,
+                color: getTextColor(themeColors.primary)
+              }}
+            >
               {t.clientPortal.editClientForm.updateClient}
             </Button>
           </div>
