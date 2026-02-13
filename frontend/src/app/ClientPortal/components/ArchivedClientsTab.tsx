@@ -2,6 +2,8 @@ import React from 'react'
 import { Loader2 } from 'lucide-react'
 import ClientStats from './ClientStats'
 import ClientCard from './ClientCard'
+import { useTheme } from '@/contexts/ThemeContext'
+import { getTextColor, getSubtextColor, getBorderColor } from '@/app/Settings/utils/themeUtils'
 import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 
 interface ArchivedClientsTabProps {
@@ -34,43 +36,64 @@ const ArchivedClientsTab: React.FC<ArchivedClientsTabProps> = ({
   getStatusBadgeVariant
 }) => {
   const { t } = useTranslation()
+  const { themeColors } = useTheme()
+  const textColor = getTextColor(themeColors.background)
+  const subtextColor = getSubtextColor(themeColors.background)
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-900">{t.clientPortal.archivedClients.title}</h2>
-          <p className="text-gray-600 mt-1">{t.clientPortal.archivedClients.subtitle}</p>
-        </div>
+    <div className="space-y-4 sm:space-y-6">
+      <div>
+        <h2 className="text-xl sm:text-2xl font-bold" style={{ color: textColor }}>
+          {t.clientPortal.archivedClients.title}
+        </h2>
+        <p className="text-sm sm:text-base mt-1" style={{ color: subtextColor }}>
+          {t.clientPortal.archivedClients.subtitle}
+        </p>
       </div>
 
-      {/* Statistics Cards */}
       <ClientStats clients={clients} />
 
-      {/* Error Display */}
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
+        <div
+          className="px-4 py-3 rounded-lg"
+          style={{
+            backgroundColor: getBorderColor(themeColors.accent, '10'),
+            border: `1px solid ${getBorderColor(themeColors.accent, '30')}`,
+            color: themeColors.accent
+          }}
+        >
           <p>{error}</p>
         </div>
       )}
 
-      {/* Archived Clients List */}
-      <div className="bg-white rounded-lg shadow-sm overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-200">
+      <div
+        className="rounded-lg shadow-sm overflow-hidden"
+        style={{
+          backgroundColor: themeColors.background,
+          border: `1px solid ${getBorderColor(themeColors.accent, '30')}`
+        }}
+      >
+        <div
+          className="px-3 py-3 sm:px-6 sm:py-4"
+          style={{ borderBottom: `1px solid ${getBorderColor(themeColors.accent, '30')}` }}
+        >
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-900">
+            <h3 className="text-base sm:text-lg font-semibold" style={{ color: textColor }}>
               {t.clientPortal.archivedClients.listTitle} ({archivedCount})
             </h3>
             {loading && (
-              <div className="flex items-center text-sm text-gray-500">
-                <Loader2 className="h-4 w-4 animate-spin mr-2" />
+              <div className="flex items-center text-sm" style={{ color: subtextColor }}>
+                <Loader2
+                  className="h-4 w-4 animate-spin mr-2"
+                  style={{ color: themeColors.primary }}
+                />
                 {t.clientPortal.loading.general}
               </div>
             )}
           </div>
         </div>
-        
-        <div className="divide-y divide-gray-200">
+
+        <div style={{ borderColor: getBorderColor(themeColors.accent, '30') }}>
           {archivedClients.map((client) => (
             <ClientCard
               key={client.id}
@@ -85,10 +108,10 @@ const ArchivedClientsTab: React.FC<ArchivedClientsTabProps> = ({
             />
           ))}
         </div>
-        
+
         {archivedClients.length === 0 && !loading && (
           <div className="px-6 py-12 text-center">
-            <div className="text-gray-500">
+            <div style={{ color: subtextColor }}>
               {t.clientPortal.archivedClients.noClients}
             </div>
           </div>

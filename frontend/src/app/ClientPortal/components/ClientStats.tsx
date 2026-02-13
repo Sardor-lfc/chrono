@@ -26,44 +26,44 @@ export default function ClientStats({ clients }: ClientStatsProps) {
     : 0
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">{t.clientPortal.stats.activeClients}</CardTitle>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-3 sm:p-6 sm:pb-2">
+          <CardTitle className="text-xs sm:text-sm font-medium">{t.clientPortal.stats.activeClients}</CardTitle>
           <Users className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold">{totalActiveClients}</div>
+        <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+          <div className="text-xl sm:text-2xl font-bold">{totalActiveClients}</div>
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">{t.clientPortal.stats.totalRevenue}</CardTitle>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-3 sm:p-6 sm:pb-2">
+          <CardTitle className="text-xs sm:text-sm font-medium">{t.clientPortal.stats.totalRevenue}</CardTitle>
           <DollarSign className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold">${totalBillableAmount.toLocaleString()}</div>
+        <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+          <div className="text-xl sm:text-2xl font-bold">${totalBillableAmount.toLocaleString()}</div>
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">{t.clientPortal.stats.hoursTracked}</CardTitle>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-3 sm:p-6 sm:pb-2">
+          <CardTitle className="text-xs sm:text-sm font-medium">{t.clientPortal.stats.hoursTracked}</CardTitle>
           <Clock className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold">{totalHoursSpent}h</div>
+        <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+          <div className="text-xl sm:text-2xl font-bold">{totalHoursSpent}h</div>
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">{t.clientPortal.stats.avgRate}</CardTitle>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-3 sm:p-6 sm:pb-2">
+          <CardTitle className="text-xs sm:text-sm font-medium">{t.clientPortal.stats.avgRate}</CardTitle>
           <Activity className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold">${averageRate}</div>
+        <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+          <div className="text-xl sm:text-2xl font-bold">${averageRate}</div>
         </CardContent>
       </Card>
     </div>
