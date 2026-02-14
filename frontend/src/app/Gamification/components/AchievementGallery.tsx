@@ -1,8 +1,7 @@
 import React from 'react'
-import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
-import { CheckCircle } from 'lucide-react'
+import { CheckCircle, Lock } from 'lucide-react'
 import { Achievement } from '../types'
 import { getIcon } from '../utils/iconMapper'
 import { useTheme } from '@/contexts/ThemeContext'
@@ -12,113 +11,117 @@ interface AchievementGalleryProps {
   achievements: Achievement[]
 }
 
+const rarityStyles: Record<string, { bg: string; text: string; border: string; label: string }> = {
+  common:    { bg: '#F3F4F6', text: '#4B5563', border: '#D1D5DB', label: 'Common' },
+  rare:      { bg: '#EFF6FF', text: '#2563EB', border: '#93C5FD', label: 'Rare' },
+  epic:      { bg: '#F5F3FF', text: '#7C3AED', border: '#A78BFA', label: 'Epic' },
+  legendary: { bg: '#FFFBEB', text: '#D97706', border: '#FCD34D', label: 'Legendary' },
+}
+
 const AchievementGallery: React.FC<AchievementGalleryProps> = ({ achievements }) => {
   const { themeColors } = useTheme()
   const { t } = useTranslation()
 
   const formatDate = (value?: string) => {
     if (!value) return ''
-    try {
-      return new Date(value).toLocaleDateString()
-    } catch (err) {
-      return value
-    }
-  }
-
-  const getRarityColor = (rarity: string) => {
-    switch (rarity) {
-      case 'common': return 'border-gray-300 bg-gray-50 text-gray-700'
-      case 'rare': return 'border-blue-300 bg-blue-50 text-blue-700'
-      case 'epic': return 'border-purple-300 bg-purple-50 text-purple-700'
-      case 'legendary': return 'border-yellow-300 bg-yellow-50 text-yellow-700'
-      default: return 'border-gray-300 bg-gray-50 text-gray-700'
-    }
+    try { return new Date(value).toLocaleDateString() }
+    catch { return value }
   }
 
   const unlockedCount = achievements.filter(a => a.unlocked).length
-  const inProgressCount = achievements.filter(a => !a.unlocked).length
+  const lockedCount = achievements.filter(a => !a.unlocked).length
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold" style={{ color: themeColors.primary }}>
+    <div className="space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <h2 className="text-lg font-semibold" style={{ color: themeColors.primary }}>
           {t.gamification.achievementGallery.title}
         </h2>
-        <div className="flex gap-2">
-          <Badge
-            variant="outline"
-            style={{ borderColor: themeColors.primary, color: themeColors.primary }}
+        <div className="flex gap-2 text-xs">
+          <span
+            className="px-2.5 py-1 rounded-md font-medium"
+            style={{ backgroundColor: themeColors.accent + '12', color: themeColors.accent }}
           >
             {unlockedCount} {t.gamification.achievementGallery.unlocked}
-          </Badge>
-          <Badge
-            variant="outline"
-            style={{ borderColor: themeColors.secondary, color: themeColors.secondary }}
+          </span>
+          <span
+            className="px-2.5 py-1 rounded-md font-medium"
+            style={{ backgroundColor: themeColors.secondary + '15', color: themeColors.secondary }}
           >
-            {inProgressCount} {t.gamification.achievementGallery.inProgress}
-          </Badge>
+            {lockedCount} {t.gamification.achievementGallery.inProgress}
+          </span>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {achievements.map((achievement) => (
-          <Card key={achievement.id} className={`shadow-lg border-2 hover:shadow-xl transition-all ${
-            achievement.unlocked ? getRarityColor(achievement.rarity) : 'border-gray-200 bg-gray-50'
-          } ${achievement.unlocked ? 'hover:scale-105' : 'opacity-75'}`}>
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <div className={`h-14 w-14 rounded-xl flex items-center justify-center ${
-                  achievement.unlocked ? 'bg-white shadow-sm' : 'bg-gray-200'
-                }`}>
-                  <div className={achievement.unlocked ? '' : 'opacity-50'}>
-                    {getIcon(achievement.iconKey)}
-                  </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+        {achievements.map((a) => {
+          const rs = rarityStyles[a.rarity] || rarityStyles.common
+          const progressPct = a.targetValue ? (a.currentProgress / a.targetValue) * 100 : 0
+
+          return (
+            <div
+              key={a.id}
+              className="rounded-lg border p-4 transition-colors"
+              style={{
+                backgroundColor: a.unlocked ? themeColors.cardBg : themeColors.background,
+                borderColor: a.unlocked ? rs.border : themeColors.border,
+                opacity: a.unlocked ? 1 : 0.8,
+              }}
+            >
+              <div className="flex items-start justify-between gap-3 mb-3">
+                <div
+                  className="h-10 w-10 rounded-md flex items-center justify-center shrink-0"
+                  style={{
+                    backgroundColor: a.unlocked ? rs.bg : themeColors.border + '60',
+                  }}
+                >
+                  {a.unlocked
+                    ? getIcon(a.iconKey)
+                    : <Lock className="h-4 w-4" style={{ color: themeColors.secondary }} />
+                  }
                 </div>
-                <div className="text-right">
-                  <Badge className={`${getRarityColor(achievement.rarity)} border`}>
-                    {achievement.rarity}
-                  </Badge>
-                  {achievement.unlocked && (
-                    <div className="text-sm font-bold text-green-600 mt-1">
-                      +{achievement.pointsReward} XP
-                    </div>
-                  )}
-                </div>
+                <Badge
+                  className="text-[11px] font-medium border shrink-0"
+                  style={{ backgroundColor: rs.bg, color: rs.text, borderColor: rs.border }}
+                >
+                  {a.rarity}
+                </Badge>
               </div>
-            </CardHeader>
-            
-            <CardContent className="space-y-4">
-              <div>
-                <h3 className="font-bold text-lg" style={{ color: themeColors.primary }}>
-                  {achievement.title}
+
+              <div className="mb-3">
+                <h3 className="font-semibold text-sm mb-0.5" style={{ color: themeColors.primary }}>
+                  {a.title}
                 </h3>
-                <p className="text-sm" style={{ color: themeColors.secondary }}>
-                  {achievement.description}
+                <p className="text-xs leading-relaxed line-clamp-2" style={{ color: themeColors.secondary }}>
+                  {a.description}
                 </p>
               </div>
 
-              {!achievement.unlocked && (
-                <div className="space-y-2">
-                  <div className="flex justify-between text-sm" style={{ color: themeColors.secondary }}>
-                    <span>{t.gamification.achievementGallery.progress}</span>
-                    <span>{achievement.currentProgress}/{achievement.targetValue}</span>
+              {a.unlocked ? (
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 text-xs" style={{ color: themeColors.accent }}>
+                    <CheckCircle className="h-3.5 w-3.5" />
+                    {formatDate(a.unlockedAt)}
                   </div>
-                  <Progress value={(achievement.currentProgress / achievement.targetValue) * 100} className="h-2" />
+                  <span className="text-xs font-semibold" style={{ color: themeColors.primary }}>
+                    +{a.pointsReward} XP
+                  </span>
+                </div>
+              ) : (
+                <div className="space-y-1.5">
+                  <div className="flex justify-between text-[11px]" style={{ color: themeColors.secondary }}>
+                    <span>{t.gamification.achievementGallery.progress}</span>
+                    <span>{a.currentProgress}/{a.targetValue}</span>
+                  </div>
+                  <Progress value={Math.min(progressPct, 100)} className="h-1.5" />
                 </div>
               )}
-
-              {achievement.unlocked && achievement.unlockedAt && (
-                <div className="flex items-center gap-2 text-sm" style={{ color: themeColors.secondary }}>
-                  <CheckCircle className="h-4 w-4" style={{ color: themeColors.accent }} />
-                  {t.gamification.achievementGallery.unlockedOn} {formatDate(achievement.unlockedAt)}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        ))}
+            </div>
+          )
+        })}
       </div>
     </div>
   )
 }
 
-export default AchievementGallery 
+export default AchievementGallery

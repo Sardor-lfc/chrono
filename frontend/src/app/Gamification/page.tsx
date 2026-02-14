@@ -46,15 +46,9 @@ const GamificationContent = () => {
   }, [session?.user?.email])
 
   const {
-    stats,
-    statsError,
-    statsLoading,
-    achievements,
-    achievementsError,
-    achievementsLoading,
-    challenges,
-    challengesError,
-    challengesLoading,
+    stats, statsError, statsLoading,
+    achievements, achievementsError, achievementsLoading,
+    challenges, challengesError, challengesLoading,
   } = useGamificationData(resolvedEmail)
 
   const {
@@ -71,36 +65,37 @@ const GamificationContent = () => {
   const achievementsList = achievements ?? []
   const challengesList = challenges ?? []
   const leaderboardErrorMessage = leaderboardError?.message || null
-
   const emailMissing = !resolvedEmail
   const sessionLoading = status === 'loading'
+
+  const LoadingBar = ({ text }: { text: string }) => (
+    <div
+      className="flex items-center gap-2 rounded-lg border px-4 py-3 text-sm"
+      style={{
+        borderColor: themeColors.border,
+        backgroundColor: themeColors.cardBg,
+        color: themeColors.secondary
+      }}
+    >
+      <Loader2 className="h-4 w-4 animate-spin" style={{ color: themeColors.primary }} />
+      <span>{text}</span>
+    </div>
+  )
 
   return (
     <div style={{ backgroundColor: themeColors.background, minHeight: '100vh' }}>
       <GamificationHeader userStats={effectiveStats} />
 
-      <div className="max-w-7xl mx-auto px-6 py-8 space-y-6">
-        {sessionLoading && (
-          <div
-            className="flex items-center gap-2 rounded-lg border p-4 text-sm shadow"
-            style={{
-              borderColor: themeColors.primary + '30',
-              backgroundColor: themeColors.background,
-              color: themeColors.primary
-            }}
-          >
-            <Loader2 className="h-4 w-4 animate-spin" />
-            <span>{t.gamification.loading.session}</span>
-          </div>
-        )}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+        {sessionLoading && <LoadingBar text={t.gamification.loading.session} />}
 
         {emailMissing && !sessionLoading && (
           <div
-            className="rounded-lg border p-6 text-center text-sm shadow"
+            className="rounded-lg border px-4 py-3 text-sm"
             style={{
-              borderColor: '#FCD34D',
-              backgroundColor: '#FEF3C7',
-              color: '#B45309'
+              borderColor: '#E5A30B',
+              backgroundColor: '#FFFBEB',
+              color: '#92400E'
             }}
           >
             {t.gamification.messages.emailRequired}
@@ -109,64 +104,61 @@ const GamificationContent = () => {
 
         {aggregatedError && (
           <div
-            className="rounded-lg border p-4 text-sm shadow"
+            className="rounded-lg border px-4 py-3 text-sm"
             style={{
-              borderColor: '#FCA5A5',
-              backgroundColor: '#FEE2E2',
-              color: '#B91C1C'
+              borderColor: '#DC2626',
+              backgroundColor: '#FEF2F2',
+              color: '#991B1B'
             }}
           >
             {aggregatedError}
           </div>
         )}
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5 lg:w-[600px]">
-            <TabsTrigger value="overview" className="gap-2">
-              <BarChart3 className="h-4 w-4" />
-              {t.gamification.tabs.overview}
-            </TabsTrigger>
-            <TabsTrigger value="achievements" className="gap-2">
-              <Award className="h-4 w-4" />
-              {t.gamification.tabs.achievements}
-            </TabsTrigger>
-            <TabsTrigger value="challenges" className="gap-2">
-              <Target className="h-4 w-4" />
-              {t.gamification.tabs.challenges}
-            </TabsTrigger>
-            <TabsTrigger value="streaks" className="gap-2">
-              <Flame className="h-4 w-4" />
-              {t.gamification.tabs.streaks}
-            </TabsTrigger>
-            <TabsTrigger value="leaderboard" className="gap-2">
-              <Trophy className="h-4 w-4" />
-              {t.gamification.tabs.leaderboard}
-            </TabsTrigger>
-          </TabsList>
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-5">
+          <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+            <TabsList
+              className="inline-flex w-auto min-w-full sm:min-w-0 sm:w-auto h-10"
+              style={{ backgroundColor: themeColors.cardBg, border: `1px solid ${themeColors.border}` }}
+            >
+              <TabsTrigger value="overview" className="gap-1.5 text-xs sm:text-sm px-3 sm:px-4 whitespace-nowrap">
+                <BarChart3 className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{t.gamification.tabs.overview}</span>
+                <span className="sm:hidden">Overview</span>
+              </TabsTrigger>
+              <TabsTrigger value="achievements" className="gap-1.5 text-xs sm:text-sm px-3 sm:px-4 whitespace-nowrap">
+                <Award className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{t.gamification.tabs.achievements}</span>
+                <span className="sm:hidden">Awards</span>
+              </TabsTrigger>
+              <TabsTrigger value="challenges" className="gap-1.5 text-xs sm:text-sm px-3 sm:px-4 whitespace-nowrap">
+                <Target className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{t.gamification.tabs.challenges}</span>
+                <span className="sm:hidden">Challenges</span>
+              </TabsTrigger>
+              <TabsTrigger value="streaks" className="gap-1.5 text-xs sm:text-sm px-3 sm:px-4 whitespace-nowrap">
+                <Flame className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{t.gamification.tabs.streaks}</span>
+                <span className="sm:hidden">Streaks</span>
+              </TabsTrigger>
+              <TabsTrigger value="leaderboard" className="gap-1.5 text-xs sm:text-sm px-3 sm:px-4 whitespace-nowrap">
+                <Trophy className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{t.gamification.tabs.leaderboard}</span>
+                <span className="sm:hidden">Board</span>
+              </TabsTrigger>
+            </TabsList>
+          </div>
 
-          <TabsContent value="overview" className="space-y-6">
-            {dataLoading && !stats && (
-              <div
-                className="flex items-center gap-2 rounded-lg border p-4 text-sm shadow"
-                style={{
-                  borderColor: themeColors.primary + '30',
-                  backgroundColor: themeColors.background,
-                  color: themeColors.primary
-                }}
-              >
-                <Loader2 className="h-4 w-4 animate-spin" />
-                <span>{t.gamification.loading.overview}</span>
-              </div>
-            )}
-
-            {stats && (
+          <TabsContent value="overview" className="space-y-5">
+            {dataLoading && !stats ? (
+              <LoadingBar text={t.gamification.loading.overview} />
+            ) : stats ? (
               <>
                 <LevelProgress
                   level={stats.level}
                   totalPoints={stats.totalPoints}
                   nextLevelPoints={stats.nextLevelPoints}
                 />
-
                 <QuickStats
                   currentStreak={stats.currentStreak}
                   totalAchievements={stats.totalAchievements}
@@ -174,48 +166,27 @@ const GamificationContent = () => {
                   productivity={stats.productivity}
                 />
               </>
-            )}
-
+            ) : null}
             <RecentAchievements achievements={achievementsList} />
           </TabsContent>
 
-          <TabsContent value="achievements" className="space-y-6">
+          <TabsContent value="achievements" className="space-y-5">
             {dataLoading && achievementsList.length === 0 ? (
-              <div
-                className="flex items-center gap-2 rounded-lg border p-4 text-sm shadow"
-                style={{
-                  borderColor: themeColors.primary + '30',
-                  backgroundColor: themeColors.background,
-                  color: themeColors.primary
-                }}
-              >
-                <Loader2 className="h-4 w-4 animate-spin" />
-                <span>{t.gamification.loading.achievements}</span>
-              </div>
+              <LoadingBar text={t.gamification.loading.achievements} />
             ) : (
               <AchievementGallery achievements={achievementsList} />
             )}
           </TabsContent>
 
-          <TabsContent value="challenges" className="space-y-6">
+          <TabsContent value="challenges" className="space-y-5">
             {dataLoading && challengesList.length === 0 ? (
-              <div
-                className="flex items-center gap-2 rounded-lg border p-4 text-sm shadow"
-                style={{
-                  borderColor: themeColors.primary + '30',
-                  backgroundColor: themeColors.background,
-                  color: themeColors.primary
-                }}
-              >
-                <Loader2 className="h-4 w-4 animate-spin" />
-                <span>{t.gamification.loading.challenges}</span>
-              </div>
+              <LoadingBar text={t.gamification.loading.challenges} />
             ) : (
               <ActiveChallenges challenges={challengesList} />
             )}
           </TabsContent>
 
-          <TabsContent value="streaks" className="space-y-6">
+          <TabsContent value="streaks" className="space-y-5">
             {stats ? (
               <StreakTracking
                 currentStreak={stats.currentStreak}
@@ -223,10 +194,10 @@ const GamificationContent = () => {
               />
             ) : (
               <div
-                className="rounded-lg border p-6 text-sm shadow"
+                className="rounded-lg border px-4 py-3 text-sm"
                 style={{
-                  borderColor: themeColors.secondary + '30',
-                  backgroundColor: themeColors.background,
+                  borderColor: themeColors.border,
+                  backgroundColor: themeColors.cardBg,
                   color: themeColors.secondary
                 }}
               >
@@ -235,7 +206,7 @@ const GamificationContent = () => {
             )}
           </TabsContent>
 
-          <TabsContent value="leaderboard" className="space-y-6">
+          <TabsContent value="leaderboard" className="space-y-5">
             <TeamLeaderboard
               teamMembers={leaderboard}
               loading={leaderboardLoading}
