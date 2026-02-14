@@ -1,5 +1,4 @@
 import React from 'react'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Flame, Trophy } from 'lucide-react'
 import { useTheme } from '@/contexts/ThemeContext'
 import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
@@ -14,100 +13,97 @@ const StreakTracking: React.FC<StreakTrackingProps> = ({ currentStreak, longestS
   const { t } = useTranslation()
 
   return (
-    <div className="space-y-6">
-      <h2 className="text-2xl font-bold" style={{ color: themeColors.primary }}>
+    <div className="space-y-4">
+      <h2 className="text-lg font-semibold" style={{ color: themeColors.primary }}>
         {t.gamification.streaks.title}
       </h2>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card
-          className="shadow-lg border-0 text-white"
-          style={{
-            background: `linear-gradient(135deg, ${themeColors.accent}, ${themeColors.primary})`
-          }}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+        <div
+          className="rounded-lg border p-5 sm:p-6 text-center"
+          style={{ backgroundColor: themeColors.primary + '08', borderColor: themeColors.primary + '25' }}
         >
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Flame className="h-6 w-6" />
-              {t.gamification.streaks.currentStreak}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-center">
-              <div className="text-6xl font-bold mb-2">{currentStreak}</div>
-              <div className="text-xl">{t.gamification.streaks.days}</div>
-              <p className="text-white/80 mt-4">
-                {t.gamification.streaks.keepItUp}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+          <Flame className="h-6 w-6 mx-auto mb-3" style={{ color: themeColors.primary }} />
+          <div className="text-4xl sm:text-5xl font-bold mb-1" style={{ color: themeColors.primary }}>
+            {currentStreak}
+          </div>
+          <div className="text-sm font-medium mb-2" style={{ color: themeColors.primary }}>
+            {t.gamification.streaks.days}
+          </div>
+          <div className="text-xs" style={{ color: themeColors.secondary }}>
+            {t.gamification.streaks.currentStreak}
+          </div>
+        </div>
 
-        <Card className="shadow-lg border-0" style={{ backgroundColor: themeColors.background }}>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Trophy className="h-6 w-6" style={{ color: themeColors.accent }} />
-              <span style={{ color: themeColors.primary }}>{t.gamification.streaks.personalBest}</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-center">
-              <div className="text-6xl font-bold mb-2" style={{ color: themeColors.primary }}>
-                {longestStreak}
-              </div>
-              <div className="text-xl" style={{ color: themeColors.secondary }}>
-                {t.gamification.streaks.days}
-              </div>
-              <p className="mt-4" style={{ color: themeColors.secondary }}>
-                {t.gamification.streaks.longestRecord}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+        <div
+          className="rounded-lg border p-5 sm:p-6 text-center"
+          style={{ backgroundColor: themeColors.cardBg, borderColor: themeColors.border }}
+        >
+          <Trophy className="h-6 w-6 mx-auto mb-3" style={{ color: themeColors.accent }} />
+          <div className="text-4xl sm:text-5xl font-bold mb-1" style={{ color: themeColors.primary }}>
+            {longestStreak}
+          </div>
+          <div className="text-sm font-medium mb-2" style={{ color: themeColors.primary }}>
+            {t.gamification.streaks.days}
+          </div>
+          <div className="text-xs" style={{ color: themeColors.secondary }}>
+            {t.gamification.streaks.personalBest}
+          </div>
+        </div>
       </div>
 
-      <Card className="shadow-lg border-0" style={{ backgroundColor: themeColors.background }}>
-        <CardHeader>
-          <CardTitle style={{ color: themeColors.primary }}>
+      <div
+        className="rounded-lg border"
+        style={{ backgroundColor: themeColors.cardBg, borderColor: themeColors.border }}
+      >
+        <div className="px-5 py-4 border-b" style={{ borderColor: themeColors.border }}>
+          <h3 className="text-sm font-semibold" style={{ color: themeColors.primary }}>
             {t.gamification.streaks.calendar}
-          </CardTitle>
-          <CardDescription style={{ color: themeColors.secondary }}>
+          </h3>
+          <p className="text-xs mt-0.5" style={{ color: themeColors.secondary }}>
             {t.gamification.streaks.calendarDesc}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-7 gap-2">
-            {Array.from({ length: 30 }, (_, i) => (
-              <div
-                key={i}
-                className={`h-8 w-8 rounded-lg flex items-center justify-center text-sm font-medium ${
-                  i < 15 ? 'bg-green-100 text-green-700' :
-                  i < 25 ? 'bg-orange-100 text-orange-700' :
-                  'bg-gray-100 text-gray-400'
-                }`}
-              >
-                {30 - i}
-              </div>
-            ))}
+          </p>
+        </div>
+        <div className="p-4 sm:p-5">
+          <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
+            {Array.from({ length: 30 }, (_, i) => {
+              const isActive = i < 15
+              const isPartial = i >= 15 && i < 25
+              let bg = themeColors.border + '40'
+              let fg = themeColors.secondary
+              if (isActive) { bg = themeColors.accent + '20'; fg = themeColors.accent }
+              if (isPartial) { bg = '#FDE68A40'; fg = '#D97706' }
+
+              return (
+                <div
+                  key={i}
+                  className="aspect-square rounded-md flex items-center justify-center text-xs font-medium"
+                  style={{ backgroundColor: bg, color: fg }}
+                >
+                  {30 - i}
+                </div>
+              )
+            })}
           </div>
-          <div className="flex items-center gap-4 mt-4 text-sm">
-            <div className="flex items-center gap-2">
-              <div className="h-3 w-3 bg-green-100 rounded"></div>
-              <span>{t.gamification.streaks.activeDay}</span>
+
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-4 text-xs" style={{ color: themeColors.secondary }}>
+            <div className="flex items-center gap-1.5">
+              <div className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: themeColors.accent + '40' }} />
+              {t.gamification.streaks.activeDay}
             </div>
-            <div className="flex items-center gap-2">
-              <div className="h-3 w-3 bg-orange-100 rounded"></div>
-              <span>{t.gamification.streaks.partialDay}</span>
+            <div className="flex items-center gap-1.5">
+              <div className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: '#FDE68A' }} />
+              {t.gamification.streaks.partialDay}
             </div>
-            <div className="flex items-center gap-2">
-              <div className="h-3 w-3 bg-gray-100 rounded"></div>
-              <span>{t.gamification.streaks.restDay}</span>
+            <div className="flex items-center gap-1.5">
+              <div className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: themeColors.border }} />
+              {t.gamification.streaks.restDay}
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   )
 }
 
-export default StreakTracking 
+export default StreakTracking

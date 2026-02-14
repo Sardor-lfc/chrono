@@ -1,5 +1,4 @@
 import React from 'react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Sparkles } from 'lucide-react'
 import { Achievement } from '../types'
@@ -11,81 +10,75 @@ interface RecentAchievementsProps {
   achievements: Achievement[]
 }
 
+const rarityStyles: Record<string, { bg: string; text: string; border: string }> = {
+  common:    { bg: '#F3F4F6', text: '#4B5563', border: '#D1D5DB' },
+  rare:      { bg: '#EFF6FF', text: '#2563EB', border: '#BFDBFE' },
+  epic:      { bg: '#F5F3FF', text: '#7C3AED', border: '#C4B5FD' },
+  legendary: { bg: '#FFFBEB', text: '#D97706', border: '#FDE68A' },
+}
+
 const RecentAchievements: React.FC<RecentAchievementsProps> = ({ achievements }) => {
   const { themeColors } = useTheme()
   const { t } = useTranslation()
 
   const formatDate = (value?: string) => {
     if (!value) return ''
-    try {
-      return new Date(value).toLocaleDateString()
-    } catch (err) {
-      return value
-    }
+    try { return new Date(value).toLocaleDateString() }
+    catch { return value }
   }
 
-  const getRarityColor = (rarity: string) => {
-    switch (rarity) {
-      case 'common': return 'border-gray-300 bg-gray-50 text-gray-700'
-      case 'rare': return 'border-blue-300 bg-blue-50 text-blue-700'
-      case 'epic': return 'border-purple-300 bg-purple-50 text-purple-700'
-      case 'legendary': return 'border-yellow-300 bg-yellow-50 text-yellow-700'
-      default: return 'border-gray-300 bg-gray-50 text-gray-700'
-    }
-  }
+  const recentAchievements = achievements.filter(a => a.unlocked).slice(0, 3)
 
-  const recentAchievements = achievements
-    .filter(a => a.unlocked)
-    .slice(0, 3)
+  if (recentAchievements.length === 0) return null
 
   return (
-    <Card className="shadow-lg border-0" style={{ backgroundColor: themeColors.background }}>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Sparkles className="h-5 w-5" style={{ color: themeColors.accent }} />
-          <span style={{ color: themeColors.primary }}>{t.gamification.recentAchievements.title}</span>
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
-          {recentAchievements.map((achievement) => (
-            <div
-              key={achievement.id}
-              className="flex items-center gap-4 p-4 rounded-lg"
-              style={{ backgroundColor: themeColors.primary + '10' }}
-            >
-              <div className={`h-12 w-12 rounded-lg flex items-center justify-center ${getRarityColor(achievement.rarity)}`}>
-                {getIcon(achievement.iconKey)}
+    <div
+      className="rounded-lg border"
+      style={{ backgroundColor: themeColors.cardBg, borderColor: themeColors.border }}
+    >
+      <div className="px-5 py-4 border-b" style={{ borderColor: themeColors.border }}>
+        <h3 className="flex items-center gap-2 text-sm font-semibold" style={{ color: themeColors.primary }}>
+          <Sparkles className="h-4 w-4" style={{ color: themeColors.accent }} />
+          {t.gamification.recentAchievements.title}
+        </h3>
+      </div>
+
+      <div className="divide-y" style={{ borderColor: themeColors.border }}>
+        {recentAchievements.map((a) => {
+          const rs = rarityStyles[a.rarity] || rarityStyles.common
+          return (
+            <div key={a.id} className="flex items-center gap-3 px-5 py-3.5">
+              <div
+                className="h-10 w-10 rounded-md flex items-center justify-center shrink-0"
+                style={{ backgroundColor: rs.bg, border: `1px solid ${rs.border}` }}
+              >
+                {getIcon(a.iconKey)}
               </div>
-              <div className="flex-1">
-                <h4 className="font-semibold" style={{ color: themeColors.primary }}>
-                  {achievement.title}
-                </h4>
-                <p className="text-sm" style={{ color: themeColors.secondary }}>
-                  {achievement.description}
-                </p>
+              <div className="flex-1 min-w-0">
+                <div className="font-medium text-sm truncate" style={{ color: themeColors.primary }}>
+                  {a.title}
+                </div>
+                <div className="text-xs truncate" style={{ color: themeColors.secondary }}>
+                  {a.description}
+                </div>
               </div>
-              <div className="text-right">
+              <div className="text-right shrink-0">
                 <Badge
-                  className="border"
-                  style={{
-                    backgroundColor: themeColors.accent + '20',
-                    color: themeColors.accent,
-                    borderColor: themeColors.accent
-                  }}
+                  className="text-xs font-medium border"
+                  style={{ backgroundColor: themeColors.accent + '12', color: themeColors.accent, borderColor: themeColors.accent + '30' }}
                 >
-                  +{achievement.pointsReward} XP
+                  +{a.pointsReward} XP
                 </Badge>
-                <p className="text-xs mt-1" style={{ color: themeColors.secondary }}>
-                  {formatDate(achievement.unlockedAt)}
-                </p>
+                <div className="text-[11px] mt-1" style={{ color: themeColors.secondary }}>
+                  {formatDate(a.unlockedAt)}
+                </div>
               </div>
             </div>
-          ))}
-        </div>
-      </CardContent>
-    </Card>
+          )
+        })}
+      </div>
+    </div>
   )
 }
 
-export default RecentAchievements 
+export default RecentAchievements
