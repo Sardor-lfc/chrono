@@ -1,7 +1,6 @@
 "use client"
 
 import React, { useState, useEffect, useRef } from 'react'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Palette, Accessibility, Keyboard, Brain, Globe } from 'lucide-react'
 import { toast } from 'sonner'
 import { useSession } from 'next-auth/react'
@@ -33,38 +32,13 @@ import {
 import { useTranslation } from './i18n/TranslationContext'
 import { SupportedLanguage } from './i18n'
 
-// tab config - just icon and value, labels come from translations
-const TAB_ICONS = {
-  [TABS.THEMES]: Palette,
-  [TABS.ACCESSIBILITY]: Accessibility,
-  [TABS.SHORTCUTS]: Keyboard,
-  [TABS.INSIGHTS]: Brain,
-  [TABS.LANGUAGE]: Globe,
-} as const
-
-const PersonalizationTabTrigger: React.FC<{
-  value: string
-  icon: React.ElementType
-  label: string
-  isActive?: boolean
-  primaryColor?: string
-  accentColor?: string
-}> = ({ value, icon: Icon, label, isActive, primaryColor, accentColor }) => (
-  <TabsTrigger
-    value={value}
-    className="gap-1.5 sm:gap-2 transition-colors px-2 sm:px-3"
-    style={
-      isActive && primaryColor
-        ? { backgroundColor: primaryColor, color: 'white' }
-        : accentColor
-        ? { borderColor: accentColor }
-        : {}
-    }
-  >
-    <Icon className="h-4 w-4 flex-shrink-0" />
-    <span className="hidden sm:inline">{label}</span>
-  </TabsTrigger>
-)
+const TAB_CONFIG = [
+  { value: TABS.THEMES, icon: Palette },
+  { value: TABS.ACCESSIBILITY, icon: Accessibility },
+  { value: TABS.SHORTCUTS, icon: Keyboard },
+  { value: TABS.INSIGHTS, icon: Brain },
+  { value: TABS.LANGUAGE, icon: Globe },
+] as const
 
 const PersonalizationContent = () => {
   const { t, language, setLanguage } = useTranslation()
@@ -82,12 +56,9 @@ const PersonalizationContent = () => {
   const loadedForUserRef = useRef<string | null>(null)
 
   const { setThemeColors, themeColors: contextThemeColors } = useTheme()
-
-  // get user session
   const { data: session } = useSession()
   const userEmail = session?.user?.email || ''
 
-  // load preferences and custom themes from database on mount
   useEffect(() => {
     const loadUserData = async () => {
       if (!userEmail) {
@@ -96,19 +67,11 @@ const PersonalizationContent = () => {
         return
       }
 
-      // skip if already loaded for this user (prevents duplicate API calls)
-      if (loadedForUserRef.current === userEmail) {
-        return
-      }
-
-      // mark loading to prevent duplicate fetches
+      if (loadedForUserRef.current === userEmail) return
       loadedForUserRef.current = userEmail
 
       try {
-        // Load custom themes first (fast, no flickering)
         const customThemes = await getUserCustomThemes(userEmail)
-
-        // Convert custom themes to Theme format
         const convertedThemes: Theme[] = customThemes.map(ct => ({
           id: ct.themeId,
           name: ct.themeName,
@@ -124,16 +87,13 @@ const PersonalizationContent = () => {
           category: 'custom' as const
         }))
 
-        // Merge default themes with custom themes
         setAvailableThemes([...themes, ...convertedThemes])
 
-        // Load theme preferences (only to set UI state, not to apply theme)
         const prefs = await getUserThemePreference(userEmail)
         setSelectedTheme(prefs.selectedThemeId)
         setFontSize(prefs.fontSize)
         setAnimationsEnabled(prefs.animationsEnabled)
         setSoundEnabled(prefs.soundEnabled)
-
       } catch (err) {
         toast.error(t.toasts.loadFailed)
       } finally {
@@ -144,16 +104,11 @@ const PersonalizationContent = () => {
     loadUserData()
   }, [userEmail])
 
-  // grab the full theme object based on which theme id is selected
   const currentTheme = availableThemes.find(theme => theme.id === selectedTheme)
-
-  // get the actual color values from our hook
   const themeColors = useThemeApply(currentTheme)
 
-  // apply theme from database on initial load
   useEffect(() => {
     if (isLoading || !currentTheme) return
-
     setThemeColors({
       primary: currentTheme.preview.primary,
       secondary: currentTheme.preview.secondary,
@@ -162,13 +117,10 @@ const PersonalizationContent = () => {
       cardBg: currentTheme.preview.cardBg,
       border: currentTheme.preview.border
     })
-    // only run when loading completes, not on every currentTheme change
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoading])
 
-  // save preferences to database when they change (debounced)
   useEffect(() => {
-    // only save if user actually made changes, not on initial load
     if (!userEmail || isLoading || !hasUserMadeChanges) return
 
     const timeoutId = setTimeout(() => {
@@ -186,12 +138,9 @@ const PersonalizationContent = () => {
       })
     }, 500)
 
-    return () => {
-      clearTimeout(timeoutId)
-    }
+    return () => clearTimeout(timeoutId)
   }, [selectedTheme, fontSize, animationsEnabled, soundEnabled, userEmail, isLoading, hasUserMadeChanges, language])
 
-  // simple toggle handlers for animations and sound
   const handleAnimationsToggle = () => {
     setAnimationsEnabled(!animationsEnabled)
     setHasUserMadeChanges(true)
@@ -201,12 +150,10 @@ const PersonalizationContent = () => {
     setHasUserMadeChanges(true)
   }
 
-  // handler for theme selection
   const handleThemeSelect = (themeId: string) => {
     setSelectedTheme(themeId)
     setHasUserMadeChanges(true)
 
-    // immediately apply theme to global context
     const theme = availableThemes.find(t => t.id === themeId)
     if (theme) {
       setThemeColors({
@@ -220,7 +167,6 @@ const PersonalizationContent = () => {
     }
   }
 
-  // handler for font size change
   const handleFontSizeChange = (size: number) => {
     setFontSize(size)
     setHasUserMadeChanges(true)
@@ -228,34 +174,25 @@ const PersonalizationContent = () => {
 
   const handleDeleteTheme = async (themeId: string) => {
     if (availableThemes.length <= 1) {
-      toast.error(t.toasts.cannotDeleteLast, {
-        description: t.toasts.cannotDeleteLastDesc
-      })
+      toast.error(t.toasts.cannotDeleteLast, { description: t.toasts.cannotDeleteLastDesc })
       return
     }
     if (themeId === selectedTheme) {
-      toast.error(t.toasts.cannotDeleteActive, {
-        description: t.toasts.cannotDeleteActiveDesc
-      })
+      toast.error(t.toasts.cannotDeleteActive, { description: t.toasts.cannotDeleteActiveDesc })
       return
     }
 
     const deletedTheme = availableThemes.find(theme => theme.id === themeId)
-
     try {
       if (userEmail && themeId.startsWith('custom-')) {
         await deleteCustomThemeAPI(userEmail, themeId)
       }
-
       setAvailableThemes(availableThemes.filter(theme => theme.id !== themeId))
-
       toast.success(t.toasts.themeDeleted, {
         description: `"${deletedTheme?.name}" ${t.toasts.themeDeletedDesc}`
       })
     } catch (err) {
-      toast.error(t.toasts.deleteFailed, {
-        description: t.toasts.tryAgainLater
-      })
+      toast.error(t.toasts.deleteFailed, { description: t.toasts.tryAgainLater })
     }
   }
 
@@ -275,7 +212,6 @@ const PersonalizationContent = () => {
     }
 
     const themeId = `custom-${Date.now()}`
-
     const newTheme: Theme = {
       id: themeId,
       name: themeData.name,
@@ -303,46 +239,33 @@ const PersonalizationContent = () => {
         cardBgColor: themeData.cardBg,
         borderColor: themeData.border
       })
-
       setAvailableThemes([...availableThemes, newTheme])
-
       toast.success(t.toasts.themeCreated, {
         description: `"${themeData.name}" ${t.toasts.themeCreatedDesc}`
       })
     } catch (err) {
-      toast.error(t.toasts.createFailed, {
-        description: t.toasts.tryAgainLater
-      })
+      toast.error(t.toasts.createFailed, { description: t.toasts.tryAgainLater })
     }
   }
 
   const handleResetToDefault = () => {
     setAvailableThemes(themes)
-
-    const isCurrentThemeDefault = themes.some(theme => theme.id === selectedTheme)
-    if (!isCurrentThemeDefault) {
+    if (!themes.some(theme => theme.id === selectedTheme)) {
       setSelectedTheme('default-light')
     }
-
-    toast.success(t.toasts.themesReset, {
-      description: t.toasts.themesResetDesc
-    })
+    toast.success(t.toasts.themesReset, { description: t.toasts.themesResetDesc })
   }
 
   const handleLanguageSelect = (langCode: string) => {
     setLanguage(langCode as SupportedLanguage)
   }
 
-  // map tab values to their translated labels
-  const getTabLabel = (tabValue: string) => {
-    const labelMap: Record<string, string> = {
-      [TABS.THEMES]: t.tabs.themes,
-      [TABS.ACCESSIBILITY]: t.tabs.accessibility,
-      [TABS.SHORTCUTS]: t.tabs.shortcuts,
-      [TABS.INSIGHTS]: t.tabs.insights,
-      [TABS.LANGUAGE]: t.tabs.language,
-    }
-    return labelMap[tabValue] || tabValue
+  const tabLabels: Record<string, string> = {
+    [TABS.THEMES]: t.tabs.themes,
+    [TABS.ACCESSIBILITY]: t.tabs.accessibility,
+    [TABS.SHORTCUTS]: t.tabs.shortcuts,
+    [TABS.INSIGHTS]: t.tabs.insights,
+    [TABS.LANGUAGE]: t.tabs.language,
   }
 
   return (
@@ -350,23 +273,28 @@ const PersonalizationContent = () => {
       className="min-h-screen transition-colors duration-300"
       style={{ backgroundColor: themeColors.background }}
     >
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-8">
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5 lg:w-[600px]">
-            {Object.values(TABS).map((tabValue) => (
-              <PersonalizationTabTrigger
-                key={tabValue}
-                value={tabValue}
-                icon={TAB_ICONS[tabValue]}
-                label={getTabLabel(tabValue)}
-                isActive={activeTab === tabValue}
-                primaryColor={themeColors.primary}
-                accentColor={themeColors.accent}
-              />
-            ))}
-          </TabsList>
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+        <nav className="flex gap-1 mb-8 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-hide">
+          {TAB_CONFIG.map(({ value, icon: Icon }) => {
+            const isActive = activeTab === value
+            return (
+              <button
+                key={value}
+                onClick={() => setActiveTab(value)}
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
+                  isActive ? 'text-white shadow-sm' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100/60'
+                }`}
+                style={isActive ? { backgroundColor: themeColors.primary } : {}}
+              >
+                <Icon className="h-4 w-4 flex-shrink-0" />
+                <span className="hidden sm:inline">{tabLabels[value]}</span>
+              </button>
+            )
+          })}
+        </nav>
 
-          <TabsContent value={TABS.THEMES} className="space-y-6">
+        <div>
+          {activeTab === TABS.THEMES && (
             <ThemeCustomization
               themes={availableThemes}
               selectedTheme={selectedTheme}
@@ -382,38 +310,38 @@ const PersonalizationContent = () => {
               onCreateTheme={() => setShowCreateModal(true)}
               onResetToDefault={handleResetToDefault}
             />
-          </TabsContent>
+          )}
 
-          <TabsContent value={TABS.ACCESSIBILITY} className="space-y-6">
+          {activeTab === TABS.ACCESSIBILITY && (
             <AccessibilitySettings
               accessibilityFeatures={accessibilityFeatures}
               themeColors={themeColors}
             />
-          </TabsContent>
+          )}
 
-          <TabsContent value={TABS.SHORTCUTS} className="space-y-6">
+          {activeTab === TABS.SHORTCUTS && (
             <KeyboardShortcuts
               keyboardShortcuts={keyboardShortcuts}
               themeColors={themeColors}
             />
-          </TabsContent>
+          )}
 
-          <TabsContent value={TABS.INSIGHTS} className="space-y-6">
+          {activeTab === TABS.INSIGHTS && (
             <ProductivityInsights
               productivityInsights={productivityInsights}
               themeColors={themeColors}
             />
-          </TabsContent>
+          )}
 
-          <TabsContent value={TABS.LANGUAGE} className="space-y-6">
+          {activeTab === TABS.LANGUAGE && (
             <LanguageSettings
               languages={languages}
               selectedLanguage={language}
               onLanguageSelect={handleLanguageSelect}
               themeColors={themeColors}
             />
-          </TabsContent>
-        </Tabs>
+          )}
+        </div>
       </div>
 
       <CreateThemeModal

@@ -1,10 +1,8 @@
 import React from 'react'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Settings, Type, Contrast, MousePointer } from 'lucide-react'
+import { Type, Contrast, MousePointer } from 'lucide-react'
 import { AccessibilityFeature } from '../types'
-import { getAccessibilityIconClasses } from '../utils'
 import { useTranslation } from '../i18n/TranslationContext'
 import type { ThemeColors } from '@/contexts/ThemeContext'
 
@@ -13,112 +11,142 @@ interface AccessibilitySettingsProps {
   themeColors: ThemeColors
 }
 
-const AccessibilityFeatureCard: React.FC<{
+const FeatureRow: React.FC<{
   feature: AccessibilityFeature
   onToggle: () => void
-  backgroundColor: string
-  primaryColor: string
   accentColor: string
-  buttonLabels: { enabled: string; enable: string }
-}> = ({ feature, onToggle, backgroundColor, primaryColor, accentColor, buttonLabels }) => (
-  <Card className="shadow-lg hover:shadow-xl transition-shadow border-2" style={{ backgroundColor, borderColor: accentColor }}>
-    <CardContent className="p-6">
-      <div className="flex items-start gap-4">
-        <div className={`h-12 w-12 rounded-lg flex items-center justify-center ${getAccessibilityIconClasses(feature.enabled)}`}>
-          {feature.icon}
-        </div>
+  primaryColor: string
+  borderColor: string
+}> = ({ feature, onToggle, accentColor, primaryColor, borderColor }) => (
+  <div
+    className="flex items-center gap-4 p-4 rounded-xl border transition-colors hover:shadow-sm"
+    style={{ borderColor }}
+  >
+    <div
+      className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
+      style={{
+        backgroundColor: feature.enabled ? `${accentColor}15` : '#f3f4f6',
+        color: feature.enabled ? accentColor : '#9ca3af',
+      }}
+    >
+      {feature.icon}
+    </div>
 
-        <div className="flex-1">
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="font-semibold" style={{ color: primaryColor }}>{feature.name}</h3>
-            <Button
-              variant={feature.enabled ? "default" : "outline"}
-              size="sm"
-              onClick={onToggle}
-              style={feature.enabled ? { backgroundColor: accentColor, borderColor: accentColor } : { borderColor: primaryColor, color: primaryColor }}
-            >
-              {feature.enabled ? buttonLabels.enabled : buttonLabels.enable}
-            </Button>
-          </div>
-          <p className="text-sm mb-3" style={{ color: '#6B7280' }}>{feature.description}</p>
-          <Badge variant="outline" className="capitalize" style={{ borderColor: primaryColor, color: primaryColor }}>
-            {feature.category}
-          </Badge>
-        </div>
+    <div className="flex-1 min-w-0">
+      <div className="flex items-center gap-2">
+        <span className="text-sm font-medium" style={{ color: primaryColor }}>
+          {feature.name}
+        </span>
+        <Badge
+          variant="outline"
+          className="text-[10px] px-1.5 py-0 capitalize hidden sm:inline-flex"
+          style={{ borderColor: `${primaryColor}30`, color: `${primaryColor}99` }}
+        >
+          {feature.category}
+        </Badge>
       </div>
-    </CardContent>
-  </Card>
+      <p className="text-xs text-gray-500 mt-0.5 line-clamp-1">{feature.description}</p>
+    </div>
+
+    <button
+      onClick={onToggle}
+      className={`relative w-11 h-6 rounded-full transition-colors flex-shrink-0 ${
+        feature.enabled ? '' : 'bg-gray-200'
+      }`}
+      style={feature.enabled ? { backgroundColor: accentColor } : {}}
+    >
+      <span
+        className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow-sm transition-transform ${
+          feature.enabled ? 'translate-x-[22px]' : 'translate-x-0.5'
+        }`}
+      />
+    </button>
+  </div>
 )
 
-// Quick action button for common accessibility features
-const QuickActionButton: React.FC<{
+const QuickAction: React.FC<{
   icon: React.ReactNode
   label: string
   onClick?: () => void
-}> = ({ icon, label, onClick }) => (
-  <Button variant="outline" className="h-16 flex-col gap-2" onClick={onClick}>
-    {icon}
-    {label}
-  </Button>
+  accentColor: string
+}> = ({ icon, label, onClick, accentColor }) => (
+  <button
+    onClick={onClick}
+    className="flex items-center gap-3 p-3 sm:p-4 rounded-xl border border-gray-200 hover:border-gray-300 transition-colors text-left w-full"
+  >
+    <div
+      className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
+      style={{ backgroundColor: `${accentColor}10`, color: accentColor }}
+    >
+      {icon}
+    </div>
+    <span className="text-sm font-medium text-gray-700">{label}</span>
+  </button>
 )
 
 const AccessibilitySettings: React.FC<AccessibilitySettingsProps> = ({ accessibilityFeatures, themeColors }) => {
   const { t } = useTranslation()
 
-  const handleFeatureToggle = (featureId: string) => {
-    // TODO: connect to actual toggle logic
+  const handleFeatureToggle = (_featureId: string) => {
+    // TODO: wire up toggle persistence
   }
 
-  const buttonLabels = { enabled: t.buttons.enabled, enable: t.buttons.enable }
+  const categories = ['visual', 'motor', 'cognitive', 'auditory'] as const
+  const grouped = categories.reduce((acc, cat) => {
+    const features = accessibilityFeatures.filter(f => f.category === cat)
+    if (features.length) acc[cat] = features
+    return acc
+  }, {} as Record<string, AccessibilityFeature[]>)
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold" style={{ color: themeColors.primary }}>
+    <div className="space-y-8">
+      <div>
+        <h2 className="text-xl font-semibold" style={{ color: themeColors.primary }}>
           {t.headers.accessibilityFeatures}
         </h2>
-        <Button variant="outline" className="gap-2" style={{ borderColor: themeColors.primary, color: themeColors.primary }}>
-          <Settings className="h-4 w-4" />
-          {t.buttons.advancedSettings}
-        </Button>
+        <p className="text-sm text-gray-500 mt-1">Adjust settings to make the app work better for you</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {accessibilityFeatures.map((feature) => (
-          <AccessibilityFeatureCard
-            key={feature.id}
-            feature={feature}
-            onToggle={() => handleFeatureToggle(feature.id)}
-            backgroundColor={themeColors.background}
-            primaryColor={themeColors.primary}
-            accentColor={themeColors.accent}
-            buttonLabels={buttonLabels}
-          />
-        ))}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <QuickAction
+          icon={<Type className="h-4 w-4" />}
+          label={t.buttons.increaseTextSize}
+          accentColor={themeColors.accent}
+        />
+        <QuickAction
+          icon={<Contrast className="h-4 w-4" />}
+          label={t.buttons.highContrast}
+          accentColor={themeColors.accent}
+        />
+        <QuickAction
+          icon={<MousePointer className="h-4 w-4" />}
+          label={t.buttons.reduceMotion}
+          accentColor={themeColors.accent}
+        />
       </div>
 
-      <Card className="shadow-lg border-0" style={{ backgroundColor: themeColors.background }}>
-        <CardHeader>
-          <CardTitle style={{ color: themeColors.primary }}>{t.headers.quickActions}</CardTitle>
-          <CardDescription>{t.messages.commonAccessibilityAdjustments}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <QuickActionButton
-              icon={<Type className="h-5 w-5" />}
-              label={t.buttons.increaseTextSize}
-            />
-            <QuickActionButton
-              icon={<Contrast className="h-5 w-5" />}
-              label={t.buttons.highContrast}
-            />
-            <QuickActionButton
-              icon={<MousePointer className="h-5 w-5" />}
-              label={t.buttons.reduceMotion}
-            />
+      {Object.entries(grouped).map(([category, features]) => (
+        <div key={category}>
+          <h3
+            className="text-sm font-medium uppercase tracking-wider mb-3"
+            style={{ color: `${themeColors.primary}80` }}
+          >
+            {category}
+          </h3>
+          <div className="space-y-2">
+            {features.map((feature) => (
+              <FeatureRow
+                key={feature.id}
+                feature={feature}
+                onToggle={() => handleFeatureToggle(feature.id)}
+                accentColor={themeColors.accent}
+                primaryColor={themeColors.primary}
+                borderColor={themeColors.border}
+              />
+            ))}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      ))}
     </div>
   )
 }

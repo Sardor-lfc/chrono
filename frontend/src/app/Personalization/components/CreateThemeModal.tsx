@@ -20,205 +20,165 @@ interface CreateThemeModalProps {
   }) => void
 }
 
-// derive cardBg and border from background color
-function deriveThemeColors(backgroundColor: string): { cardBg: string; border: string } {
-  // Parse hex color to RGB
-  const hex = backgroundColor.replace('#', '')
+function deriveThemeColors(bg: string): { cardBg: string; border: string } {
+  const hex = bg.replace('#', '')
   const r = parseInt(hex.substring(0, 2), 16)
   const g = parseInt(hex.substring(2, 4), 16)
   const b = parseInt(hex.substring(4, 6), 16)
+  const lum = 0.299 * r + 0.587 * g + 0.114 * b
 
-  // Check if dark (luminance < 128)
-  const luminance = (0.299 * r + 0.587 * g + 0.114 * b)
-  const isDark = luminance < 128
-
-  if (isDark) {
-    // For dark themes, cardBg is slightly lighter, border is even lighter
-    const lighten = (val: number, amount: number) => Math.min(255, val + amount)
-    const cardBg = `#${lighten(r, 30).toString(16).padStart(2, '0')}${lighten(g, 30).toString(16).padStart(2, '0')}${lighten(b, 30).toString(16).padStart(2, '0')}`
-    const border = `#${lighten(r, 50).toString(16).padStart(2, '0')}${lighten(g, 50).toString(16).padStart(2, '0')}${lighten(b, 50).toString(16).padStart(2, '0')}`
-    return { cardBg, border }
-  } else {
-    // For light themes, cardBg is slightly darker, border is even darker
-    const darken = (val: number, amount: number) => Math.max(0, val - amount)
-    const cardBg = `#${darken(r, 8).toString(16).padStart(2, '0')}${darken(g, 5).toString(16).padStart(2, '0')}${darken(b, 3).toString(16).padStart(2, '0')}`
-    const border = `#${darken(r, 30).toString(16).padStart(2, '0')}${darken(g, 24).toString(16).padStart(2, '0')}${darken(b, 15).toString(16).padStart(2, '0')}`
+  if (lum < 128) {
+    const l = (v: number, a: number) => Math.min(255, v + a)
+    const cardBg = `#${l(r, 30).toString(16).padStart(2, '0')}${l(g, 30).toString(16).padStart(2, '0')}${l(b, 30).toString(16).padStart(2, '0')}`
+    const border = `#${l(r, 50).toString(16).padStart(2, '0')}${l(g, 50).toString(16).padStart(2, '0')}${l(b, 50).toString(16).padStart(2, '0')}`
     return { cardBg, border }
   }
+
+  const d = (v: number, a: number) => Math.max(0, v - a)
+  const cardBg = `#${d(r, 8).toString(16).padStart(2, '0')}${d(g, 5).toString(16).padStart(2, '0')}${d(b, 3).toString(16).padStart(2, '0')}`
+  const border = `#${d(r, 30).toString(16).padStart(2, '0')}${d(g, 24).toString(16).padStart(2, '0')}${d(b, 15).toString(16).padStart(2, '0')}`
+  return { cardBg, border }
 }
+
+const ColorField: React.FC<{
+  id: string
+  label: string
+  value: string
+  onChange: (v: string) => void
+}> = ({ id, label, value, onChange }) => (
+  <div>
+    <Label htmlFor={id} className="text-xs font-medium text-gray-600 mb-1.5 block">{label}</Label>
+    <div className="flex items-center gap-2">
+      <div className="relative">
+        <input
+          type="color"
+          id={id}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="w-10 h-10 rounded-lg border border-gray-200 cursor-pointer p-0.5"
+        />
+      </div>
+      <Input
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="flex-1 h-10 text-sm font-mono"
+      />
+    </div>
+  </div>
+)
 
 const CreateThemeModal: React.FC<CreateThemeModalProps> = ({ isOpen, onClose, onCreateTheme }) => {
   const { themeColors } = useTheme()
-  const [themeName, setThemeName] = useState('')
-  const [description, setDescription] = useState('')
-  const [primaryColor, setPrimaryColor] = useState('#3B82F6')
-  const [secondaryColor, setSecondaryColor] = useState('#64748B')
-  const [backgroundColor, setBackgroundColor] = useState('#FFFFFF')
-  const [accentColor, setAccentColor] = useState('#10B981')
+  const [name, setName] = useState('')
+  const [desc, setDesc] = useState('')
+  const [primary, setPrimary] = useState('#3B82F6')
+  const [secondary, setSecondary] = useState('#64748B')
+  const [background, setBackground] = useState('#FFFFFF')
+  const [accent, setAccent] = useState('#10B981')
 
   const handleSubmit = () => {
-    if (!themeName.trim()) {
-      return
-    }
+    if (!name.trim()) return
 
-    const derived = deriveThemeColors(backgroundColor)
+    const derived = deriveThemeColors(background)
     onCreateTheme({
-      name: themeName,
-      description: description || 'Custom theme',
-      primary: primaryColor,
-      secondary: secondaryColor,
-      background: backgroundColor,
-      accent: accentColor,
+      name,
+      description: desc || 'Custom theme',
+      primary,
+      secondary,
+      background,
+      accent,
       cardBg: derived.cardBg,
-      border: derived.border
+      border: derived.border,
     })
 
-    // reset form
-    setThemeName('')
-    setDescription('')
-    setPrimaryColor('#3B82F6')
-    setSecondaryColor('#64748B')
-    setBackgroundColor('#FFFFFF')
-    setAccentColor('#10B981')
+    setName('')
+    setDesc('')
+    setPrimary('#3B82F6')
+    setSecondary('#64748B')
+    setBackground('#FFFFFF')
+    setAccent('#10B981')
     onClose()
   }
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[500px]" style={{ backgroundColor: themeColors.background, borderColor: themeColors.primary }}>
-        <DialogHeader>
-          <DialogTitle style={{ color: themeColors.primary }}>Create Custom Theme</DialogTitle>
-          <DialogDescription style={{ color: themeColors.secondary }}>
-            Choose your custom colors to create a new theme
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className="space-y-4 py-4">
-          {/* Theme Name */}
-          <div className="space-y-2">
-            <Label htmlFor="theme-name" style={{ color: themeColors.primary }}>Theme Name *</Label>
-            <Input
-              id="theme-name"
-              placeholder="e.g., My Custom Theme"
-              value={themeName}
-              onChange={(e) => setThemeName(e.target.value)}
-              style={{ borderColor: themeColors.secondary }}
-            />
-          </div>
-
-          {/* Description */}
-          <div className="space-y-2">
-            <Label htmlFor="description" style={{ color: themeColors.primary }}>Description</Label>
-            <Input
-              id="description"
-              placeholder="Brief description of your theme"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              style={{ borderColor: themeColors.secondary }}
-            />
-          </div>
-
-          {/* Color Pickers */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="primary" style={{ color: themeColors.primary }}>Primary Color</Label>
-              <div className="flex gap-2 items-center">
-                <input
-                  type="color"
-                  id="primary"
-                  value={primaryColor}
-                  onChange={(e) => setPrimaryColor(e.target.value)}
-                  className="h-10 w-16 rounded border cursor-pointer"
-                />
-                <Input
-                  value={primaryColor}
-                  onChange={(e) => setPrimaryColor(e.target.value)}
-                  className="flex-1"
-                  style={{ borderColor: themeColors.secondary }}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="secondary" style={{ color: themeColors.primary }}>Secondary Color</Label>
-              <div className="flex gap-2 items-center">
-                <input
-                  type="color"
-                  id="secondary"
-                  value={secondaryColor}
-                  onChange={(e) => setSecondaryColor(e.target.value)}
-                  className="h-10 w-16 rounded border cursor-pointer"
-                />
-                <Input
-                  value={secondaryColor}
-                  onChange={(e) => setSecondaryColor(e.target.value)}
-                  className="flex-1"
-                  style={{ borderColor: themeColors.secondary }}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="background" style={{ color: themeColors.primary }}>Background Color</Label>
-              <div className="flex gap-2 items-center">
-                <input
-                  type="color"
-                  id="background"
-                  value={backgroundColor}
-                  onChange={(e) => setBackgroundColor(e.target.value)}
-                  className="h-10 w-16 rounded border cursor-pointer"
-                />
-                <Input
-                  value={backgroundColor}
-                  onChange={(e) => setBackgroundColor(e.target.value)}
-                  className="flex-1"
-                  style={{ borderColor: themeColors.secondary }}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="accent" style={{ color: themeColors.primary }}>Accent Color</Label>
-              <div className="flex gap-2 items-center">
-                <input
-                  type="color"
-                  id="accent"
-                  value={accentColor}
-                  onChange={(e) => setAccentColor(e.target.value)}
-                  className="h-10 w-16 rounded border cursor-pointer"
-                />
-                <Input
-                  value={accentColor}
-                  onChange={(e) => setAccentColor(e.target.value)}
-                  className="flex-1"
-                  style={{ borderColor: themeColors.secondary }}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Preview */}
-          <div className="space-y-2">
-            <Label style={{ color: themeColors.primary }}>Preview</Label>
-            <div
-              className="h-20 rounded-lg border-2 p-3 flex items-center gap-2"
-              style={{ backgroundColor: backgroundColor, borderColor: themeColors.secondary }}
-            >
-              <div className="h-4 w-8 rounded" style={{ backgroundColor: primaryColor }} />
-              <div className="h-4 w-6 rounded" style={{ backgroundColor: secondaryColor }} />
-              <div className="h-4 w-4 rounded" style={{ backgroundColor: accentColor }} />
-            </div>
+      <DialogContent
+        className="sm:max-w-[480px] p-0 overflow-hidden"
+        style={{ backgroundColor: themeColors.background }}
+      >
+        <div
+          className="h-16 flex items-end px-6 pb-3"
+          style={{ backgroundColor: background }}
+        >
+          <div className="flex gap-1.5">
+            <div className="w-6 h-6 rounded-full" style={{ backgroundColor: primary }} />
+            <div className="w-5 h-5 rounded-full" style={{ backgroundColor: secondary }} />
+            <div className="w-4 h-4 rounded-full" style={{ backgroundColor: accent }} />
           </div>
         </div>
 
-        <DialogFooter>
-          <Button variant="outline" onClick={onClose} style={{ borderColor: themeColors.secondary, color: themeColors.secondary }}>
-            Cancel
-          </Button>
-          <Button onClick={handleSubmit} disabled={!themeName.trim()} style={{ backgroundColor: themeColors.primary, color: 'white' }}>
-            Create Theme
-          </Button>
-        </DialogFooter>
+        <div className="px-6 pt-4 pb-6 space-y-5">
+          <div>
+            <DialogTitle className="text-lg" style={{ color: themeColors.primary }}>
+              Create Custom Theme
+            </DialogTitle>
+            <DialogDescription className="text-sm mt-1">
+              Pick your colors and see a live preview above
+            </DialogDescription>
+          </div>
+
+          <div className="space-y-3">
+            <div>
+              <Label htmlFor="theme-name" className="text-xs font-medium text-gray-600 mb-1.5 block">
+                Theme Name *
+              </Label>
+              <Input
+                id="theme-name"
+                placeholder="e.g., Ocean Night"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="h-10"
+              />
+            </div>
+            <div>
+              <Label htmlFor="theme-desc" className="text-xs font-medium text-gray-600 mb-1.5 block">
+                Description
+              </Label>
+              <Input
+                id="theme-desc"
+                placeholder="Brief description"
+                value={desc}
+                onChange={(e) => setDesc(e.target.value)}
+                className="h-10"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <ColorField id="c-primary" label="Primary" value={primary} onChange={setPrimary} />
+            <ColorField id="c-secondary" label="Secondary" value={secondary} onChange={setSecondary} />
+            <ColorField id="c-bg" label="Background" value={background} onChange={setBackground} />
+            <ColorField id="c-accent" label="Accent" value={accent} onChange={setAccent} />
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button
+              variant="ghost"
+              onClick={onClose}
+              className="text-sm text-gray-500"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleSubmit}
+              disabled={!name.trim()}
+              className="text-sm"
+              style={{ backgroundColor: themeColors.primary, color: 'white' }}
+            >
+              Create Theme
+            </Button>
+          </div>
+        </div>
       </DialogContent>
     </Dialog>
   )
