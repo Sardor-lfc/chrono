@@ -1,10 +1,7 @@
 import React from 'react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Progress } from '@/components/ui/progress'
 import {
-  Settings,
   TrendingUp,
   Target,
   Clock,
@@ -12,11 +9,10 @@ import {
   Lightbulb,
   AlertCircle,
   Star,
-  Info
+  Info,
 } from 'lucide-react'
 import { ProductivityInsight } from '../types'
 import { PERFORMANCE_METRICS } from '../constants'
-import { getInsightColorClasses } from '../utils'
 import { useTranslation } from '../i18n/TranslationContext'
 import type { ThemeColors } from '@/contexts/ThemeContext'
 
@@ -25,232 +21,178 @@ interface ProductivityInsightsProps {
   themeColors: ThemeColors
 }
 
-// Get icon component for different insight types
-const getInsightIcon = (type: string) => {
-  const colorClasses = getInsightColorClasses(type)
-  const className = `h-5 w-5 ${colorClasses.iconColor}`
-
-  switch (type) {
-    case 'tip':
-      return <Lightbulb className={className} />
-    case 'warning':
-      return <AlertCircle className={className} />
-    case 'achievement':
-      return <Star className={className} />
-    case 'suggestion':
-      return <Info className={className} />
-    default:
-      return <Info className={className} />
-  }
+const insightConfig: Record<string, { icon: typeof Lightbulb; color: string; bg: string }> = {
+  tip: { icon: Lightbulb, color: '#3b82f6', bg: '#eff6ff' },
+  warning: { icon: AlertCircle, color: '#f59e0b', bg: '#fffbeb' },
+  achievement: { icon: Star, color: '#10b981', bg: '#ecfdf5' },
+  suggestion: { icon: Info, color: '#8b5cf6', bg: '#f5f3ff' },
 }
 
 const InsightCard: React.FC<{
   insight: ProductivityInsight
-  impactLabels: { low: string; medium: string; high: string }
-  buttonLabels: { apply: string; learnMore: string; dismiss: string }
+  impactLabels: Record<string, string>
+  buttonLabels: { apply: string; dismiss: string }
 }> = ({ insight, impactLabels, buttonLabels }) => {
-  const colorClasses = getInsightColorClasses(insight.type)
-
-  const getImpactLabel = (impact: string) => {
-    const labels: Record<string, string> = impactLabels
-    return labels[impact] || impact
-  }
+  const config = insightConfig[insight.type] || insightConfig.tip
+  const Icon = config.icon
 
   return (
-    <Card className={`shadow-lg border-2 ${colorClasses.border} ${colorClasses.bg}`}>
-      <CardContent className="p-6">
-        <div className="flex items-start gap-4">
-          <div className="flex-shrink-0">
-            {getInsightIcon(insight.type)}
-          </div>
-
-          <div className="flex-1">
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="font-semibold text-gray-900">{insight.title}</h3>
-              <div className="flex items-center gap-2">
-                <Badge variant="outline" className="capitalize">
-                  {getImpactLabel(insight.impact)}
-                </Badge>
-                <Badge variant="outline" className="capitalize">
-                  {insight.category}
-                </Badge>
-              </div>
-            </div>
-            <p className="text-gray-700 mb-4">{insight.description}</p>
-
-            <div className="flex gap-2">
-              <Button size="sm">{buttonLabels.apply}</Button>
-              <Button variant="outline" size="sm">{buttonLabels.learnMore}</Button>
-              <Button variant="outline" size="sm">{buttonLabels.dismiss}</Button>
-            </div>
-          </div>
+    <div
+      className="flex gap-4 p-4 rounded-xl border-l-[3px]"
+      style={{ borderLeftColor: config.color, backgroundColor: config.bg }}
+    >
+      <div className="flex-shrink-0 mt-0.5">
+        <Icon className="h-5 w-5" style={{ color: config.color }} />
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="flex flex-wrap items-center gap-2 mb-1">
+          <h3 className="text-sm font-medium text-gray-900">{insight.title}</h3>
+          <Badge
+            variant="outline"
+            className="text-[10px] px-1.5 py-0 capitalize"
+            style={{ borderColor: `${config.color}40`, color: config.color }}
+          >
+            {impactLabels[insight.impact] || insight.impact}
+          </Badge>
         </div>
-      </CardContent>
-    </Card>
+        <p className="text-sm text-gray-600 mb-3">{insight.description}</p>
+        <div className="flex gap-2">
+          <Button size="sm" className="h-7 text-xs px-3" style={{ backgroundColor: config.color }}>
+            {buttonLabels.apply}
+          </Button>
+          <Button variant="ghost" size="sm" className="h-7 text-xs px-3 text-gray-500">
+            {buttonLabels.dismiss}
+          </Button>
+        </div>
+      </div>
+    </div>
   )
 }
 
-// Performance metrics progress bar
-const PerformanceMetric: React.FC<{
+const Metric: React.FC<{
   label: string
   value: number
-}> = ({ label, value }) => (
+  color: string
+}> = ({ label, value, color }) => (
   <div>
-    <div className="flex justify-between text-sm mb-1">
-      <span>{label}</span>
-      <span>{value}%</span>
+    <div className="flex justify-between items-center mb-1.5">
+      <span className="text-sm text-gray-600">{label}</span>
+      <span className="text-sm font-medium" style={{ color }}>{value}%</span>
     </div>
-    <Progress value={value} className="h-2" />
+    <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+      <div
+        className="h-full rounded-full transition-all"
+        style={{ width: `${value}%`, backgroundColor: color }}
+      />
+    </div>
   </div>
 )
 
-const PerformanceTrendsCard: React.FC<{
-  backgroundColor: string
-  primaryColor: string
-  labels: { title: string; focus: string; time: string; balance: string }
-}> = ({ backgroundColor, primaryColor, labels }) => (
-  <Card className="shadow-lg border-0" style={{ backgroundColor }}>
-    <CardHeader>
-      <CardTitle className="flex items-center gap-2" style={{ color: primaryColor }}>
-        <TrendingUp className="h-5 w-5 text-green-500" />
-        {labels.title}
-      </CardTitle>
-    </CardHeader>
-    <CardContent>
-      <div className="space-y-4">
-        <PerformanceMetric label={labels.focus} value={PERFORMANCE_METRICS.FOCUS_SCORE} />
-        <PerformanceMetric label={labels.time} value={PERFORMANCE_METRICS.TIME_MANAGEMENT} />
-        <PerformanceMetric label={labels.balance} value={PERFORMANCE_METRICS.WORK_LIFE_BALANCE} />
-      </div>
-    </CardContent>
-  </Card>
-)
-
-// Weekly goals item
-const WeeklyGoalItem: React.FC<{
+const GoalRow: React.FC<{
   icon: React.ReactNode
   label: string
-  badgeText: string
-  badgeVariant: 'completed' | 'in-progress' | 'pending'
-}> = ({ icon, label, badgeText, badgeVariant }) => {
-  const badgeClasses = {
-    completed: 'bg-green-100 text-green-700',
-    'in-progress': 'bg-blue-100 text-blue-700',
-    pending: '',
+  status: string
+  variant: 'done' | 'active' | 'pending'
+}> = ({ icon, label, status, variant }) => {
+  const styles = {
+    done: { bg: '#ecfdf5', color: '#059669' },
+    active: { bg: '#eff6ff', color: '#2563eb' },
+    pending: { bg: '#f3f4f6', color: '#6b7280' },
   }
+  const s = styles[variant]
 
   return (
-    <div className="flex items-center gap-3">
-      {icon}
-      <span className="flex-1">{label}</span>
-      <Badge
-        className={badgeClasses[badgeVariant]}
-        variant={badgeVariant === 'pending' ? 'outline' : undefined}
+    <div className="flex items-center gap-3 py-2.5">
+      <span className="flex-shrink-0">{icon}</span>
+      <span className="flex-1 text-sm text-gray-700">{label}</span>
+      <span
+        className="text-xs font-medium px-2 py-0.5 rounded-full"
+        style={{ backgroundColor: s.bg, color: s.color }}
       >
-        {badgeText}
-      </Badge>
+        {status}
+      </span>
     </div>
   )
 }
-
-const WeeklyGoalsCard: React.FC<{
-  backgroundColor: string
-  primaryColor: string
-  labels: {
-    title: string
-    goal1: string
-    goal2: string
-    goal3: string
-    done: string
-    inProgress: string
-    pending: string
-  }
-}> = ({ backgroundColor, primaryColor, labels }) => (
-  <Card className="shadow-lg border-0" style={{ backgroundColor }}>
-    <CardHeader>
-      <CardTitle className="flex items-center gap-2" style={{ color: primaryColor }}>
-        <Target className="h-5 w-5 text-blue-500" />
-        {labels.title}
-      </CardTitle>
-    </CardHeader>
-    <CardContent>
-      <div className="space-y-4">
-        <WeeklyGoalItem
-          icon={<CheckCircle className="h-5 w-5 text-green-500" />}
-          label={labels.goal1}
-          badgeText={labels.done}
-          badgeVariant="completed"
-        />
-        <WeeklyGoalItem
-          icon={<Clock className="h-5 w-5 text-blue-500" />}
-          label={labels.goal2}
-          badgeText={labels.inProgress}
-          badgeVariant="in-progress"
-        />
-        <WeeklyGoalItem
-          icon={<Target className="h-5 w-5 text-gray-400" />}
-          label={labels.goal3}
-          badgeText={labels.pending}
-          badgeVariant="pending"
-        />
-      </div>
-    </CardContent>
-  </Card>
-)
 
 const ProductivityInsights: React.FC<ProductivityInsightsProps> = ({ productivityInsights, themeColors }) => {
   const { t } = useTranslation()
 
-  const impactLabels = { low: t.impact.low, medium: t.impact.medium, high: t.impact.high }
-  const insightButtonLabels = { apply: t.buttons.apply, learnMore: t.buttons.learnMore, dismiss: t.buttons.dismiss }
+  const impactLabels: Record<string, string> = {
+    low: t.impact.low,
+    medium: t.impact.medium,
+    high: t.impact.high,
+  }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold" style={{ color: themeColors.primary }}>
+    <div className="space-y-8">
+      <div>
+        <h2 className="text-xl font-semibold" style={{ color: themeColors.primary }}>
           {t.headers.productivityInsights}
         </h2>
-        <Button variant="outline" className="gap-2" style={{ borderColor: themeColors.primary, color: themeColors.primary }}>
-          <Settings className="h-4 w-4" />
-          {t.buttons.insightSettings}
-        </Button>
+        <p className="text-sm text-gray-500 mt-1">Tips and insights to help you work smarter</p>
       </div>
 
-      <div className="space-y-4">
+      <div className="space-y-3">
         {productivityInsights.map((insight) => (
           <InsightCard
             key={insight.id}
             insight={insight}
             impactLabels={impactLabels}
-            buttonLabels={insightButtonLabels}
+            buttonLabels={{ apply: t.buttons.apply, dismiss: t.buttons.dismiss }}
           />
         ))}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <PerformanceTrendsCard
-          backgroundColor={themeColors.background}
-          primaryColor={themeColors.primary}
-          labels={{
-            title: t.headers.performanceTrends,
-            focus: t.labels.focusScore,
-            time: t.labels.timeManagement,
-            balance: t.labels.workLifeBalance,
-          }}
-        />
-        <WeeklyGoalsCard
-          backgroundColor={themeColors.background}
-          primaryColor={themeColors.primary}
-          labels={{
-            title: t.headers.weeklyGoals,
-            goal1: t.weeklyGoals.completeFocusedWork,
-            goal2: t.weeklyGoals.takeBreaks,
-            goal3: t.weeklyGoals.limitMeetings,
-            done: t.labels.done,
-            inProgress: t.labels.inProgress,
-            pending: t.labels.pending,
-          }}
-        />
+        <div
+          className="rounded-xl border p-5"
+          style={{ borderColor: themeColors.border, backgroundColor: themeColors.cardBg }}
+        >
+          <div className="flex items-center gap-2 mb-5">
+            <TrendingUp className="h-4 w-4 text-emerald-500" />
+            <h3 className="text-sm font-semibold" style={{ color: themeColors.primary }}>
+              {t.headers.performanceTrends}
+            </h3>
+          </div>
+          <div className="space-y-4">
+            <Metric label={t.labels.focusScore} value={PERFORMANCE_METRICS.FOCUS_SCORE} color="#3b82f6" />
+            <Metric label={t.labels.timeManagement} value={PERFORMANCE_METRICS.TIME_MANAGEMENT} color="#10b981" />
+            <Metric label={t.labels.workLifeBalance} value={PERFORMANCE_METRICS.WORK_LIFE_BALANCE} color="#f59e0b" />
+          </div>
+        </div>
+
+        <div
+          className="rounded-xl border p-5"
+          style={{ borderColor: themeColors.border, backgroundColor: themeColors.cardBg }}
+        >
+          <div className="flex items-center gap-2 mb-4">
+            <Target className="h-4 w-4 text-blue-500" />
+            <h3 className="text-sm font-semibold" style={{ color: themeColors.primary }}>
+              {t.headers.weeklyGoals}
+            </h3>
+          </div>
+          <div className="divide-y" style={{ borderColor: themeColors.border }}>
+            <GoalRow
+              icon={<CheckCircle className="h-4 w-4 text-emerald-500" />}
+              label={t.weeklyGoals.completeFocusedWork}
+              status={t.labels.done}
+              variant="done"
+            />
+            <GoalRow
+              icon={<Clock className="h-4 w-4 text-blue-500" />}
+              label={t.weeklyGoals.takeBreaks}
+              status={t.labels.inProgress}
+              variant="active"
+            />
+            <GoalRow
+              icon={<Target className="h-4 w-4 text-gray-400" />}
+              label={t.weeklyGoals.limitMeetings}
+              status={t.labels.pending}
+              variant="pending"
+            />
+          </div>
+        </div>
       </div>
     </div>
   )

@@ -1,34 +1,57 @@
 import React from 'react'
 import { Button } from '@/components/ui/button'
 import { Settings, Download, Upload, Save } from 'lucide-react'
+import type { ThemeColors } from '@/contexts/ThemeContext'
 
-const PersonalizationHeader: React.FC = () => {
+interface PersonalizationHeaderProps {
+  themeColors?: ThemeColors
+}
+
+const PersonalizationHeader: React.FC<PersonalizationHeaderProps> = ({ themeColors }) => {
   return (
-    <div className="bg-white/80 backdrop-blur-sm border-b shadow-sm">
-      <div className="max-w-7xl mx-auto px-6 py-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="h-12 w-12 bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl flex items-center justify-center">
-              <Settings className="h-6 w-6 text-white" />
+    <div
+      className="border-b"
+      style={{
+        backgroundColor: themeColors?.cardBg,
+        borderColor: themeColors?.border,
+      }}
+    >
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div
+              className="h-10 w-10 rounded-lg flex items-center justify-center"
+              style={{ backgroundColor: themeColors?.primary || '#3b82f6' }}
+            >
+              <Settings className="h-5 w-5 text-white" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Personalization & Accessibility</h1>
-              <p className="text-sm text-gray-600">Customize your experience and improve accessibility</p>
+              <h1
+                className="text-lg font-semibold"
+                style={{ color: themeColors?.primary }}
+              >
+                Personalization
+              </h1>
+              <p className="text-xs text-gray-500">Customize your workspace</p>
             </div>
           </div>
-          
-          <div className="flex items-center gap-3">
-            <Button variant="outline" className="gap-2">
-              <Download className="h-4 w-4" />
-              Export Settings
+
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" className="h-9 text-sm gap-1.5 hidden sm:flex">
+              <Download className="h-3.5 w-3.5" />
+              Export
             </Button>
-            <Button variant="outline" className="gap-2">
-              <Upload className="h-4 w-4" />
-              Import Settings
+            <Button variant="outline" size="sm" className="h-9 text-sm gap-1.5 hidden sm:flex">
+              <Upload className="h-3.5 w-3.5" />
+              Import
             </Button>
-            <Button className="gap-2">
-              <Save className="h-4 w-4" />
-              Save Changes
+            <Button
+              size="sm"
+              className="h-9 text-sm gap-1.5"
+              style={{ backgroundColor: themeColors?.primary, color: 'white' }}
+            >
+              <Save className="h-3.5 w-3.5" />
+              Save
             </Button>
           </div>
         </div>
@@ -37,4 +60,4 @@ const PersonalizationHeader: React.FC = () => {
   )
 }
 
-export default PersonalizationHeader 
+export default PersonalizationHeader
