@@ -185,16 +185,11 @@ export function AICopilotWidget() {
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 right-6 z-50 flex items-center justify-center w-14 h-14 rounded-2xl shadow-xl transition-all duration-200 hover:scale-110 hover:shadow-2xl active:scale-95 group"
-        style={{
-          background: `linear-gradient(135deg, ${themeColors.primary} 0%, ${themeColors.accent || themeColors.primary} 100%)`
-        }}
+        className="fixed bottom-6 right-6 z-50 flex items-center justify-center w-12 h-12 rounded-full shadow-lg transition-all duration-150 hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0"
+        style={{ backgroundColor: themeColors.primary }}
         title="Open AI Cortex (Ctrl+J)"
       >
-        <div className="relative">
-          <Sparkles className="w-6 h-6 text-white transition-transform group-hover:rotate-12" />
-          <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-green-400 rounded-full border-2 border-white animate-pulse" />
-        </div>
+        <Bot className="w-5 h-5 text-white" />
       </button>
 
       <Sheet open={isOpen} onOpenChange={setIsOpen}>
