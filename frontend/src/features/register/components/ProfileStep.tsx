@@ -29,13 +29,13 @@ export function ProfileStep({
   return (
     <div className="space-y-6">
       {/* Header with back button */}
-      <div className="flex items-center justify-between mb-6">
-        <h3 className="text-lg font-semibold text-gray-900">Complete Your Profile</h3>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-6">
+        <h3 className="text-base sm:text-lg font-semibold text-gray-900">Complete Your Profile</h3>
         <Button
           type="button"
           variant="ghost"
           onClick={onBack}
-          className="text-gray-600 hover:text-gray-900 text-sm font-medium px-4 py-2 rounded-lg transition-all duration-200"
+          className="text-gray-600 hover:text-gray-900 text-sm font-medium px-3 py-2 rounded-lg transition-all duration-200 self-start sm:self-auto"
         >
           ← Back to Basic Info
         </Button>
