@@ -19,11 +19,11 @@ const FeatureRow: React.FC<{
   borderColor: string
 }> = ({ feature, onToggle, accentColor, primaryColor, borderColor }) => (
   <div
-    className="flex items-center gap-4 p-4 rounded-xl border transition-colors hover:shadow-sm"
+    className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl border transition-colors hover:shadow-sm"
     style={{ borderColor }}
   >
     <div
-      className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
+      className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center flex-shrink-0"
       style={{
         backgroundColor: feature.enabled ? `${accentColor}15` : '#f3f4f6',
         color: feature.enabled ? accentColor : '#9ca3af',
@@ -99,9 +99,9 @@ const AccessibilitySettings: React.FC<AccessibilitySettingsProps> = ({ accessibi
   }, {} as Record<string, AccessibilityFeature[]>)
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       <div>
-        <h2 className="text-xl font-semibold" style={{ color: themeColors.primary }}>
+        <h2 className="text-lg sm:text-xl font-semibold" style={{ color: themeColors.primary }}>
           {t.headers.accessibilityFeatures}
         </h2>
         <p className="text-sm text-gray-500 mt-1">Adjust settings to make the app work better for you</p>

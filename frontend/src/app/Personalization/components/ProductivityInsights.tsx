@@ -38,7 +38,7 @@ const InsightCard: React.FC<{
 
   return (
     <div
-      className="flex gap-4 p-4 rounded-xl border-l-[3px]"
+      className="flex gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl border-l-[3px]"
       style={{ borderLeftColor: config.color, backgroundColor: config.bg }}
     >
       <div className="flex-shrink-0 mt-0.5">
@@ -125,9 +125,9 @@ const ProductivityInsights: React.FC<ProductivityInsightsProps> = ({ productivit
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       <div>
-        <h2 className="text-xl font-semibold" style={{ color: themeColors.primary }}>
+        <h2 className="text-lg sm:text-xl font-semibold" style={{ color: themeColors.primary }}>
           {t.headers.productivityInsights}
         </h2>
         <p className="text-sm text-gray-500 mt-1">Tips and insights to help you work smarter</p>
@@ -146,10 +146,10 @@ const ProductivityInsights: React.FC<ProductivityInsightsProps> = ({ productivit
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div
-          className="rounded-xl border p-5"
+          className="rounded-xl border p-4 sm:p-5"
           style={{ borderColor: themeColors.border, backgroundColor: themeColors.cardBg }}
         >
-          <div className="flex items-center gap-2 mb-5">
+          <div className="flex items-center gap-2 mb-4 sm:mb-5">
             <TrendingUp className="h-4 w-4 text-emerald-500" />
             <h3 className="text-sm font-semibold" style={{ color: themeColors.primary }}>
               {t.headers.performanceTrends}
@@ -163,7 +163,7 @@ const ProductivityInsights: React.FC<ProductivityInsightsProps> = ({ productivit
         </div>
 
         <div
-          className="rounded-xl border p-5"
+          className="rounded-xl border p-4 sm:p-5"
           style={{ borderColor: themeColors.border, backgroundColor: themeColors.cardBg }}
         >
           <div className="flex items-center gap-2 mb-4">

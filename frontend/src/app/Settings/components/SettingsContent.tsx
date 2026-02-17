@@ -79,12 +79,12 @@ const SettingsContent: React.FC = () => {
         themeColors={themeColors}
       />
 
-      <div className="max-w-7xl mx-auto px-6 py-8">
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5 lg:w-[600px]">
+      <div className="max-w-7xl mx-auto px-3 py-4 sm:px-6 sm:py-8">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4 sm:space-y-6">
+          <TabsList className="!flex overflow-x-auto no-scrollbar sm:!grid sm:grid-cols-5 sm:w-full lg:w-[600px] gap-1 h-auto p-1">
             <TabsTrigger
               value="profile"
-              className="gap-2 transition-colors"
+              className="gap-1.5 sm:gap-2 transition-colors whitespace-nowrap flex-shrink-0 text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2"
               style={
                 activeTab === 'profile'
                   ? { backgroundColor: themeColors.primary, color: '#fff' }
@@ -96,7 +96,7 @@ const SettingsContent: React.FC = () => {
             </TabsTrigger>
             <TabsTrigger
               value="security"
-              className="gap-2 transition-colors"
+              className="gap-1.5 sm:gap-2 transition-colors whitespace-nowrap flex-shrink-0 text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2"
               style={
                 activeTab === 'security'
                   ? { backgroundColor: themeColors.primary, color: '#fff' }
@@ -108,7 +108,7 @@ const SettingsContent: React.FC = () => {
             </TabsTrigger>
             <TabsTrigger
               value="notifications"
-              className="gap-2 transition-colors"
+              className="gap-1.5 sm:gap-2 transition-colors whitespace-nowrap flex-shrink-0 text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2"
               style={
                 activeTab === 'notifications'
                   ? { backgroundColor: themeColors.primary, color: '#fff' }
@@ -121,7 +121,7 @@ const SettingsContent: React.FC = () => {
 
             <TabsTrigger
               value="billing"
-              className="gap-2 transition-colors"
+              className="gap-1.5 sm:gap-2 transition-colors whitespace-nowrap flex-shrink-0 text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2"
               style={
                 activeTab === 'billing'
                   ? { backgroundColor: themeColors.primary, color: '#fff' }
@@ -133,7 +133,7 @@ const SettingsContent: React.FC = () => {
             </TabsTrigger>
             <TabsTrigger
               value="data-privacy"
-              className="gap-2 transition-colors"
+              className="gap-1.5 sm:gap-2 transition-colors whitespace-nowrap flex-shrink-0 text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2"
               style={
                 activeTab === 'data-privacy'
                   ? { backgroundColor: themeColors.primary, color: '#fff' }

@@ -66,27 +66,27 @@ const SettingsHeader: React.FC<SettingsHeaderProps> = ({
         borderColor: themeColors.accent + '30'
       }}
     >
-      <div className="max-w-7xl mx-auto px-6 py-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
+      <div className="max-w-7xl mx-auto px-3 py-3 sm:px-6 sm:py-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+          <div className="flex items-center gap-3 sm:gap-4">
             <div
-              className="h-12 w-12 rounded-xl flex items-center justify-center transition-colors duration-300"
+              className="h-10 w-10 sm:h-12 sm:w-12 rounded-xl flex items-center justify-center transition-colors duration-300 shrink-0"
               style={{ backgroundColor: themeColors.primary }}
             >
-              <Settings className="h-6 w-6 text-white" />
+              <Settings className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold transition-colors" style={{ color: textColor }}>
+              <h1 className="text-lg sm:text-2xl font-bold transition-colors" style={{ color: textColor }}>
                 {t.settings.title}
               </h1>
-              <p className="text-sm transition-colors" style={{ color: subtextColor }}>
+              <p className="text-xs sm:text-sm transition-colors" style={{ color: subtextColor }}>
                 {t.settings.subtitle}
               </p>
             </div>
           </div>
-          
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-3">
+
+          <div className="flex items-center gap-3 sm:gap-4">
+            <div className="hidden sm:flex items-center gap-3">
               <Avatar
                 className="h-10 w-10 border-2 shadow-sm transition-colors"
                 style={{ borderColor: themeColors.accent }}
@@ -123,7 +123,7 @@ const SettingsHeader: React.FC<SettingsHeaderProps> = ({
                 variant="outline"
                 size="sm"
                 onClick={onExport}
-                className="gap-2 transition-colors hover:opacity-80"
+                className="gap-1.5 sm:gap-2 transition-colors hover:opacity-80 text-xs sm:text-sm"
                 style={{
                   borderColor: themeColors.accent,
                   color: textColor,
@@ -131,13 +131,13 @@ const SettingsHeader: React.FC<SettingsHeaderProps> = ({
                 }}
               >
                 <Download className="h-4 w-4" />
-                {t.settings.export}
+                <span className="hidden sm:inline">{t.settings.export}</span>
               </Button>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={onImport}
-                className="gap-2 transition-colors hover:opacity-80"
+                className="gap-1.5 sm:gap-2 transition-colors hover:opacity-80 text-xs sm:text-sm"
                 style={{
                   borderColor: themeColors.accent,
                   color: textColor,
@@ -145,9 +145,8 @@ const SettingsHeader: React.FC<SettingsHeaderProps> = ({
                 }}
               >
                 <Upload className="h-4 w-4" />
-                {t.settings.import}
+                <span className="hidden sm:inline">{t.settings.import}</span>
               </Button>
-
             </div>
           </div>
         </div>
