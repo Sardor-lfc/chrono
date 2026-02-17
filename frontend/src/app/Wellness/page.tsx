@@ -61,7 +61,7 @@ function WellnessContent() {
   }
 
   return (
-    <div className="p-6 min-h-screen" style={{ backgroundColor: themeColors.background }}>
+    <div className="p-3 sm:p-4 md:p-6 min-h-screen" style={{ backgroundColor: themeColors.background }}>
       <div className="max-w-7xl mx-auto">
         <WellnessHeader lastUpdated={lastUpdated} onRefresh={handleRefresh} />
         <WellnessOverviewCards stats={mockTeamStats} />
@@ -75,9 +75,9 @@ function WellnessContent() {
           onSortChange={setSortBy}
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
           <div className="lg:col-span-2">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
               {filteredAndSortedMembers.map(member => (
                 <WellnessCard
                   key={member.id}

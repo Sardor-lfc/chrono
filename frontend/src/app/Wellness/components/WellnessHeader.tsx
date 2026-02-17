@@ -15,24 +15,24 @@ export default function WellnessHeader({ lastUpdated, onRefresh }: WellnessHeade
   const { themeColors } = useTheme()
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 mb-4 sm:mb-6">
       <div>
         <div className="flex items-center gap-3">
           <div
-            className="p-2 rounded-lg"
+            className="p-1.5 sm:p-2 rounded-lg"
             style={{ backgroundColor: `${themeColors.primary}20` }}
           >
-            <Brain className="h-6 w-6" style={{ color: themeColors.primary }} />
+            <Brain className="h-5 w-5 sm:h-6 sm:w-6" style={{ color: themeColors.primary }} />
           </div>
           <div>
             <h1
-              className="text-2xl font-bold"
+              className="text-xl sm:text-2xl font-bold"
               style={{ color: getTextColor(themeColors.background) }}
             >
               Team Wellness
             </h1>
             <p
-              className="text-sm"
+              className="text-xs sm:text-sm"
               style={{ color: getSubtextColor(themeColors.background) }}
             >
               AI-powered burnout prediction and wellness monitoring

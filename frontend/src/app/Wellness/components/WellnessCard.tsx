@@ -32,18 +32,18 @@ export default function WellnessCard({ member, onClick }: WellnessCardProps) {
   return (
     <div
       onClick={onClick}
-      className="rounded-xl p-5 cursor-pointer transition-all hover:shadow-lg hover:scale-[1.01]"
+      className="rounded-xl p-3 sm:p-4 md:p-5 cursor-pointer transition-all hover:shadow-lg hover:scale-[1.01]"
       style={{
         backgroundColor: themeColors.background,
         border: `1px solid ${borderColor}40`
       }}
     >
-      <div className="flex items-start justify-between mb-4">
-        <div className="flex items-center gap-3">
+      <div className="flex items-start justify-between mb-3 sm:mb-4">
+        <div className="flex items-center gap-2 sm:gap-3">
           <div className="relative">
-            <Avatar className="h-12 w-12">
+            <Avatar className="h-10 w-10 sm:h-12 sm:w-12">
               <AvatarFallback
-                className="font-semibold text-lg"
+                className="font-semibold text-base sm:text-lg"
                 style={{ backgroundColor: `${themeColors.primary}20`, color: themeColors.primary }}
               >
                 {getInitials(member.name)}
@@ -76,7 +76,7 @@ export default function WellnessCard({ member, onClick }: WellnessCardProps) {
             Wellness Score
           </span>
           <div className="flex items-center gap-2">
-            <span className="text-2xl font-bold" style={{ color: scoreColor }}>
+            <span className="text-xl sm:text-2xl font-bold" style={{ color: scoreColor }}>
               {member.wellnessScore}
             </span>
             <div className={`flex items-center text-xs ${scoreChange >= 0 ? 'text-green-500' : 'text-red-500'}`}>

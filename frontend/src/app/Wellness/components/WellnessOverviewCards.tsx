@@ -50,11 +50,11 @@ export default function WellnessOverviewCards({ stats }: WellnessOverviewCardsPr
   ]
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4 sm:mb-6">
       {cards.map((card) => (
         <div
           key={card.title}
-          className="rounded-xl p-5 transition-all hover:shadow-md"
+          className="rounded-xl p-3 sm:p-4 md:p-5 transition-all hover:shadow-md"
           style={{
             backgroundColor: themeColors.background,
             border: `1px solid ${themeColors.secondary}30`
@@ -66,7 +66,7 @@ export default function WellnessOverviewCards({ stats }: WellnessOverviewCardsPr
                 {card.title}
               </p>
               <div className="flex items-baseline gap-1">
-                <span className="text-3xl font-bold" style={{ color: card.color }}>
+                <span className="text-xl sm:text-2xl md:text-3xl font-bold" style={{ color: card.color }}>
                   {card.value}
                 </span>
                 <span className="text-sm" style={{ color: getSubtextColor(themeColors.background) }}>

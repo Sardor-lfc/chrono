@@ -106,31 +106,41 @@ const GlobalMessagesModal: React.FC = () => {
       {/* Main Messages Modal */}
       <Dialog open={showMessagesModal && !showNewConversationModal} onOpenChange={handleClose}>
         <DialogContent
-          className="max-w-4xl h-[600px] p-0"
+          className="max-w-4xl h-[85vh] sm:h-[600px] p-0"
           style={{
             backgroundColor: themeColors.background,
             borderColor: getBorderColor(themeColors.accent, '30')
           }}
         >
           <div className="flex h-full">
-            <ConversationsList
-              conversations={conversations}
-              selectedConversation={selectedConversation}
-              searchTerm={searchTerm}
-              onSearchChange={setSearchTerm}
-              onConversationSelect={handleSelectConversation}
-              onNewConversation={() => setShowNewConversationModal(true)}
-              teamLoading={teamLoading}
-            />
+            {/* mobile: show list when nothing selected, hide when chatting */}
+            <div className={`${selectedConversationId ? 'hidden' : 'flex'} sm:flex sm:w-1/3 flex-col`}
+              style={{
+                borderRight: `1px solid ${getBorderColor(themeColors.accent, '30')}`,
+              }}
+            >
+              <ConversationsList
+                conversations={conversations}
+                selectedConversation={selectedConversation}
+                searchTerm={searchTerm}
+                onSearchChange={setSearchTerm}
+                onConversationSelect={handleSelectConversation}
+                onNewConversation={() => setShowNewConversationModal(true)}
+                teamLoading={teamLoading}
+              />
+            </div>
 
-            <ChatArea
-              selectedConversation={selectedConversation}
-              newMessage={newMessage}
-              onNewMessageChange={setNewMessage}
-              onSendMessage={handleSendMessage}
-              onBack={() => setSelectedConversationId(null)}
-              onDelete={handleDeleteConversation}
-            />
+            {/* mobile: show chat when conversation selected */}
+            <div className={`${selectedConversationId ? 'flex' : 'hidden'} sm:flex flex-1 flex-col`}>
+              <ChatArea
+                selectedConversation={selectedConversation}
+                newMessage={newMessage}
+                onNewMessageChange={setNewMessage}
+                onSendMessage={handleSendMessage}
+                onBack={() => setSelectedConversationId(null)}
+                onDelete={handleDeleteConversation}
+              />
+            </div>
           </div>
         </DialogContent>
       </Dialog>
