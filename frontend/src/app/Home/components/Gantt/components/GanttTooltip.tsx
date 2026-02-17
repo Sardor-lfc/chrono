@@ -15,7 +15,7 @@ export function GanttTooltip({ data, themeColors }: GanttTooltipProps) {
 
   return (
     <div
-      className="fixed z-50 p-3 rounded-lg shadow-xl pointer-events-none"
+      className="fixed z-50 p-2 sm:p-3 rounded-lg shadow-xl pointer-events-none"
       style={{
         left: position.x + 12,
         top: position.y + 12,

@@ -144,7 +144,7 @@ export const TaskEntryForm = ({
         <div className="space-y-1">
           <label className="text-xs font-medium" style={styles.label}>{t.home.forms.task.status}</label>
           <select
-            className="w-full px-2.5 py-1.5 border rounded-md text-sm"
+            className="w-full px-2.5 py-2 sm:py-1.5 border rounded-md text-sm"
             style={styles.input}
             value={formData.status}
             onChange={(e) => setFormData({ ...formData, status: e.target.value })}

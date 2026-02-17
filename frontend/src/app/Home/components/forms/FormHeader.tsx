@@ -16,16 +16,16 @@ export const FormHeader = ({ icon: Icon, title, onClose }: FormHeaderProps) => {
   const { themeColors } = useTheme();
 
   return (
-    <div className="flex items-center justify-between mb-3">
+    <div className="flex items-center justify-between mb-2 sm:mb-3">
       <div className="flex items-center gap-2">
         <div
-          className="p-1.5 rounded-md"
+          className="p-1 sm:p-1.5 rounded-md"
           style={{ backgroundColor: themeColors.primary + '20' }}
         >
-          <Icon className="h-4 w-4" style={{ color: themeColors.primary }} />
+          <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" style={{ color: themeColors.primary }} />
         </div>
         <h2
-          className="text-base font-semibold"
+          className="text-sm sm:text-base font-semibold"
           style={{ color: themeColors.primary }}
         >
           {title}

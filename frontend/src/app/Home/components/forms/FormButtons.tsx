@@ -21,12 +21,12 @@ export const FormButtons = ({
   const { t } = useTranslation();
 
   return (
-    <div className="flex gap-2 pt-3">
+    <div className="flex gap-2 pt-2 sm:pt-3">
       <Button
         variant="outline"
         type="button"
         onClick={onCancel}
-        className="flex-1 h-8 text-sm"
+        className="flex-1 h-9 sm:h-8 text-xs sm:text-sm"
         style={{
           borderColor: themeColors.secondary + '60',
           color: themeColors.secondary
@@ -36,7 +36,7 @@ export const FormButtons = ({
       </Button>
       <Button
         type="submit"
-        className="flex-1 h-8 text-sm"
+        className="flex-1 h-9 sm:h-8 text-xs sm:text-sm"
         disabled={isSubmitting}
         style={{
           backgroundColor: themeColors.primary,

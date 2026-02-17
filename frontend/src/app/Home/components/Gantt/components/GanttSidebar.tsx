@@ -54,7 +54,7 @@ export function GanttSidebar({
     >
       {/* sticky header */}
       <div
-        className="sticky top-0 z-10 flex items-center justify-between px-4 border-b"
+        className="sticky top-0 z-10 flex items-center justify-between px-3 sm:px-4 border-b"
         style={{
           height: config.headerHeight,
           backgroundColor: themeColors.background,
@@ -177,7 +177,7 @@ function SidebarItem({
 }) {
   return (
     <div
-      className="flex items-center gap-2 px-4 py-2 cursor-pointer transition-colors hover:bg-opacity-50"
+      className="flex items-center gap-2 px-3 sm:px-4 py-2 cursor-pointer transition-colors hover:bg-opacity-50"
       style={{
         height: config.rowHeight,
         backgroundColor: isSelected ? themeColors.primary + '10' : 'transparent',

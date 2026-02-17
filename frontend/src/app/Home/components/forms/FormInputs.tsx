@@ -39,7 +39,7 @@ export const DateInput = ({ label, value, onChange, required = true }: DateInput
       </label>
       <input
         type="date"
-        className="w-full px-2.5 py-1.5 border rounded-md text-sm"
+        className="w-full px-2.5 py-2 sm:py-1.5 border rounded-md text-sm"
         style={styles.input}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -67,7 +67,7 @@ export const TimeInput = ({ label, value, onChange, required = true }: TimeInput
       </label>
       <input
         type="time"
-        className="w-full px-2.5 py-1.5 border rounded-md text-sm"
+        className="w-full px-2.5 py-2 sm:py-1.5 border rounded-md text-sm"
         style={styles.input}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -104,7 +104,7 @@ export const TextInput = ({
       </label>
       <input
         type={type}
-        className="w-full px-2.5 py-1.5 border rounded-md text-sm"
+        className="w-full px-2.5 py-2 sm:py-1.5 border rounded-md text-sm"
         style={styles.input}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -144,7 +144,7 @@ export const NumberInput = ({
         type="number"
         min={min}
         step={step}
-        className="w-full px-2.5 py-1.5 border rounded-md text-sm"
+        className="w-full px-2.5 py-2 sm:py-1.5 border rounded-md text-sm"
         style={styles.input}
         value={value}
         onChange={(e) => onChange(parseFloat(e.target.value) || 0)}
@@ -180,7 +180,7 @@ export const TextArea = ({
         {label}
       </label>
       <textarea
-        className="w-full px-2.5 py-1.5 border rounded-md resize-none text-sm"
+        className="w-full px-2.5 py-2 sm:py-1.5 border rounded-md resize-none text-sm"
         style={styles.input}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -222,7 +222,7 @@ export const SelectInput = ({
         {label}
       </label>
       <select
-        className="w-full px-2.5 py-1.5 border rounded-md text-sm"
+        className="w-full px-2.5 py-2 sm:py-1.5 border rounded-md text-sm"
         style={styles.input}
         value={value}
         onChange={(e) => onChange(e.target.value)}
