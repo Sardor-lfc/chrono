@@ -54,7 +54,7 @@ const TimeCategories: React.FC<TimeCategoriesProps> = ({
             <CategoryItem key={index} item={item} />
           ))}
         </div>
-        <div className="mt-4 p-3 bg-amber-50 rounded-lg">
+        <div className="mt-3 sm:mt-4 p-2.5 sm:p-3 bg-amber-50 rounded-lg">
           <h5 className="text-sm font-semibold text-amber-800 mb-1">
             {t.advancedAnalytics.timeCategories.analysis}
           </h5>

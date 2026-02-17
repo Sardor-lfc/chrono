@@ -71,21 +71,21 @@ export default function HomePage() {
 
       {/* Hero Section */}
       <section className="relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 md:py-24">
           <div className="text-center">
-            <div className="inline-flex items-center px-4 py-2 rounded-full bg-indigo-100 text-indigo-800 text-sm font-medium mb-8">
-              <CheckCircle className="h-4 w-4 mr-2" />
+            <div className="inline-flex items-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-indigo-100 text-indigo-800 text-xs sm:text-sm font-medium mb-6 sm:mb-8">
+              <CheckCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1.5 sm:mr-2" />
               Professional Time Tracking Made Simple
             </div>
 
-            <h1 className="text-5xl md:text-7xl font-bold text-gray-900 mb-6 leading-tight">
+            <h1 className="text-3xl sm:text-5xl md:text-7xl font-bold text-gray-900 mb-4 sm:mb-6 leading-tight">
               Master Your
               <span className="bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent"> Time</span>
               <br />
-              <span className="text-4xl md:text-6xl text-gray-700">Manage Your Projects</span>
+              <span className="text-2xl sm:text-4xl md:text-6xl text-gray-700">Manage Your Projects</span>
             </h1>
 
-            <p className="text-xl text-gray-600 mb-12 max-w-3xl mx-auto leading-relaxed">
+            <p className="text-base sm:text-lg md:text-xl text-gray-600 mb-8 sm:mb-12 max-w-3xl mx-auto leading-relaxed px-2">
               Transform your productivity with Chrono&apos;s comprehensive time tracking and project management platform.
               Track hours, manage teams, and gain insights that drive success.
             </p>
@@ -110,17 +110,17 @@ export default function HomePage() {
       </section>
 
       {/* Features Section */}
-      <section id="features" className="py-24 bg-white">
+      <section id="features" className="py-12 sm:py-16 md:py-24 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">Everything You Need to Succeed</h2>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+          <div className="text-center mb-8 sm:mb-12 md:mb-16">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-3 sm:mb-4">Everything You Need to Succeed</h2>
+            <p className="text-base sm:text-lg md:text-xl text-gray-600 max-w-2xl mx-auto">
               Powerful features designed to streamline your workflow and maximize productivity.
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <div className="bg-gradient-to-br from-indigo-50 to-blue-50 p-8 rounded-2xl border border-indigo-100 hover:shadow-lg transition-shadow duration-300">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 md:gap-8">
+            <div className="bg-gradient-to-br from-indigo-50 to-blue-50 p-5 sm:p-6 md:p-8 rounded-2xl border border-indigo-100 hover:shadow-lg transition-shadow duration-300">
               <div className="w-12 h-12 bg-indigo-600 rounded-lg flex items-center justify-center mb-6">
                 <Clock className="h-6 w-6 text-white" />
               </div>
@@ -130,7 +130,7 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="bg-gradient-to-br from-green-50 to-emerald-50 p-8 rounded-2xl border border-green-100 hover:shadow-lg transition-shadow duration-300">
+            <div className="bg-gradient-to-br from-green-50 to-emerald-50 p-5 sm:p-6 md:p-8 rounded-2xl border border-green-100 hover:shadow-lg transition-shadow duration-300">
               <div className="w-12 h-12 bg-green-600 rounded-lg flex items-center justify-center mb-6">
                 <BarChart3 className="h-6 w-6 text-white" />
               </div>
@@ -140,7 +140,7 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="bg-gradient-to-br from-purple-50 to-pink-50 p-8 rounded-2xl border border-purple-100 hover:shadow-lg transition-shadow duration-300">
+            <div className="bg-gradient-to-br from-purple-50 to-pink-50 p-5 sm:p-6 md:p-8 rounded-2xl border border-purple-100 hover:shadow-lg transition-shadow duration-300">
               <div className="w-12 h-12 bg-purple-600 rounded-lg flex items-center justify-center mb-6">
                 <Users className="h-6 w-6 text-white" />
               </div>
@@ -150,7 +150,7 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="bg-gradient-to-br from-orange-50 to-red-50 p-8 rounded-2xl border border-orange-100 hover:shadow-lg transition-shadow duration-300">
+            <div className="bg-gradient-to-br from-orange-50 to-red-50 p-5 sm:p-6 md:p-8 rounded-2xl border border-orange-100 hover:shadow-lg transition-shadow duration-300">
               <div className="w-12 h-12 bg-orange-600 rounded-lg flex items-center justify-center mb-6">
                 <Calendar className="h-6 w-6 text-white" />
               </div>
@@ -160,7 +160,7 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="bg-gradient-to-br from-cyan-50 to-blue-50 p-8 rounded-2xl border border-cyan-100 hover:shadow-lg transition-shadow duration-300">
+            <div className="bg-gradient-to-br from-cyan-50 to-blue-50 p-5 sm:p-6 md:p-8 rounded-2xl border border-cyan-100 hover:shadow-lg transition-shadow duration-300">
               <div className="w-12 h-12 bg-cyan-600 rounded-lg flex items-center justify-center mb-6">
                 <CheckCircle className="h-6 w-6 text-white" />
               </div>
@@ -170,7 +170,7 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="bg-gradient-to-br from-yellow-50 to-orange-50 p-8 rounded-2xl border border-yellow-100 hover:shadow-lg transition-shadow duration-300">
+            <div className="bg-gradient-to-br from-yellow-50 to-orange-50 p-5 sm:p-6 md:p-8 rounded-2xl border border-yellow-100 hover:shadow-lg transition-shadow duration-300">
               <div className="w-12 h-12 bg-yellow-600 rounded-lg flex items-center justify-center mb-6">
                 <BarChart3 className="h-6 w-6 text-white" />
               </div>
@@ -184,12 +184,12 @@ export default function HomePage() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-24 bg-gradient-to-r from-indigo-600 to-blue-600">
+      <section className="py-12 sm:py-16 md:py-24 bg-gradient-to-r from-indigo-600 to-blue-600">
         <div className="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
-          <h2 className="text-4xl font-bold text-white mb-6">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-4 sm:mb-6">
             Ready to Transform Your Productivity?
           </h2>
-          <p className="text-xl text-indigo-100 mb-8 leading-relaxed">
+          <p className="text-base sm:text-lg md:text-xl text-indigo-100 mb-6 sm:mb-8 leading-relaxed">
             Join thousands of professionals who trust Chrono to manage their time and projects effectively.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">

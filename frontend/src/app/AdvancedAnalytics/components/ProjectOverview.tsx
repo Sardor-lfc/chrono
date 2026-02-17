@@ -37,36 +37,36 @@ const ProjectOverview: React.FC<ProjectOverviewProps> = ({
           {t.advancedAnalytics.projectOverview.subtitle}
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-3 sm:space-y-4">
         <div className="space-y-3">
-          <div className="flex items-center justify-between p-3 rounded-lg bg-green-50">
+          <div className="flex items-center justify-between p-2.5 sm:p-3 rounded-lg bg-green-50">
             <div className="flex items-center gap-2">
               <div className="w-3 h-3 bg-green-500 rounded-full"></div>
               <span className="text-sm font-medium text-gray-900">
                 {t.advancedAnalytics.projectOverview.completedProjects}
               </span>
             </div>
-            <span className="text-lg font-bold text-green-600">{completedProjects}</span>
+            <span className="text-base sm:text-lg font-bold text-green-600">{completedProjects}</span>
           </div>
 
-          <div className="flex items-center justify-between p-3 rounded-lg bg-blue-50">
+          <div className="flex items-center justify-between p-2.5 sm:p-3 rounded-lg bg-blue-50">
             <div className="flex items-center gap-2">
               <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
               <span className="text-sm font-medium text-gray-900">
                 {t.advancedAnalytics.projectOverview.activeProjects}
               </span>
             </div>
-            <span className="text-lg font-bold text-blue-600">{inProgressProjects}</span>
+            <span className="text-base sm:text-lg font-bold text-blue-600">{inProgressProjects}</span>
           </div>
 
-          <div className="flex items-center justify-between p-3 rounded-lg bg-gray-50">
+          <div className="flex items-center justify-between p-2.5 sm:p-3 rounded-lg bg-gray-50">
             <div className="flex items-center gap-2">
               <div className="w-3 h-3 bg-gray-500 rounded-full"></div>
               <span className="text-sm font-medium text-gray-900">
                 {t.advancedAnalytics.projectOverview.totalProjects}
               </span>
             </div>
-            <span className="text-lg font-bold text-gray-600">{totalProjects}</span>
+            <span className="text-base sm:text-lg font-bold text-gray-600">{totalProjects}</span>
           </div>
         </div>
 
@@ -90,7 +90,7 @@ const ProjectOverview: React.FC<ProjectOverviewProps> = ({
           </div>
         )}
 
-        <div className="mt-4 p-3 bg-blue-50 rounded-lg">
+        <div className="mt-3 sm:mt-4 p-2.5 sm:p-3 bg-blue-50 rounded-lg">
           <h5 className="text-sm font-semibold text-blue-800 mb-1">
             {t.advancedAnalytics.projectOverview.quickInsight}
           </h5>

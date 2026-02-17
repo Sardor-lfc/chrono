@@ -8,7 +8,7 @@ interface CategoryItemProps {
 // Shows a single time category with progress bar
 const CategoryItem: React.FC<CategoryItemProps> = ({ item }) => {
   return (
-    <div className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50">
+    <div className="flex items-center gap-2 sm:gap-3 p-1.5 sm:p-2 rounded-lg hover:bg-gray-50">
       <div className={`w-3 h-3 rounded-full ${item.color}`} />
       <div className="flex-1">
         <div className="flex items-center justify-between mb-1">
