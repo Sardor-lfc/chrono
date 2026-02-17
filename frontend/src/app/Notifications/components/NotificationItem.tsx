@@ -36,16 +36,16 @@ const NotificationItem: React.FC<NotificationItemProps> = ({ notification, onCli
   return (
     <div
       onClick={() => onClick(notification)}
-      className="border-b last:border-b-0 px-4 py-3 cursor-pointer transition-all hover:opacity-90"
+      className="border-b last:border-b-0 px-3 sm:px-4 py-2.5 sm:py-3 cursor-pointer transition-all hover:opacity-90"
       style={{
         ...bgStyle,
         borderColor: `${themeColors.secondary}20`
       }}
     >
-      <div className="flex gap-3">
+      <div className="flex gap-2 sm:gap-3">
         {/* icon on the left - uses primary color */}
         <div className="flex-shrink-0" style={{ color: themeColors.primary }}>
-          <Icon className="h-5 w-5" />
+          <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
         </div>
 
         {/* main content */}

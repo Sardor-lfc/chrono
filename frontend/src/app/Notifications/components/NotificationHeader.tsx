@@ -20,12 +20,12 @@ const NotificationHeader: React.FC<NotificationHeaderProps> = ({
 
   return (
     <div
-      className="flex items-center justify-between border-b px-4 py-3"
+      className="flex items-center justify-between border-b px-3 sm:px-4 py-2.5 sm:py-3"
       style={{ backgroundColor: themeColors.background }}
     >
       <div className="flex items-center gap-2">
         <h3
-          className="font-semibold"
+          className="text-sm sm:text-base font-semibold"
           style={{ color: themeColors.primary }}
         >
           Notifications

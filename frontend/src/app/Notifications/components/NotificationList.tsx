@@ -53,7 +53,7 @@ const NotificationList: React.FC = () => {
         onViewModeChange={setViewMode}
       />
 
-      <div className="max-h-96 overflow-y-auto">
+      <div className="max-h-[60vh] sm:max-h-96 overflow-y-auto">
         {displayedNotifications.length === 0 ? (
           <EmptyState type="empty-view" viewMode={viewMode} />
         ) : (

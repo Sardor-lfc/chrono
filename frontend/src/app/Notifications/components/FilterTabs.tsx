@@ -38,7 +38,7 @@ const FilterTabs: React.FC<FilterTabsProps> = ({
 
   return (
     <div
-      className="border-b px-4 py-2"
+      className="border-b px-3 sm:px-4 py-2"
       style={{ backgroundColor: `${themeColors.secondary}10` }}
     >
       <div className="flex gap-2">
