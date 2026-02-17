@@ -47,7 +47,7 @@ const ChatArea: React.FC<ChatAreaProps> = ({
       {/* Messages area */}
       <div className="flex-1 flex flex-col min-h-0">
         <ScrollArea className="flex-1">
-          <div className="px-4 pt-4 pb-4 min-h-[400px] flex flex-col justify-end">
+          <div className="px-3 sm:px-4 pt-3 sm:pt-4 pb-3 sm:pb-4 min-h-[250px] sm:min-h-[400px] flex flex-col justify-end">
             <div className="space-y-4 flex-1">
               {selectedConversation.messages.length > 0 ? (
                 selectedConversation.messages.map((message) => (

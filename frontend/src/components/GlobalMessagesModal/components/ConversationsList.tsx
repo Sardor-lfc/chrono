@@ -46,14 +46,13 @@ const ConversationsList: React.FC<ConversationsListProps> = ({
 
   return (
     <div
-      className="w-1/3 flex flex-col"
+      className="w-full flex flex-col"
       style={{
-        borderRight: `1px solid ${getBorderColor(themeColors.accent, '30')}`,
         backgroundColor: getBorderColor(themeColors.secondary, '10')
       }}
     >
       <DialogHeader
-        className="p-4"
+        className="p-3 sm:p-4"
         style={{
           borderBottom: `1px solid ${getBorderColor(themeColors.accent, '30')}`,
           backgroundColor: themeColors.background
@@ -71,8 +70,8 @@ const ConversationsList: React.FC<ConversationsListProps> = ({
         </DialogTitle>
       </DialogHeader>
 
-      <div className="p-4">
-        <div className="relative mb-4">
+      <div className="p-3 sm:p-4">
+        <div className="relative mb-3 sm:mb-4">
           <Search
             className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4"
             style={{ color: subtextColor }}

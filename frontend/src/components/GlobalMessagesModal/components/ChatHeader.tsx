@@ -28,7 +28,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({ conversation, onBack, onDelete 
 
   return (
     <div
-      className="p-4 flex items-center justify-between"
+      className="p-3 sm:p-4 flex items-center justify-between"
       style={{
         borderBottom: `1px solid ${getBorderColor(themeColors.accent, '30')}`,
         backgroundColor: themeColors.background
@@ -40,7 +40,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({ conversation, onBack, onDelete 
             variant="ghost"
             size="sm"
             onClick={onBack}
-            className="md:hidden"
+            className="sm:hidden"
             style={{ color: themeColors.primary }}
           >
             <ArrowLeft className="h-4 w-4" />
