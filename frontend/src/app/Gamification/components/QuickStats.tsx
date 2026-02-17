@@ -33,7 +33,7 @@ const QuickStats: React.FC<QuickStatsProps> = ({
         return (
           <div
             key={i}
-            className="rounded-lg border px-4 py-4"
+            className="rounded-lg border px-3 py-3 sm:px-4 sm:py-4"
             style={{ backgroundColor: themeColors.cardBg, borderColor: themeColors.border }}
           >
             <div className="flex items-center gap-3">

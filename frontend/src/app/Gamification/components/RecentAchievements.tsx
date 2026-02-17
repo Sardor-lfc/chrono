@@ -36,7 +36,7 @@ const RecentAchievements: React.FC<RecentAchievementsProps> = ({ achievements })
       className="rounded-lg border"
       style={{ backgroundColor: themeColors.cardBg, borderColor: themeColors.border }}
     >
-      <div className="px-5 py-4 border-b" style={{ borderColor: themeColors.border }}>
+      <div className="px-3 py-3 sm:px-5 sm:py-4 border-b" style={{ borderColor: themeColors.border }}>
         <h3 className="flex items-center gap-2 text-sm font-semibold" style={{ color: themeColors.primary }}>
           <Sparkles className="h-4 w-4" style={{ color: themeColors.accent }} />
           {t.gamification.recentAchievements.title}
@@ -47,7 +47,7 @@ const RecentAchievements: React.FC<RecentAchievementsProps> = ({ achievements })
         {recentAchievements.map((a) => {
           const rs = rarityStyles[a.rarity] || rarityStyles.common
           return (
-            <div key={a.id} className="flex items-center gap-3 px-5 py-3.5">
+            <div key={a.id} className="flex items-center gap-2 sm:gap-3 px-3 sm:px-5 py-2.5 sm:py-3.5">
               <div
                 className="h-10 w-10 rounded-md flex items-center justify-center shrink-0"
                 style={{ backgroundColor: rs.bg, border: `1px solid ${rs.border}` }}
