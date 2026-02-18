@@ -512,7 +512,7 @@ function HourBasedGrid({
               height: barInfo.height,
               backgroundColor: item.color,
               border: selectedItem?.id === item.id ? '2px solid white' : 'none',
-              boxShadow: selectedItem?.id === item.id ? '0 0 8px rgba(0,0,0,0.3)' : '0 1px 2px rgba(0,0,0,0.1)',
+              boxShadow: selectedItem?.id === item.id ? '0 0 8px #0000004d' : '0 1px 2px #0000001a',
               zIndex: selectedItem?.id === item.id ? 10 : 1,
               opacity: isBeingDragged ? 0.4 : 1,
               cursor: isDragging ? 'grabbing' : 'grab'
@@ -568,7 +568,7 @@ function HourBasedGrid({
               style={{
                 backgroundColor: draggedItem.color,
                 color: 'white',
-                boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
+                boxShadow: '0 2px 4px #00000033'
               }}
             >
               {dropPreview.timeLabel}

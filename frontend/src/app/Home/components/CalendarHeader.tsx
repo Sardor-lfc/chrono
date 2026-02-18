@@ -144,7 +144,7 @@ export default function CalendarHeader({
                 style={{
                   backgroundColor: selectedView === view.id ? themeColors.primary : 'transparent',
                   color: selectedView === view.id ? '#FFFFFF' : themeColors.secondary,
-                  boxShadow: selectedView === view.id ? '0 1px 3px rgba(0,0,0,0.12)' : 'none'
+                  boxShadow: selectedView === view.id ? '0 1px 3px #0000001f' : 'none'
                 }}
                 title={t.home.calendar.switchToView.replace('{view}', view.label)}
               >

@@ -135,7 +135,7 @@ export default function ProductivityTabs({
                     style={{
                       backgroundColor: isActive ? themeColors.primary : 'transparent',
                       color: isActive ? '#FFFFFF' : themeColors.secondary,
-                      boxShadow: isActive ? '0 4px 6px rgba(0,0,0,0.1)' : 'none'
+                      boxShadow: isActive ? '0 4px 6px #0000001a' : 'none'
                     }}
                     title={`Switch to ${tab.label} view`}
                   >

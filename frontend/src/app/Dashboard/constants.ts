@@ -22,51 +22,51 @@ export const CHART_CONFIG = {
 // all our color definitions in one place - makes it easier to keep things consistent
 export const COLORS = {
   BLUE: {
-    primary: 'rgb(59, 130, 246)',
-    bg: 'rgba(59, 130, 246, 0.8)',
-    bgLight: 'rgba(59, 130, 246, 0.1)',
+    primary: '#3b82f6',
+    bg: '#3b82f6cc',
+    bgLight: '#3b82f61a',
     text: 'text-blue-600',
     bgClass: 'bg-blue-100',
     hoverClass: 'bg-blue-50 hover:bg-blue-100',
   },
   EMERALD: {
-    primary: 'rgb(16, 185, 129)',
-    bg: 'rgba(16, 185, 129, 0.8)',
-    bgLight: 'rgba(16, 185, 129, 0.1)',
+    primary: '#10b981',
+    bg: '#10b981cc',
+    bgLight: '#10b9811a',
     text: 'text-emerald-600',
     bgClass: 'bg-emerald-100',
     hoverClass: 'bg-emerald-50 hover:bg-emerald-100',
   },
   AMBER: {
-    primary: 'rgb(245, 158, 11)',
-    bg: 'rgba(245, 158, 11, 0.8)',
-    bgLight: 'rgba(245, 158, 11, 0.1)',
+    primary: '#f59e0b',
+    bg: '#f59e0bcc',
+    bgLight: '#f59e0b1a',
     text: 'text-amber-600',
     bgClass: 'bg-amber-100',
   },
   VIOLET: {
-    primary: 'rgb(139, 92, 246)',
-    bg: 'rgba(139, 92, 246, 0.8)',
-    bgLight: 'rgba(139, 92, 246, 0.1)',
+    primary: '#8b5cf6',
+    bg: '#8b5cf6cc',
+    bgLight: '#8b5cf61a',
     text: 'text-violet-600',
     bgClass: 'bg-violet-100',
     hoverClass: 'bg-violet-50 hover:bg-violet-100',
   },
   RED: {
-    primary: 'rgb(239, 68, 68)',
-    bg: 'rgba(239, 68, 68, 0.8)',
+    primary: '#ef4444',
+    bg: '#ef4444cc',
   },
   SKY: {
-    primary: 'rgb(14, 165, 233)',
-    bg: 'rgba(14, 165, 233, 0.8)',
+    primary: '#0ea5e9',
+    bg: '#0ea5e9cc',
   },
   PURPLE: {
-    primary: 'rgb(168, 85, 247)',
-    bg: 'rgba(168, 85, 247, 0.8)',
+    primary: '#a855f7',
+    bg: '#a855f7cc',
   },
   GREEN: {
-    primary: 'rgb(34, 197, 94)',
-    bg: 'rgba(34, 197, 94, 0.8)',
+    primary: '#22c55e',
+    bg: '#22c55ecc',
   },
 } as const;
 
@@ -96,7 +96,7 @@ export const CHART_COLORS = {
 
 // tooltip settings for charts (those little popups when you hover)
 export const TOOLTIP_CONFIG = {
-  backgroundColor: 'rgba(255, 255, 255, 0.95)',
+  backgroundColor: '#fffffff2',
   titleColor: '#1f2937',
   bodyColor: '#1f2937',
   borderColor: '#e5e7eb',
@@ -106,7 +106,7 @@ export const TOOLTIP_CONFIG = {
 
 // grid lines config for charts
 export const GRID_CONFIG = {
-  color: 'rgba(0, 0, 0, 0.05)',
+  color: '#0000000d',
   xAxisDisplay: false,
 } as const;
 
