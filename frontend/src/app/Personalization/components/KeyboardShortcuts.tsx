@@ -27,7 +27,7 @@ const Key: React.FC<{ name: string }> = ({ name }) => {
   const symbol = KEY_SYMBOLS[name as keyof typeof KEY_SYMBOLS]
 
   return (
-    <kbd className="inline-flex items-center justify-center min-w-[28px] h-7 px-2 text-xs font-medium text-gray-700 bg-gray-50 border border-gray-200 rounded-md shadow-[0_1px_0_1px_rgba(0,0,0,0.04)]">
+    <kbd className="inline-flex items-center justify-center min-w-[28px] h-7 px-2 text-xs font-medium text-gray-700 bg-gray-50 border border-gray-200 rounded-md shadow-[0_1px_0_1px_#0000000a]">
       {arrow || symbol || name}
     </kbd>
   )

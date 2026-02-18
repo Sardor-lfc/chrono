@@ -73,7 +73,7 @@
   height: 100% !important;
   border-radius: 16px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.95);
+  background: #fffffff2;
   backdrop-filter: blur(10px);
 }
 
@@ -222,17 +222,17 @@
 }
 
 .modern-calendar .rbc-time-content::-webkit-scrollbar-track {
-  background: rgba(0, 0, 0, 0.05);
+  background: #0000000d;
   border-radius: 3px;
 }
 
 .modern-calendar .rbc-time-content::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.2);
+  background: #00000033;
   border-radius: 3px;
 }
 
 .modern-calendar .rbc-time-content::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.3);
+  background: #0000004d;
 }
 
 /* Animation for events */
