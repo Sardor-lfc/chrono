@@ -110,6 +110,7 @@ function Header() {
             side="left"
             className="w-72 p-0 overflow-y-auto"
             style={{ backgroundColor: themeColors.background }}
+            closeButtonStyle={{ color: themeColors.secondary }}
           >
             <div className="flex items-center gap-2 px-5 py-4 border-b" style={{ borderColor: themeColors.secondary + '20' }}>
               <span className="text-lg font-bold" style={{ color: themeColors.primary }}>Chrono</span>

@@ -65,18 +65,18 @@ const calculateDuration = (startTime: string, endTime: string): number => {
 
 // chart colors
 const CHART_COLORS = [
-  'rgb(59, 130, 246)',   // Blue
-  'rgb(16, 185, 129)',   // Emerald
-  'rgb(245, 158, 11)',   // Amber
-  'rgb(139, 92, 246)',   // Violet
-  'rgb(239, 68, 68)',    // Red
-  'rgb(236, 72, 153)',   // Pink
-  'rgb(168, 85, 247)',   // Purple
-  'rgb(34, 197, 94)',    // Green
-  'rgb(251, 146, 60)',   // Orange
-  'rgb(14, 165, 233)',   // Sky
-  'rgb(99, 102, 241)',   // Indigo
-  'rgb(132, 204, 22)',   // Lime
+  '#3b82f6',
+  '#10b981',
+  '#f59e0b',
+  '#8b5cf6',
+  '#ef4444',
+  '#ec4899',
+  '#a855f7',
+  '#22c55e',
+  '#fb923c',
+  '#0ea5e9',
+  '#6366f1',
+  '#84cc16',
 ];
 
 export default function PieChart({ dailyStats }: PieChartProps) {
@@ -179,7 +179,7 @@ export default function PieChart({ dailyStats }: PieChartProps) {
           label: 'Time Distribution',
           data,
           backgroundColor: CHART_COLORS.slice(0, labels.length),
-          borderColor: Array(labels.length).fill('rgb(255, 255, 255)'),
+          borderColor: Array(labels.length).fill('#ffffff'),
           borderWidth: 3,
           hoverOffset: 8
         }]
@@ -288,7 +288,7 @@ export default function PieChart({ dailyStats }: PieChartProps) {
                   display: false
                 },
                 tooltip: {
-                  backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                  backgroundColor: '#fffffff2',
                   titleColor: '#1f2937',
                   bodyColor: '#1f2937',
                   borderColor: '#e5e7eb',
