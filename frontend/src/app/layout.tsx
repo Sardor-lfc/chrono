@@ -108,12 +108,12 @@ function Sidebar() {
 
   return (
     <aside
-      className="hidden sm:flex flex-col fixed left-0 top-16 gap-2 p-3 border-r h-[calc(100vh-4rem)] w-[60px] hover:w-[200px] transition-all duration-300 z-10 group"
+      className="hidden sm:flex flex-col fixed left-0 top-16 gap-1 p-2 border-r h-[calc(100vh-4rem)] w-[60px] hover:w-[200px] transition-all duration-300 z-10 group overflow-y-auto"
       style={{ backgroundColor: themeColors.background, borderColor: themeColors.secondary + '30' }}
     >
       <TooltipProvider>
         <div className="flex flex-col h-full">
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1">
             {mainSidebarItems.map((item) => {
               const isActive = pathname === item.href;
               return (
@@ -121,7 +121,7 @@ function Sidebar() {
                   <Link
                     href={item.href}
                     className={cn(
-                      "flex items-center rounded-md p-2 transition-colors w-full h-10"
+                      "flex items-center rounded-md px-2 py-1.5 transition-colors w-full h-9"
                     )}
                     style={
                       isActive
@@ -130,8 +130,8 @@ function Sidebar() {
                     }
                     prefetch={true}
                   >
-                    <item.icon className="h-5 w-5 flex-shrink-0" />
-                    <span className="ml-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">
+                    <item.icon className="h-[18px] w-[18px] flex-shrink-0" />
+                    <span className="ml-3 text-[13px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">
                       {getLabel(item.labelKey)}
                     </span>
                   </Link>
@@ -146,7 +146,7 @@ function Sidebar() {
                   <Link
                     href={item.href}
                     className={cn(
-                      "flex items-center rounded-md p-2 transition-colors w-full h-10"
+                      "flex items-center rounded-md px-2 py-1.5 transition-colors w-full h-9"
                     )}
                     style={
                       isActive
@@ -155,8 +155,8 @@ function Sidebar() {
                     }
                     prefetch={true}
                   >
-                    <item.icon className="h-5 w-5 flex-shrink-0" />
-                    <span className="ml-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">
+                    <item.icon className="h-[18px] w-[18px] flex-shrink-0" />
+                    <span className="ml-3 text-[13px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">
                       {getLabel(item.labelKey)}
                     </span>
                   </Link>
