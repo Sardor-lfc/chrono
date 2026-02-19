@@ -112,8 +112,15 @@ function Header() {
             style={{ backgroundColor: themeColors.background }}
             closeButtonStyle={{ color: themeColors.secondary }}
           >
-            <div className="flex items-center gap-2 px-5 py-4 border-b" style={{ borderColor: themeColors.secondary + '20' }}>
-              <span className="text-lg font-bold" style={{ color: themeColors.primary }}>Chrono</span>
+            <div className="flex items-center px-5 py-4 border-b" style={{ borderColor: themeColors.secondary + '20' }}>
+              <svg viewBox="0 0 32 32" fill="none" className="h-7 w-7">
+                <path d="M10 6 H22 L17 14 H15 L10 6Z" fill={themeColors.primary} opacity="0.95" />
+                <path d="M10 26 H22 L17 18 H15 L10 26Z" fill={themeColors.primary} opacity="0.6" />
+                <circle cx="16" cy="19" r="1.5" fill={themeColors.primary} opacity="0.8" />
+                <circle cx="14.5" cy="20.5" r="1" fill={themeColors.primary} opacity="0.5" />
+                <rect x="9" y="5" width="14" height="2" rx="1" fill={themeColors.primary} />
+                <rect x="9" y="25" width="14" height="2" rx="1" fill={themeColors.primary} />
+              </svg>
             </div>
 
             <nav className="flex flex-col gap-1 px-3 py-3">
@@ -163,13 +170,19 @@ function Header() {
             </nav>
           </SheetContent>
         </Sheet>
-        <Link href="/" className="flex items-center gap-2">
-          <span
-            className="text-xl font-bold transition-colors"
-            style={{ color: themeColors.primary }}
-          >
-            Chrono
-          </span>
+        <Link href="/" className="flex items-center group/logo">
+          <svg viewBox="0 0 32 32" fill="none" className="h-8 w-8 transition-transform duration-300 group-hover/logo:scale-110">
+            <path d="M10 6 H22 L17 14 H15 L10 6Z" fill={themeColors.primary} opacity="0.95" />
+            <path d="M10 26 H22 L17 18 H15 L10 26Z" fill={themeColors.primary} opacity="0.6" />
+            <circle cx="16" cy="19" r="1.5" fill={themeColors.primary} opacity="0.8">
+              <animate attributeName="cy" values="19;21;19" dur="2s" repeatCount="indefinite" />
+            </circle>
+            <circle cx="14.5" cy="20.5" r="1" fill={themeColors.primary} opacity="0.5">
+              <animate attributeName="cy" values="20.5;22;20.5" dur="2.5s" repeatCount="indefinite" />
+            </circle>
+            <rect x="9" y="5" width="14" height="2" rx="1" fill={themeColors.primary} />
+            <rect x="9" y="25" width="14" height="2" rx="1" fill={themeColors.primary} />
+          </svg>
         </Link>
       </div>
 
