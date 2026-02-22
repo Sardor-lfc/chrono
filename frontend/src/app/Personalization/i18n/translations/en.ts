@@ -252,6 +252,7 @@ export const en = {
     gamification: 'Gamification',
     personalization: 'Personalization',
     settings: 'Settings',
+    timeIntelligence: 'Time Intelligence',
   },
 
   // Tab labels
@@ -1499,6 +1500,17 @@ export const en = {
       cancelledSuccess: 'Account deletion successfully stopped!',
       accountSafe: 'Your account and all data are safe. The deletion process has been cancelled.',
       okGotIt: 'OK, Got it',
+    },
+  },
+
+  // Time Intelligence page
+  timeIntelligence: {
+    title: 'Time Intelligence',
+    subtitle: 'Auto-detected patterns from your tracked time',
+    tabs: {
+      suggestions: 'Suggestions',
+      patterns: 'Patterns',
+      stats: 'Insights',
     },
   },
 

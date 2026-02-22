@@ -252,6 +252,7 @@ export const ru = {
     gamification: 'Геймификация',
     personalization: 'Персонализация',
     settings: 'Настройки',
+    timeIntelligence: 'Умное Время',
   },
 
   // Tab labels
@@ -1464,6 +1465,17 @@ export const ru = {
       cancelledSuccess: 'Удаление аккаунта успешно остановлено!',
       accountSafe: 'Ваш аккаунт и все данные в безопасности. Процесс удаления отменён.',
       okGotIt: 'Хорошо, понятно',
+    },
+  },
+
+  // Time Intelligence page
+  timeIntelligence: {
+    title: 'Умное Время',
+    subtitle: 'Автоматически обнаруженные паттерны из вашего учёта времени',
+    tabs: {
+      suggestions: 'Предложения',
+      patterns: 'Паттерны',
+      stats: 'Аналитика',
     },
   },
 
