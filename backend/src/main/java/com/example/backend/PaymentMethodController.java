@@ -1,8 +1,10 @@
 package com.example.backend;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Optional;
@@ -12,174 +14,119 @@ import java.util.stream.Collectors;
 @RequestMapping("/api/payment-methods")
 @CrossOrigin(origins = "${FRONTEND_URL:http://localhost:3000}")
 public class PaymentMethodController {
-    
-    @Autowired
-    private PaymentMethodRepository paymentMethodRepository;
-    
-    // Get all payment methods for a user
-    @GetMapping
-    public ResponseEntity<List<PaymentMethodDTO>> getAllPaymentMethods(@RequestParam(defaultValue = "user1") String userId) {
-        try {
-            List<PaymentMethod> paymentMethods = paymentMethodRepository.findByUserIdOrderByIsPrimaryDescCreatedAtAsc(userId);
-            List<PaymentMethodDTO> paymentMethodDTOs = paymentMethods.stream()
-                    .map(PaymentMethodDTO::fromEntity)
-                    .collect(Collectors.toList());
-            return ResponseEntity.ok(paymentMethodDTOs);
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
+
+    private static final Logger logger = LoggerFactory.getLogger(PaymentMethodController.class);
+    private final PaymentMethodRepository paymentMethodRepository;
+
+    public PaymentMethodController(PaymentMethodRepository paymentMethodRepository) {
+        this.paymentMethodRepository = paymentMethodRepository;
     }
-    
-    // Get payment method by ID
+
+    private String getCurrentUserEmail() {
+        return SecurityContextHolder.getContext().getAuthentication().getName();
+    }
+
+    @GetMapping
+    public ResponseEntity<List<PaymentMethodDTO>> getAllPaymentMethods() {
+        String userId = getCurrentUserEmail();
+        List<PaymentMethod> methods = paymentMethodRepository.findByUserIdOrderByIsPrimaryDescCreatedAtAsc(userId);
+        List<PaymentMethodDTO> dtos = methods.stream()
+                .map(PaymentMethodDTO::fromEntity)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(dtos);
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<PaymentMethodDTO> getPaymentMethodById(@PathVariable Long id) {
-        try {
-            Optional<PaymentMethod> paymentMethod = paymentMethodRepository.findById(id);
-            if (paymentMethod.isPresent()) {
-                return ResponseEntity.ok(PaymentMethodDTO.fromEntity(paymentMethod.get()));
-            } else {
-                return ResponseEntity.notFound().build();
-            }
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
+        return paymentMethodRepository.findById(id)
+                .map(pm -> ResponseEntity.ok(PaymentMethodDTO.fromEntity(pm)))
+                .orElse(ResponseEntity.notFound().build());
     }
-    
-    // Create new payment method
+
     @PostMapping
-    public ResponseEntity<PaymentMethodDTO> createPaymentMethod(@RequestBody PaymentMethodDTO paymentMethodDTO) {
-        try {
-            // Set default user if not provided
-            if (paymentMethodDTO.getUserId() == null || paymentMethodDTO.getUserId().isEmpty()) {
-                paymentMethodDTO.setUserId("user1");
-            }
-            
-            // If this is the first payment method for the user, make it primary
-            Long existingCount = paymentMethodRepository.countByUserIdAndIsActiveTrue(paymentMethodDTO.getUserId());
-            if (existingCount == 0) {
-                paymentMethodDTO.setIsPrimary(true);
-            }
-            
-            // Convert DTO to Entity and save
-            PaymentMethod paymentMethod = paymentMethodDTO.toEntity();
-            PaymentMethod savedPaymentMethod = paymentMethodRepository.save(paymentMethod);
-            
-            return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(PaymentMethodDTO.fromEntity(savedPaymentMethod));
-        } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+    public ResponseEntity<PaymentMethodDTO> createPaymentMethod(@RequestBody PaymentMethodDTO dto) {
+        String userId = getCurrentUserEmail();
+        dto.setUserId(userId);
+
+        Long existingCount = paymentMethodRepository.countByUserIdAndIsActiveTrue(userId);
+        if (existingCount == 0) {
+            dto.setIsPrimary(true);
         }
+
+        PaymentMethod saved = paymentMethodRepository.save(dto.toEntity());
+        logger.info("Payment method created for user: {}", userId);
+        return ResponseEntity.status(HttpStatus.CREATED).body(PaymentMethodDTO.fromEntity(saved));
     }
-    
-    // Update existing payment method
+
     @PutMapping("/{id}")
-    public ResponseEntity<PaymentMethodDTO> updatePaymentMethod(@PathVariable Long id, @RequestBody PaymentMethodDTO paymentMethodDTO) {
-        try {
-            Optional<PaymentMethod> existingPaymentMethod = paymentMethodRepository.findById(id);
-            if (existingPaymentMethod.isPresent() && existingPaymentMethod.get().getIsActive()) {
-                PaymentMethod paymentMethod = existingPaymentMethod.get();
-                
-                // Update fields
-                if (paymentMethodDTO.getCardType() != null) paymentMethod.setCardType(paymentMethodDTO.getCardType());
-                if (paymentMethodDTO.getCardBrand() != null) paymentMethod.setCardBrand(paymentMethodDTO.getCardBrand());
-                if (paymentMethodDTO.getLastFour() != null) paymentMethod.setLastFour(paymentMethodDTO.getLastFour());
-                if (paymentMethodDTO.getExpiryMonth() != null) paymentMethod.setExpiryMonth(paymentMethodDTO.getExpiryMonth());
-                if (paymentMethodDTO.getExpiryYear() != null) paymentMethod.setExpiryYear(paymentMethodDTO.getExpiryYear());
-                if (paymentMethodDTO.getCardholderName() != null) paymentMethod.setCardholderName(paymentMethodDTO.getCardholderName());
-                if (paymentMethodDTO.getIsPrimary() != null) paymentMethod.setIsPrimary(paymentMethodDTO.getIsPrimary());
-                
-                PaymentMethod updatedPaymentMethod = paymentMethodRepository.save(paymentMethod);
-                return ResponseEntity.ok(PaymentMethodDTO.fromEntity(updatedPaymentMethod));
-            } else {
-                return ResponseEntity.notFound().build();
-            }
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+    public ResponseEntity<PaymentMethodDTO> updatePaymentMethod(@PathVariable Long id, @RequestBody PaymentMethodDTO dto) {
+        Optional<PaymentMethod> existing = paymentMethodRepository.findById(id);
+        if (existing.isEmpty() || !existing.get().getIsActive()) {
+            return ResponseEntity.notFound().build();
         }
+
+        PaymentMethod method = existing.get();
+        if (dto.getCardType() != null) method.setCardType(dto.getCardType());
+        if (dto.getCardBrand() != null) method.setCardBrand(dto.getCardBrand());
+        if (dto.getLastFour() != null) method.setLastFour(dto.getLastFour());
+        if (dto.getExpiryMonth() != null) method.setExpiryMonth(dto.getExpiryMonth());
+        if (dto.getExpiryYear() != null) method.setExpiryYear(dto.getExpiryYear());
+        if (dto.getCardholderName() != null) method.setCardholderName(dto.getCardholderName());
+        if (dto.getIsPrimary() != null) method.setIsPrimary(dto.getIsPrimary());
+
+        PaymentMethod updated = paymentMethodRepository.save(method);
+        return ResponseEntity.ok(PaymentMethodDTO.fromEntity(updated));
     }
-    
-    // Delete payment method (hard delete)
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletePaymentMethod(@PathVariable Long id) {
-        try {
-            Optional<PaymentMethod> paymentMethod = paymentMethodRepository.findById(id);
-            if (paymentMethod.isPresent()) {
-                paymentMethodRepository.deleteById(id); // Hard delete - permanently remove from database
-                return ResponseEntity.noContent().build();
-            } else {
-                return ResponseEntity.notFound().build();
-            }
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        if (!paymentMethodRepository.existsById(id)) {
+            return ResponseEntity.notFound().build();
         }
+        paymentMethodRepository.deleteById(id);
+        return ResponseEntity.noContent().build();
     }
-    
-    // Set payment method as primary
+
     @PutMapping("/{id}/set-primary")
     public ResponseEntity<PaymentMethodDTO> setPrimaryPaymentMethod(@PathVariable Long id) {
-        try {
-            Optional<PaymentMethod> paymentMethod = paymentMethodRepository.findById(id);
-            if (paymentMethod.isPresent()) {
-                PaymentMethod method = paymentMethod.get();
-                String userId = method.getUserId();
-                
-                // Remove primary status from all other payment methods for this user
-                List<PaymentMethod> userPaymentMethods = paymentMethodRepository.findByUserIdOrderByIsPrimaryDescCreatedAtAsc(userId);
-                for (PaymentMethod pm : userPaymentMethods) {
-                    pm.setIsPrimary(false);
-                    paymentMethodRepository.save(pm);
-                }
-                
-                // Set this payment method as primary
-                method.setIsPrimary(true);
-                PaymentMethod updatedPaymentMethod = paymentMethodRepository.save(method);
-                
-                return ResponseEntity.ok(PaymentMethodDTO.fromEntity(updatedPaymentMethod));
-            } else {
-                return ResponseEntity.notFound().build();
-            }
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        Optional<PaymentMethod> opt = paymentMethodRepository.findById(id);
+        if (opt.isEmpty()) {
+            return ResponseEntity.notFound().build();
         }
+
+        PaymentMethod method = opt.get();
+        String userId = method.getUserId();
+
+        List<PaymentMethod> userMethods = paymentMethodRepository.findByUserIdOrderByIsPrimaryDescCreatedAtAsc(userId);
+        for (PaymentMethod pm : userMethods) {
+            pm.setIsPrimary(false);
+            paymentMethodRepository.save(pm);
+        }
+
+        method.setIsPrimary(true);
+        PaymentMethod updated = paymentMethodRepository.save(method);
+        return ResponseEntity.ok(PaymentMethodDTO.fromEntity(updated));
     }
-    
-    // Get payment method statistics for a user
+
     @GetMapping("/stats")
-    public ResponseEntity<PaymentMethodStatsDTO> getPaymentMethodStats(@RequestParam(defaultValue = "user1") String userId) {
-        try {
-            Long totalCount = paymentMethodRepository.countByUserId(userId);
-            Optional<PaymentMethod> primaryMethod = paymentMethodRepository.findByUserIdAndIsPrimaryTrue(userId);
-            
-            PaymentMethodStatsDTO stats = new PaymentMethodStatsDTO();
-            stats.setTotalPaymentMethods(totalCount.intValue());
-            stats.setHasPrimaryMethod(primaryMethod.isPresent());
-            
-            return ResponseEntity.ok(stats);
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
+    public ResponseEntity<PaymentMethodStatsDTO> getPaymentMethodStats() {
+        String userId = getCurrentUserEmail();
+        Long totalCount = paymentMethodRepository.countByUserId(userId);
+        Optional<PaymentMethod> primaryMethod = paymentMethodRepository.findByUserIdAndIsPrimaryTrue(userId);
+
+        PaymentMethodStatsDTO stats = new PaymentMethodStatsDTO();
+        stats.setTotalPaymentMethods(totalCount.intValue());
+        stats.setHasPrimaryMethod(primaryMethod.isPresent());
+        return ResponseEntity.ok(stats);
     }
-    
-    // Inner class for payment method statistics
+
     public static class PaymentMethodStatsDTO {
         private Integer totalPaymentMethods;
         private Boolean hasPrimaryMethod;
-        
-        public Integer getTotalPaymentMethods() {
-            return totalPaymentMethods;
-        }
-        
-        public void setTotalPaymentMethods(Integer totalPaymentMethods) {
-            this.totalPaymentMethods = totalPaymentMethods;
-        }
-        
-        public Boolean getHasPrimaryMethod() {
-            return hasPrimaryMethod;
-        }
-        
-        public void setHasPrimaryMethod(Boolean hasPrimaryMethod) {
-            this.hasPrimaryMethod = hasPrimaryMethod;
-        }
+
+        public Integer getTotalPaymentMethods() { return totalPaymentMethods; }
+        public void setTotalPaymentMethods(Integer totalPaymentMethods) { this.totalPaymentMethods = totalPaymentMethods; }
+        public Boolean getHasPrimaryMethod() { return hasPrimaryMethod; }
+        public void setHasPrimaryMethod(Boolean hasPrimaryMethod) { this.hasPrimaryMethod = hasPrimaryMethod; }
     }
 }

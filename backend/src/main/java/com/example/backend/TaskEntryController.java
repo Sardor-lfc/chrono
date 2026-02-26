@@ -111,11 +111,7 @@ public class TaskEntryController {
         String userEmail = getCurrentUserEmail();
 
         TaskEntry existingEntity = taskEntryRepository.findByIdAndUserEmail(id, userEmail)
-            .orElse(null);
-
-        if (existingEntity == null) {
-            return ResponseEntity.notFound().build();
-        }
+            .orElseThrow(() -> new com.example.backend.exception.ResourceNotFoundException("Task", "id", id));
 
         TaskEntry entity = convertToEntity(updatedEntry);
         entity.setId(id);
@@ -135,11 +131,7 @@ public class TaskEntryController {
         String userEmail = getCurrentUserEmail();
 
         TaskEntry entity = taskEntryRepository.findByIdAndUserEmail(id, userEmail)
-            .orElse(null);
-
-        if (entity == null) {
-            return ResponseEntity.notFound().build();
-        }
+            .orElseThrow(() -> new com.example.backend.exception.ResourceNotFoundException("Task", "id", id));
 
         entity.setStatus(status);
         entity.setUpdatedAt(LocalDateTime.now());
