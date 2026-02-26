@@ -29,14 +29,12 @@ public class Session {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    // No-argument constructor (required by JPA)
     public Session() {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
         this.entryDate = LocalDate.now();
     }
 
-    // All-arguments constructor
     public Session(String startTime, String endTime, String type) {
         this();
         this.startTime = startTime;
@@ -44,7 +42,6 @@ public class Session {
         this.type = type;
     }
 
-    // Getters and setters
     public Long getId() {
         return id;
     }

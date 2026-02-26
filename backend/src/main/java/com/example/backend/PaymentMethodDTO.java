@@ -16,10 +16,8 @@ public class PaymentMethodDTO {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-    // Default constructor
     public PaymentMethodDTO() {}
 
-    // Constructor with all fields
     public PaymentMethodDTO(Long id, String userId, String cardType, String cardBrand, 
                            String lastFour, Integer expiryMonth, Integer expiryYear, 
                            String cardholderName, Boolean isPrimary, Boolean isActive,
@@ -38,7 +36,6 @@ public class PaymentMethodDTO {
         this.updatedAt = updatedAt;
     }
 
-    // Getters and Setters
     public Long getId() {
         return id;
     }
@@ -135,7 +132,6 @@ public class PaymentMethodDTO {
         this.updatedAt = updatedAt;
     }
 
-    // Computed property for frontend compatibility
     public String getExpiryDate() {
         if (expiryMonth != null && expiryYear != null) {
             return String.format("%02d/%02d", expiryMonth, expiryYear % 100);
@@ -143,7 +139,6 @@ public class PaymentMethodDTO {
         return null;
     }
 
-    // Convert from Entity to DTO
     public static PaymentMethodDTO fromEntity(PaymentMethod entity) {
         PaymentMethodDTO dto = new PaymentMethodDTO();
         dto.setId(entity.getId());
@@ -161,7 +156,6 @@ public class PaymentMethodDTO {
         return dto;
     }
 
-    // Convert from DTO to Entity
     public PaymentMethod toEntity() {
         PaymentMethod entity = new PaymentMethod();
         entity.setId(this.id);

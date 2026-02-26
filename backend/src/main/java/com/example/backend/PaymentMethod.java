@@ -44,7 +44,6 @@ public class PaymentMethod {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
     
-    // Constructors
     public PaymentMethod() {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
@@ -62,7 +61,6 @@ public class PaymentMethod {
         this.cardholderName = cardholderName;
     }
     
-    // Getters and Setters
     public Long getId() {
         return id;
     }
@@ -159,7 +157,6 @@ public class PaymentMethod {
         this.updatedAt = updatedAt;
     }
     
-    // Helper method to get formatted expiry date
     public String getExpiryDate() {
         if (expiryMonth != null && expiryYear != null) {
             return String.format("%02d/%02d", expiryMonth, expiryYear % 100);
