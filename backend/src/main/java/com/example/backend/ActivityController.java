@@ -108,13 +108,8 @@ public class ActivityController {
     public ResponseEntity<ActivityDTO> updateActivity(@PathVariable Long id, @RequestBody ActivityDTO updatedActivity) {
         String userEmail = getCurrentUserEmail();
 
-        // only let users update their own activities
         ActivityEntry existing = activityEntryRepository.findByIdAndUserEmail(id, userEmail)
-                .orElse(null);
-
-        if (existing == null) {
-            return ResponseEntity.notFound().build();
-        }
+                .orElseThrow(() -> new com.example.backend.exception.ResourceNotFoundException("Activity", "id", id));
 
         ActivityEntry entity = convertToEntity(updatedActivity);
         entity.setId(id);

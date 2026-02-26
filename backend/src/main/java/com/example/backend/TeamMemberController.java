@@ -29,7 +29,6 @@ public class TeamMemberController {
         this.teamMemberRepository = teamMemberRepository;
     }
 
-    // Helper method to convert Entity to DTO
     private TeamMemberDTO convertToDTO(TeamMember entity) {
         TeamMemberDTO dto = new TeamMemberDTO();
         dto.setId(entity.getId());
@@ -46,7 +45,6 @@ public class TeamMemberController {
         return dto;
     }
 
-    // Helper method to convert DTO to Entity
     private TeamMember convertToEntity(TeamMemberDTO dto) {
         TeamMember entity = new TeamMember();
         entity.setId(dto.getId());
@@ -71,22 +69,16 @@ public class TeamMemberController {
         logger.info("Team of Work: {}", memberDTO.getTeamOfWork());
 
         try {
-            // Convert DTO to Entity
             TeamMember entity = convertToEntity(memberDTO);
-            
-            // Set default values
-            entity.setId(null); // Let the database generate the ID
+            entity.setId(null);
             entity.setDateAdded(LocalDateTime.now());
             entity.setStatus("active");
             entity.setCurrentTask("Getting started");
             entity.setHoursToday(0.0);
             entity.setWorkload(0);
             entity.setAvatar("/api/placeholder/32/32");
-            
-            // Save to database
+
             TeamMember savedEntity = teamMemberRepository.save(entity);
-            
-            // Convert back to DTO for response
             TeamMemberDTO savedDTO = convertToDTO(savedEntity);
             
             logger.info("Team member saved with ID: {}", savedDTO.getId());
@@ -105,7 +97,6 @@ public class TeamMemberController {
             @RequestParam(defaultValue = "id") String sortBy,
             @RequestParam(required = false) Boolean paginated) {
         try {
-            // Support non-paginated for backward compatibility
             if (paginated != null && !paginated) {
                 List<TeamMember> entities = teamMemberRepository.findAll();
                 List<TeamMemberDTO> dtos = entities.stream()
@@ -116,7 +107,6 @@ public class TeamMemberController {
                 return ResponseEntity.ok(dtos);
             }
 
-            // Paginated response
             Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy).descending());
             Page<TeamMember> pageResult = teamMemberRepository.findAll(pageable);
 

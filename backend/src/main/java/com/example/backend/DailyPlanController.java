@@ -47,7 +47,7 @@ public class DailyPlanController {
 
             List<TaskEntry> tasks = taskEntryRepository.findByUserEmail(userEmail);
             List<ProjectEntry> projects = projectEntryRepository.findByUserEmailWithFilters(userEmail, null, null);
-            List<TeamMember> team = teamMemberRepository.findAll();
+            List<TeamMember> team = teamMemberRepository.findAll(); // TODO: filter by user's team when user_email is added to TeamMember
 
             List<Map<String, Object>> taskList = tasks.stream().map(t -> {
                 Map<String, Object> m = new HashMap<>();

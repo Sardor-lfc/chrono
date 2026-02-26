@@ -44,13 +44,11 @@ public class ProjectCommentController {
         List<ProjectComment> comments = commentRepository.findByProjectIdOrderByCreatedAtAsc(projectId);
         Map<Long, ProjectCommentDTO> dtoMap = new LinkedHashMap<>();
 
-        // Convert entities to DTOs first
         for (ProjectComment comment : comments) {
             ProjectCommentDTO dto = convertToDto(comment);
             dtoMap.put(comment.getId(), dto);
         }
 
-        // Construct comment hierarchy
         List<ProjectCommentDTO> rootComments = new ArrayList<>();
         for (ProjectComment comment : comments) {
             ProjectCommentDTO dto = dtoMap.get(comment.getId());
@@ -68,7 +66,6 @@ public class ProjectCommentController {
             }
         }
 
-        // Ensure replies are in chronological order
         rootComments.forEach(this::sortRepliesRecursively);
 
         return ResponseEntity.ok(rootComments);
@@ -108,7 +105,6 @@ public class ProjectCommentController {
         ProjectComment saved = commentRepository.save(comment);
         ProjectCommentDTO dto = convertToDto(saved);
 
-        // Create notifications for this comment
         try {
             notificationService.createProjectCommentNotifications(saved, request.getAuthorName());
         } catch (Exception e) {
