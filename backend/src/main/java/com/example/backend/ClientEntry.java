@@ -56,14 +56,12 @@ public class ClientEntry {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    // No-argument constructor (required by JPA)
     public ClientEntry() {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
         this.entryDate = LocalDate.now();
     }
 
-    // All-arguments constructor
     public ClientEntry(String clientName, Integer maxHours, Double hourlyRate, String projects, String team, String status, String startTime, String endTime, String description) {
         this();
         this.clientName = clientName;
@@ -77,7 +75,6 @@ public class ClientEntry {
         this.description = description;
     }
 
-    // Getters and setters
     public Long getId() {
         return id;
     }

@@ -12,7 +12,6 @@ public class ActivityDTO {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-    // Getters and setters
     public Long getId() {
         return id;
     }

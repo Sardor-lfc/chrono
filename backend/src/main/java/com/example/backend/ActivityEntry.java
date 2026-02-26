@@ -34,7 +34,6 @@ public class ActivityEntry {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    // Constructors
     public ActivityEntry() {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
@@ -48,7 +47,6 @@ public class ActivityEntry {
         this.category = category;
     }
 
-    // Getters and Setters
     public Long getId() {
         return id;
     }

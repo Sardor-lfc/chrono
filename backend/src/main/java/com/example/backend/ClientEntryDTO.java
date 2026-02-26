@@ -17,7 +17,6 @@ public class ClientEntryDTO {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-    // Getters and setters
     public Long getId() {
         return id;
     }
