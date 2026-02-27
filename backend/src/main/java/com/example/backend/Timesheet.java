@@ -18,7 +18,7 @@ public class Timesheet {
     private Long id;
 
     @Column(name = "week", nullable = false)
-    private String week; // e.g., "Jan 8-14, 2024"
+    private String week;
 
     @Column(name = "project_id", nullable = false)
     private Long projectId;
@@ -33,7 +33,7 @@ public class Timesheet {
     private Double hourlyRate;
 
     @Column(name = "status", nullable = false)
-    private String status; // 'pending', 'approved', 'rejected'
+    private String status;
 
     @Column(name = "submitted_by", nullable = false)
     private String submittedBy;
@@ -50,7 +50,6 @@ public class Timesheet {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    // Constructors
     public Timesheet() {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
@@ -68,7 +67,6 @@ public class Timesheet {
         this.submittedBy = submittedBy;
     }
 
-    // Helper methods for managing entries
     public void addEntry(TimesheetEntry entry) {
         entries.add(entry);
         entry.setTimesheet(this);
@@ -79,7 +77,6 @@ public class Timesheet {
         entry.setTimesheet(null);
     }
 
-    // Getters and Setters
     public Long getId() {
         return id;
     }
