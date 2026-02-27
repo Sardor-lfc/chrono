@@ -11,7 +11,6 @@ public class TimesheetRequest {
     private String submittedBy;
     private List<TimesheetEntryDTO> breakdown;
 
-    // Constructors
     public TimesheetRequest() {
     }
 
@@ -26,7 +25,6 @@ public class TimesheetRequest {
         this.breakdown = breakdown;
     }
 
-    // Getters and Setters
     public String getWeek() {
         return week;
     }

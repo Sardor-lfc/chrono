@@ -14,7 +14,6 @@ public class TimesheetDTO {
     private String submittedBy;
     private List<TimesheetEntryDTO> breakdown;
 
-    // Constructors
     public TimesheetDTO() {
     }
 
@@ -31,7 +30,6 @@ public class TimesheetDTO {
         this.breakdown = breakdown;
     }
 
-    // Convert from entity
     public static TimesheetDTO fromEntity(Timesheet timesheet) {
         List<TimesheetEntryDTO> breakdownDTOs = timesheet.getEntries().stream()
             .map(TimesheetEntryDTO::fromEntity)
@@ -50,7 +48,6 @@ public class TimesheetDTO {
         );
     }
 
-    // Getters and Setters
     public Long getId() {
         return id;
     }

@@ -34,7 +34,6 @@ public class TimesheetEntry {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    // Constructors
     public TimesheetEntry() {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
@@ -47,7 +46,6 @@ public class TimesheetEntry {
         this.task = task;
     }
 
-    // Getters and Setters
     public Long getId() {
         return id;
     }

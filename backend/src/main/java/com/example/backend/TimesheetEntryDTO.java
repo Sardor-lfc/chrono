@@ -8,7 +8,6 @@ public class TimesheetEntryDTO {
     private Double hours;
     private String task;
 
-    // Constructors
     public TimesheetEntryDTO() {
     }
 
@@ -19,7 +18,6 @@ public class TimesheetEntryDTO {
         this.task = task;
     }
 
-    // Convert from entity
     public static TimesheetEntryDTO fromEntity(TimesheetEntry entry) {
         return new TimesheetEntryDTO(
             entry.getId(),
@@ -29,7 +27,6 @@ public class TimesheetEntryDTO {
         );
     }
 
-    // Getters and Setters
     public Long getId() {
         return id;
     }
