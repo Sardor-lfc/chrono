@@ -55,14 +55,12 @@ public class TaskEntry {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    // No-argument constructor (required by JPA)
     public TaskEntry() {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
         this.entryDate = LocalDate.now();
     }
 
-    // All-arguments constructor
     public TaskEntry(String taskName, Double hoursToSpend, Double budgetHours, String project, String team, String status, String description) {
         this();
         this.taskName = taskName;
@@ -74,7 +72,6 @@ public class TaskEntry {
         this.description = description;
     }
 
-    // Getters and setters
     public Long getId() {
         return id;
     }

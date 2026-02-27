@@ -18,16 +18,13 @@ public class ProjectDTO {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-    // time tracking fields for calendar display
     private String entryDate;  // YYYY-MM-DD format
     private String startTime;
     private String endTime;
     private String description;
 
-    // Constructors
     public ProjectDTO() {}
 
-    // Getters and Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 

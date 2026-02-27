@@ -3,10 +3,6 @@ package com.example.backend;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
-/**
- * Represents a task associated with a project.
- * This replaces the old CSV string storage approach with a proper database relationship.
- */
 @Entity
 @Table(name = "project_tasks")
 public class ProjectTask {
@@ -15,16 +11,13 @@ public class ProjectTask {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Task name
     @Column(name = "task_name", nullable = false)
     private String taskName;
 
-    // Link back to the project that owns this task
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "project_id", nullable = false)
     private ProjectEntry project;
 
-    // Optional: order of tasks in the project
     @Column(name = "task_order")
     private Integer taskOrder;
 
@@ -34,7 +27,6 @@ public class ProjectTask {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    // Constructors
     public ProjectTask() {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
@@ -53,7 +45,6 @@ public class ProjectTask {
         this.taskOrder = taskOrder;
     }
 
-    // Getters and Setters
     public Long getId() {
         return id;
     }

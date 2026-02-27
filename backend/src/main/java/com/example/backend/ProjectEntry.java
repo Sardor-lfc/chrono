@@ -27,15 +27,12 @@ public class ProjectEntry {
     @Column(name = "client")
     private String client;
 
-    // Project tasks - using EAGER fetch because we always need tasks when loading a project
     @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<ProjectTask> projectTasks = new ArrayList<>();
 
-    // Project comments - using EAGER fetch to avoid LazyInitializationException with open-in-view=false
     @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<ProjectComment> projectComments = new ArrayList<>();
 
-    // Deprecated: old CSV string storage - kept for migration purposes
     @Deprecated
     @Column(name = "tasks", columnDefinition = "TEXT")
     private String tasks;
@@ -56,7 +53,6 @@ public class ProjectEntry {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
     
-    // Legacy fields for backward compatibility
     private String startTime;
     private String endTime;
     private String project;
@@ -86,7 +82,6 @@ public class ProjectEntry {
         this.team = team;
     }
 
-    // Helper methods for managing the projectTasks relationship
     public void addTask(ProjectTask task) {
         projectTasks.add(task);
         task.setProject(this);
@@ -98,10 +93,7 @@ public class ProjectEntry {
     }
 
     public void setProjectTasksFromNames(List<String> taskNames) {
-        // Clear existing tasks
         projectTasks.clear();
-
-        // Add new tasks
         if (taskNames != null) {
             for (int i = 0; i < taskNames.size(); i++) {
                 ProjectTask task = new ProjectTask(taskNames.get(i), this, i);
@@ -123,7 +115,6 @@ public class ProjectEntry {
                 .toList();
     }
 
-    // Getters and Setters
     public Long getId() {
         return id;
     }
@@ -249,7 +240,6 @@ public class ProjectEntry {
         this.updatedAt = updatedAt;
     }
 
-    // Legacy getters and setters for backward compatibility
     public String getStartTime() {
         return startTime;
     }
