@@ -93,9 +93,9 @@ const GamificationContent = () => {
           <div
             className="rounded-lg border px-4 py-3 text-sm"
             style={{
-              borderColor: '#E5A30B',
-              backgroundColor: '#FFFBEB',
-              color: '#92400E'
+              borderColor: themeColors.accent + '40',
+              backgroundColor: themeColors.accent + '08',
+              color: themeColors.accent
             }}
           >
             {t.gamification.messages.emailRequired}
@@ -106,9 +106,9 @@ const GamificationContent = () => {
           <div
             className="rounded-lg border px-4 py-3 text-sm"
             style={{
-              borderColor: '#DC2626',
-              backgroundColor: '#FEF2F2',
-              color: '#991B1B'
+              borderColor: '#DC262640',
+              backgroundColor: '#DC262608',
+              color: '#DC2626'
             }}
           >
             {aggregatedError}

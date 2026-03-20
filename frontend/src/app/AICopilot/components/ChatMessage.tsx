@@ -26,8 +26,14 @@ export function ChatMessage({ message, themeColors }: ChatMessageProps) {
 
   return (
     <div className={cn('flex gap-2 sm:gap-3 py-3 sm:py-4', isUser ? 'flex-row-reverse' : 'flex-row')}>
-      <Avatar className={cn('h-7 w-7 sm:h-8 sm:w-8 shrink-0', isUser ? 'bg-blue-500' : 'bg-gradient-to-br from-violet-500 to-purple-600')}>
-        <AvatarFallback className={cn('text-white', isUser ? 'bg-blue-500' : 'bg-gradient-to-br from-violet-500 to-purple-600')}>
+      <Avatar
+        className="h-7 w-7 sm:h-8 sm:w-8 shrink-0"
+        style={{ backgroundColor: isUser ? themeColors.primary : themeColors.accent }}
+      >
+        <AvatarFallback
+          className="text-white"
+          style={{ backgroundColor: isUser ? themeColors.primary : themeColors.accent }}
+        >
           {isUser ? <User className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> : <Bot className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
         </AvatarFallback>
       </Avatar>

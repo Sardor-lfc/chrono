@@ -95,14 +95,14 @@ const TeamLeaderboard: React.FC<TeamLeaderboardProps> = ({
       ) : error ? (
         <div
           className="rounded-lg border px-4 py-3 text-sm"
-          style={{ backgroundColor: '#FEF2F2', borderColor: '#FECACA', color: '#991B1B' }}
+          style={{ backgroundColor: '#DC262608', borderColor: '#DC262630', color: '#DC2626' }}
         >
           {error}
         </div>
       ) : teamMembers.length === 0 ? (
         <div
           className="rounded-lg border px-4 py-6 text-center text-sm"
-          style={{ backgroundColor: '#FFFBEB', borderColor: '#FDE68A', color: '#92400E' }}
+          style={{ backgroundColor: themeColors.accent + '08', borderColor: themeColors.accent + '30', color: themeColors.accent }}
         >
           {t.gamification.leaderboard.noMembersDesc}
         </div>

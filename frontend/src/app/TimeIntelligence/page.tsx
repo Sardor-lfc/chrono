@@ -19,10 +19,10 @@ import { toast } from 'sonner'
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080'
 
-function getConfidenceColor(confidence: number) {
-  if (confidence >= 0.75) return { bg: '#10b981', text: '#065f46', label: 'Strong' }
+function getConfidenceColor(confidence: number, themeColors?: any) {
+  if (confidence >= 0.75) return { bg: themeColors?.accent || '#10b981', text: themeColors?.primary || '#065f46', label: 'Strong' }
   if (confidence >= 0.5) return { bg: '#f59e0b', text: '#92400e', label: 'Moderate' }
-  return { bg: '#6b7280', text: '#374151', label: 'Emerging' }
+  return { bg: themeColors?.secondary || '#6b7280', text: themeColors?.primary || '#374151', label: 'Emerging' }
 }
 
 function formatTimeRange(start: string, end: string) {
@@ -96,7 +96,7 @@ function SuggestionCard({ suggestion, onAccept, onDismiss, themeColors, acceptin
             onClick={() => onAccept(suggestion)}
             disabled={isAccepting}
             className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all hover:opacity-90 disabled:opacity-50"
-            style={{ backgroundColor: '#10b981', color: '#fff' }}
+            style={{ backgroundColor: themeColors.accent || '#10b981', color: '#fff' }}
           >
             {isAccepting ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
             Accept

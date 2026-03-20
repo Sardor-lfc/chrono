@@ -72,7 +72,7 @@ const StreakTracking: React.FC<StreakTrackingProps> = ({ currentStreak, longestS
               let bg = themeColors.border + '40'
               let fg = themeColors.secondary
               if (isActive) { bg = themeColors.accent + '20'; fg = themeColors.accent }
-              if (isPartial) { bg = '#FDE68A40'; fg = '#D97706' }
+              if (isPartial) { bg = themeColors.accent + '20'; fg = themeColors.accent }
 
               return (
                 <div
@@ -92,7 +92,7 @@ const StreakTracking: React.FC<StreakTrackingProps> = ({ currentStreak, longestS
               {t.gamification.streaks.activeDay}
             </div>
             <div className="flex items-center gap-1.5">
-              <div className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: '#FDE68A' }} />
+              <div className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: themeColors.accent + '60' }} />
               {t.gamification.streaks.partialDay}
             </div>
             <div className="flex items-center gap-1.5">
