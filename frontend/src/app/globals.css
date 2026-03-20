@@ -68,12 +68,12 @@
   }
 }
 
-/* Modern Calendar Styles */
+/* Modern Calendar Styles - uses CSS vars from ThemeContext */
 .modern-calendar {
   height: 100% !important;
   border-radius: 16px;
   overflow: hidden;
-  background: #fffffff2;
+  background: var(--chrono-card-bg, #ffffff);
   backdrop-filter: blur(10px);
 }
 
@@ -82,7 +82,8 @@
 }
 
 .modern-calendar .rbc-event {
-  @apply bg-gradient-to-r from-blue-500 to-blue-600 border-0 rounded-lg shadow-sm transition-all duration-200;
+  @apply border-0 rounded-lg shadow-sm transition-all duration-200;
+  background: var(--chrono-primary, #3b82f6);
   color: white;
   font-weight: 500;
   font-size: 0.875rem;
@@ -92,19 +93,23 @@
 
 .modern-calendar .rbc-event:hover {
   @apply shadow-md transform scale-[1.02];
-  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  filter: brightness(0.9);
 }
 
 .modern-calendar .rbc-event.rbc-selected {
-  @apply bg-gradient-to-r from-blue-600 to-blue-700 shadow-lg;
+  @apply shadow-lg;
+  filter: brightness(0.85);
 }
 
 .modern-calendar .rbc-today {
-  @apply bg-blue-50/30;
+  background-color: color-mix(in srgb, var(--chrono-primary, #3b82f6) 8%, transparent);
 }
 
 .modern-calendar .rbc-header {
-  @apply py-4 font-semibold text-gray-900 border-b border-gray-100 bg-white/60;
+  @apply py-4 font-semibold;
+  color: var(--chrono-primary, #111827);
+  border-bottom: 1px solid var(--chrono-border, #f3f4f6);
+  background: color-mix(in srgb, var(--chrono-card-bg, #ffffff) 60%, transparent);
   font-size: 0.875rem;
 }
 
@@ -117,13 +122,14 @@
 }
 
 .modern-calendar .rbc-time-header {
-  @apply border-gray-100 bg-white/40;
+  border-color: var(--chrono-border, #f3f4f6);
+  background: color-mix(in srgb, var(--chrono-card-bg, #ffffff) 40%, transparent);
 }
 
 .modern-calendar .rbc-time-content,
 .modern-calendar .rbc-time-header-content,
 .modern-calendar .rbc-timeslot-group {
-  @apply border-gray-100;
+  border-color: var(--chrono-border, #f3f4f6);
 }
 
 .modern-calendar .rbc-time-slot {
@@ -132,7 +138,7 @@
 }
 
 .modern-calendar .rbc-time-slot:hover {
-  @apply bg-blue-50/40;
+  background-color: color-mix(in srgb, var(--chrono-primary, #3b82f6) 6%, transparent);
 }
 
 .modern-calendar .rbc-event-content {
@@ -144,17 +150,18 @@
 }
 
 .modern-calendar .rbc-time-view {
-  @apply border-0 rounded-2xl shadow-sm bg-white/80;
+  @apply border-0 rounded-2xl shadow-sm;
+  background: var(--chrono-card-bg, #ffffff);
   backdrop-filter: blur(10px);
 }
 
 .modern-calendar .rbc-time-gutter .rbc-timeslot-group {
-  @apply border-r border-gray-100;
+  border-right: 1px solid var(--chrono-border, #f3f4f6);
 }
 
 .modern-calendar .rbc-time-gutter .rbc-time-slot {
-  @apply text-xs text-gray-500 font-medium;
-  color: #6b7280;
+  @apply text-xs font-medium;
+  color: var(--chrono-secondary, #6b7280);
   padding: 4px 8px;
 }
 
@@ -184,20 +191,25 @@
 .modern-calendar .rbc-month-view,
 .modern-calendar .rbc-agenda-view,
 .modern-calendar .rbc-week-view {
-  @apply h-full border-0 rounded-2xl bg-white/80;
+  @apply h-full border-0 rounded-2xl;
+  background: var(--chrono-card-bg, #ffffff);
   backdrop-filter: blur(10px);
 }
 
 .modern-calendar .rbc-month-view .rbc-date-cell {
-  @apply text-sm font-medium text-gray-700 p-2;
+  @apply text-sm font-medium p-2;
+  color: var(--chrono-secondary, #374151);
 }
 
 .modern-calendar .rbc-month-view .rbc-date-cell.rbc-today {
-  @apply bg-blue-50 text-blue-700 rounded-lg;
+  background-color: color-mix(in srgb, var(--chrono-primary, #3b82f6) 10%, transparent);
+  color: var(--chrono-primary, #1d4ed8);
+  @apply rounded-lg;
 }
 
 .modern-calendar .rbc-week-view .rbc-header {
-  @apply text-center py-3 text-sm font-semibold text-gray-800;
+  @apply text-center py-3 text-sm font-semibold;
+  color: var(--chrono-primary, #1f2937);
 }
 
 .modern-calendar .rbc-agenda-view {
@@ -209,7 +221,12 @@
 }
 
 .modern-calendar .rbc-agenda-table tbody tr {
-  @apply border-b border-gray-100 hover:bg-gray-50/50 transition-colors;
+  @apply transition-colors;
+  border-bottom: 1px solid var(--chrono-border, #f3f4f6);
+}
+
+.modern-calendar .rbc-agenda-table tbody tr:hover {
+  background-color: color-mix(in srgb, var(--chrono-primary, #3b82f6) 4%, transparent);
 }
 
 .modern-calendar .rbc-agenda-table tbody td {

@@ -128,25 +128,21 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // track if user manually changed theme - prevents database load from overwriting
   const userChangedThemeRef = useRef(false)
 
-  // load theme from localStorage on client mount (SSR can't access localStorage)
-  useEffect(() => {
-    if (loadedFromLocalStorageRef.current) return
-    loadedFromLocalStorageRef.current = true
-
-    const savedTheme = getInitialTheme()
-    // check if we actually got a saved theme (not just defaults)
-    if (savedTheme.primary !== defaultColors.primary ||
-        savedTheme.background !== defaultColors.background) {
-      setThemeColors(savedTheme)
-      setThemeVersion(v => v + 1)
-    }
-  }, [])
-
   // ref to track current colors for comparison (avoids stale closure issues)
   const currentColorsRef = useRef<ThemeColors>(themeColors)
   currentColorsRef.current = themeColors
 
-  // internal setter - updates state, localStorage, and version
+  const syncCSSVars = useCallback((colors: ThemeColors) => {
+    if (typeof document === 'undefined') return
+    const root = document.documentElement
+    root.style.setProperty('--chrono-primary', colors.primary)
+    root.style.setProperty('--chrono-secondary', colors.secondary)
+    root.style.setProperty('--chrono-background', colors.background)
+    root.style.setProperty('--chrono-accent', colors.accent)
+    root.style.setProperty('--chrono-card-bg', colors.cardBg)
+    root.style.setProperty('--chrono-border', colors.border)
+  }, [])
+
   const applyTheme = useCallback((colors: ThemeColors) => {
     const prev = currentColorsRef.current
     const isSame = prev.primary === colors.primary &&
@@ -159,12 +155,28 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     setThemeColors(colors)
     setThemeVersion(v => v + 1)
+    syncCSSVars(colors)
     if (typeof window !== 'undefined') {
       localStorage.setItem('chrono-theme-colors', JSON.stringify(colors))
     }
-  }, [])
+  }, [syncCSSVars])
 
-  // public setter - marks that user changed theme so database load won't overwrite
+  // load theme from localStorage on client mount
+  useEffect(() => {
+    if (loadedFromLocalStorageRef.current) return
+    loadedFromLocalStorageRef.current = true
+
+    const savedTheme = getInitialTheme()
+    if (savedTheme.primary !== defaultColors.primary ||
+        savedTheme.background !== defaultColors.background) {
+      setThemeColors(savedTheme)
+      setThemeVersion(v => v + 1)
+      syncCSSVars(savedTheme)
+    } else {
+      syncCSSVars(defaultColors)
+    }
+  }, [syncCSSVars])
+
   const setThemeColorsWithStorage = useCallback((colors: ThemeColors) => {
     userChangedThemeRef.current = true
     applyTheme(colors)

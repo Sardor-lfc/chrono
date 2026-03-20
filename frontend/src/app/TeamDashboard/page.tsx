@@ -35,7 +35,7 @@ const TeamDashboardContent = () => {
 
   return (
     <div
-      className="p-3 sm:p-6 min-h-screen"
+      className="p-3 sm:p-4 md:p-6 min-h-screen"
       style={{ backgroundColor: themeColors.background }}
     >
       <DashboardHeader selectedView={selectedView} onViewChange={handleViewChange} />
