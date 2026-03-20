@@ -13,19 +13,19 @@ import { TranslationProvider, useTranslation } from '@/app/Personalization/i18n/
 
 ChartJS.register(ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarElement, LineElement, PointElement, Filler);
 
-// loading skeleton for the dashboard
 function DashboardSkeleton() {
+  const { themeColors } = useTheme();
   return (
     <div className="animate-pulse space-y-4 md:space-y-6">
-      <div className="h-8 bg-gray-200 rounded w-1/3 sm:w-1/4"></div>
+      <div className="h-8 rounded w-1/3 sm:w-1/4" style={{ backgroundColor: themeColors.border }} />
       <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
         {[1, 2, 3, 4].map(i => (
-          <div key={i} className="h-20 md:h-24 bg-gray-200 rounded-lg"></div>
+          <div key={i} className="h-20 md:h-24 rounded-lg" style={{ backgroundColor: themeColors.border }} />
         ))}
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
         {[1, 2, 3, 4].map(i => (
-          <div key={i} className="h-48 md:h-64 bg-gray-200 rounded-lg"></div>
+          <div key={i} className="h-48 md:h-64 rounded-lg" style={{ backgroundColor: themeColors.border }} />
         ))}
       </div>
     </div>
@@ -56,7 +56,8 @@ function DashboardContent() {
             <p className="text-red-500 mb-4">{error}</p>
             <button
               onClick={() => window.location.reload()}
-              className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+              className="px-4 py-2 rounded text-white transition-colors"
+              style={{ backgroundColor: themeColors.primary }}
             >
               {t.dashboard.messages.retry}
             </button>

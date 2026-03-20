@@ -80,8 +80,8 @@ export default function KanbanColumn({
       <div className={`flex-1 p-1.5 sm:p-2 space-y-2 overflow-y-auto max-h-[calc(100vh-200px)] sm:max-h-[calc(100vh-240px)] ${isDragOver ? 'bg-opacity-80' : ''}`}>
         {tasks.length === 0 ? (
           <div
-            className={`text-center py-8 text-sm text-gray-400 border-2 border-dashed rounded-lg ${isDragOver ? 'border-solid' : ''}`}
-            style={{ borderColor: isDragOver ? column.color : column.borderColor }}
+            className={`text-center py-8 text-sm border-2 border-dashed rounded-lg ${isDragOver ? 'border-solid' : ''}`}
+            style={{ color: column.borderColor, borderColor: isDragOver ? column.color : column.borderColor }}
           >
             {isDragOver ? t.kanban.column.dropHere : t.kanban.column.noTasks}
           </div>

@@ -68,7 +68,7 @@ function KanbanContent() {
   if (status === 'loading') {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-pulse text-gray-500">{t.kanban.loading.general}</div>
+        <div className="animate-pulse" style={{ color: themeColors.secondary }}>{t.kanban.loading.general}</div>
       </div>
     );
   }
@@ -76,14 +76,14 @@ function KanbanContent() {
   if (status === 'unauthenticated') {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen gap-4">
-        <p className="text-gray-600">{t.kanban.auth.loginRequired}</p>
+        <p style={{ color: themeColors.secondary }}>{t.kanban.auth.loginRequired}</p>
         <Button onClick={() => window.location.href = '/login'}>{t.kanban.auth.goToLogin}</Button>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen p-3 sm:p-6" style={{ backgroundColor: themeColors.background }}>
+    <div className="min-h-screen p-3 sm:p-4 md:p-6" style={{ backgroundColor: themeColors.background }}>
       <div className="mb-4 sm:mb-6">
         <div className="flex items-center gap-2 sm:gap-3 mb-2">
           <LayoutGrid className="h-5 w-5 sm:h-6 sm:w-6" style={{ color: themeColors.primary }} />
@@ -91,7 +91,7 @@ function KanbanContent() {
             {t.kanban.header.title}
           </h1>
         </div>
-        <p className="text-sm sm:text-base text-gray-500">{t.kanban.header.subtitle}</p>
+        <p className="text-sm sm:text-base" style={{ color: themeColors.secondary }}>{t.kanban.header.subtitle}</p>
       </div>
 
       <div className="mb-4 sm:mb-6">
@@ -106,17 +106,21 @@ function KanbanContent() {
           </PopoverTrigger>
           <PopoverContent className="w-[240px] p-1" align="start">
             {projects.length === 0 ? (
-              <div className="px-3 py-2 text-sm text-gray-500">{t.kanban.project.noProjects}</div>
+              <div className="px-3 py-2 text-sm" style={{ color: themeColors.secondary }}>{t.kanban.project.noProjects}</div>
             ) : (
               <div className="max-h-[300px] overflow-y-auto">
                 {projects.map((project) => (
                   <button
                     key={project.id}
                     onClick={() => handleSelectProject(project)}
-                    className={`w-full text-left px-3 py-2 text-sm rounded-md hover:bg-gray-100 transition-colors ${selectedProject?.id === project.id ? 'bg-gray-100 font-medium' : ''}`}
+                    className="w-full text-left px-3 py-2 text-sm rounded-md transition-colors"
+                    style={{
+                      backgroundColor: selectedProject?.id === project.id ? themeColors.border + '40' : 'transparent',
+                      fontWeight: selectedProject?.id === project.id ? 500 : 400
+                    }}
                   >
-                    <div className="truncate">{project.name}</div>
-                    <div className="text-xs text-gray-400 truncate">{project.client}</div>
+                    <div className="truncate" style={{ color: themeColors.primary }}>{project.name}</div>
+                    <div className="text-xs truncate" style={{ color: themeColors.secondary }}>{project.client}</div>
                   </button>
                 ))}
               </div>
@@ -130,8 +134,8 @@ function KanbanContent() {
           className="flex flex-col items-center justify-center py-12 sm:py-20 rounded-lg border-2 border-dashed px-4"
           style={{ borderColor: themeColors.border }}
         >
-          <LayoutGrid className="h-10 w-10 sm:h-12 sm:w-12 text-gray-300 mb-4" />
-          <p className="text-gray-500 text-center">
+          <LayoutGrid className="h-10 w-10 sm:h-12 sm:w-12 mb-4" style={{ color: themeColors.secondary, opacity: 0.4 }} />
+          <p className="text-center" style={{ color: themeColors.secondary }}>
             {isLoadingProjects ? t.kanban.loading.projects : projects.length === 0 ? t.kanban.project.noProjectsHint : t.kanban.project.selectToView}
           </p>
         </div>

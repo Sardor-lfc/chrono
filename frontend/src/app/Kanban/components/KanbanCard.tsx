@@ -12,6 +12,7 @@ import { formatHours, calculateProgress } from '@/types/planning';
 import type { KanbanCardProps } from '../types';
 import { getColumnByStatus } from '../types';
 import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
+import { useTheme } from '@/contexts/ThemeContext';
 
 export default function KanbanCard({
   task,
@@ -20,6 +21,7 @@ export default function KanbanCard({
   isDragging = false,
 }: KanbanCardProps) {
   const { t } = useTranslation();
+  const { themeColors } = useTheme();
   const progress = calculateProgress(task.loggedHours, task.estimatedHours);
   const columnConfig = getColumnByStatus(task.status);
 
@@ -32,15 +34,16 @@ export default function KanbanCard({
   return (
     <div
       className={`
-        bg-white rounded-lg border p-2.5 sm:p-3 cursor-grab active:cursor-grabbing
+        rounded-lg border p-2.5 sm:p-3 cursor-grab active:cursor-grabbing
         transition-all duration-200
         ${isDragging ? 'opacity-50 rotate-2 scale-105 shadow-lg' : 'shadow-sm hover:shadow-md'}
         ${task.isAtRisk ? 'border-l-4 border-l-amber-500' : ''}
       `}
+      style={{ backgroundColor: themeColors.cardBg, borderColor: themeColors.border }}
       draggable
     >
       <div className="flex items-start justify-between gap-1.5 sm:gap-2 mb-1.5 sm:mb-2">
-        <h4 className="font-medium text-gray-900 text-xs sm:text-sm leading-tight flex-1">
+        <h4 className="font-medium text-xs sm:text-sm leading-tight flex-1" style={{ color: themeColors.primary }}>
           {task.title}
         </h4>
         <Popover>
@@ -51,13 +54,14 @@ export default function KanbanCard({
               className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 hover:opacity-100"
               onClick={(e) => e.stopPropagation()}
             >
-              <MoreVertical className="h-4 w-4 text-gray-400" />
+              <MoreVertical className="h-4 w-4" style={{ color: themeColors.secondary }} />
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-32 p-1" align="end">
             <button
               onClick={() => onEdit(task)}
-              className="flex items-center gap-2 w-full px-2 py-1.5 text-sm hover:bg-gray-100 rounded"
+              className="flex items-center gap-2 w-full px-2 py-1.5 text-sm rounded transition-colors"
+              style={{ color: themeColors.primary }}
             >
               <Edit2 className="h-3.5 w-3.5" />
               {t.kanban.card.edit}
@@ -74,7 +78,7 @@ export default function KanbanCard({
       </div>
 
       {task.description && (
-        <p className="text-xs text-gray-500 mb-2 line-clamp-2">
+        <p className="text-xs mb-2 line-clamp-2" style={{ color: themeColors.secondary }}>
           {task.description}
         </p>
       )}
@@ -86,14 +90,13 @@ export default function KanbanCard({
         </div>
       )}
 
-      {/* progress bar */}
       {task.estimatedHours && task.estimatedHours > 0 && (
         <div className="mb-2">
-          <div className="flex justify-between text-xs text-gray-500 mb-1">
+          <div className="flex justify-between text-xs mb-1" style={{ color: themeColors.secondary }}>
             <span>{formatHours(task.loggedHours)} / {formatHours(task.estimatedHours)}</span>
             <span>{progress}%</span>
           </div>
-          <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
+          <div className="h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: themeColors.border + '60' }}>
             <div
               className="h-full rounded-full transition-all"
               style={{
@@ -105,7 +108,7 @@ export default function KanbanCard({
         </div>
       )}
 
-      <div className="flex items-center justify-between text-xs text-gray-400">
+      <div className="flex items-center justify-between text-xs" style={{ color: themeColors.secondary }}>
         <div className="flex items-center gap-3">
           {task.assigneeName && (
             <div className="flex items-center gap-1">
@@ -122,14 +125,14 @@ export default function KanbanCard({
         </div>
 
         {task.dependsOnIds.length > 0 && (
-          <span className="text-gray-400" title={t.kanban.card.dependsOn.replace('{count}', String(task.dependsOnIds.length))}>
+          <span title={t.kanban.card.dependsOn.replace('{count}', String(task.dependsOnIds.length))}>
             +{task.dependsOnIds.length} {t.kanban.card.dep}
           </span>
         )}
       </div>
 
       {task.hasChildren && (
-        <div className="mt-1.5 sm:mt-2 pt-1.5 sm:pt-2 border-t text-xs text-gray-400">
+        <div className="mt-1.5 sm:mt-2 pt-1.5 sm:pt-2 border-t text-xs" style={{ borderColor: themeColors.border, color: themeColors.secondary }}>
           {task.children.length === 1
             ? t.kanban.card.subtask.replace('{count}', '1')
             : t.kanban.card.subtaskPlural.replace('{count}', String(task.children.length))}
