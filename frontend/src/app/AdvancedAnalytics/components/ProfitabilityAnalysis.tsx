@@ -1,9 +1,9 @@
 import React from 'react'
-import { Card, CardContent } from '@/components/ui/card'
 import { LineChart, AlertTriangle, PieChart } from 'lucide-react'
 import { OverallMetrics } from '../types'
 import ProjectCard from './ProjectCard'
 import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
+import { useTheme } from '@/contexts/ThemeContext'
 
 interface ProfitabilityAnalysisProps {
   overallMetrics: OverallMetrics
@@ -18,13 +18,19 @@ const ProfitabilityAnalysis: React.FC<ProfitabilityAnalysisProps> = ({
   projectsError
 }) => {
   const { t } = useTranslation()
+  const { themeColors } = useTheme()
 
   const renderContent = () => {
     if (projectsLoading) {
       return (
         <div className="flex items-center justify-center py-8">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600" />
-          <span className="ml-2 text-gray-600">{t.advancedAnalytics.profitability.loading}</span>
+          <div
+            className="animate-spin rounded-full h-8 w-8 border-b-2"
+            style={{ borderColor: themeColors.primary }}
+          />
+          <span className="ml-2" style={{ color: themeColors.secondary }}>
+            {t.advancedAnalytics.profitability.loading}
+          </span>
         </div>
       )
     }
@@ -40,10 +46,10 @@ const ProfitabilityAnalysis: React.FC<ProfitabilityAnalysisProps> = ({
 
     if (overallMetrics.projects.length === 0) {
       return (
-        <div className="text-center py-8 text-gray-500">
-          <PieChart className="h-12 w-12 mx-auto mb-4 text-gray-400" />
+        <div className="text-center py-8" style={{ color: themeColors.secondary }}>
+          <PieChart className="h-12 w-12 mx-auto mb-4 opacity-40" />
           <p>{t.advancedAnalytics.profitability.noData}</p>
-          <p className="text-sm">{t.advancedAnalytics.profitability.noDataHint}</p>
+          <p className="text-sm opacity-70">{t.advancedAnalytics.profitability.noDataHint}</p>
         </div>
       )
     }
@@ -58,23 +64,24 @@ const ProfitabilityAnalysis: React.FC<ProfitabilityAnalysisProps> = ({
   }
 
   return (
-    <Card className="shadow-lg border-0">
-      <CardContent className="p-3 sm:p-6">
-        <div className="space-y-6">
-          <div className="space-y-3">
-            <h4 className="font-semibold text-gray-900 flex items-center gap-2">
-              <LineChart className="h-4 w-4" />
-              {t.advancedAnalytics.profitability.title}
-            </h4>
-            <p className="text-sm text-gray-600 mb-4">
-              {t.advancedAnalytics.profitability.description}
-            </p>
+    <div
+      className="rounded-xl p-3 sm:p-6"
+      style={{ backgroundColor: themeColors.cardBg, border: `1px solid ${themeColors.border}` }}
+    >
+      <div className="space-y-6">
+        <div className="space-y-3">
+          <h4 className="font-semibold flex items-center gap-2" style={{ color: themeColors.primary }}>
+            <LineChart className="h-4 w-4" />
+            {t.advancedAnalytics.profitability.title}
+          </h4>
+          <p className="text-sm mb-4" style={{ color: themeColors.secondary }}>
+            {t.advancedAnalytics.profitability.description}
+          </p>
 
-            {renderContent()}
-          </div>
+          {renderContent()}
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   )
 }
 
