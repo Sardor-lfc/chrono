@@ -17,6 +17,7 @@ import { useLeaderboardStream } from './hooks/useLeaderboardStream'
 import type { UserStats } from './types'
 import { useTheme } from '@/contexts/ThemeContext'
 import { TranslationProvider, useTranslation } from '@/app/Personalization/i18n/TranslationContext'
+import { PageLayout } from '@/components/layout'
 
 const DEFAULT_STATS: UserStats = {
   totalPoints: 0,
@@ -83,10 +84,10 @@ const GamificationContent = () => {
   )
 
   return (
-    <div style={{ backgroundColor: themeColors.background, minHeight: '100vh' }}>
+    <PageLayout>
       <GamificationHeader userStats={effectiveStats} />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+      <div className="space-y-5">
         {sessionLoading && <LoadingBar text={t.gamification.loading.session} />}
 
         {emailMissing && !sessionLoading && (
@@ -217,7 +218,7 @@ const GamificationContent = () => {
           </TabsContent>
         </Tabs>
       </div>
-    </div>
+    </PageLayout>
   )
 }
 

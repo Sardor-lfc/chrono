@@ -33,6 +33,7 @@ import { useTimesheets } from './hooks/useTimesheets'
 import { useTheme } from '@/contexts/ThemeContext'
 import { getTextColor, getSubtextColor, getBorderColor } from '@/app/Settings/utils/themeUtils'
 import { TranslationProvider, useTranslation } from '@/app/Personalization/i18n/TranslationContext'
+import { PageLayout } from '@/components/layout'
 
 const ClientPortalContent = () => {
   const searchParams = useSearchParams()
@@ -110,13 +111,8 @@ const ClientPortalContent = () => {
   }, [searchParams, projectsLoading, timesheetsLoading, handleOpenCommentSystem, setActiveTab])
 
   return (
-    <div
-      className="min-h-screen"
-      style={{ backgroundColor: themeColors.background }}
-    >
+    <PageLayout>
       <PortalHeader />
-
-      <div className="max-w-7xl mx-auto px-3 py-4 sm:px-6 sm:py-8">
         <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4 sm:space-y-6">
           {/* horizontal scroll on mobile, neat grid on desktop */}
           <TabsList
@@ -375,16 +371,12 @@ const ClientPortalContent = () => {
           message={confirmDialog.message}
           clientName={confirmDialog.clientName}
         />
-      </div>
-
       <CommentSystemModal
         isOpen={showCommentSystem}
         onClose={handleCloseCommentSystem}
         commentContext={commentContext}
       />
-
-
-    </div>
+    </PageLayout>
   )
 }
 

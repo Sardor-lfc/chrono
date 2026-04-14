@@ -10,6 +10,8 @@ import { calculateEfficiencyRate } from './helpers';
 import { useDashboardData } from './hooks/useDashboardData';
 import { useTheme } from '@/contexts/ThemeContext';
 import { TranslationProvider, useTranslation } from '@/app/Personalization/i18n/TranslationContext';
+import { PageLayout } from '@/components/layout';
+import { PageError } from '@/components/layout';
 
 ChartJS.register(ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarElement, LineElement, PointElement, Filler);
 
@@ -45,23 +47,18 @@ function DashboardContent() {
   const efficiencyRate = calculateEfficiencyRate(totalFocusToday, totalWorkToday);
 
   return (
-    <div className="p-3 sm:p-4 md:p-6" style={{ backgroundColor: themeColors.background }}>
-      <div className="max-w-7xl mx-auto space-y-4 md:space-y-6">
+    <PageLayout>
+      <div className="space-y-4 md:space-y-6">
         <DashboardHeader selectedPeriod={selectedPeriod} onPeriodChange={setSelectedPeriod} />
 
         {loading ? (
           <DashboardSkeleton />
         ) : error ? (
-          <div className="text-center py-8">
-            <p className="text-red-500 mb-4">{error}</p>
-            <button
-              onClick={() => window.location.reload()}
-              className="px-4 py-2 rounded text-white transition-colors"
-              style={{ backgroundColor: themeColors.primary }}
-            >
-              {t.dashboard.messages.retry}
-            </button>
-          </div>
+          <PageError
+            message={error}
+            onRetry={() => window.location.reload()}
+            retryText={t.dashboard.messages.retry}
+          />
         ) : (
           <>
             <KeyMetrics
@@ -77,7 +74,7 @@ function DashboardContent() {
           </>
         )}
       </div>
-    </div>
+    </PageLayout>
   );
 }
 

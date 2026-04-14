@@ -12,6 +12,7 @@ import ProfitabilityAnalysis from './components/ProfitabilityAnalysis'
 import ProjectOverview from './components/ProjectOverview'
 import TimeCategories from './components/TimeCategories'
 import { useTheme } from '@/contexts/ThemeContext'
+import { PageLayout } from '@/components/layout'
 
 const AnalyticsContent = () => {
   const [timeRange, setTimeRange] = useState<TimeRangeValue>('week')
@@ -31,7 +32,7 @@ const AnalyticsContent = () => {
   } = useAnalyticsData()
 
   return (
-    <div className="min-h-screen p-3 sm:p-4 md:p-6" style={{ backgroundColor: themeColors.background }}>
+    <PageLayout>
       <PageHeader
         timeRange={timeRange}
         onTimeRangeChange={setTimeRange}
@@ -69,7 +70,7 @@ const AnalyticsContent = () => {
           />
         </div>
       </div>
-    </div>
+    </PageLayout>
   )
 }
 

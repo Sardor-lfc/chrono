@@ -42,7 +42,7 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
 
   const state = useCalendarState();
 
-  const handlers = useMemo(() => useCalendarHandlers(
+  const handlers = useCalendarHandlers(
     state.setActivities,
     state.setClientEntries,
     state.setProjectEntries,
@@ -59,46 +59,21 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
     state.setEditingProject,
     state.setEditingTask,
     state.setEditingSession
-  ), [
-    state.setActivities,
-    state.setClientEntries,
-    state.setProjectEntries,
-    state.setTaskEntries,
-    state.setSessions,
-    state.setSuccessModal,
-    state.setShowActivityForm,
-    state.setShowClientForm,
-    state.setShowProjectForm,
-    state.setShowTaskForm,
-    state.setShowSessionForm,
-    state.setEditingActivity,
-    state.setEditingClient,
-    state.setEditingProject,
-    state.setEditingTask,
-    state.setEditingSession
-  ]);
+  );
 
-  const noopBooleanSetter: Dispatch<SetStateAction<boolean>> = () => undefined;
-  const navigation = useMemo(() => useCalendarNavigation(
+  const noopSetter: Dispatch<SetStateAction<boolean>> = () => undefined;
+  const navigation = useCalendarNavigation(
     state.setDate,
     state.setShowActivityForm,
     state.setShowClientForm,
     state.setShowProjectForm,
     state.setShowTaskForm,
     state.setShowSessionForm,
-    noopBooleanSetter,
-    noopBooleanSetter,
+    noopSetter,
+    noopSetter,
     handlers.loadInitialData,
     () => undefined
-  ), [
-    state.setDate,
-    state.setShowActivityForm,
-    state.setShowClientForm,
-    state.setShowProjectForm,
-    state.setShowTaskForm,
-    state.setShowSessionForm,
-    handlers.loadInitialData
-  ]);
+  );
 
   // load data on mount
   useEffect(() => {
@@ -158,10 +133,7 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
     const originalData = data.resource?.data;
     const eventType = data.resource?.type;
 
-    if (!originalData) {
-      console.error('No data found for editing');
-      return;
-    }
+    if (!originalData) return;
 
     switch (eventType) {
       case 'activity':
@@ -185,17 +157,13 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
         state.setShowSessionForm(true);
         break;
       default:
-        console.error('Unknown event type:', eventType);
+        break;
     }
   };
 
-  // shows the delete confirmation modal
   const handleDeleteEvent = (id: number) => {
     const event = events.find(e => e.id === id);
-    if (!event) {
-      console.error('Event not found for deletion');
-      return;
-    }
+    if (!event) return;
 
     const eventType = event.resource?.type || 'event';
     setDeleteConfirm({ isOpen: true, eventId: id, eventType });
@@ -213,7 +181,6 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
     const originalData = event.resource?.data;
 
     if (!originalData || !originalData.id) {
-      console.error('No valid data found for deletion');
       setDeleteConfirm({ isOpen: false, eventId: null, eventType: '' });
       return;
     }
@@ -236,7 +203,6 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
           await handlers.handleDeleteSession(originalData.id);
           break;
         default:
-          console.error('Unknown event type for deletion:', eventType);
           return;
       }
 
@@ -247,8 +213,7 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
         title: t.home.modals.deleted,
         data: { message: t.home.modals.deleteSuccess.replace('{eventType}', eventType) }
       });
-    } catch (error) {
-      console.error('Error deleting event:', error);
+    } catch {
       state.setSuccessModal({
         isOpen: true,
         title: t.home.modals.error,
@@ -290,7 +255,7 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
         handlers.handleClearSchedule();
         break;
       default:
-        console.error('Unknown menu action:', action);
+        break;
     }
   };
 
