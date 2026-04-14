@@ -1,6 +1,6 @@
 "use client"
 
-import React, { createContext, useContext, useState, useEffect } from 'react'
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react'
 import { useSession, signOut } from 'next-auth/react'
 import { profileApi } from '@/lib/api/profile/profileApi'
 import { deleteAccount } from '@/lib/api/auth/authApi'
@@ -180,7 +180,7 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
   const [isDeleting, setIsDeleting] = useState(false)
   const [showCountdown, setShowCountdown] = useState(false)
   const [countdown, setCountdown] = useState(30)
-  const [countdownInterval, setCountdownInterval] = useState<NodeJS.Timeout | null>(null)
+  const countdownRef = useRef<NodeJS.Timeout | null>(null)
   const [deletionCancelled, setDeletionCancelled] = useState(false)
 
   // Update usage stats when data from context changes
@@ -245,7 +245,6 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
         }))
       }
     } catch (err) {
-      console.error('Error fetching profile:', err)
       setError(err instanceof Error ? err.message : 'Failed to fetch profile')
 
       // Always use fallback mock data for development
@@ -262,42 +261,15 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
     try {
       // Fetch all settings in parallel
       const [notifications, backup, privacy, team, invitations, teamSize, subscription, usage, invoices] = await Promise.all([
-        settingsApi.getNotificationSettings().catch(err => {
-          console.warn('Failed to fetch notification settings:', err)
-          return defaultNotificationSettings
-        }),
-        settingsApi.getBackupSettings().catch(err => {
-          console.warn('Failed to fetch backup settings:', err)
-          return defaultBackupSettings
-        }),
-        settingsApi.getDataPrivacySettings().catch(err => {
-          console.warn('Failed to fetch privacy settings:', err)
-          return defaultDataPrivacySettings
-        }),
-        settingsApi.getTeamSettings().catch(err => {
-          console.warn('Failed to fetch team settings:', err)
-          return defaultTeamSettings
-        }),
-        settingsApi.getTeamInvitations().catch(err => {
-          console.warn('Failed to fetch team invitations:', err)
-          return []
-        }),
-        settingsApi.getTeamSize().catch(err => {
-          console.warn('Failed to fetch team size:', err)
-          return 0
-        }),
-        settingsApi.getCurrentSubscription().catch(err => {
-          console.warn('Failed to fetch subscription:', err)
-          return null
-        }),
-        settingsApi.getUsageStats().catch(err => {
-          console.warn('Failed to fetch usage stats:', err)
-          return null
-        }),
-        settingsApi.getInvoices().catch(err => {
-          console.warn('Failed to fetch invoices:', err)
-          return []
-        }),
+        settingsApi.getNotificationSettings().catch(() => defaultNotificationSettings),
+        settingsApi.getBackupSettings().catch(() => defaultBackupSettings),
+        settingsApi.getDataPrivacySettings().catch(() => defaultDataPrivacySettings),
+        settingsApi.getTeamSettings().catch(() => defaultTeamSettings),
+        settingsApi.getTeamInvitations().catch(() => []),
+        settingsApi.getTeamSize().catch(() => 0),
+        settingsApi.getCurrentSubscription().catch(() => null),
+        settingsApi.getUsageStats().catch(() => null),
+        settingsApi.getInvoices().catch(() => []),
       ])
 
       setNotificationSettings(notifications)
@@ -343,8 +315,8 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
           })),
         }))
       }
-    } catch (err) {
-      console.error('Error fetching settings:', err)
+    } catch {
+      // settings will use defaults
     }
   }
 
@@ -356,8 +328,7 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
           await settingsApi.updateNotificationSettings(notificationSettings)
           setSaveStatus({type: 'success', message: 'Notification settings saved'})
           setTimeout(() => setSaveStatus(null), 3000)
-        } catch (err) {
-          console.error('Failed to save notification settings:', err)
+        } catch {
           setSaveStatus({type: 'error', message: 'Failed to save notification settings'})
           setTimeout(() => setSaveStatus(null), 3000)
         }
@@ -377,8 +348,7 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
           await settingsApi.updateBackupSettings(backupSettings)
           setSaveStatus({type: 'success', message: 'Backup settings saved'})
           setTimeout(() => setSaveStatus(null), 3000)
-        } catch (err) {
-          console.error('Failed to save backup settings:', err)
+        } catch {
           setSaveStatus({type: 'error', message: 'Failed to save backup settings'})
           setTimeout(() => setSaveStatus(null), 3000)
         }
@@ -397,8 +367,7 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
           await settingsApi.updateDataPrivacySettings(dataPrivacySettings)
           setSaveStatus({type: 'success', message: 'Privacy settings saved'})
           setTimeout(() => setSaveStatus(null), 3000)
-        } catch (err) {
-          console.error('Failed to save privacy settings:', err)
+        } catch {
           setSaveStatus({type: 'error', message: 'Failed to save privacy settings'})
           setTimeout(() => setSaveStatus(null), 3000)
         }
@@ -417,8 +386,7 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
           await settingsApi.updateTeamSettings(teamSettings)
           setSaveStatus({type: 'success', message: 'Team settings saved'})
           setTimeout(() => setSaveStatus(null), 3000)
-        } catch (err) {
-          console.error('Failed to save team settings:', err)
+        } catch {
           setSaveStatus({type: 'error', message: 'Failed to save team settings'})
           setTimeout(() => setSaveStatus(null), 3000)
         }
@@ -468,8 +436,7 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
         }))
       }
       toast.success(`Plan changed to ${planId}`)
-    } catch (err) {
-      console.error('Error changing plan:', err)
+    } catch {
       toast.error('Failed to change plan')
     }
   }
@@ -479,25 +446,25 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
   }
 
   const handleDeleteAccount = async () => {
+    if (countdownRef.current) clearInterval(countdownRef.current)
+
     setIsDeleteDialogOpen(false)
     setDeletionCancelled(false)
     setDeleteError(null)
     setShowCountdown(true)
     setCountdown(30)
-    
-    const interval = setInterval(() => {
+
+    countdownRef.current = setInterval(() => {
       setCountdown((prev) => {
         if (prev <= 1) {
-          clearInterval(interval)
-          setCountdownInterval(null)
+          clearInterval(countdownRef.current!)
+          countdownRef.current = null
           performAccountDeletion()
           return 0
         }
         return prev - 1
       })
     }, 1000)
-    
-    setCountdownInterval(interval)
   }
 
   const performAccountDeletion = async () => {
@@ -523,23 +490,20 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
   }
 
   const stopDeletion = () => {
-    if (countdownInterval) {
-      clearInterval(countdownInterval)
-      setCountdownInterval(null)
+    if (countdownRef.current) {
+      clearInterval(countdownRef.current)
+      countdownRef.current = null
     }
     setShowCountdown(false)
     setCountdown(30)
     setDeletionCancelled(true)
   }
 
-  // Cleanup interval on unmount
   useEffect(() => {
     return () => {
-      if (countdownInterval) {
-        clearInterval(countdownInterval)
-      }
+      if (countdownRef.current) clearInterval(countdownRef.current)
     }
-  }, [countdownInterval])
+  }, [])
 
   const value: SettingsContextType = {
     // User profile

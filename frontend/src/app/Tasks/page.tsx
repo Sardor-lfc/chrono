@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button'
 import { RefreshCw } from 'lucide-react'
 import { useTheme } from '@/contexts/ThemeContext'
 import { TranslationProvider, useTranslation } from '@/app/Personalization/i18n/TranslationContext'
+import { PageLayout } from '@/components/layout'
 
 function TasksContent() {
   const { themeColors } = useTheme()
@@ -53,11 +54,8 @@ function TasksContent() {
   }
 
   return (
-    <div
-      className="min-h-screen transition-colors duration-300"
-      style={{ backgroundColor: themeColors.background }}
-    >
-      <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-8">
+    <PageLayout>
+      <div>
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-0 mb-4 sm:mb-6">
           <TaskHeader onAddTask={openCreateDialog} themeColors={themeColors} />
           <Button
@@ -133,7 +131,7 @@ function TasksContent() {
           themeColors={themeColors}
         />
       </div>
-    </div>
+    </PageLayout>
   )
 }
 

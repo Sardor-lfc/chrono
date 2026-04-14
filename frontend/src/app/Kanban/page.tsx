@@ -10,6 +10,8 @@ import { KanbanBoard } from './components';
 import { fetchPlanningTasks } from '@/lib/api/planning/planningApi';
 import { fetchProjects } from '@/lib/api/projects/projectsApi';
 import { TranslationProvider, useTranslation } from '@/app/Personalization/i18n/TranslationContext';
+import { PageLayout, PageHeader } from '@/components/layout';
+import { PageLoading, PageEmpty } from '@/components/layout';
 import type { PlanningTask, ProjectEntryDTO } from '@/types';
 
 function KanbanContent() {
@@ -32,7 +34,7 @@ function KanbanContent() {
         setProjects(data);
         if (data.length > 0) setSelectedProject(data[0]);
       } catch (err) {
-        console.error('Failed to load projects:', err);
+        // projects load failed - empty state will show
       } finally {
         setIsLoadingProjects(false);
       }
@@ -49,7 +51,7 @@ function KanbanContent() {
       const data = await fetchPlanningTasks(selectedProject.id, false);
       setTasks(data);
     } catch (err) {
-      console.error('Failed to load tasks:', err);
+      // tasks load failed - empty board will show
       setTasks([]);
     } finally {
       setIsLoadingTasks(false);
@@ -67,32 +69,31 @@ function KanbanContent() {
 
   if (status === 'loading') {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-pulse" style={{ color: themeColors.secondary }}>{t.kanban.loading.general}</div>
-      </div>
+      <PageLayout>
+        <PageLoading text={t.kanban.loading.general} />
+      </PageLayout>
     );
   }
 
   if (status === 'unauthenticated') {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen gap-4">
-        <p style={{ color: themeColors.secondary }}>{t.kanban.auth.loginRequired}</p>
-        <Button onClick={() => window.location.href = '/login'}>{t.kanban.auth.goToLogin}</Button>
-      </div>
+      <PageLayout>
+        <PageEmpty
+          icon={LayoutGrid}
+          title={t.kanban.auth.loginRequired}
+          action={<Button onClick={() => window.location.href = '/login'}>{t.kanban.auth.goToLogin}</Button>}
+        />
+      </PageLayout>
     );
   }
 
   return (
-    <div className="min-h-screen p-3 sm:p-4 md:p-6" style={{ backgroundColor: themeColors.background }}>
-      <div className="mb-4 sm:mb-6">
-        <div className="flex items-center gap-2 sm:gap-3 mb-2">
-          <LayoutGrid className="h-5 w-5 sm:h-6 sm:w-6" style={{ color: themeColors.primary }} />
-          <h1 className="text-xl sm:text-2xl font-bold" style={{ color: themeColors.primary }}>
-            {t.kanban.header.title}
-          </h1>
-        </div>
-        <p className="text-sm sm:text-base" style={{ color: themeColors.secondary }}>{t.kanban.header.subtitle}</p>
-      </div>
+    <PageLayout>
+      <PageHeader
+        title={t.kanban.header.title}
+        subtitle={t.kanban.header.subtitle}
+        icon={LayoutGrid}
+      />
 
       <div className="mb-4 sm:mb-6">
         <Popover open={projectDropdownOpen} onOpenChange={setProjectDropdownOpen}>
@@ -130,15 +131,10 @@ function KanbanContent() {
       </div>
 
       {!selectedProject ? (
-        <div
-          className="flex flex-col items-center justify-center py-12 sm:py-20 rounded-lg border-2 border-dashed px-4"
-          style={{ borderColor: themeColors.border }}
-        >
-          <LayoutGrid className="h-10 w-10 sm:h-12 sm:w-12 mb-4" style={{ color: themeColors.secondary, opacity: 0.4 }} />
-          <p className="text-center" style={{ color: themeColors.secondary }}>
-            {isLoadingProjects ? t.kanban.loading.projects : projects.length === 0 ? t.kanban.project.noProjectsHint : t.kanban.project.selectToView}
-          </p>
-        </div>
+        <PageEmpty
+          icon={LayoutGrid}
+          title={isLoadingProjects ? t.kanban.loading.projects : projects.length === 0 ? t.kanban.project.noProjectsHint : t.kanban.project.selectToView}
+        />
       ) : (
         <KanbanBoard
           tasks={tasks}
@@ -147,7 +143,7 @@ function KanbanContent() {
           onRefresh={loadTasks}
         />
       )}
-    </div>
+    </PageLayout>
   );
 }
 

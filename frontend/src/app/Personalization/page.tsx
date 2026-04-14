@@ -21,6 +21,8 @@ import CreateThemeModal from './components/CreateThemeModal'
 import { TABS, FONT_SIZE } from './constants'
 import { useThemeApply } from './hooks/useThemeApply'
 import { useTheme } from '@/contexts/ThemeContext'
+import ProtectedRoute from '@/components/auth/ProtectedRoute'
+import { PageLayout } from '@/components/layout'
 import { Theme } from './types'
 import {
   getUserThemePreference,
@@ -29,7 +31,7 @@ import {
   createCustomTheme as createCustomThemeAPI,
   deleteCustomTheme as deleteCustomThemeAPI
 } from '@/services/themePreferenceService'
-import { useTranslation } from './i18n/TranslationContext'
+import { useTranslation, TranslationProvider } from './i18n/TranslationContext'
 import { SupportedLanguage } from './i18n'
 
 const TAB_CONFIG = [
@@ -269,11 +271,7 @@ const PersonalizationContent = () => {
   }
 
   return (
-    <div
-      className="min-h-screen transition-colors duration-300"
-      style={{ backgroundColor: themeColors.background }}
-    >
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+    <PageLayout maxWidth="5xl">
         <nav className="flex gap-1 mb-8 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-hide">
           {TAB_CONFIG.map(({ value, icon: Icon }) => {
             const isActive = activeTab === value
@@ -342,17 +340,24 @@ const PersonalizationContent = () => {
             />
           )}
         </div>
-      </div>
 
       <CreateThemeModal
         isOpen={showCreateModal}
         onClose={() => setShowCreateModal(false)}
         onCreateTheme={handleCreateTheme}
       />
-    </div>
+    </PageLayout>
   )
 }
 
 export default function PersonalizationPage() {
-  return <PersonalizationContent />
+  const { data: session } = useSession()
+
+  return (
+    <ProtectedRoute>
+      <TranslationProvider userEmail={session?.user?.email || undefined}>
+        <PersonalizationContent />
+      </TranslationProvider>
+    </ProtectedRoute>
+  )
 }
