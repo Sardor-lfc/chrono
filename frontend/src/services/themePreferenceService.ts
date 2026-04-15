@@ -1,14 +1,7 @@
-import axios from 'axios';
-import { getSession } from 'next-auth/react';
+import { fetchGet, fetchPost, fetchDelete } from '@/lib/api/fetchWithRetry';
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 const API_URL = `${BASE_URL}/api/theme-preferences`;
-
-async function getAuthConfig() {
-  const session = await getSession();
-  const token = (session as any)?.accessToken;
-  return token ? { headers: { Authorization: `Bearer ${token}` } } : {};
-}
 
 export interface ThemePreference {
   userEmail: string;
@@ -31,14 +24,13 @@ export interface CustomTheme {
   borderColor?: string;
 }
 
-// Get user theme preferences
 export const getUserThemePreference = async (email: string): Promise<ThemePreference> => {
   try {
-    const url = `${API_URL}?email=${encodeURIComponent(email)}`;
-    const config = await getAuthConfig();
-    const response = await axios.get(url, config);
-    return response.data;
-  } catch (err) {
+    return await fetchGet<ThemePreference>(
+      `${API_URL}?email=${encodeURIComponent(email)}`,
+      { showToast: false }
+    );
+  } catch {
     return {
       userEmail: email,
       selectedThemeId: 'default-light',
@@ -50,36 +42,30 @@ export const getUserThemePreference = async (email: string): Promise<ThemePrefer
   }
 };
 
-// Save user theme preferences
 export const saveUserThemePreference = async (preference: ThemePreference): Promise<ThemePreference> => {
-  const config = await getAuthConfig();
-  const response = await axios.post(API_URL, preference, config);
-  return response.data;
+  return fetchPost<ThemePreference>(API_URL, preference, { showToast: false });
 };
 
-// Get user custom themes
 export const getUserCustomThemes = async (email: string): Promise<CustomTheme[]> => {
   try {
-    const url = `${API_URL}/custom-themes?email=${encodeURIComponent(email)}`;
-    const config = await getAuthConfig();
-    const response = await axios.get(url, config);
-    return response.data;
-  } catch (err) {
+    return await fetchGet<CustomTheme[]>(
+      `${API_URL}/custom-themes?email=${encodeURIComponent(email)}`,
+      { showToast: false }
+    );
+  } catch {
     return [];
   }
 };
 
-// Create custom theme
 export const createCustomTheme = async (email: string, theme: CustomTheme): Promise<CustomTheme> => {
-  const url = `${API_URL}/custom-themes?email=${encodeURIComponent(email)}`;
-  const config = await getAuthConfig();
-  const response = await axios.post(url, theme, config);
-  return response.data;
+  return fetchPost<CustomTheme>(
+    `${API_URL}/custom-themes?email=${encodeURIComponent(email)}`,
+    theme
+  );
 };
 
-// Delete custom theme
 export const deleteCustomTheme = async (email: string, themeId: string): Promise<void> => {
-  const url = `${API_URL}/custom-themes/${themeId}?email=${encodeURIComponent(email)}`;
-  const config = await getAuthConfig();
-  await axios.delete(url, config);
+  await fetchDelete(
+    `${API_URL}/custom-themes/${themeId}?email=${encodeURIComponent(email)}`
+  );
 };
