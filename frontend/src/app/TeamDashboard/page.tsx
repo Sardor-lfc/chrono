@@ -7,6 +7,7 @@ import { useData } from '@/contexts/DataProvider'
 import { useTheme } from '@/contexts/ThemeContext'
 import { mapDTOsToTeamMembers, mapDTOsToTeamProjects } from './mappers'
 import { TranslationProvider } from '@/app/Personalization/i18n/TranslationContext'
+import { PageLayout } from '@/components/layout'
 import DashboardHeader from './components/DashboardHeader'
 import TeamStatusPanel from './components/TeamStatusPanel'
 import Sidebar from './components/Sidebar'
@@ -34,10 +35,7 @@ const TeamDashboardContent = () => {
   }
 
   return (
-    <div
-      className="p-3 sm:p-4 md:p-6 min-h-screen"
-      style={{ backgroundColor: themeColors.background }}
-    >
+    <PageLayout>
       <DashboardHeader selectedView={selectedView} onViewChange={handleViewChange} />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 mt-2.5">
@@ -49,7 +47,7 @@ const TeamDashboardContent = () => {
           <Sidebar activeProjects={projects} teamMembers={teamMembers} />
         </div>
       </div>
-    </div>
+    </PageLayout>
   )
 }
 

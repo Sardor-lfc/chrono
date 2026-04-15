@@ -12,6 +12,7 @@ import { useVoiceRecording } from './hooks/useVoiceRecording';
 import { useTranscriptions } from './hooks/useTranscriptions';
 import { DeleteDialogState } from './types';
 import { useTheme } from '@/contexts/ThemeContext';
+import { PageLayout } from '@/components/layout';
 
 const VoiceTimeEntryPage = () => {
   const { themeColors } = useTheme();
@@ -45,8 +46,8 @@ const VoiceTimeEntryPage = () => {
   };
 
   return (
-    <div className="p-3 sm:p-4 md:p-6" style={{ backgroundColor: themeColors.background }}>
-      <div className="max-w-6xl mx-auto space-y-4 sm:space-y-6 md:space-y-8">
+    <PageLayout>
+      <div className="space-y-4 sm:space-y-6 md:space-y-8">
 
         <VoiceHeader />
 
@@ -149,7 +150,7 @@ const VoiceTimeEntryPage = () => {
         </Dialog>
        
       </div>
-    </div>
+    </PageLayout>
   );
 };
 

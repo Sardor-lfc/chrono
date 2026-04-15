@@ -16,6 +16,7 @@ import {
   TimeSuggestion, TodaySuggestionsResponse, PatternsResponse, SuggestionStats
 } from '@/lib/api/timeSuggestionsApi'
 import { toast } from 'sonner'
+import { PageLayout, PageHeader } from '@/components/layout'
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080'
 
@@ -363,27 +364,19 @@ function TimeIntelligenceContent() {
     { key: 'stats' as const, label: t.timeIntelligence?.tabs?.stats || 'Insights', icon: TrendingUp },
   ]
 
+  const subtitleText = suggestionsData?.dayOfWeek
+    ? `${suggestionsData.dayOfWeek} — ${suggestions.length > 0
+        ? `${suggestions.length} suggestion${suggestions.length > 1 ? 's' : ''} based on your patterns`
+        : (t.timeIntelligence?.subtitle || 'Auto-detected patterns from your tracked time')}`
+    : (t.timeIntelligence?.subtitle || 'Auto-detected patterns from your tracked time')
+
   return (
-    <div className="min-h-screen p-3 sm:p-4 md:p-6" style={{ backgroundColor: themeColors.background }}>
-      <div className="max-w-5xl mx-auto">
-        <div className="mb-6">
-          <div className="flex items-center gap-3 mb-1">
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ backgroundColor: themeColors.primary + '15' }}>
-              <Zap className="w-5 h-5" style={{ color: themeColors.primary }} />
-            </div>
-            <div>
-              <h1 className="text-xl sm:text-2xl font-bold" style={{ color: themeColors.primary }}>
-                {t.timeIntelligence?.title || 'Time Intelligence'}
-              </h1>
-              <p className="text-xs sm:text-sm" style={{ color: themeColors.secondary }}>
-                {suggestionsData?.dayOfWeek && `${suggestionsData.dayOfWeek} — `}
-                {suggestions.length > 0
-                  ? `${suggestions.length} suggestion${suggestions.length > 1 ? 's' : ''} based on your patterns`
-                  : (t.timeIntelligence?.subtitle || 'Auto-detected patterns from your tracked time')}
-              </p>
-            </div>
-          </div>
-        </div>
+    <PageLayout maxWidth="5xl">
+      <PageHeader
+        title={t.timeIntelligence?.title || 'Time Intelligence'}
+        subtitle={subtitleText}
+        icon={Zap}
+      />
 
         <div className="flex gap-1 mb-5 p-1 rounded-xl" style={{ backgroundColor: themeColors.border + '30' }}>
           {tabs.map(t => (
@@ -587,8 +580,7 @@ function TimeIntelligenceContent() {
             )}
           </>
         )}
-      </div>
-    </div>
+    </PageLayout>
   )
 }
 

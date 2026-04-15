@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useRef } from 'react'
 import { useSession } from 'next-auth/react'
 import ProtectedRoute from '@/components/auth/ProtectedRoute'
 import { useTheme } from '@/contexts/ThemeContext'
@@ -17,6 +17,7 @@ import { mockTeamWellness, mockTeamStats } from './mockData'
 import { TeamMemberWellness } from './types'
 import { RISK_ORDER } from './constants'
 import { getSubtextColor } from '@/app/Settings/utils/themeUtils'
+import { PageLayout } from '@/components/layout'
 
 function WellnessContent() {
   const { themeColors } = useTheme()
@@ -24,7 +25,7 @@ function WellnessContent() {
   const [sortBy, setSortBy] = useState<SortOption>('score-asc')
   const [filterBy, setFilterBy] = useState<FilterOption>('all')
   const [selectedMember, setSelectedMember] = useState<TeamMemberWellness | null>(null)
-  const [lastUpdated] = useState(new Date().toISOString())
+  const lastUpdated = useRef(new Date().toISOString()).current
 
   const filteredAndSortedMembers = useMemo(() => {
     let result = [...mockTeamWellness]
@@ -57,12 +58,10 @@ function WellnessContent() {
 
   const handleRefresh = () => {
     // TODO: hook up to backend
-    console.log('Refreshing wellness data...')
   }
 
   return (
-    <div className="p-3 sm:p-4 md:p-6 min-h-screen" style={{ backgroundColor: themeColors.background }}>
-      <div className="max-w-7xl mx-auto">
+    <PageLayout>
         <WellnessHeader lastUpdated={lastUpdated} onRefresh={handleRefresh} />
         <WellnessOverviewCards stats={mockTeamStats} />
 
@@ -112,8 +111,7 @@ function WellnessContent() {
           open={!!selectedMember}
           onClose={() => setSelectedMember(null)}
         />
-      </div>
-    </div>
+    </PageLayout>
   )
 }
 
