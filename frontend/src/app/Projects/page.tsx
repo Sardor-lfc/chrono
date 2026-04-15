@@ -13,6 +13,8 @@ import { useProjects } from './hooks/useProjects';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useSession } from 'next-auth/react';
 import { TranslationProvider, useTranslation } from '@/app/Personalization/i18n/TranslationContext';
+import { PageLayout, PageHeader } from '@/components/layout';
+import { PageLoading, PageError } from '@/components/layout';
 
 function ProjectsContent() {
   const { themeColors } = useTheme();
@@ -55,54 +57,31 @@ function ProjectsContent() {
 
   if (loading) {
     return (
-      <div className="p-3 sm:p-4 md:p-6" style={{ backgroundColor: themeColors.background }}>
-        <div className="flex items-center justify-center py-8">
-          <div
-            className="animate-spin rounded-full h-8 w-8 border-b-2"
-            style={{ borderColor: themeColors.primary }}
-          />
-          <span className="ml-2" style={{ color: themeColors.secondary }}>
-            {t.projects.loading}
-          </span>
-        </div>
-      </div>
+      <PageLayout>
+        <PageLoading text={t.projects.loading} />
+      </PageLayout>
     );
   }
 
   if (error) {
     return (
-      <div className="p-3 sm:p-4 md:p-6" style={{ backgroundColor: themeColors.background }}>
-        <div className="bg-red-50 border border-red-200 rounded-lg p-3 sm:p-4">
-          <h3 className="text-base sm:text-lg font-medium text-red-800 mb-2">
-            {t.projects.errors.loadingTitle}
-          </h3>
-          <p className="text-red-600">{error}</p>
-          <Button
-            onClick={() => window.location.reload()}
-            className="mt-3"
-            variant="outline"
-            style={{ borderColor: themeColors.primary, color: themeColors.primary }}
-          >
-            {t.projects.buttons.tryAgain}
-          </Button>
-        </div>
-      </div>
+      <PageLayout>
+        <PageError
+          title={t.projects.errors.loadingTitle}
+          message={error}
+          onRetry={() => window.location.reload()}
+          retryText={t.projects.buttons.tryAgain}
+        />
+      </PageLayout>
     );
   }
 
   return (
-    <div className="min-h-screen p-3 sm:p-4 md:p-6" style={{ backgroundColor: themeColors.background }}>
-      <div className="max-w-7xl mx-auto">
-        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4 sm:mb-6">
-          <div>
-            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold" style={{ color: themeColors.primary }}>
-              {t.projects.header.title}
-            </h1>
-            <p className="text-sm sm:text-base mt-0.5 sm:mt-1" style={{ color: themeColors.secondary }}>
-              {t.projects.header.subtitle}
-            </p>
-          </div>
-
+    <PageLayout>
+      <PageHeader
+        title={t.projects.header.title}
+        subtitle={t.projects.header.subtitle}
+        actions={
           <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
             <DialogTrigger asChild>
               <Button
@@ -138,7 +117,8 @@ function ProjectsContent() {
               />
             </DialogContent>
           </Dialog>
-        </div>
+        }
+      />
 
         <ProjectFilters
           statusFilter={statusFilter}
@@ -201,8 +181,7 @@ function ProjectsContent() {
           variant="danger"
           themeColors={themeColors}
         />
-      </div>
-    </div>
+    </PageLayout>
   );
 }
 

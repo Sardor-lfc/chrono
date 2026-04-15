@@ -55,7 +55,7 @@ export const MessagesProvider: React.FC<MessagesProviderProps> = ({ children }) 
       setConversations(convs)
       setUnreadCount(count)
     } catch (err) {
-      console.error('Failed to fetch conversations:', err)
+      // silently fail - conversations will be empty
     } finally {
       setIsLoading(false)
     }
@@ -80,7 +80,7 @@ export const MessagesProvider: React.FC<MessagesProviderProps> = ({ children }) 
       await refreshConversations()
       return conv
     } catch (err: any) {
-      console.error('Failed to create conversation:', err?.message || err)
+      // failed to create, return null below
       return null
     }
   }, [refreshConversations])
@@ -103,7 +103,7 @@ export const MessagesProvider: React.FC<MessagesProviderProps> = ({ children }) 
         })
       )
     } catch (err) {
-      console.error('Failed to send message:', err)
+      // message send failed silently
     }
   }, [])
 
@@ -127,7 +127,7 @@ export const MessagesProvider: React.FC<MessagesProviderProps> = ({ children }) 
       const count = await getUnreadCount()
       setUnreadCount(count)
     } catch (err) {
-      console.error('Failed to mark as read:', err)
+      // mark as read failed silently
     }
   }, [])
 
@@ -136,7 +136,7 @@ export const MessagesProvider: React.FC<MessagesProviderProps> = ({ children }) 
       await apiDeleteConversation(conversationId)
       setConversations(prev => prev.filter(conv => conv.id !== conversationId))
     } catch (err) {
-      console.error('Failed to delete conversation:', err)
+      // delete failed silently
     }
   }, [])
 
