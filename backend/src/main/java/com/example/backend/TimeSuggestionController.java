@@ -46,22 +46,31 @@ public class TimeSuggestionController {
         String userEmail = getCurrentUserEmail();
         LocalDate today = LocalDate.now();
         DayOfWeek todayDow = today.getDayOfWeek();
+        LocalDate cutoff = today.minusWeeks(WEEKS_TO_ANALYZE);
+        long totalWeeks = ChronoUnit.WEEKS.between(cutoff, today);
+        String todayDayName = todayDow.getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+        DateTimeFormatter hhmm = DateTimeFormatter.ofPattern("HH:mm");
 
         List<ActivityEntry> allActivities = activityRepo.findByUserEmailOrderByCreatedAtDesc(userEmail);
 
-        LocalDate cutoff = today.minusWeeks(WEEKS_TO_ANALYZE);
-        List<ActivityEntry> recentActivities = allActivities.stream()
-                .filter(a -> a.getEntryDate() != null && !a.getEntryDate().isBefore(cutoff) && a.getEntryDate().isBefore(today))
-                .collect(Collectors.toList());
+        // parse times once while grouping — each entry is visited exactly once
+        Map<String, List<ParsedEntry>> byCategory = new HashMap<>();
+        for (ActivityEntry a : allActivities) {
+            LocalDate d = a.getEntryDate();
+            if (d == null || a.getCategory() == null) continue;
+            if (d.isBefore(cutoff) || !d.isBefore(today)) continue;
+            if (d.getDayOfWeek() != todayDow) continue;
 
-        Map<String, List<ActivityEntry>> byDayAndCategory = new HashMap<>();
-        for (ActivityEntry a : recentActivities) {
-            if (a.getEntryDate() == null || a.getCategory() == null) continue;
-            DayOfWeek dow = a.getEntryDate().getDayOfWeek();
-            if (dow != todayDow) continue;
+            LocalTime start = parseTime(a.getStartTime());
+            LocalTime end = parseTime(a.getEndTime());
+            if (start == null || end == null) continue;
+
+            long dur = ChronoUnit.MINUTES.between(start, end);
+            if (dur < 0) dur += 24 * 60;
 
             String key = a.getCategory().trim().toLowerCase();
-            byDayAndCategory.computeIfAbsent(key, k -> new ArrayList<>()).add(a);
+            byCategory.computeIfAbsent(key, k -> new ArrayList<>())
+                    .add(new ParsedEntry(a.getCategory(), start, dur));
         }
 
         Set<String> dismissedKeys = dismissedRepo
@@ -72,53 +81,32 @@ public class TimeSuggestionController {
 
         List<TimeSuggestionDTO> suggestions = new ArrayList<>();
 
-        for (Map.Entry<String, List<ActivityEntry>> entry : byDayAndCategory.entrySet()) {
-            List<ActivityEntry> group = entry.getValue();
+        for (Map.Entry<String, List<ParsedEntry>> entry : byCategory.entrySet()) {
+            List<ParsedEntry> group = entry.getValue();
             if (group.size() < MIN_OCCURRENCES) continue;
 
-            String originalCategory = group.get(0).getCategory();
             String patternKey = todayDow.name().toLowerCase() + "_" + entry.getKey().replace(" ", "_");
-
             if (dismissedKeys.contains(patternKey)) continue;
 
-            List<LocalTime> startTimes = new ArrayList<>();
-            List<LocalTime> endTimes = new ArrayList<>();
-            List<Long> durationsMinutes = new ArrayList<>();
-
-            for (ActivityEntry a : group) {
-                try {
-                    LocalTime start = parseTime(a.getStartTime());
-                    LocalTime end = parseTime(a.getEndTime());
-                    if (start != null && end != null) {
-                        startTimes.add(start);
-                        endTimes.add(end);
-                        long dur = ChronoUnit.MINUTES.between(start, end);
-                        if (dur < 0) dur += 24 * 60;
-                        durationsMinutes.add(dur);
-                    }
-                } catch (Exception ignored) {}
-            }
-
-            if (startTimes.isEmpty()) continue;
-
+            String originalCategory = group.get(0).category();
+            List<LocalTime> startTimes = group.stream().map(ParsedEntry::start).toList();
+            long avgDurMinutes = (long) group.stream().mapToLong(ParsedEntry::durationMinutes).average().orElse(60);
             LocalTime avgStart = averageTime(startTimes);
-            long avgDurMinutes = (long) durationsMinutes.stream().mapToLong(Long::longValue).average().orElse(60);
             LocalTime avgEnd = avgStart.plusMinutes(avgDurMinutes);
 
-            long totalWeeks = ChronoUnit.WEEKS.between(cutoff, today);
             double confidence = Math.min(1.0, (double) group.size() / Math.max(1, totalWeeks) * 1.2);
             confidence = Math.round(confidence * 100.0) / 100.0;
 
             TimeSuggestionDTO dto = new TimeSuggestionDTO();
             dto.setPatternKey(patternKey);
             dto.setCategory(originalCategory);
-            dto.setSuggestedStartTime(avgStart.format(DateTimeFormatter.ofPattern("HH:mm")));
-            dto.setSuggestedEndTime(avgEnd.format(DateTimeFormatter.ofPattern("HH:mm")));
+            dto.setSuggestedStartTime(avgStart.format(hhmm));
+            dto.setSuggestedEndTime(avgEnd.format(hhmm));
             dto.setAvgDurationHours(Math.round(avgDurMinutes / 60.0 * 10.0) / 10.0);
             dto.setOccurrences(group.size());
             dto.setTotalWeeksAnalyzed((int) totalWeeks);
             dto.setConfidence(confidence);
-            dto.setDayOfWeek(todayDow.getDisplayName(TextStyle.FULL, Locale.ENGLISH));
+            dto.setDayOfWeek(todayDayName);
             dto.setDescription(buildDescription(originalCategory, group.size(), (int) totalWeeks, todayDow));
 
             suggestions.add(dto);
@@ -129,13 +117,15 @@ public class TimeSuggestionController {
         Map<String, Object> result = new HashMap<>();
         result.put("suggestions", suggestions);
         result.put("date", today.toString());
-        result.put("dayOfWeek", todayDow.getDisplayName(TextStyle.FULL, Locale.ENGLISH));
+        result.put("dayOfWeek", todayDayName);
         result.put("weeksAnalyzed", WEEKS_TO_ANALYZE);
         result.put("totalPatternsFound", suggestions.size());
 
         logger.info("Generated {} suggestions for user {} on {}", suggestions.size(), userEmail, todayDow);
         return ResponseEntity.ok(result);
     }
+
+    private record ParsedEntry(String category, LocalTime start, long durationMinutes) {}
 
     @GetMapping("/patterns")
     public ResponseEntity<Map<String, Object>> getWeeklyPatterns() {

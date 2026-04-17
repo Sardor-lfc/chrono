@@ -305,6 +305,9 @@ public class GamificationService {
 
     private void recalculateAchievements(User user, UserMetrics metrics) {
         List<GamificationAchievement> achievements = achievementRepository.findAll();
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        List<UserAchievementProgress> dirty = new ArrayList<>();
+
         for (GamificationAchievement achievement : achievements) {
             UserAchievementProgress progress = userAchievementProgressRepository
                     .findByUserAndAchievement(user, achievement)
@@ -328,19 +331,24 @@ public class GamificationService {
                 progress.setCurrentProgress(computedProgress);
                 progress.setUnlocked(unlockedNow);
                 if (unlockedNow && !unlockedPreviously) {
-                    progress.setUnlockedAt(OffsetDateTime.now(clock));
+                    progress.setUnlockedAt(now);
                 } else if (!unlockedNow) {
                     progress.setUnlockedAt(null);
                 }
                 progress.markUpdated();
-                userAchievementProgressRepository.save(progress);
+                dirty.add(progress);
             }
+        }
+
+        if (!dirty.isEmpty()) {
+            userAchievementProgressRepository.saveAll(dirty);
         }
     }
 
     private void recalculateChallenges(User user, UserMetrics metrics) {
         List<GamificationChallenge> challenges = challengeRepository.findByActiveTrue();
         OffsetDateTime now = OffsetDateTime.now(clock);
+        List<UserChallengeProgress> dirty = new ArrayList<>();
 
         for (GamificationChallenge challenge : challenges) {
             UserChallengeProgress progress = userChallengeProgressRepository
@@ -368,8 +376,12 @@ public class GamificationService {
                     progress.setCompletedAt(null);
                 }
                 progress.markUpdated();
-                userChallengeProgressRepository.save(progress);
+                dirty.add(progress);
             }
+        }
+
+        if (!dirty.isEmpty()) {
+            userChallengeProgressRepository.saveAll(dirty);
         }
     }
 

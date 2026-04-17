@@ -22,175 +22,105 @@ public class NotificationService {
         this.notificationRepository = notificationRepository;
     }
 
-    /**
-     * Create notifications for a new project comment
-     */
     @Transactional
     public void createProjectCommentNotifications(ProjectComment comment, String currentUserEmail) {
-        logger.debug("Creating notifications for project comment {}", comment.getId());
+        String projectName = comment.getProject().getName() != null
+            ? comment.getProject().getName()
+            : "Project #" + comment.getProject().getId();
+        String preview = getCommentPreview(comment.getContent());
+        String parentAuthor = comment.getParent() != null ? comment.getParent().getAuthorName() : null;
 
-        Set<String> notifyUsers = new HashSet<>();
-
-        // If it's a reply, notify the parent comment author
-        if (comment.getParent() != null) {
-            ProjectComment parentComment = comment.getParent();
-            // Don't notify yourself
-            if (!isCurrentUser(parentComment.getAuthorName(), currentUserEmail)) {
-                String parentAuthorEmail = extractEmail(parentComment.getAuthorName());
-                if (parentAuthorEmail != null) {
-                    String projectName = comment.getProject().getName() != null
-                        ? comment.getProject().getName()
-                        : "Project #" + comment.getProject().getId();
-                    String commentPreview = getCommentPreview(comment.getContent());
-
-                    notifyUsers.add(parentAuthorEmail);
-                    createNotification(
-                        parentAuthorEmail,
-                        NotificationType.REPLY,
-                        "Reply on " + projectName,
-                        "\"" + commentPreview + "\"",
-                        "project",
-                        comment.getProject().getId(),
-                        comment.getId(),
-                        comment.getAuthorName(),
-                        comment.getAuthorAvatar()
-                    );
-                }
-            }
-        }
-
-        // Notify mentioned users
-        if (comment.getMentions() != null) {
-            for (String mention : comment.getMentions()) {
-                String mentionedEmail = extractEmail(mention);
-                if (mentionedEmail != null &&
-                    !isCurrentUser(mention, currentUserEmail) &&
-                    !notifyUsers.contains(mentionedEmail)) {
-
-                    String projectName = comment.getProject().getName() != null
-                        ? comment.getProject().getName()
-                        : "Project #" + comment.getProject().getId();
-                    String commentPreview = getCommentPreview(comment.getContent());
-
-                    notifyUsers.add(mentionedEmail);
-                    createNotification(
-                        mentionedEmail,
-                        NotificationType.MENTION,
-                        "Mentioned in " + projectName,
-                        "\"" + commentPreview + "\"",
-                        "project",
-                        comment.getProject().getId(),
-                        comment.getId(),
-                        comment.getAuthorName(),
-                        comment.getAuthorAvatar()
-                    );
-                }
-            }
-        }
-
-        // FOR DEMO: Create a notification for yourself to see it working
-        // In production, you'd notify project owner, team members, etc.
-        if (currentUserEmail != null && !currentUserEmail.isEmpty()) {
-            String projectName = comment.getProject().getName() != null
-                ? comment.getProject().getName()
-                : "Project #" + comment.getProject().getId();
-
-            String commentPreview = getCommentPreview(comment.getContent());
-
-            createNotification(
-                currentUserEmail,
-                NotificationType.COMMENT,
-                "New Comment on " + projectName,
-                "\"" + commentPreview + "\"",
+        notifyForComment(
+            new CommentNotification(
                 "project",
                 comment.getProject().getId(),
                 comment.getId(),
                 comment.getAuthorName(),
-                comment.getAuthorAvatar()
-            );
-            notifyUsers.add(currentUserEmail);
-        }
-
-        logger.debug("Created {} notifications for project comment {}", notifyUsers.size(), comment.getId());
+                comment.getAuthorAvatar(),
+                parentAuthor,
+                comment.getMentions(),
+                currentUserEmail,
+                "Reply on " + projectName, "\"" + preview + "\"",
+                "Mentioned in " + projectName, "\"" + preview + "\"",
+                "New Comment on " + projectName, "\"" + preview + "\""
+            )
+        );
     }
 
-    /**
-     * Create notifications for a new timesheet comment
-     */
     @Transactional
     public void createTimesheetCommentNotifications(TimesheetComment comment, String currentUserEmail) {
-        logger.debug("Creating notifications for timesheet comment {}", comment.getId());
+        Long tsId = comment.getTimesheet().getId();
+        String preview = getCommentPreview(comment.getContent());
+        String parentAuthor = comment.getParent() != null ? comment.getParent().getAuthorName() : null;
 
-        Set<String> notifyUsers = new HashSet<>();
-
-        // If it's a reply, notify the parent comment author
-        if (comment.getParent() != null) {
-            TimesheetComment parentComment = comment.getParent();
-            if (!isCurrentUser(parentComment.getAuthorName(), currentUserEmail)) {
-                String parentAuthorEmail = extractEmail(parentComment.getAuthorName());
-                if (parentAuthorEmail != null) {
-                    notifyUsers.add(parentAuthorEmail);
-                    createNotification(
-                        parentAuthorEmail,
-                        NotificationType.REPLY,
-                        "New Reply to Your Comment",
-                        comment.getAuthorName() + " replied to your comment on Timesheet #" + comment.getTimesheet().getId(),
-                        "timesheet",
-                        comment.getTimesheet().getId(),
-                        comment.getId(),
-                        comment.getAuthorName(),
-                        comment.getAuthorAvatar()
-                    );
-                }
-            }
-        }
-
-        // Notify mentioned users
-        if (comment.getMentions() != null) {
-            for (String mention : comment.getMentions()) {
-                String mentionedEmail = extractEmail(mention);
-                if (mentionedEmail != null &&
-                    !isCurrentUser(mention, currentUserEmail) &&
-                    !notifyUsers.contains(mentionedEmail)) {
-
-                    notifyUsers.add(mentionedEmail);
-                    createNotification(
-                        mentionedEmail,
-                        NotificationType.MENTION,
-                        "You Were Mentioned",
-                        comment.getAuthorName() + " mentioned you in a comment on Timesheet #" + comment.getTimesheet().getId(),
-                        "timesheet",
-                        comment.getTimesheet().getId(),
-                        comment.getId(),
-                        comment.getAuthorName(),
-                        comment.getAuthorAvatar()
-                    );
-                }
-            }
-        }
-
-        // FOR DEMO: Create a notification for yourself to see it working
-        // In production, you'd notify project owner, team members, etc.
-        if (currentUserEmail != null && !currentUserEmail.isEmpty()) {
-            String timesheetName = "Timesheet #" + comment.getTimesheet().getId();
-            String commentPreview = getCommentPreview(comment.getContent());
-
-            createNotification(
-                currentUserEmail,
-                NotificationType.COMMENT,
-                "New Comment on " + timesheetName,
-                "\"" + commentPreview + "\"",
+        notifyForComment(
+            new CommentNotification(
                 "timesheet",
-                comment.getTimesheet().getId(),
+                tsId,
                 comment.getId(),
                 comment.getAuthorName(),
-                comment.getAuthorAvatar()
-            );
-            notifyUsers.add(currentUserEmail);
+                comment.getAuthorAvatar(),
+                parentAuthor,
+                comment.getMentions(),
+                currentUserEmail,
+                "New Reply to Your Comment",
+                comment.getAuthorName() + " replied to your comment on Timesheet #" + tsId,
+                "You Were Mentioned",
+                comment.getAuthorName() + " mentioned you in a comment on Timesheet #" + tsId,
+                "New Comment on Timesheet #" + tsId, "\"" + preview + "\""
+            )
+        );
+    }
+
+    private void notifyForComment(CommentNotification n) {
+        Set<String> notified = new HashSet<>();
+
+        if (n.parentAuthorName() != null && !isCurrentUser(n.parentAuthorName(), n.currentUserEmail())) {
+            String email = extractEmail(n.parentAuthorName());
+            if (email != null) {
+                notified.add(email);
+                createNotification(email, NotificationType.REPLY, n.replyTitle(), n.replyMessage(),
+                    n.entityType(), n.entityId(), n.commentId(), n.authorName(), n.authorAvatar());
+            }
         }
 
-        logger.debug("Created {} notifications for timesheet comment {}", notifyUsers.size(), comment.getId());
+        if (n.mentions() != null) {
+            for (String mention : n.mentions()) {
+                String email = extractEmail(mention);
+                if (email == null || isCurrentUser(mention, n.currentUserEmail()) || notified.contains(email)) continue;
+
+                notified.add(email);
+                createNotification(email, NotificationType.MENTION, n.mentionTitle(), n.mentionMessage(),
+                    n.entityType(), n.entityId(), n.commentId(), n.authorName(), n.authorAvatar());
+            }
+        }
+
+        // demo self-notify so the user sees it working; replace with real recipient logic later
+        if (n.currentUserEmail() != null && !n.currentUserEmail().isEmpty()) {
+            notified.add(n.currentUserEmail());
+            createNotification(n.currentUserEmail(), NotificationType.COMMENT, n.selfTitle(), n.selfMessage(),
+                n.entityType(), n.entityId(), n.commentId(), n.authorName(), n.authorAvatar());
+        }
+
+        logger.debug("Created {} notifications for {} comment {}", notified.size(), n.entityType(), n.commentId());
     }
+
+    private record CommentNotification(
+        String entityType,
+        Long entityId,
+        Long commentId,
+        String authorName,
+        String authorAvatar,
+        String parentAuthorName,
+        List<String> mentions,
+        String currentUserEmail,
+        String replyTitle,
+        String replyMessage,
+        String mentionTitle,
+        String mentionMessage,
+        String selfTitle,
+        String selfMessage
+    ) {}
 
     /**
      * Create a notification
