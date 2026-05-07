@@ -341,8 +341,7 @@ const ProjectTable: React.FC<ProjectTableProps> = ({
               </div>
             </div>
 
-            {/* Stats row */}
-            <div className="grid grid-cols-3 gap-2 text-xs mt-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs mt-2">
               <div>
                 <span style={{ color: themeColors.secondary }}>{t.projects.table.time}: </span>
                 <span className="font-medium" style={{ color: themeColors.primary }}>
