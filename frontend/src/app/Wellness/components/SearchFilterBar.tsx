@@ -37,7 +37,7 @@ export default function SearchFilterBar({
 
   return (
     <div
-      className="flex flex-col sm:flex-row gap-3 mb-6 p-4 rounded-xl"
+      className="flex flex-col sm:flex-row gap-3 mb-4 sm:mb-6 p-3 sm:p-4 rounded-xl"
       style={{ backgroundColor: themeColors.background, border: `1px solid ${border}` }}
     >
       <div className="relative flex-1">
@@ -55,7 +55,7 @@ export default function SearchFilterBar({
       </div>
 
       <div className="flex gap-2">
-        <div className="relative">
+        <div className="relative flex-1 sm:flex-none">
           <Filter
             className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4"
             style={{ color: subtext }}
@@ -63,7 +63,7 @@ export default function SearchFilterBar({
           <select
             value={filterBy}
             onChange={(e) => onFilterChange(e.target.value as FilterOption)}
-            className="pl-9 pr-4 py-2 rounded-md text-sm appearance-none cursor-pointer"
+            className="w-full pl-9 pr-4 py-2 rounded-md text-sm appearance-none cursor-pointer"
             style={selectStyle}
           >
             <option value="all">All Risk Levels</option>
@@ -74,7 +74,7 @@ export default function SearchFilterBar({
           </select>
         </div>
 
-        <div className="relative">
+        <div className="relative flex-1 sm:flex-none">
           <SortAsc
             className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4"
             style={{ color: subtext }}
@@ -82,7 +82,7 @@ export default function SearchFilterBar({
           <select
             value={sortBy}
             onChange={(e) => onSortChange(e.target.value as SortOption)}
-            className="pl-9 pr-4 py-2 rounded-md text-sm appearance-none cursor-pointer"
+            className="w-full pl-9 pr-4 py-2 rounded-md text-sm appearance-none cursor-pointer"
             style={selectStyle}
           >
             <option value="score-asc">Score: Low to High</option>

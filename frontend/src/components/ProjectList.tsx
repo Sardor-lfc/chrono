@@ -71,7 +71,7 @@ const ProjectList = () => {
       ) : (
         <ul className="space-y-4">
           {projects.map((entry, index) => (
-            <li key={index} className="border border-gray-200 p-4 rounded-lg shadow-sm bg-white hover:shadow-md transition-shadow">
+            <li key={entry.id ?? index} className="border border-gray-200 p-4 rounded-lg shadow-sm bg-white hover:shadow-md transition-shadow">
               <div className="flex items-start justify-between mb-2">
                 <h3 className="font-semibold text-gray-900">{entry.project}</h3>
                 <span className="text-sm text-gray-500">
