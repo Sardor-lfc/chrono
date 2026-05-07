@@ -1,17 +1,26 @@
 package com.example.backend;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.bind.annotation.*;
-
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/daily-plans")
@@ -47,7 +56,9 @@ public class DailyPlanController {
 
             List<TaskEntry> tasks = taskEntryRepository.findByUserEmail(userEmail);
             List<ProjectEntry> projects = projectEntryRepository.findByUserEmailWithFilters(userEmail, null, null);
-            List<TeamMember> team = teamMemberRepository.findAll(); // TODO: filter by user's team when user_email is added to TeamMember
+
+            TeamMember self = teamMemberRepository.findByEmail(userEmail);
+            List<TeamMember> team = self != null ? List.of(self) : List.of();
 
             List<Map<String, Object>> taskList = tasks.stream().map(t -> {
                 Map<String, Object> m = new HashMap<>();

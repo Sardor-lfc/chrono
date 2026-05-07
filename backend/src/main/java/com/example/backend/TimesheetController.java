@@ -2,6 +2,7 @@ package com.example.backend;
 
 import com.example.backend.gamification.service.GamificationService;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,6 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class TimesheetController {
 
     private static final Logger logger = LoggerFactory.getLogger(TimesheetController.class);
+    private static final Set<String> VALID_STATUSES = Set.of("pending", "approved", "rejected");
 
     private final TimesheetRepository timesheetRepository;
     private final TimesheetEntryRepository timesheetEntryRepository;
@@ -53,7 +55,8 @@ public class TimesheetController {
 
     @GetMapping("/{id}")
     public ResponseEntity<TimesheetDTO> getTimesheetById(@PathVariable Long id) {
-        return timesheetRepository.findById(id)
+        String userEmail = getCurrentUserEmail();
+        return timesheetRepository.findByIdAndSubmittedBy(id, userEmail)
             .map(timesheet -> ResponseEntity.ok(TimesheetDTO.fromEntity(timesheet)))
             .orElse(ResponseEntity.notFound().build());
     }
@@ -112,7 +115,7 @@ public class TimesheetController {
     public ResponseEntity<TimesheetDTO> updateTimesheet(@PathVariable Long id, @RequestBody TimesheetRequest request) {
         String userEmail = getCurrentUserEmail();
 
-        return timesheetRepository.findById(id)
+        return timesheetRepository.findByIdAndSubmittedBy(id, userEmail)
             .map(timesheet -> {
                 timesheet.setWeek(request.getWeek());
                 timesheet.setProjectId(request.getProjectId());
@@ -140,10 +143,15 @@ public class TimesheetController {
     }
 
     @PutMapping("/{id}/status")
-    public ResponseEntity<TimesheetDTO> updateTimesheetStatus(
+    public ResponseEntity<?> updateTimesheetStatus(
             @PathVariable Long id,
             @RequestBody StatusUpdateRequest request) {
-        return timesheetRepository.findById(id)
+        if (request.getStatus() == null || !VALID_STATUSES.contains(request.getStatus())) {
+            return ResponseEntity.badRequest().body("status must be one of: " + VALID_STATUSES);
+        }
+
+        String userEmail = getCurrentUserEmail();
+        return timesheetRepository.findByIdAndSubmittedBy(id, userEmail)
             .map(timesheet -> {
                 timesheet.setStatus(request.getStatus());
                 Timesheet updated = timesheetRepository.save(timesheet);
@@ -155,7 +163,8 @@ public class TimesheetController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteTimesheet(@PathVariable Long id) {
-        if (timesheetRepository.existsById(id)) {
+        String userEmail = getCurrentUserEmail();
+        if (timesheetRepository.existsByIdAndSubmittedBy(id, userEmail)) {
             timesheetRepository.deleteById(id);
             return ResponseEntity.noContent().build();
         }
