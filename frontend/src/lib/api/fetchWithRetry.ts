@@ -98,9 +98,11 @@ function calculateDelay(attempt: number, config: ResolvedConfig): number {
 }
 
 function logRetry(url: string, attempt: number, delayMs: number, reason: string): void {
-  console.warn(
-    `[API] ${reason} for ${url}. Attempt ${attempt + 1} failed. Retrying in ${Math.round(delayMs)}ms...`
-  );
+  if (process.env.NODE_ENV !== 'production') {
+    console.warn(
+      `[API] ${reason} for ${url}. Attempt ${attempt + 1} failed. Retrying in ${Math.round(delayMs)}ms...`
+    );
+  }
 }
 
 function createApiError(message: string, status?: number, statusText?: string): ApiError {
