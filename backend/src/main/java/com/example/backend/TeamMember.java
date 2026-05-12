@@ -7,7 +7,8 @@ import java.time.LocalDateTime;
 @Table(name = "team_members", indexes = {
     @Index(name = "idx_team_member_email", columnList = "email"),
     @Index(name = "idx_team_member_status", columnList = "status"),
-    @Index(name = "idx_team_member_team", columnList = "team_of_work")
+    @Index(name = "idx_team_member_team", columnList = "team_of_work"),
+    @Index(name = "idx_team_member_owner", columnList = "owner_email")
 })
 public class TeamMember {
 
@@ -18,8 +19,12 @@ public class TeamMember {
     @Column(name = "first_name", nullable = false)
     private String firstName;
 
-    @Column(name = "email", nullable = false, unique = true)
+    // dropped unique=true so two users can track the same teammate email
+    @Column(name = "email", nullable = false)
     private String email;
+
+    @Column(name = "owner_email")
+    private String ownerEmail;
 
     @Column(name = "team_of_work", nullable = false)
     private String teamOfWork;
@@ -93,4 +98,7 @@ public class TeamMember {
 
     public String getAvatar() { return avatar; }
     public void setAvatar(String avatar) { this.avatar = avatar; }
-} 
+
+    public String getOwnerEmail() { return ownerEmail; }
+    public void setOwnerEmail(String ownerEmail) { this.ownerEmail = ownerEmail; }
+}

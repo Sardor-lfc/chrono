@@ -7,29 +7,34 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+
+import com.example.backend.exception.ResourceNotFoundException;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/team-members")
-@CrossOrigin(origins = "${FRONTEND_URL:http://localhost:3000}")
 public class TeamMemberController {
 
     private static final Logger logger = LoggerFactory.getLogger(TeamMemberController.class);
-    
+
     private final TeamMemberRepository teamMemberRepository;
 
     public TeamMemberController(TeamMemberRepository teamMemberRepository) {
         this.teamMemberRepository = teamMemberRepository;
     }
 
-    private TeamMemberDTO convertToDTO(TeamMember entity) {
+    private String currentUser() {
+        return SecurityContextHolder.getContext().getAuthentication().getName();
+    }
+
+    private TeamMemberDTO toDTO(TeamMember entity) {
         TeamMemberDTO dto = new TeamMemberDTO();
         dto.setId(entity.getId());
         dto.setFirstName(entity.getFirstName());
@@ -45,7 +50,7 @@ public class TeamMemberController {
         return dto;
     }
 
-    private TeamMember convertToEntity(TeamMemberDTO dto) {
+    private TeamMember toEntity(TeamMemberDTO dto) {
         TeamMember entity = new TeamMember();
         entity.setId(dto.getId());
         entity.setFirstName(dto.getFirstName());
@@ -62,127 +67,80 @@ public class TeamMemberController {
     }
 
     @PostMapping
-    public ResponseEntity<TeamMemberDTO> createTeamMember(@RequestBody TeamMemberDTO memberDTO) {
-        logger.info("Received team member creation request:");
-        logger.info("First Name: {}", memberDTO.getFirstName());
-        logger.info("Email: {}", memberDTO.getEmail());
-        logger.info("Team of Work: {}", memberDTO.getTeamOfWork());
+    public ResponseEntity<TeamMemberDTO> create(@RequestBody TeamMemberDTO dto) {
+        String owner = currentUser();
+        TeamMember entity = toEntity(dto);
+        entity.setId(null);
+        entity.setOwnerEmail(owner);
+        entity.setDateAdded(LocalDateTime.now());
+        entity.setStatus("active");
+        entity.setCurrentTask("Getting started");
+        entity.setHoursToday(0.0);
+        entity.setWorkload(0);
+        entity.setAvatar("/api/placeholder/32/32");
 
-        try {
-            TeamMember entity = convertToEntity(memberDTO);
-            entity.setId(null);
-            entity.setDateAdded(LocalDateTime.now());
-            entity.setStatus("active");
-            entity.setCurrentTask("Getting started");
-            entity.setHoursToday(0.0);
-            entity.setWorkload(0);
-            entity.setAvatar("/api/placeholder/32/32");
-
-            TeamMember savedEntity = teamMemberRepository.save(entity);
-            TeamMemberDTO savedDTO = convertToDTO(savedEntity);
-            
-            logger.info("Team member saved with ID: {}", savedDTO.getId());
-            return ResponseEntity.ok(savedDTO);
-            
-        } catch (Exception e) {
-            logger.error("Error saving team member: {}", e.getMessage());
-            return ResponseEntity.badRequest().build();
-        }
+        TeamMember saved = teamMemberRepository.save(entity);
+        logger.info("Team member {} created for {}", saved.getId(), owner);
+        return ResponseEntity.ok(toDTO(saved));
     }
 
     @GetMapping
-    public ResponseEntity<?> getAllTeamMembers(
+    public ResponseEntity<?> getAll(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "50") int size,
             @RequestParam(defaultValue = "id") String sortBy,
             @RequestParam(required = false) Boolean paginated) {
-        try {
-            if (paginated != null && !paginated) {
-                List<TeamMember> entities = teamMemberRepository.findAll();
-                List<TeamMemberDTO> dtos = entities.stream()
-                        .map(this::convertToDTO)
-                        .collect(Collectors.toList());
 
-                logger.info("Fetching all team members (non-paginated). Count: {}", dtos.size());
-                return ResponseEntity.ok(dtos);
-            }
+        String owner = currentUser();
 
-            Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy).descending());
-            Page<TeamMember> pageResult = teamMemberRepository.findAll(pageable);
-
-            List<TeamMemberDTO> dtos = pageResult.getContent().stream()
-                    .map(this::convertToDTO)
-                    .collect(Collectors.toList());
-
-            Map<String, Object> response = new HashMap<>();
-            response.put("content", dtos);
-            response.put("currentPage", pageResult.getNumber());
-            response.put("totalItems", pageResult.getTotalElements());
-            response.put("totalPages", pageResult.getTotalPages());
-
-            logger.info("Fetching team members page {} of {}. Items: {}",
-                        pageResult.getNumber(), pageResult.getTotalPages(), dtos.size());
-
-            return ResponseEntity.ok(response);
-
-        } catch (Exception e) {
-            logger.error("Error fetching team members: {}", e.getMessage());
-            return ResponseEntity.badRequest().build();
+        if (paginated != null && !paginated) {
+            List<TeamMemberDTO> dtos = teamMemberRepository.findByOwnerEmail(owner).stream()
+                    .map(this::toDTO).collect(Collectors.toList());
+            return ResponseEntity.ok(dtos);
         }
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy).descending());
+        Page<TeamMember> result = teamMemberRepository.findByOwnerEmail(owner, pageable);
+
+        List<TeamMemberDTO> dtos = result.getContent().stream()
+                .map(this::toDTO).collect(Collectors.toList());
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("content", dtos);
+        response.put("currentPage", result.getNumber());
+        response.put("totalItems", result.getTotalElements());
+        response.put("totalPages", result.getTotalPages());
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<TeamMemberDTO> getTeamMemberById(@PathVariable Long id) {
-        logger.info("Fetching team member with ID: {}", id);
-        
-        Optional<TeamMember> entity = teamMemberRepository.findById(id);
-        
-        if (entity.isPresent()) {
-            TeamMemberDTO dto = convertToDTO(entity.get());
-            return ResponseEntity.ok(dto);
-        } else {
-            logger.info("Team member not found with ID: {}", id);
-            return ResponseEntity.notFound().build();
-        }
+    public ResponseEntity<TeamMemberDTO> getById(@PathVariable Long id) {
+        TeamMember entity = teamMemberRepository.findByIdAndOwnerEmail(id, currentUser())
+            .orElseThrow(() -> new ResourceNotFoundException("TeamMember", "id", id));
+        return ResponseEntity.ok(toDTO(entity));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<TeamMemberDTO> updateTeamMember(@PathVariable Long id, @RequestBody TeamMemberDTO updatedMemberDTO) {
-        logger.info("Updating team member with ID: {}", id);
-        
-        Optional<TeamMember> existingEntity = teamMemberRepository.findById(id);
-        
-        if (existingEntity.isPresent()) {
-            TeamMember entity = convertToEntity(updatedMemberDTO);
-            entity.setId(id); // Ensure the ID is set for update
-            
-            TeamMember savedEntity = teamMemberRepository.save(entity);
-            TeamMemberDTO savedDTO = convertToDTO(savedEntity);
-            
-            logger.info("Team member updated: {}", savedDTO.getFirstName());
-            return ResponseEntity.ok(savedDTO);
-        } else {
-            logger.info("Team member not found with ID: {}", id);
-            return ResponseEntity.notFound().build();
-        }
+    public ResponseEntity<TeamMemberDTO> update(@PathVariable Long id, @RequestBody TeamMemberDTO dto) {
+        String owner = currentUser();
+        TeamMember existing = teamMemberRepository.findByIdAndOwnerEmail(id, owner)
+            .orElseThrow(() -> new ResourceNotFoundException("TeamMember", "id", id));
+
+        TeamMember entity = toEntity(dto);
+        entity.setId(existing.getId());
+        entity.setOwnerEmail(owner);
+        entity.setDateAdded(existing.getDateAdded());
+
+        return ResponseEntity.ok(toDTO(teamMemberRepository.save(entity)));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteTeamMember(@PathVariable Long id) {
-        logger.info("Deleting team member with ID: {}", id);
-        
-        try {
-            if (teamMemberRepository.existsById(id)) {
-                teamMemberRepository.deleteById(id);
-                logger.info("Team member deleted successfully");
-                return ResponseEntity.ok("Team member deleted successfully");
-            } else {
-                logger.info("Team member not found with ID: {}", id);
-                return ResponseEntity.notFound().build();
-            }
-        } catch (Exception e) {
-            logger.error("Error deleting team member: {}", e.getMessage());
-            return ResponseEntity.badRequest().build();
+    public ResponseEntity<String> delete(@PathVariable Long id) {
+        String owner = currentUser();
+        if (!teamMemberRepository.existsByIdAndOwnerEmail(id, owner)) {
+            throw new ResourceNotFoundException("TeamMember", "id", id);
         }
+        teamMemberRepository.deleteById(id);
+        return ResponseEntity.ok("Team member deleted");
     }
-} 
+}
