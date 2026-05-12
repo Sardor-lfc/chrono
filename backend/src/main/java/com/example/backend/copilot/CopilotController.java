@@ -10,7 +10,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/copilot")
-@CrossOrigin(origins = "${FRONTEND_URL:http://localhost:3000}")
 public class CopilotController {
 
     private static final Logger log = LoggerFactory.getLogger(CopilotController.class);

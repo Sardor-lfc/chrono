@@ -17,7 +17,6 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/time-suggestions")
-@CrossOrigin(origins = "${FRONTEND_URL:http://localhost:3000}")
 public class TimeSuggestionController {
 
     private static final Logger logger = LoggerFactory.getLogger(TimeSuggestionController.class);
