@@ -20,7 +20,6 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/clients")
-@CrossOrigin(origins = "${FRONTEND_URL:http://localhost:3000}")
 public class ClientEntryController {
 
     private static final Logger logger = LoggerFactory.getLogger(ClientEntryController.class);
