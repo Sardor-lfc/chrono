@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/schedule-plans")
-@CrossOrigin(origins = "${FRONTEND_URL:http://localhost:3000}")
 public class SchedulePlanController {
 
     private static final Logger logger = LoggerFactory.getLogger(SchedulePlanController.class);

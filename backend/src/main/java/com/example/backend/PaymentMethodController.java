@@ -12,7 +12,6 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/payment-methods")
-@CrossOrigin(origins = "${FRONTEND_URL:http://localhost:3000}")
 public class PaymentMethodController {
 
     private static final Logger logger = LoggerFactory.getLogger(PaymentMethodController.class);

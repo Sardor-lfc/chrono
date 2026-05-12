@@ -22,7 +22,6 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/projects")
-@CrossOrigin(origins = "${FRONTEND_URL:http://localhost:3000}")
 public class ProjectEntryController {
 
     private static final Logger logger = LoggerFactory.getLogger(ProjectEntryController.class);
