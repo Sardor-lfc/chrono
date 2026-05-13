@@ -14,7 +14,6 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping("/api/settings")
-@CrossOrigin(origins = "*")
 public class UserSettingsController {
 
     @Autowired

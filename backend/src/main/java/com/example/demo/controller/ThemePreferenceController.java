@@ -14,7 +14,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/theme-preferences")
-@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:3001", "http://127.0.0.1:3000"}, allowCredentials = "true")
 public class ThemePreferenceController {
 
     private static final Logger logger = LoggerFactory.getLogger(ThemePreferenceController.class);

@@ -18,7 +18,6 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/user-sessions")
-@CrossOrigin(origins = "*")
 public class UserSessionController {
     
     @Autowired
