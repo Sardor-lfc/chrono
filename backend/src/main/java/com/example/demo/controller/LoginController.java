@@ -30,7 +30,6 @@ import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
 @RequestMapping("/api")
-@CrossOrigin(origins = "*")
 public class LoginController {
 
     private static final Logger logger = LoggerFactory.getLogger(LoginController.class);
