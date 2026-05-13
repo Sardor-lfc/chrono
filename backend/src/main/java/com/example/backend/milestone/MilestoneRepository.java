@@ -15,6 +15,14 @@ public interface MilestoneRepository extends JpaRepository<Milestone, Long> {
 
     List<Milestone> findByProjectIdOrderByDueDateAsc(Long projectId);
 
+    List<Milestone> findByProjectIdIn(List<Long> projectIds);
+
+    @Query("SELECT m FROM Milestone m WHERE m.projectId IN :projectIds AND m.dueDate BETWEEN :today AND :future AND m.status != 'COMPLETED' ORDER BY m.dueDate ASC")
+    List<Milestone> findUpcomingForProjects(@Param("projectIds") List<Long> projectIds, @Param("today") LocalDate today, @Param("future") LocalDate future);
+
+    @Query("SELECT m FROM Milestone m WHERE m.projectId IN :projectIds AND m.dueDate <= :date AND m.status != 'COMPLETED' ORDER BY m.dueDate ASC")
+    List<Milestone> findOverdueForProjects(@Param("projectIds") List<Long> projectIds, @Param("date") LocalDate date);
+
     List<Milestone> findByStatus(MilestoneStatus status);
 
     List<Milestone> findByProjectIdAndStatus(Long projectId, MilestoneStatus status);

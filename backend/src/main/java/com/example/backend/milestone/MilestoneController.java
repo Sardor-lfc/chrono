@@ -1,22 +1,23 @@
 package com.example.backend.milestone;
 
+import com.example.backend.ProjectEntry;
 import com.example.backend.ProjectEntryRepository;
 import com.example.backend.exception.ResourceNotFoundException;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-// handles all milestone CRUD operations
 @RestController
 @RequestMapping("/api/milestones")
-@CrossOrigin(origins = "${FRONTEND_URL:http://localhost:3000}")
 public class MilestoneController {
 
     private static final Logger log = LoggerFactory.getLogger(MilestoneController.class);
@@ -29,59 +30,87 @@ public class MilestoneController {
         this.projectRepo = projectRepo;
     }
 
+    private String currentUser() {
+        return SecurityContextHolder.getContext().getAuthentication().getName();
+    }
+
+    // milestone has no user_email of its own, so ownership is checked through the parent project
+    private ProjectEntry ownedProject(Long projectId) {
+        return projectRepo.findByIdAndUserEmail(projectId, currentUser())
+            .orElseThrow(() -> new ResourceNotFoundException("Project", "id", projectId));
+    }
+
+    private Milestone ownedMilestone(Long id) {
+        Milestone m = milestoneRepo.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Milestone", "id", id));
+        ownedProject(m.getProjectId());
+        return m;
+    }
+
     @GetMapping
     public ResponseEntity<List<MilestoneDTO>> getAll() {
-        log.info("Fetching all milestones");
-        var dtos = milestoneRepo.findAll().stream().map(this::toDTO).collect(Collectors.toList());
+        String email = currentUser();
+        // get every project the user owns then load milestones for those project ids
+        List<Long> projectIds = projectRepo.findByUserEmail(email, org.springframework.data.domain.Pageable.unpaged())
+            .map(ProjectEntry::getId).getContent();
+
+        if (projectIds.isEmpty()) {
+            return ResponseEntity.ok(List.of());
+        }
+
+        Map<Long, String> projectNames = projectIds.stream()
+            .collect(HashMap::new,
+                (m, pid) -> projectRepo.findById(pid).ifPresent(p -> m.put(pid, p.getName())),
+                HashMap::putAll);
+
+        List<MilestoneDTO> dtos = milestoneRepo.findByProjectIdIn(projectIds).stream()
+            .map(m -> toDTO(m, projectNames.get(m.getProjectId())))
+            .collect(Collectors.toList());
+
         return ResponseEntity.ok(dtos);
     }
 
     @GetMapping("/project/{projectId}")
     public ResponseEntity<List<MilestoneDTO>> getByProject(@PathVariable Long projectId) {
-        log.info("Fetching milestones for project {}", projectId);
-        validateProjectExists(projectId);
-
-        var dtos = milestoneRepo.findByProjectIdOrderByDueDateAsc(projectId)
-            .stream().map(this::toDTO).collect(Collectors.toList());
+        ProjectEntry project = ownedProject(projectId);
+        List<MilestoneDTO> dtos = milestoneRepo.findByProjectIdOrderByDueDateAsc(projectId).stream()
+            .map(m -> toDTO(m, project.getName()))
+            .collect(Collectors.toList());
         return ResponseEntity.ok(dtos);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<MilestoneDTO> getById(@PathVariable Long id) {
-        var milestone = findOrThrow(id);
-        return ResponseEntity.ok(toDTO(milestone));
+        Milestone m = ownedMilestone(id);
+        return ResponseEntity.ok(toDTO(m, projectName(m.getProjectId())));
     }
 
     @PostMapping
     public ResponseEntity<MilestoneDTO> create(@RequestBody MilestoneDTO dto) {
-        log.info("Creating milestone: {}", dto.getTitle());
-        validateProjectExists(dto.getProjectId());
+        ProjectEntry project = ownedProject(dto.getProjectId());
 
-        var entity = toEntity(dto);
+        Milestone entity = toEntity(dto);
         entity.setId(null);
 
-        // auto-increment order
         if (entity.getOrderIndex() == null || entity.getOrderIndex() == 0) {
             int maxOrder = milestoneRepo.findMaxOrderIndexByProjectId(dto.getProjectId());
             entity.setOrderIndex(maxOrder + 1);
         }
 
         entity.updateStatusFromDates();
-        var saved = milestoneRepo.save(entity);
-        log.info("Created milestone {}", saved.getId());
+        Milestone saved = milestoneRepo.save(entity);
+        log.info("Milestone {} created for project {}", saved.getId(), project.getId());
 
-        return ResponseEntity.ok(toDTO(saved));
+        return ResponseEntity.ok(toDTO(saved, project.getName()));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<MilestoneDTO> update(@PathVariable Long id, @RequestBody MilestoneDTO dto) {
-        log.info("Updating milestone {}", id);
+        Milestone existing = ownedMilestone(id);
 
-        var existing = findOrThrow(id);
         existing.setTitle(dto.getTitle());
         existing.setDescription(dto.getDescription());
         existing.setDueDate(dto.getDueDate());
-
         if (dto.getOrderIndex() != null) existing.setOrderIndex(dto.getOrderIndex());
         if (dto.getStatus() != null) existing.setStatus(dto.getStatus());
         if (dto.getCompletedDate() != null) existing.setCompletedDate(dto.getCompletedDate());
@@ -89,60 +118,60 @@ public class MilestoneController {
         existing.updateStatusFromDates();
         existing.setUpdatedAt(LocalDateTime.now());
 
-        return ResponseEntity.ok(toDTO(milestoneRepo.save(existing)));
+        return ResponseEntity.ok(toDTO(milestoneRepo.save(existing), projectName(existing.getProjectId())));
     }
 
     @PatchMapping("/{id}/complete")
     public ResponseEntity<MilestoneDTO> complete(@PathVariable Long id) {
-        log.info("Completing milestone {}", id);
-
-        var milestone = findOrThrow(id);
-        milestone.setStatus(MilestoneStatus.COMPLETED);
-        milestone.setCompletedDate(LocalDate.now());
-        milestone.setUpdatedAt(LocalDateTime.now());
-
-        return ResponseEntity.ok(toDTO(milestoneRepo.save(milestone)));
+        Milestone m = ownedMilestone(id);
+        m.setStatus(MilestoneStatus.COMPLETED);
+        m.setCompletedDate(LocalDate.now());
+        m.setUpdatedAt(LocalDateTime.now());
+        return ResponseEntity.ok(toDTO(milestoneRepo.save(m), projectName(m.getProjectId())));
     }
 
     @PatchMapping("/{id}/reopen")
     public ResponseEntity<MilestoneDTO> reopen(@PathVariable Long id) {
-        log.info("Reopening milestone {}", id);
-
-        var milestone = findOrThrow(id);
-        milestone.setCompletedDate(null);
-        milestone.updateStatusFromDates();
-        milestone.setUpdatedAt(LocalDateTime.now());
-
-        return ResponseEntity.ok(toDTO(milestoneRepo.save(milestone)));
+        Milestone m = ownedMilestone(id);
+        m.setCompletedDate(null);
+        m.updateStatusFromDates();
+        m.setUpdatedAt(LocalDateTime.now());
+        return ResponseEntity.ok(toDTO(milestoneRepo.save(m), projectName(m.getProjectId())));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Map<String, String>> delete(@PathVariable Long id) {
-        log.info("Deleting milestone {}", id);
-        findOrThrow(id);
-        milestoneRepo.deleteById(id);
+        Milestone m = ownedMilestone(id);
+        milestoneRepo.deleteById(m.getId());
         return ResponseEntity.ok(Map.of("message", "Milestone deleted"));
     }
 
     @GetMapping("/upcoming")
     public ResponseEntity<List<MilestoneDTO>> getUpcoming(@RequestParam(defaultValue = "7") int days) {
-        var today = LocalDate.now();
-        var dtos = milestoneRepo.findUpcomingMilestones(today, today.plusDays(days))
-            .stream().map(this::toDTO).collect(Collectors.toList());
+        List<Long> projectIds = ownedProjectIds();
+        if (projectIds.isEmpty()) return ResponseEntity.ok(List.of());
+
+        LocalDate today = LocalDate.now();
+        List<MilestoneDTO> dtos = milestoneRepo.findUpcomingForProjects(projectIds, today, today.plusDays(days)).stream()
+            .map(m -> toDTO(m, projectName(m.getProjectId())))
+            .collect(Collectors.toList());
         return ResponseEntity.ok(dtos);
     }
 
     @GetMapping("/overdue")
     public ResponseEntity<List<MilestoneDTO>> getOverdue() {
-        var dtos = milestoneRepo.findOverdueMilestones(LocalDate.now())
-            .stream().map(this::toDTO).collect(Collectors.toList());
+        List<Long> projectIds = ownedProjectIds();
+        if (projectIds.isEmpty()) return ResponseEntity.ok(List.of());
+
+        List<MilestoneDTO> dtos = milestoneRepo.findOverdueForProjects(projectIds, LocalDate.now()).stream()
+            .map(m -> toDTO(m, projectName(m.getProjectId())))
+            .collect(Collectors.toList());
         return ResponseEntity.ok(dtos);
     }
 
     @GetMapping("/project/{projectId}/stats")
     public ResponseEntity<Map<String, Object>> getStats(@PathVariable Long projectId) {
-        validateProjectExists(projectId);
-
+        ownedProject(projectId);
         long completed = milestoneRepo.countByProjectIdAndStatus(projectId, MilestoneStatus.COMPLETED);
         long pending = milestoneRepo.countByProjectIdAndStatus(projectId, MilestoneStatus.PENDING);
         long upcoming = milestoneRepo.countByProjectIdAndStatus(projectId, MilestoneStatus.UPCOMING);
@@ -157,23 +186,20 @@ public class MilestoneController {
         ));
     }
 
-    // helper methods
-
-    private Milestone findOrThrow(Long id) {
-        return milestoneRepo.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Milestone", "id", id));
+    private List<Long> ownedProjectIds() {
+        return projectRepo.findByUserEmail(currentUser(), org.springframework.data.domain.Pageable.unpaged())
+            .map(ProjectEntry::getId).getContent();
     }
 
-    private void validateProjectExists(Long projectId) {
-        if (!projectRepo.existsById(projectId)) {
-            throw new ResourceNotFoundException("Project", "id", projectId);
-        }
+    private String projectName(Long projectId) {
+        return projectRepo.findById(projectId).map(ProjectEntry::getName).orElse(null);
     }
 
-    private MilestoneDTO toDTO(Milestone m) {
-        var dto = new MilestoneDTO();
+    private MilestoneDTO toDTO(Milestone m, String projectName) {
+        MilestoneDTO dto = new MilestoneDTO();
         dto.setId(m.getId());
         dto.setProjectId(m.getProjectId());
+        dto.setProjectName(projectName);
         dto.setTitle(m.getTitle());
         dto.setDescription(m.getDescription());
         dto.setStatus(m.getStatus());
@@ -184,13 +210,11 @@ public class MilestoneController {
         dto.setUpdatedAt(m.getUpdatedAt());
         dto.setOverdue(m.isOverdue());
         dto.setDaysUntilDue(m.getDaysUntilDue());
-
-        projectRepo.findById(m.getProjectId()).ifPresent(p -> dto.setProjectName(p.getName()));
         return dto;
     }
 
     private Milestone toEntity(MilestoneDTO dto) {
-        var m = new Milestone();
+        Milestone m = new Milestone();
         m.setProjectId(dto.getProjectId());
         m.setTitle(dto.getTitle());
         m.setDescription(dto.getDescription());
