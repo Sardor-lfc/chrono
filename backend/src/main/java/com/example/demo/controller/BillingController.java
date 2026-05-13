@@ -14,7 +14,6 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/billing")
-@CrossOrigin(origins = "*")
 public class BillingController {
 
     @Autowired

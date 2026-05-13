@@ -14,7 +14,6 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/planning-tasks")
-@CrossOrigin(origins = "${FRONTEND_URL:http://localhost:3000}")
 public class PlanningTaskController {
 
     private static final Logger logger = LoggerFactory.getLogger(PlanningTaskController.class);
