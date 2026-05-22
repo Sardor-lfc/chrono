@@ -8,11 +8,13 @@ export { default as SuccessModal } from './SuccessModal';
 export { default as PDFReportsModal } from './PDFReportsModal';
 export { default as DailyPlanPanel } from './DailyPlanPanel';
 export { default as DailyPlanBlockCard } from './DailyPlanBlock';
+export { default as CalendarModals } from './CalendarModals';
 
 // Hooks from components
 export { useCalendarState } from './CalendarState';
 export { useCalendarHandlers } from './CalendarHandlers';
 export { useCalendarNavigation } from './CalendarNavigation';
+export { useCalendarActions } from './CalendarActions';
 
 // Forms
 export {
