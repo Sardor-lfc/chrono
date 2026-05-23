@@ -1,0 +1,17 @@
+export const headers = {
+  themeCustomization: 'Theme Customization',
+  accessibilityFeatures: 'Accessibility Features',
+  keyboardShortcuts: 'Keyboard Shortcuts',
+  productivityInsights: 'Productivity Insights & Coaching',
+  languageLocalization: 'Language & Localization',
+  additionalThemeSettings: 'Additional Theme Settings',
+  regionalSettings: 'Regional Settings',
+  translationStatus: 'Translation Status',
+  selectLanguage: 'Select Language',
+  quickActions: 'Quick Actions',
+  performanceTrends: 'Performance Trends',
+  weeklyGoals: 'Weekly Goals',
+  keyboardNavigationTips: 'Keyboard Navigation Tips',
+  generalNavigation: 'General Navigation',
+  advancedTips: 'Advanced Tips',
+}
