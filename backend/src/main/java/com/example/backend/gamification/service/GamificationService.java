@@ -2,10 +2,6 @@ package com.example.backend.gamification.service;
 
 import com.example.backend.TeamMember;
 import com.example.backend.TeamMemberRepository;
-import com.example.backend.Timesheet;
-import com.example.backend.TimesheetEntry;
-import com.example.backend.TimesheetEntryRepository;
-import com.example.backend.TimesheetRepository;
 import com.example.backend.gamification.dto.AchievementProgressDto;
 import com.example.backend.gamification.dto.ChallengeProgressDto;
 import com.example.backend.gamification.dto.GamificationUserStatsDto;
@@ -23,17 +19,12 @@ import com.example.backend.gamification.repository.UserChallengeProgressReposito
 import com.example.demo.model.User;
 import com.example.demo.repository.UserRepository;
 import java.time.Clock;
-import java.time.LocalDate;
 import java.time.OffsetDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.DoubleSummaryStatistics;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -43,43 +34,40 @@ import org.springframework.web.server.ResponseStatusException;
 public class GamificationService {
 
     private final UserRepository userRepository;
-    private final TimesheetRepository timesheetRepository;
-    private final TimesheetEntryRepository timesheetEntryRepository;
     private final TeamMemberRepository teamMemberRepository;
     private final GamificationAchievementRepository achievementRepository;
     private final UserAchievementProgressRepository userAchievementProgressRepository;
     private final GamificationChallengeRepository challengeRepository;
     private final UserChallengeProgressRepository userChallengeProgressRepository;
     private final LeaderboardStreamService leaderboardStreamService;
+    private final UserMetricsCalculator userMetricsCalculator;
     private final Clock clock;
 
     public GamificationService(
             UserRepository userRepository,
-            TimesheetRepository timesheetRepository,
-            TimesheetEntryRepository timesheetEntryRepository,
             TeamMemberRepository teamMemberRepository,
             GamificationAchievementRepository achievementRepository,
             UserAchievementProgressRepository userAchievementProgressRepository,
             GamificationChallengeRepository challengeRepository,
             UserChallengeProgressRepository userChallengeProgressRepository,
             LeaderboardStreamService leaderboardStreamService,
+            UserMetricsCalculator userMetricsCalculator,
             Clock clock
     ) {
         this.userRepository = userRepository;
-        this.timesheetRepository = timesheetRepository;
-        this.timesheetEntryRepository = timesheetEntryRepository;
         this.teamMemberRepository = teamMemberRepository;
         this.achievementRepository = achievementRepository;
         this.userAchievementProgressRepository = userAchievementProgressRepository;
         this.challengeRepository = challengeRepository;
         this.userChallengeProgressRepository = userChallengeProgressRepository;
         this.leaderboardStreamService = leaderboardStreamService;
+        this.userMetricsCalculator = userMetricsCalculator;
         this.clock = clock;
     }
 
     public GamificationUserStatsDto getUserStats(String email) {
         User user = resolveUser(email);
-        UserMetrics metrics = buildUserMetrics(user);
+        UserMetrics metrics = userMetricsCalculator.build(user);
 
         recalculateAchievements(user, metrics);
         recalculateChallenges(user, metrics);
@@ -111,7 +99,7 @@ public class GamificationService {
 
     public List<AchievementProgressDto> getAchievementProgress(String email) {
         User user = resolveUser(email);
-        UserMetrics metrics = buildUserMetrics(user);
+        UserMetrics metrics = userMetricsCalculator.build(user);
         recalculateAchievements(user, metrics);
 
         return userAchievementProgressRepository.findByUser(user).stream()
@@ -136,7 +124,7 @@ public class GamificationService {
 
     public List<ChallengeProgressDto> getChallengeProgress(String email) {
         User user = resolveUser(email);
-        UserMetrics metrics = buildUserMetrics(user);
+        UserMetrics metrics = userMetricsCalculator.build(user);
         recalculateChallenges(user, metrics);
 
         return userChallengeProgressRepository.findByUser(user).stream()
@@ -189,7 +177,7 @@ public class GamificationService {
         Optional.ofNullable(email)
                 .flatMap(userRepository::findByEmail)
                 .ifPresent(user -> {
-                    UserMetrics metrics = buildUserMetrics(user);
+                    UserMetrics metrics = userMetricsCalculator.build(user);
                     recalculateAchievements(user, metrics);
                     recalculateChallenges(user, metrics);
                     if (leaderboardStreamService.hasSubscribers()) {
@@ -229,7 +217,7 @@ public class GamificationService {
             Optional<User> maybeUser = userRepository.findByEmail(email);
 
             UserMetrics metrics = maybeUser
-                    .map(this::buildUserMetrics)
+                    .map(userMetricsCalculator::build)
                     .orElseGet(() -> UserMetrics.anonymous(email, defaultWeeklyHours));
 
             List<UserAchievementProgress> achievementProgresses = maybeUser
@@ -415,129 +403,6 @@ public class GamificationService {
                         HttpStatus.NOT_FOUND,
                         "User not found for email " + email
                 ));
-    }
-
-    private UserMetrics buildUserMetrics(User user) {
-        String email = user.getEmail();
-        List<Timesheet> timesheets = timesheetRepository.findBySubmittedBy(email);
-        List<TimesheetEntry> entries = timesheetEntryRepository.findByTimesheetSubmittedBy(email);
-
-        LocalDate today = LocalDate.now(clock);
-        LocalDate sevenDaysAgo = today.minusDays(6);
-        LocalDate thirtyDaysAgo = today.minusDays(29);
-
-        DoubleSummaryStatistics hoursStats = entries.stream()
-                .mapToDouble(TimesheetEntry::getHours)
-                .summaryStatistics();
-
-        double weeklyHours = entries.stream()
-                .filter(entry -> !entry.getDate().isBefore(sevenDaysAgo))
-                .mapToDouble(TimesheetEntry::getHours)
-                .sum();
-
-        double hoursLastThirtyDays = entries.stream()
-                .filter(entry -> !entry.getDate().isBefore(thirtyDaysAgo))
-                .mapToDouble(TimesheetEntry::getHours)
-                .sum();
-
-        double todayHours = entries.stream()
-                .filter(entry -> entry.getDate().isEqual(today))
-                .mapToDouble(TimesheetEntry::getHours)
-                .sum();
-
-        int entriesLastSevenDays = (int) entries.stream()
-                .filter(entry -> !entry.getDate().isBefore(sevenDaysAgo))
-                .count();
-
-        StreakData streakData = calculateStreak(entries, today);
-
-        long approvedTimesheets = timesheets.stream()
-                .filter(timesheet -> "approved".equalsIgnoreCase(timesheet.getStatus()))
-                .count();
-
-        return new UserMetrics(
-                email,
-                hoursStats.getSum(),
-                weeklyHours,
-                hoursLastThirtyDays,
-                todayHours,
-                entries.size(),
-                entriesLastSevenDays,
-                (int) approvedTimesheets,
-                timesheets.size(),
-                streakData.currentStreak(),
-                streakData.longestStreak()
-        );
-    }
-
-    private StreakData calculateStreak(List<TimesheetEntry> entries, LocalDate today) {
-        if (entries.isEmpty()) {
-            return new StreakData(0, 0);
-        }
-
-        Map<LocalDate, Long> activityByDate = entries.stream()
-                .collect(Collectors.groupingBy(TimesheetEntry::getDate, Collectors.counting()));
-
-        List<LocalDate> sortedDates = activityByDate.keySet().stream()
-                .sorted()
-                .toList();
-
-        int longest = 0;
-        int current = 0;
-        int streak = 1;
-
-        for (int i = 1; i < sortedDates.size(); i++) {
-            LocalDate previous = sortedDates.get(i - 1);
-            LocalDate currentDate = sortedDates.get(i);
-            if (ChronoUnit.DAYS.between(previous, currentDate) == 1) {
-                streak++;
-            } else {
-                longest = Math.max(longest, streak);
-                streak = 1;
-            }
-        }
-        longest = Math.max(longest, streak);
-
-        LocalDate cursor = today;
-        while (activityByDate.containsKey(cursor)) {
-            current++;
-            cursor = cursor.minusDays(1);
-        }
-
-        return new StreakData(current, longest);
-    }
-
-    private record UserMetrics(
-            String email,
-            double totalHours,
-            double weeklyHours,
-            double hoursLastThirtyDays,
-            double todayHours,
-            int totalEntries,
-            int entriesLastSevenDays,
-            int approvedTimesheets,
-            int totalTimesheets,
-            int currentStreak,
-            int longestStreak
-    ) {
-        static UserMetrics anonymous(String email, int weeklyHours) {
-            return new UserMetrics(
-                    email,
-                    weeklyHours * 1.0,
-                    weeklyHours * 1.0,
-                    weeklyHours * 4.0,
-                    weeklyHours / 5.0,
-                    weeklyHours,
-                    weeklyHours,
-                    Math.min(weeklyHours / 10, 10),
-                    Math.max(weeklyHours / 40, 1),
-                    Math.min(weeklyHours / 5, 10),
-                    Math.min(weeklyHours / 2, 20)
-            );
-        }
-    }
-
-    private record StreakData(int currentStreak, int longestStreak) {
     }
 
     private record InternalLeaderboardEntry(
