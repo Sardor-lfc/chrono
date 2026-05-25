@@ -1,0 +1,17 @@
+export const sidebar = {
+  home: 'Главная',
+  dashboard: 'Панель',
+  projects: 'Проекты',
+  kanban: 'Канбан',
+  tasks: 'Задачи',
+  team: 'Команда',
+  analytics: 'Аналитика',
+  voiceEntry: 'Голосовой ввод',
+  aiCopilot: 'AI Cortex',
+  wellness: 'Здоровье',
+  clientPortal: 'Клиентский портал',
+  gamification: 'Геймификация',
+  personalization: 'Персонализация',
+  settings: 'Настройки',
+  timeIntelligence: 'Умное Время',
+}
