@@ -1,48 +1,11 @@
 "use client"
 
-import React, { createContext, useContext, useState, useEffect, useRef } from 'react'
-import { useSession, signOut } from 'next-auth/react'
+import React, { createContext, useContext, useState, useEffect } from 'react'
+import { useSession } from 'next-auth/react'
 import { profileApi } from '@/lib/api/profile/profileApi'
-import { deleteAccount } from '@/lib/api/auth/authApi'
 import { useData } from '@/contexts/DataProvider'
 import { settingsApi } from '@/lib/api/settings/settingsApi'
 import { toast } from 'sonner'
-
-// default values used as fallback if API fails
-const defaultNotificationSettings = {
-  emailNotifications: { projectUpdates: true, timeReminders: true, teamInvitations: true, weeklyReports: false, security: true },
-  pushNotifications: { timerAlerts: true, breakReminders: true, taskDeadlines: true, teamMessages: false },
-  inAppNotifications: { mentions: true, comments: true, approvals: true, milestones: true },
-  frequency: 'immediate' as const
-};
-
-const defaultBackupSettings = {
-  autoBackup: true,
-  backupFrequency: 'weekly' as const,
-  cloudSync: true,
-  lastBackup: undefined,
-  backupSize: '0 MB',
-  retentionPeriod: 90
-};
-
-const defaultDataPrivacySettings = {
-  dataRetention: 365,
-  autoDelete: false,
-  analytics: true,
-  crashReports: true,
-  usageData: true,
-  marketingEmails: false,
-  dataDownloadAvailable: true,
-  lastBackup: undefined
-};
-
-const defaultTeamSettings = {
-  isAdmin: false,
-  permissions: { addMembers: false, removeMembers: false, manageProjects: false, viewReports: false, manageSettings: false },
-  teamSize: 0,
-  invitations: [] as any[]
-};
-
 import {
   SecuritySettings,
   NotificationSettings,
@@ -51,6 +14,15 @@ import {
   BillingInfo,
   TeamSettings
 } from '../types'
+import {
+  defaultNotificationSettings,
+  defaultBackupSettings,
+  defaultDataPrivacySettings,
+  defaultTeamSettings,
+  defaultSecuritySettings
+} from './settingsDefaults'
+import { useAccountDeletion } from './useAccountDeletion'
+import { useAutoSaveSetting } from './useAutoSaveSetting'
 
 export interface UserProfileData {
   id: string;
@@ -67,22 +39,18 @@ export interface UserProfileData {
 }
 
 interface SettingsContextType {
-  // User profile
   userProfile: UserProfileData | null;
   loading: boolean;
   error: string | null;
   fetchUserProfile: () => Promise<void>;
 
-  // Usage stats
   refreshProjectCount: () => Promise<void>;
   refreshTeamMemberCount: () => Promise<void>;
   refreshUsageStats: () => Promise<void>;
 
-  // Active tab
   activeTab: string;
   setActiveTab: (tab: string) => void;
 
-  // Settings states
   securitySettings: SecuritySettings;
   setSecuritySettings: React.Dispatch<React.SetStateAction<SecuritySettings>>;
   notificationSettings: NotificationSettings;
@@ -97,10 +65,8 @@ interface SettingsContextType {
   backupSettings: BackupSettings;
   setBackupSettings: React.Dispatch<React.SetStateAction<BackupSettings>>;
 
-  // Save status
-  saveStatus: {type: 'success' | 'error', message: string} | null;
+  saveStatus: { type: 'success' | 'error', message: string } | null;
 
-  // Delete account states
   isDeleteDialogOpen: boolean;
   setIsDeleteDialogOpen: (open: boolean) => void;
   deleteError: string | null;
@@ -111,11 +77,9 @@ interface SettingsContextType {
   deletionCancelled: boolean;
   setDeletionCancelled: (cancelled: boolean) => void;
 
-  // Handlers
   handleSave: () => void;
   handleExport: () => void;
   handleImport: () => void;
-
   handlePlanChange: (planId: string) => void;
   handleExportData: () => void;
   handleDeleteAccount: () => void;
@@ -138,30 +102,15 @@ interface SettingsProviderProps {
 
 export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) => {
   const { data: session, status } = useSession()
-
-  // Use shared data context for projects and team members
   const { projects, teamMembers } = useData()
 
-  // User profile state
   const [userProfile, setUserProfile] = useState<UserProfileData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState('profile')
 
-  // Local default security settings
-  const defaultSecuritySettings: SecuritySettings = {
-    twoFactorEnabled: false,
-    passwordLastChanged: new Date().toISOString(),
-    activeSessions: [],
-    loginAlerts: false,
-    deviceTrust: false,
-    sessionTimeout: 30,
-  }
-
-  // Settings states
   const [securitySettings, setSecuritySettings] = useState<SecuritySettings>(defaultSecuritySettings)
   const [notificationSettings, setNotificationSettings] = useState<NotificationSettings>(defaultNotificationSettings)
-
   const [billingInfo, setBillingInfo] = useState<BillingInfo>({
     currentPlan: { id: 'starter', name: 'Starter', price: 9, period: 'monthly', features: [], isActive: true },
     usageStats: { projectsUsed: 0, projectsLimit: 5, teamMembersUsed: 0, teamMembersLimit: 3, storageUsed: 0, storageLimit: 10 },
@@ -170,20 +119,11 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
   const [teamSettings, setTeamSettings] = useState<TeamSettings>(defaultTeamSettings)
   const [dataPrivacySettings, setDataPrivacySettings] = useState<DataPrivacySettings>(defaultDataPrivacySettings)
   const [backupSettings, setBackupSettings] = useState<BackupSettings>(defaultBackupSettings)
+  const [saveStatus, setSaveStatus] = useState<{ type: 'success' | 'error', message: string } | null>(null)
 
-  // Feedback state for save operations
-  const [saveStatus, setSaveStatus] = useState<{type: 'success' | 'error', message: string} | null>(null)
+  const deletion = useAccountDeletion()
 
-  // Delete account states
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
-  const [deleteError, setDeleteError] = useState<string | null>(null)
-  const [isDeleting, setIsDeleting] = useState(false)
-  const [showCountdown, setShowCountdown] = useState(false)
-  const [countdown, setCountdown] = useState(30)
-  const countdownRef = useRef<NodeJS.Timeout | null>(null)
-  const [deletionCancelled, setDeletionCancelled] = useState(false)
-
-  // Update usage stats when data from context changes
+  // usage counts come straight from the shared data context
   useEffect(() => {
     setBillingInfo(prev => ({
       ...prev,
@@ -195,17 +135,10 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
     }))
   }, [projects, teamMembers])
 
-  const fetchProjectCount = async () => {
-    // Now handled by useEffect above
-  }
-
-  const fetchTeamMemberCount = async () => {
-    // Now handled by useEffect above
-  }
-
-  const refreshUsageStats = async () => {
-    // Data is auto-refreshed from context
-  }
+  // kept for the context API; counts now refresh through the data context above
+  const fetchProjectCount = async () => {}
+  const fetchTeamMemberCount = async () => {}
+  const refreshUsageStats = async () => {}
 
   useEffect(() => {
     if (status === 'authenticated' && session) {
@@ -237,7 +170,6 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
         bio: profile.bio
       })
 
-      // Propagate passwordLastChanged into security settings if available
       if (profile.passwordLastChanged) {
         setSecuritySettings(prev => ({
           ...prev,
@@ -246,20 +178,15 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to fetch profile')
-
-      // Always use fallback mock data for development
       toast.info('Using fallback profile data while development services are offline.')
-
-      setError(null) // Clear error since we have fallback data
+      setError(null)
     } finally {
       setLoading(false)
     }
   }
 
-  // Fetch all settings from backend
   const fetchAllSettings = async () => {
     try {
-      // Fetch all settings in parallel
       const [notifications, backup, privacy, team, invitations, teamSize, subscription, usage, invoices] = await Promise.all([
         settingsApi.getNotificationSettings().catch(() => defaultNotificationSettings),
         settingsApi.getBackupSettings().catch(() => defaultBackupSettings),
@@ -276,7 +203,6 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
       setBackupSettings(backup)
       setDataPrivacySettings(privacy)
 
-      // Set team settings with real invitations and team size
       setTeamSettings(prev => ({
         ...prev,
         ...team,
@@ -284,7 +210,6 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
         teamSize: teamSize || 0,
       }))
 
-      // Set billing info with real data
       if (subscription || usage || invoices.length > 0) {
         setBillingInfo(prev => ({
           ...prev,
@@ -320,106 +245,21 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
     }
   }
 
-  // Auto-save notification settings when they change
-  useEffect(() => {
-    if (status === 'authenticated' && userProfile) {
-      const saveNotificationSettings = async () => {
-        try {
-          await settingsApi.updateNotificationSettings(notificationSettings)
-          setSaveStatus({type: 'success', message: 'Notification settings saved'})
-          setTimeout(() => setSaveStatus(null), 3000)
-        } catch {
-          setSaveStatus({type: 'error', message: 'Failed to save notification settings'})
-          setTimeout(() => setSaveStatus(null), 3000)
-        }
-      }
+  const savingEnabled = status === 'authenticated' && !!userProfile
+  useAutoSaveSetting(notificationSettings, savingEnabled, v => settingsApi.updateNotificationSettings(v), 'Notification settings', setSaveStatus)
+  useAutoSaveSetting(backupSettings, savingEnabled, v => settingsApi.updateBackupSettings(v), 'Backup settings', setSaveStatus)
+  useAutoSaveSetting(dataPrivacySettings, savingEnabled, v => settingsApi.updateDataPrivacySettings(v), 'Privacy settings', setSaveStatus)
+  useAutoSaveSetting(teamSettings, savingEnabled, v => settingsApi.updateTeamSettings(v), 'Team settings', setSaveStatus)
 
-      // Debounce saves to avoid too many requests
-      const timeoutId = setTimeout(saveNotificationSettings, 500)
-      return () => clearTimeout(timeoutId)
-    }
-  }, [notificationSettings, status, userProfile])
-
-  // Auto-save backup settings when they change
-  useEffect(() => {
-    if (status === 'authenticated' && userProfile) {
-      const saveBackupSettings = async () => {
-        try {
-          await settingsApi.updateBackupSettings(backupSettings)
-          setSaveStatus({type: 'success', message: 'Backup settings saved'})
-          setTimeout(() => setSaveStatus(null), 3000)
-        } catch {
-          setSaveStatus({type: 'error', message: 'Failed to save backup settings'})
-          setTimeout(() => setSaveStatus(null), 3000)
-        }
-      }
-
-      const timeoutId = setTimeout(saveBackupSettings, 500)
-      return () => clearTimeout(timeoutId)
-    }
-  }, [backupSettings, status, userProfile])
-
-  // Auto-save privacy settings when they change
-  useEffect(() => {
-    if (status === 'authenticated' && userProfile) {
-      const savePrivacySettings = async () => {
-        try {
-          await settingsApi.updateDataPrivacySettings(dataPrivacySettings)
-          setSaveStatus({type: 'success', message: 'Privacy settings saved'})
-          setTimeout(() => setSaveStatus(null), 3000)
-        } catch {
-          setSaveStatus({type: 'error', message: 'Failed to save privacy settings'})
-          setTimeout(() => setSaveStatus(null), 3000)
-        }
-      }
-
-      const timeoutId = setTimeout(savePrivacySettings, 500)
-      return () => clearTimeout(timeoutId)
-    }
-  }, [dataPrivacySettings, status, userProfile])
-
-  // Auto-save team settings when they change
-  useEffect(() => {
-    if (status === 'authenticated' && userProfile) {
-      const saveTeamSettings = async () => {
-        try {
-          await settingsApi.updateTeamSettings(teamSettings)
-          setSaveStatus({type: 'success', message: 'Team settings saved'})
-          setTimeout(() => setSaveStatus(null), 3000)
-        } catch {
-          setSaveStatus({type: 'error', message: 'Failed to save team settings'})
-          setTimeout(() => setSaveStatus(null), 3000)
-        }
-      }
-
-      const timeoutId = setTimeout(saveTeamSettings, 500)
-      return () => clearTimeout(timeoutId)
-    }
-  }, [teamSettings, status, userProfile])
-
-  // Event handlers
-  const notifyFeaturePending = (message: string) => {
-    toast.info(message)
-  }
-
-  const handleSave = () => {
-    notifyFeaturePending('Manual save is not available yet. Auto-save handles changes automatically.')
-  }
-
-  const handleExport = () => {
-    notifyFeaturePending('Settings export will be available in a future release.')
-  }
-
-  const handleImport = () => {
-    notifyFeaturePending('Settings import is not available yet.')
-  }
-
-
+  const notifyFeaturePending = (message: string) => toast.info(message)
+  const handleSave = () => notifyFeaturePending('Manual save is not available yet. Auto-save handles changes automatically.')
+  const handleExport = () => notifyFeaturePending('Settings export will be available in a future release.')
+  const handleImport = () => notifyFeaturePending('Settings import is not available yet.')
+  const handleExportData = () => notifyFeaturePending('User data export will be available in a future update.')
 
   const handlePlanChange = async (planId: string) => {
     try {
       await settingsApi.updateSubscription(planId)
-      // refetch subscription info
       const subscription = await settingsApi.getCurrentSubscription()
       if (subscription) {
         setBillingInfo(prev => ({
@@ -441,87 +281,19 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
     }
   }
 
-  const handleExportData = () => {
-    notifyFeaturePending('User data export will be available in a future update.')
-  }
-
-  const handleDeleteAccount = async () => {
-    if (countdownRef.current) clearInterval(countdownRef.current)
-
-    setIsDeleteDialogOpen(false)
-    setDeletionCancelled(false)
-    setDeleteError(null)
-    setShowCountdown(true)
-    setCountdown(30)
-
-    countdownRef.current = setInterval(() => {
-      setCountdown((prev) => {
-        if (prev <= 1) {
-          clearInterval(countdownRef.current!)
-          countdownRef.current = null
-          performAccountDeletion()
-          return 0
-        }
-        return prev - 1
-      })
-    }, 1000)
-  }
-
-  const performAccountDeletion = async () => {
-    try {
-      setIsDeleting(true)
-      setDeleteError(null)
-      
-      const result = await deleteAccount()
-      
-      if (result.success) {
-        setShowCountdown(false)
-        await signOut({ callbackUrl: '/login' })
-      } else {
-        setDeleteError(result.message)
-        setShowCountdown(false)
-      }
-    } catch (err) {
-      setDeleteError(err instanceof Error ? err.message : 'Failed to delete account')
-      setShowCountdown(false)
-    } finally {
-      setIsDeleting(false)
-    }
-  }
-
-  const stopDeletion = () => {
-    if (countdownRef.current) {
-      clearInterval(countdownRef.current)
-      countdownRef.current = null
-    }
-    setShowCountdown(false)
-    setCountdown(30)
-    setDeletionCancelled(true)
-  }
-
-  useEffect(() => {
-    return () => {
-      if (countdownRef.current) clearInterval(countdownRef.current)
-    }
-  }, [])
-
   const value: SettingsContextType = {
-    // User profile
     userProfile,
     loading,
     error,
     fetchUserProfile,
 
-    // Usage stats
     refreshProjectCount: fetchProjectCount,
     refreshTeamMemberCount: fetchTeamMemberCount,
     refreshUsageStats,
 
-    // Active tab
     activeTab,
     setActiveTab,
 
-    // Settings states
     securitySettings,
     setSecuritySettings,
     notificationSettings,
@@ -536,29 +308,15 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
     backupSettings,
     setBackupSettings,
 
-    // Save status
     saveStatus,
 
-    // Delete account states
-    isDeleteDialogOpen,
-    setIsDeleteDialogOpen,
-    deleteError,
-    setDeleteError,
-    isDeleting,
-    showCountdown,
-    countdown,
-    deletionCancelled,
-    setDeletionCancelled,
+    ...deletion,
 
-    // Handlers
     handleSave,
     handleExport,
     handleImport,
-
     handlePlanChange,
     handleExportData,
-    handleDeleteAccount,
-    stopDeletion,
   }
 
   return (
@@ -566,5 +324,4 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
       {children}
     </SettingsContext.Provider>
   )
-} 
-
+}
