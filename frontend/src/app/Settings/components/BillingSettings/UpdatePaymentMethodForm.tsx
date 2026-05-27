@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react'
+import React from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { CreditCard, X, AlertCircle } from 'lucide-react'
-import { updatePaymentMethod, getCardBrand, type PaymentMethodDTO } from '@/lib/api/payment/paymentApi'
+import { type PaymentMethodDTO } from '@/lib/api/payment/paymentApi'
+import { useUpdatePaymentForm } from './useUpdatePaymentForm'
 
 interface UpdatePaymentMethodFormProps {
   isOpen: boolean
@@ -11,179 +12,23 @@ interface UpdatePaymentMethodFormProps {
   paymentMethod: PaymentMethodDTO | null
 }
 
-interface FormData {
-  cardNumber: string
-  cardholderName: string
-  expiryMonth: string
-  expiryYear: string
-  cvv: string
-}
-
-interface FormErrors {
-  cardNumber?: string
-  cardholderName?: string
-  expiryMonth?: string
-  expiryYear?: string
-  cvv?: string
-  general?: string
-}
-
 const UpdatePaymentMethodForm: React.FC<UpdatePaymentMethodFormProps> = ({
   isOpen,
   onClose,
   onSuccess,
   paymentMethod
 }) => {
-  const [formData, setFormData] = useState<FormData>({
-    cardNumber: '',
-    cardholderName: '',
-    expiryMonth: '',
-    expiryYear: '',
-    cvv: ''
-  })
-  
-  const [errors, setErrors] = useState<FormErrors>({})
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [cardBrand, setCardBrand] = useState<string>('')
-
-  // Generate year options (current year + 10 years)
-  const currentYear = new Date().getFullYear()
-  const yearOptions = Array.from({ length: 11 }, (_, i) => currentYear + i)
-
-  // Generate month options
-  const monthOptions = Array.from({ length: 12 }, (_, i) => ({
-    value: (i + 1).toString(),
-    label: (i + 1).toString().padStart(2, '0')
-  }))
-
-  // Populate form when paymentMethod changes
-  useEffect(() => {
-    if (paymentMethod && isOpen) {
-      // For security, we only show last 4 digits and let user enter new card number if they want to update it
-      setFormData({
-        cardNumber: `**** **** **** ${paymentMethod.lastFour}`,
-        cardholderName: paymentMethod.cardholderName || '',
-        expiryMonth: paymentMethod.expiryMonth?.toString() || '',
-        expiryYear: paymentMethod.expiryYear?.toString() || '',
-        cvv: ''
-      })
-      setCardBrand(paymentMethod.cardBrand || '')
-    }
-  }, [paymentMethod, isOpen])
-
-  const handleInputChange = (field: keyof FormData, value: string) => {
-    let processedValue = value
-
-    // Format card number
-    if (field === 'cardNumber') {
-      // If user is editing the masked card number, clear it and start fresh
-      if (formData.cardNumber.includes('*') && value.length > formData.cardNumber.length) {
-        processedValue = value.replace(/\*/g, '').replace(/\D/g, '').replace(/(\d{4})(?=\d)/g, '$1 ').trim()
-      } else {
-        processedValue = value.replace(/\D/g, '').replace(/(\d{4})(?=\d)/g, '$1 ').trim()
-      }
-      
-      if (processedValue.length <= 19) { // Max formatted length
-        const cleanNumber = processedValue.replace(/\s/g, '')
-        if (cleanNumber.length >= 4) {
-          setCardBrand(getCardBrand(processedValue))
-        }
-      }
-    }
-
-    // Format cardholder name (capitalize)
-    if (field === 'cardholderName') {
-      processedValue = value.toUpperCase()
-    }
-
-    setFormData(prev => ({ ...prev, [field]: processedValue }))
-    
-    // Clear error when user starts typing
-    if (errors[field]) {
-      setErrors(prev => ({ ...prev, [field]: undefined }))
-    }
-  }
-
-  const validateForm = (): boolean => {
-    const newErrors: FormErrors = {}
-
-    // Cardholder name validation
-    if (!formData.cardholderName.trim()) {
-      newErrors.cardholderName = 'Cardholder name is required'
-    }
-
-    // Expiry month validation
-    if (!formData.expiryMonth) {
-      newErrors.expiryMonth = 'Expiry month is required'
-    }
-
-    // Expiry year validation
-    if (!formData.expiryYear) {
-      newErrors.expiryYear = 'Expiry year is required'
-    } else {
-      // Check if card is expired
-      const selectedYear = parseInt(formData.expiryYear)
-      const selectedMonth = parseInt(formData.expiryMonth)
-      const currentDate = new Date()
-      const currentMonth = currentDate.getMonth() + 1
-      
-      if (selectedYear < currentYear || (selectedYear === currentYear && selectedMonth < currentMonth)) {
-        newErrors.expiryYear = 'Card has expired'
-      }
-    }
-
-    setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
-  }
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    
-    if (!paymentMethod || !validateForm()) {
-      return
-    }
-
-    setIsSubmitting(true)
-    setErrors({})
-
-    try {
-      const updateData: Partial<PaymentMethodDTO> = {
-        cardholderName: formData.cardholderName.trim(),
-        expiryMonth: parseInt(formData.expiryMonth),
-        expiryYear: parseInt(formData.expiryYear),
-      }
-
-      // Only include card details if user entered a new card number
-      if (!formData.cardNumber.includes('*')) {
-        const cleanCardNumber = formData.cardNumber.replace(/\s/g, '')
-        updateData.lastFour = cleanCardNumber.slice(-4)
-        updateData.cardBrand = cardBrand || 'Unknown'
-      }
-
-      const updatedPaymentMethod = await updatePaymentMethod(paymentMethod.id, updateData)
-      onSuccess(updatedPaymentMethod)
-      handleClose()
-    } catch (error) {
-      console.error('Error updating payment method:', error)
-      setErrors({ general: 'Failed to update payment method. Please try again.' })
-    } finally {
-      setIsSubmitting(false)
-    }
-  }
-
-  const handleClose = () => {
-    setFormData({
-      cardNumber: '',
-      cardholderName: '',
-      expiryMonth: '',
-      expiryYear: '',
-      cvv: ''
-    })
-    setErrors({})
-    setCardBrand('')
-    setIsSubmitting(false)
-    onClose()
-  }
+  const {
+    formData,
+    errors,
+    isSubmitting,
+    cardBrand,
+    yearOptions,
+    monthOptions,
+    handleInputChange,
+    handleSubmit,
+    handleClose
+  } = useUpdatePaymentForm(paymentMethod, isOpen, onSuccess, onClose)
 
   if (!isOpen || !paymentMethod) return null
 

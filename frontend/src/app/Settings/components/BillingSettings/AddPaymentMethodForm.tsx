@@ -1,11 +1,12 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { CreditCard, X, AlertCircle } from 'lucide-react'
-import { createPaymentMethod, getCardBrand, validateCardNumber, type PaymentMethodDTO } from '@/lib/api/payment/paymentApi'
+import { type PaymentMethodDTO } from '@/lib/api/payment/paymentApi'
+import { useAddPaymentForm } from './useAddPaymentForm'
 
 interface AddPaymentMethodFormProps {
   isOpen: boolean
@@ -13,175 +14,22 @@ interface AddPaymentMethodFormProps {
   onSuccess: (paymentMethod: PaymentMethodDTO) => void
 }
 
-interface FormData {
-  cardNumber: string
-  cardholderName: string
-  expiryMonth: string
-  expiryYear: string
-  cvv: string
-}
-
-interface FormErrors {
-  cardNumber?: string
-  cardholderName?: string
-  expiryMonth?: string
-  expiryYear?: string
-  cvv?: string
-  general?: string
-}
-
-
 const AddPaymentMethodForm: React.FC<AddPaymentMethodFormProps> = ({
   isOpen,
   onClose,
   onSuccess
 }) => {
-  const [formData, setFormData] = useState<FormData>({
-    cardNumber: '',
-    cardholderName: '',
-    expiryMonth: '',
-    expiryYear: '',
-    cvv: ''
-  })
-  
-  const [errors, setErrors] = useState<FormErrors>({})
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [cardBrand, setCardBrand] = useState<string>('')
-
-  // Generate year options (current year + 10 years)
-  const currentYear = new Date().getFullYear()
-  const yearOptions = Array.from({ length: 11 }, (_, i) => currentYear + i)
-
-  // Generate month options
-  const monthOptions = Array.from({ length: 12 }, (_, i) => ({
-    value: (i + 1).toString(),
-    label: (i + 1).toString().padStart(2, '0')
-  }))
-
-  const handleInputChange = (field: keyof FormData, value: string) => {
-    let processedValue = value
-
-    // Format card number
-    if (field === 'cardNumber') {
-      processedValue = value.replace(/\D/g, '').replace(/(\d{4})(?=\d)/g, '$1 ').trim()
-      if (processedValue.length <= 19) { // Max formatted length
-        setCardBrand(getCardBrand(processedValue))
-      }
-    }
-
-    // Format cardholder name (capitalize)
-    if (field === 'cardholderName') {
-      processedValue = value.toUpperCase()
-    }
-
-    // Limit CVV to 4 digits
-    if (field === 'cvv') {
-      processedValue = value.replace(/\D/g, '').slice(0, 4)
-    }
-
-    setFormData(prev => ({ ...prev, [field]: processedValue }))
-    
-    // Clear error when user starts typing
-    if (errors[field]) {
-      setErrors(prev => ({ ...prev, [field]: undefined }))
-    }
-  }
-
-  const validateForm = (): boolean => {
-    const newErrors: FormErrors = {}
-
-    // Card number validation
-    const cleanCardNumber = formData.cardNumber.replace(/\s/g, '')
-    if (!cleanCardNumber) {
-      newErrors.cardNumber = 'Card number is required'
-    } else if (!validateCardNumber(cleanCardNumber)) {
-      newErrors.cardNumber = 'Invalid card number'
-    }
-
-    // Cardholder name validation
-    if (!formData.cardholderName.trim()) {
-      newErrors.cardholderName = 'Cardholder name is required'
-    }
-
-    // Expiry month validation
-    if (!formData.expiryMonth) {
-      newErrors.expiryMonth = 'Expiry month is required'
-    }
-
-    // Expiry year validation
-    if (!formData.expiryYear) {
-      newErrors.expiryYear = 'Expiry year is required'
-    } else {
-      // Check if card is expired
-      const selectedYear = parseInt(formData.expiryYear)
-      const selectedMonth = parseInt(formData.expiryMonth)
-      const currentDate = new Date()
-      const currentMonth = currentDate.getMonth() + 1
-      
-      if (selectedYear < currentYear || (selectedYear === currentYear && selectedMonth < currentMonth)) {
-        newErrors.expiryYear = 'Card has expired'
-      }
-    }
-
-    // CVV validation
-    if (!formData.cvv) {
-      newErrors.cvv = 'CVV is required'
-    } else if (formData.cvv.length < 3) {
-      newErrors.cvv = 'CVV must be at least 3 digits'
-    }
-
-    setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
-  }
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    
-    if (!validateForm()) {
-      return
-    }
-
-    setIsSubmitting(true)
-    setErrors({})
-
-    try {
-      const cleanCardNumber = formData.cardNumber.replace(/\s/g, '')
-      const lastFour = cleanCardNumber.slice(-4)
-
-      const paymentMethodData: Omit<PaymentMethodDTO, 'id' | 'createdAt' | 'updatedAt'> = {
-        cardType: 'card',
-        cardBrand: cardBrand || 'Unknown',
-        lastFour: lastFour,
-        expiryMonth: parseInt(formData.expiryMonth),
-        expiryYear: parseInt(formData.expiryYear),
-        cardholderName: formData.cardholderName.trim(),
-        userId: 'user1' // Default user for now
-      }
-
-      const newPaymentMethod = await createPaymentMethod(paymentMethodData)
-      onSuccess(newPaymentMethod)
-      handleClose()
-    } catch (error) {
-      console.error('Error creating payment method:', error)
-      setErrors({ general: 'Failed to add payment method. Please try again.' })
-    } finally {
-      setIsSubmitting(false)
-    }
-  }
-
-  const handleClose = () => {
-    setFormData({
-      cardNumber: '',
-      cardholderName: '',
-      expiryMonth: '',
-      expiryYear: '',
-      cvv: ''
-    })
-    setErrors({})
-    setCardBrand('')
-    setIsSubmitting(false)
-    onClose()
-  }
+  const {
+    formData,
+    errors,
+    isSubmitting,
+    cardBrand,
+    yearOptions,
+    monthOptions,
+    handleInputChange,
+    handleSubmit,
+    handleClose
+  } = useAddPaymentForm(onSuccess, onClose)
 
   if (!isOpen) return null
 
