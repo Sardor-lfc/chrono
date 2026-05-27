@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useEffect } from 'react'
+import React from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -8,8 +8,8 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Edit2 } from 'lucide-react'
 import { TeamMember } from '../types'
-import { useUpdateTeamMember } from '../hooks/useTeamMemberForm'
-import { FIELD_LIMITS, TIMING } from '../constants'
+import { useEditMemberForm } from '../hooks/useEditMemberForm'
+import { FIELD_LIMITS } from '../constants'
 import FormMessage from './FormMessage'
 import { useTheme } from '@/contexts/ThemeContext'
 import { getTextColor } from '@/app/Settings/utils/themeUtils'
@@ -23,19 +23,18 @@ interface EditTeamMemberFormProps {
 const EditTeamMemberForm: React.FC<EditTeamMemberFormProps> = ({ member, onTeamMemberUpdated }) => {
   const { themeColors } = useTheme()
   const { t } = useTranslation()
-  const [open, setOpen] = useState(false)
-  const [formData, setFormData] = useState({
-    firstName: '',
-    email: '',
-    teamOfWork: '',
-    currentTask: '',
-    hoursToday: 0,
-    workload: 0,
-    status: 'active'
-  })
-  const [customTeamOfWork, setCustomTeamOfWork] = useState('')
-
-  const { updateMember, loading, message, setMessage } = useUpdateTeamMember(onTeamMemberUpdated)
+  const {
+    open,
+    setOpen,
+    formData,
+    customTeamOfWork,
+    loading,
+    message,
+    handleInputChange,
+    handleTeamOfWorkChange,
+    handleCustomTeamOfWorkChange,
+    handleSubmit
+  } = useEditMemberForm(member, onTeamMemberUpdated)
 
   const teamOptions = [
     { value: 'backend', label: t.teamDashboard.teams.backend },
@@ -52,54 +51,6 @@ const EditTeamMemberForm: React.FC<EditTeamMemberFormProps> = ({ member, onTeamM
     { value: 'break', label: t.teamDashboard.statuses.break },
     { value: 'offline', label: t.teamDashboard.statuses.offline },
   ]
-
-  useEffect(() => {
-    if (member) {
-      setFormData({
-        firstName: member.firstName || '',
-        email: member.email || '',
-        teamOfWork: member.teamOfWork || '',
-        currentTask: member.currentTask || '',
-        hoursToday: member.hoursToday || 0,
-        workload: member.workload || 0,
-        status: member.status || 'active'
-      })
-
-      const isStandardTeam = teamOptions.some(option => option.value === member.teamOfWork)
-      if (!isStandardTeam && member.teamOfWork) {
-        setCustomTeamOfWork(member.teamOfWork)
-      }
-    }
-  }, [member])
-
-  const handleInputChange = (field: string, value: string | number) => {
-    setFormData(prev => ({ ...prev, [field]: value }))
-  }
-
-  const handleTeamOfWorkChange = (value: string) => {
-    setFormData(prev => ({
-      ...prev,
-      teamOfWork: value === 'other' ? customTeamOfWork : value
-    }))
-  }
-
-  const handleCustomTeamOfWorkChange = (value: string) => {
-    setCustomTeamOfWork(value)
-    if (formData.teamOfWork === 'other' || customTeamOfWork) {
-      setFormData(prev => ({ ...prev, teamOfWork: value }))
-    }
-  }
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    const success = await updateMember(Number(member.id), formData, member)
-    if (success) {
-      setTimeout(() => {
-        setOpen(false)
-        setMessage(null)
-      }, TIMING.DIALOG_CLOSE_DELAY)
-    }
-  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
