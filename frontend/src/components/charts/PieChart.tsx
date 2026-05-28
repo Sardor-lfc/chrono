@@ -1,194 +1,18 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from 'react';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
 import { Pie } from 'react-chartjs-2';
-import { fetchActivities } from '@/lib/api/analytics/analyticsApi';
-import type { ActivityDTO } from '@/types';
+import { DailyStats, formatHours, formatDuration } from './pieChartUtils';
+import { usePieChartData } from './usePieChartData';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
-
-interface DailyStats {
-  totalMinutes: {
-    work: number;
-    focus: number;
-    meetings: number;
-    breaks: number;
-    other: number;
-  };
-  clientStats: { [key: string]: number };
-  projectStats: { [key: string]: number };
-  taskStats: { [key: string]: number };
-  categoryStats: { [key: string]: number };
-  customCategories: { [key: string]: number };
-}
 
 interface PieChartProps {
   dailyStats?: DailyStats;
 }
 
-// convert minutes to hours string
-const formatHours = (minutes: number) => {
-  return (minutes / 60).toFixed(1);
-};
-
-// format duration as "2h 30m"
-const formatDuration = (minutes: number) => {
-  const hours = Math.floor(minutes / 60);
-  const mins = Math.round(minutes % 60);
-  if (hours > 0) {
-    return `${hours}h ${mins > 0 ? `${mins}m` : ''}`.trim();
-  }
-  return `${mins}m`;
-};
-
-// calculate minutes between start and end time
-const calculateDuration = (startTime: string, endTime: string): number => {
-  try {
-    const [startHour, startMinute] = startTime.split(':').map(Number);
-    const [endHour, endMinute] = endTime.split(':').map(Number);
-
-    let startTotal = startHour * 60 + startMinute;
-    let endTotal = endHour * 60 + endMinute;
-
-    // handle overnight work
-    if (endTotal < startTotal) {
-      endTotal += 24 * 60;
-    }
-
-    return endTotal - startTotal;
-  } catch (error) {
-    console.error('Error calculating duration:', error);
-    return 0;
-  }
-};
-
-// chart colors
-const CHART_COLORS = [
-  '#3b82f6',
-  '#10b981',
-  '#f59e0b',
-  '#8b5cf6',
-  '#ef4444',
-  '#ec4899',
-  '#a855f7',
-  '#22c55e',
-  '#fb923c',
-  '#0ea5e9',
-  '#6366f1',
-  '#84cc16',
-];
-
 export default function PieChart({ dailyStats }: PieChartProps) {
-  const [activities, setActivities] = useState<ActivityDTO[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const loadActivities = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        const activityData = await fetchActivities();
-        setActivities(activityData);
-      } catch (err) {
-        console.error('Error loading activities:', err);
-        setError('Failed to load activity data');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadActivities();
-  }, []);
-
-  // calculate stats from activities
-  const activityStats = useMemo(() => {
-    const stats: { [key: string]: number } = {};
-
-    activities.forEach(activity => {
-      if (!activity.startTime || !activity.endTime) return;
-
-      const duration = calculateDuration(activity.startTime, activity.endTime);
-      const category = activity.category || 'Uncategorized';
-
-      stats[category] = (stats[category] || 0) + duration;
-    });
-
-    return stats;
-  }, [activities]);
-
-  // build chart data - use API data if available, otherwise use dailyStats prop
-  const { chartData, totalTracked, focusTime, efficiency } = useMemo(() => {
-    const activityEntries = Object.entries(activityStats);
-    const hasApiData = activityEntries.length > 0;
-
-    let labels: string[] = [];
-    let data: number[] = [];
-    let total = 0;
-    let focus = 0;
-
-    if (hasApiData) {
-      // use real API data
-      labels = activityEntries.map(([name]) => name);
-      data = activityEntries.map(([, minutes]) => minutes);
-      total = data.reduce((sum, val) => sum + val, 0);
-
-      // calculate focus time from productive categories
-      focus = activityEntries.reduce((sum, [name, minutes]) => {
-        const productiveCategories = ['Coding', 'Study', 'Research', 'Design', 'Development', 'Programming', 'Work'];
-        if (productiveCategories.some(cat => name.toLowerCase().includes(cat.toLowerCase()))) {
-          return sum + minutes;
-        }
-        return sum;
-      }, 0);
-    } else if (dailyStats?.customCategories && Object.keys(dailyStats.customCategories).length > 0) {
-      // fallback to custom categories from dailyStats
-      const entries = Object.entries(dailyStats.customCategories);
-      labels = entries.map(([name]) => name);
-      data = entries.map(([, minutes]) => minutes);
-      total = data.reduce((sum, val) => sum + val, 0);
-
-      focus = entries.reduce((sum, [name, minutes]) => {
-        if (name.includes('Coding') || name.includes('Study') || name.includes('Research') || name.includes('Design')) {
-          return sum + minutes;
-        }
-        return sum;
-      }, 0);
-    } else if (dailyStats?.totalMinutes) {
-      // fallback to basic time breakdown
-      const stats = dailyStats.totalMinutes;
-      labels = ['Deep Focus', 'Meetings', 'Breaks', 'Other'];
-      data = [stats.focus, stats.meetings, stats.breaks, stats.other];
-      total = data.reduce((sum, val) => sum + val, 0);
-      focus = stats.focus;
-    } else {
-      // no data at all - show empty state
-      labels = ['No Data'];
-      data = [1];
-      total = 0;
-      focus = 0;
-    }
-
-    const efficiencyRate = total > 0 ? Math.round((focus / total) * 100) : 0;
-
-    return {
-      chartData: {
-        labels,
-        datasets: [{
-          label: 'Time Distribution',
-          data,
-          backgroundColor: CHART_COLORS.slice(0, labels.length),
-          borderColor: Array(labels.length).fill('#ffffff'),
-          borderWidth: 3,
-          hoverOffset: 8
-        }]
-      },
-      totalTracked: total,
-      focusTime: focus,
-      efficiency: efficiencyRate
-    };
-  }, [activityStats, dailyStats]);
+  const { loading, error, chartData, totalTracked, focusTime, efficiency } = usePieChartData(dailyStats);
 
   if (loading) {
     return (
@@ -220,16 +44,13 @@ export default function PieChart({ dailyStats }: PieChartProps) {
 
   return (
     <div className="h-full flex flex-col space-y-6">
-      {/* Main Content - Chart on Right, Legend on Left */}
       <div className="flex-1 flex gap-6 items-center">
-        {/* Legend - Left Side */}
         <div className="flex-1 space-y-3">
           {chartData.labels.map((label: string, index: number) => {
             const value = chartData.datasets[0].data[index] as number;
             const hours = formatHours(value);
             const percentage = totalTracked > 0 ? Math.round((value / totalTracked) * 100) : 0;
 
-            // skip "No Data" placeholder in legend
             if (label === 'No Data') {
               return (
                 <div key={label} className="text-center p-4 text-gray-500">
@@ -258,7 +79,6 @@ export default function PieChart({ dailyStats }: PieChartProps) {
             );
           })}
 
-          {/* Summary Stats */}
           {totalTracked > 0 && (
             <div className="mt-6 pt-4 border-t border-gray-200">
               <div className="grid grid-cols-2 gap-3">
@@ -275,7 +95,6 @@ export default function PieChart({ dailyStats }: PieChartProps) {
           )}
         </div>
 
-        {/* Pie Chart - Right Side */}
         <div className="relative w-[200px] h-[200px] flex-shrink-0">
           <Pie
             data={chartData}
@@ -284,9 +103,7 @@ export default function PieChart({ dailyStats }: PieChartProps) {
               maintainAspectRatio: true,
               cutout: '40%',
               plugins: {
-                legend: {
-                  display: false
-                },
+                legend: { display: false },
                 tooltip: {
                   backgroundColor: '#fffffff2',
                   titleColor: '#1f2937',
@@ -306,13 +123,10 @@ export default function PieChart({ dailyStats }: PieChartProps) {
                 }
               },
               elements: {
-                arc: {
-                  borderRadius: 8
-                }
+                arc: { borderRadius: 8 }
               }
             }}
           />
-          {/* Center Label */}
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="text-center">
               <div className="text-xl font-bold text-gray-900">{formatHours(focusTime)}h</div>
@@ -322,7 +136,6 @@ export default function PieChart({ dailyStats }: PieChartProps) {
         </div>
       </div>
 
-      {/* Bottom Action */}
       <div className="pt-4 border-t border-gray-100">
         <button
           onClick={() => window.dispatchEvent(new CustomEvent('openPDFReports'))}
