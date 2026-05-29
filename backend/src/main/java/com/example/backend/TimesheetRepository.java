@@ -8,13 +8,13 @@ import java.util.Optional;
 @Repository
 public interface TimesheetRepository extends JpaRepository<Timesheet, Long> {
 
-    List<Timesheet> findByStatus(String status);
+    List<Timesheet> findByStatus(TimesheetStatus status);
 
     List<Timesheet> findByProjectId(Long projectId);
 
     List<Timesheet> findBySubmittedBy(String submittedBy);
 
-    List<Timesheet> findBySubmittedByAndStatus(String submittedBy, String status);
+    List<Timesheet> findBySubmittedByAndStatus(String submittedBy, TimesheetStatus status);
 
     List<Timesheet> findBySubmittedByAndProjectId(String submittedBy, Long projectId);
 

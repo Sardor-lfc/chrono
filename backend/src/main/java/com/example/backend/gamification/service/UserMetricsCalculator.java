@@ -4,6 +4,7 @@ import com.example.backend.Timesheet;
 import com.example.backend.TimesheetEntry;
 import com.example.backend.TimesheetEntryRepository;
 import com.example.backend.TimesheetRepository;
+import com.example.backend.TimesheetStatus;
 import com.example.demo.model.User;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -66,7 +67,7 @@ public class UserMetricsCalculator {
         StreakData streakData = calculateStreak(entries, today);
 
         long approvedTimesheets = timesheets.stream()
-                .filter(timesheet -> "approved".equalsIgnoreCase(timesheet.getStatus()))
+                .filter(ts -> ts.getStatus() == TimesheetStatus.APPROVED)
                 .count();
 
         return new UserMetrics(
