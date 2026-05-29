@@ -42,7 +42,7 @@ public class TimesheetDTO {
             timesheet.getProjectName(),
             timesheet.getTotalHours(),
             timesheet.getHourlyRate(),
-            timesheet.getStatus(),
+            timesheet.getStatus() != null ? timesheet.getStatus().wire() : null,
             timesheet.getSubmittedBy(),
             breakdownDTOs
         );

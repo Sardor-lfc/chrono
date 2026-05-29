@@ -2,7 +2,6 @@ package com.example.backend;
 
 import com.example.backend.gamification.service.GamificationService;
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,7 +22,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class TimesheetController {
 
     private static final Logger logger = LoggerFactory.getLogger(TimesheetController.class);
-    private static final Set<String> VALID_STATUSES = Set.of("pending", "approved", "rejected");
 
     private final TimesheetRepository timesheetRepository;
     private final TimesheetEntryRepository timesheetEntryRepository;
@@ -44,8 +42,7 @@ public class TimesheetController {
     @GetMapping
     public ResponseEntity<List<TimesheetDTO>> getAllTimesheets() {
         String userEmail = getCurrentUserEmail();
-        List<Timesheet> timesheets = timesheetRepository.findBySubmittedBy(userEmail);
-        List<TimesheetDTO> dtos = timesheets.stream()
+        List<TimesheetDTO> dtos = timesheetRepository.findBySubmittedBy(userEmail).stream()
             .map(TimesheetDTO::fromEntity)
             .collect(Collectors.toList());
         return ResponseEntity.ok(dtos);
@@ -55,15 +52,20 @@ public class TimesheetController {
     public ResponseEntity<TimesheetDTO> getTimesheetById(@PathVariable Long id) {
         String userEmail = getCurrentUserEmail();
         return timesheetRepository.findByIdAndSubmittedBy(id, userEmail)
-            .map(timesheet -> ResponseEntity.ok(TimesheetDTO.fromEntity(timesheet)))
+            .map(ts -> ResponseEntity.ok(TimesheetDTO.fromEntity(ts)))
             .orElse(ResponseEntity.notFound().build());
     }
 
     @GetMapping("/status/{status}")
-    public ResponseEntity<List<TimesheetDTO>> getTimesheetsByStatus(@PathVariable String status) {
+    public ResponseEntity<?> getTimesheetsByStatus(@PathVariable String status) {
+        TimesheetStatus parsed;
+        try {
+            parsed = TimesheetStatus.fromWire(status);
+        } catch (IllegalArgumentException err) {
+            return ResponseEntity.badRequest().body("unknown status: " + status);
+        }
         String userEmail = getCurrentUserEmail();
-        List<Timesheet> timesheets = timesheetRepository.findBySubmittedByAndStatus(userEmail, status);
-        List<TimesheetDTO> dtos = timesheets.stream()
+        List<TimesheetDTO> dtos = timesheetRepository.findBySubmittedByAndStatus(userEmail, parsed).stream()
             .map(TimesheetDTO::fromEntity)
             .collect(Collectors.toList());
         return ResponseEntity.ok(dtos);
@@ -72,8 +74,7 @@ public class TimesheetController {
     @GetMapping("/project/{projectId}")
     public ResponseEntity<List<TimesheetDTO>> getTimesheetsByProject(@PathVariable Long projectId) {
         String userEmail = getCurrentUserEmail();
-        List<Timesheet> timesheets = timesheetRepository.findBySubmittedByAndProjectId(userEmail, projectId);
-        List<TimesheetDTO> dtos = timesheets.stream()
+        List<TimesheetDTO> dtos = timesheetRepository.findBySubmittedByAndProjectId(userEmail, projectId).stream()
             .map(TimesheetDTO::fromEntity)
             .collect(Collectors.toList());
         return ResponseEntity.ok(dtos);
@@ -82,28 +83,8 @@ public class TimesheetController {
     @PostMapping
     public ResponseEntity<TimesheetDTO> createTimesheet(@RequestBody TimesheetRequest request) {
         String userEmail = getCurrentUserEmail();
-
-        Timesheet timesheet = new Timesheet(
-            request.getWeek(),
-            request.getProjectId(),
-            request.getProjectName(),
-            request.getTotalHours(),
-            request.getHourlyRate(),
-            userEmail
-        );
-
-        if (request.getBreakdown() != null) {
-            for (TimesheetEntryDTO entryDTO : request.getBreakdown()) {
-                TimesheetEntry entry = new TimesheetEntry(
-                    entryDTO.getDate(),
-                    entryDTO.getHours(),
-                    entryDTO.getTask()
-                );
-                timesheet.addEntry(entry);
-            }
-        }
-
-        Timesheet saved = timesheetRepository.save(timesheet);
+        Timesheet ts = buildTimesheet(request, userEmail);
+        Timesheet saved = timesheetRepository.save(ts);
         gamificationService.handleTimesheetUpdated(userEmail);
         logger.info("Timesheet created for user: {}", userEmail);
         return ResponseEntity.status(HttpStatus.CREATED).body(TimesheetDTO.fromEntity(saved));
@@ -112,28 +93,15 @@ public class TimesheetController {
     @PutMapping("/{id}")
     public ResponseEntity<TimesheetDTO> updateTimesheet(@PathVariable Long id, @RequestBody TimesheetRequest request) {
         String userEmail = getCurrentUserEmail();
-
         return timesheetRepository.findByIdAndSubmittedBy(id, userEmail)
-            .map(timesheet -> {
-                timesheet.setWeek(request.getWeek());
-                timesheet.setProjectId(request.getProjectId());
-                timesheet.setProjectName(request.getProjectName());
-                timesheet.setTotalHours(request.getTotalHours());
-                timesheet.setHourlyRate(request.getHourlyRate());
-
-                timesheet.getEntries().clear();
-                if (request.getBreakdown() != null) {
-                    for (TimesheetEntryDTO entryDTO : request.getBreakdown()) {
-                        TimesheetEntry entry = new TimesheetEntry(
-                            entryDTO.getDate(),
-                            entryDTO.getHours(),
-                            entryDTO.getTask()
-                        );
-                        timesheet.addEntry(entry);
-                    }
-                }
-
-                Timesheet updated = timesheetRepository.save(timesheet);
+            .map(ts -> {
+                ts.setWeek(request.getWeek());
+                ts.setProjectId(request.getProjectId());
+                ts.setProjectName(request.getProjectName());
+                ts.setTotalHours(request.getTotalHours());
+                ts.setHourlyRate(request.getHourlyRate());
+                replaceEntries(ts, request);
+                Timesheet updated = timesheetRepository.save(ts);
                 gamificationService.handleTimesheetUpdated(userEmail);
                 return ResponseEntity.ok(TimesheetDTO.fromEntity(updated));
             })
@@ -141,20 +109,29 @@ public class TimesheetController {
     }
 
     @PutMapping("/{id}/status")
-    public ResponseEntity<?> updateTimesheetStatus(
-            @PathVariable Long id,
-            @RequestBody StatusUpdateRequest request) {
-        if (request.getStatus() == null || !VALID_STATUSES.contains(request.getStatus())) {
-            return ResponseEntity.badRequest().body("status must be one of: " + VALID_STATUSES);
+    public ResponseEntity<?> updateTimesheetStatus(@PathVariable Long id,
+                                                   @RequestBody StatusUpdateRequest request) {
+        TimesheetStatus target;
+        try {
+            target = TimesheetStatus.fromWire(request.getStatus());
+        } catch (IllegalArgumentException err) {
+            return ResponseEntity.badRequest().body("status must be one of: pending, approved, rejected");
+        }
+        if (target == null) {
+            return ResponseEntity.badRequest().body("status is required");
         }
 
         String userEmail = getCurrentUserEmail();
         return timesheetRepository.findByIdAndSubmittedBy(id, userEmail)
-            .map(timesheet -> {
-                timesheet.setStatus(request.getStatus());
-                Timesheet updated = timesheetRepository.save(timesheet);
-                gamificationService.handleTimesheetUpdated(updated.getSubmittedBy());
-                return ResponseEntity.ok(TimesheetDTO.fromEntity(updated));
+            .map(ts -> {
+                try {
+                    applyStatus(ts, target);
+                } catch (IllegalStateException err) {
+                    return ResponseEntity.unprocessableEntity().body(err.getMessage());
+                }
+                Timesheet saved = timesheetRepository.save(ts);
+                gamificationService.handleTimesheetUpdated(saved.getSubmittedBy());
+                return ResponseEntity.ok(TimesheetDTO.fromEntity(saved));
             })
             .orElse(ResponseEntity.notFound().build());
     }
@@ -167,6 +144,39 @@ public class TimesheetController {
             return ResponseEntity.noContent().build();
         }
         return ResponseEntity.notFound().build();
+    }
+
+    private Timesheet buildTimesheet(TimesheetRequest request, String userEmail) {
+        Timesheet ts = new Timesheet(
+            request.getWeek(),
+            request.getProjectId(),
+            request.getProjectName(),
+            request.getTotalHours(),
+            request.getHourlyRate(),
+            userEmail
+        );
+        replaceEntries(ts, request);
+        return ts;
+    }
+
+    private void replaceEntries(Timesheet ts, TimesheetRequest request) {
+        ts.getEntries().clear();
+        if (request.getBreakdown() == null) return;
+        for (TimesheetEntryDTO dto : request.getBreakdown()) {
+            ts.addEntry(new TimesheetEntry(dto.getDate(), dto.getHours(), dto.getTask()));
+        }
+    }
+
+    private void applyStatus(Timesheet ts, TimesheetStatus target) {
+        switch (target) {
+            case APPROVED -> ts.approve();
+            case REJECTED -> ts.reject();
+            case PENDING -> {
+                if (ts.getStatus() != TimesheetStatus.PENDING) {
+                    throw new IllegalStateException("cannot revert " + ts.getStatus().wire() + " timesheet to pending");
+                }
+            }
+        }
     }
 
     public static class StatusUpdateRequest {
