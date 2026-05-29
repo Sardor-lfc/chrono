@@ -14,11 +14,11 @@ import java.util.Optional;
 public interface ProjectEntryRepository extends JpaRepository<ProjectEntry, Long> {
 
     @Query("SELECT p FROM ProjectEntry p WHERE p.userEmail = :userEmail AND " +
-           "(:status IS NULL OR :status = '' OR :status = 'all' OR p.status = :status) AND " +
+           "(:status IS NULL OR p.status = :status) AND " +
            "(:client IS NULL OR :client = '' OR :client = 'all' OR p.client = :client)")
     List<ProjectEntry> findByUserEmailWithFilters(
             @Param("userEmail") String userEmail,
-            @Param("status") String status,
+            @Param("status") ProjectStatus status,
             @Param("client") String client);
 
     Page<ProjectEntry> findByUserEmail(String userEmail, Pageable pageable);
