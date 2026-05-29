@@ -1,5 +1,6 @@
 package com.example.backend;
 
+import com.example.backend.notification.Commentable;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -11,7 +12,7 @@ import java.util.List;
     @Index(name = "idx_timesheet_project", columnList = "project_id"),
     @Index(name = "idx_timesheet_submitted_by", columnList = "submitted_by")
 })
-public class Timesheet {
+public class Timesheet implements Commentable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -32,8 +33,9 @@ public class Timesheet {
     @Column(name = "hourly_rate", nullable = false)
     private Double hourlyRate;
 
+    @Convert(converter = TimesheetStatusConverter.class)
     @Column(name = "status", nullable = false)
-    private String status;
+    private TimesheetStatus status = TimesheetStatus.PENDING;
 
     @Column(name = "submitted_by", nullable = false)
     private String submittedBy;
@@ -44,27 +46,51 @@ public class Timesheet {
     @OneToMany(mappedBy = "timesheet", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<TimesheetComment> comments = new ArrayList<>();
 
-    @Column(name = "created_at")
+    @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
-    @Column(name = "updated_at")
+    @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
     public Timesheet() {
-        this.createdAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
-        this.status = "pending";
     }
 
     public Timesheet(String week, Long projectId, String projectName, Double totalHours,
                      Double hourlyRate, String submittedBy) {
-        this();
         this.week = week;
         this.projectId = projectId;
         this.projectName = projectName;
         this.totalHours = totalHours;
         this.hourlyRate = hourlyRate;
         this.submittedBy = submittedBy;
+    }
+
+    @PrePersist
+    void onPersist() {
+        LocalDateTime now = LocalDateTime.now();
+        if (createdAt == null) createdAt = now;
+        if (updatedAt == null) updatedAt = now;
+        if (status == null) status = TimesheetStatus.PENDING;
+    }
+
+    @PreUpdate
+    void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
+
+    public void approve() {
+        transitionTo(TimesheetStatus.APPROVED);
+    }
+
+    public void reject() {
+        transitionTo(TimesheetStatus.REJECTED);
+    }
+
+    private void transitionTo(TimesheetStatus next) {
+        if (!status.canTransitionTo(next)) {
+            throw new IllegalStateException("cannot move timesheet " + id + " from " + status + " to " + next);
+        }
+        this.status = next;
     }
 
     public void addEntry(TimesheetEntry entry) {
@@ -77,106 +103,50 @@ public class Timesheet {
         entry.setTimesheet(null);
     }
 
-    public Long getId() {
+    @Override
+    public String entityType() {
+        return "timesheet";
+    }
+
+    @Override
+    public Long entityId() {
         return id;
     }
 
-    public void setId(Long id) {
-        this.id = id;
+    @Override
+    public String displayLabel() {
+        return "Timesheet #" + id;
     }
 
-    public String getWeek() {
-        return week;
-    }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
 
-    public void setWeek(String week) {
-        this.week = week;
-        this.updatedAt = LocalDateTime.now();
-    }
+    public String getWeek() { return week; }
+    public void setWeek(String week) { this.week = week; }
 
-    public Long getProjectId() {
-        return projectId;
-    }
+    public Long getProjectId() { return projectId; }
+    public void setProjectId(Long projectId) { this.projectId = projectId; }
 
-    public void setProjectId(Long projectId) {
-        this.projectId = projectId;
-        this.updatedAt = LocalDateTime.now();
-    }
+    public String getProjectName() { return projectName; }
+    public void setProjectName(String projectName) { this.projectName = projectName; }
 
-    public String getProjectName() {
-        return projectName;
-    }
+    public Double getTotalHours() { return totalHours; }
+    public void setTotalHours(Double totalHours) { this.totalHours = totalHours; }
 
-    public void setProjectName(String projectName) {
-        this.projectName = projectName;
-        this.updatedAt = LocalDateTime.now();
-    }
+    public Double getHourlyRate() { return hourlyRate; }
+    public void setHourlyRate(Double hourlyRate) { this.hourlyRate = hourlyRate; }
 
-    public Double getTotalHours() {
-        return totalHours;
-    }
+    public TimesheetStatus getStatus() { return status; }
 
-    public void setTotalHours(Double totalHours) {
-        this.totalHours = totalHours;
-        this.updatedAt = LocalDateTime.now();
-    }
+    public String getSubmittedBy() { return submittedBy; }
+    public void setSubmittedBy(String submittedBy) { this.submittedBy = submittedBy; }
 
-    public Double getHourlyRate() {
-        return hourlyRate;
-    }
+    public List<TimesheetEntry> getEntries() { return entries; }
+    public void setEntries(List<TimesheetEntry> entries) { this.entries = entries; }
 
-    public void setHourlyRate(Double hourlyRate) {
-        this.hourlyRate = hourlyRate;
-        this.updatedAt = LocalDateTime.now();
-    }
+    public List<TimesheetComment> getComments() { return comments; }
+    public void setComments(List<TimesheetComment> comments) { this.comments = comments; }
 
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
-        this.updatedAt = LocalDateTime.now();
-    }
-
-    public String getSubmittedBy() {
-        return submittedBy;
-    }
-
-    public void setSubmittedBy(String submittedBy) {
-        this.submittedBy = submittedBy;
-        this.updatedAt = LocalDateTime.now();
-    }
-
-    public List<TimesheetEntry> getEntries() {
-        return entries;
-    }
-
-    public void setEntries(List<TimesheetEntry> entries) {
-        this.entries = entries;
-    }
-
-    public List<TimesheetComment> getComments() {
-        return comments;
-    }
-
-    public void setComments(List<TimesheetComment> comments) {
-        this.comments = comments;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
-    }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public LocalDateTime getUpdatedAt() { return updatedAt; }
 }
