@@ -104,10 +104,9 @@ public class ProjectCommentController {
         ProjectCommentDTO dto = convertToDto(saved);
 
         try {
-            notificationService.createProjectCommentNotifications(saved, request.getAuthorName());
-        } catch (Exception e) {
-            logger.error("Failed to create notifications for comment {}", saved.getId(), e);
-            // Don't fail the comment creation if notifications fail
+            notificationService.createCommentNotifications(saved, request.getAuthorName());
+        } catch (Exception err) {
+            logger.error("Failed to create notifications for comment {}", saved.getId(), err);
         }
 
         return ResponseEntity.ok(dto);

@@ -1,5 +1,7 @@
 package com.example.backend;
 
+import com.example.backend.notification.CommentEvent;
+import com.example.backend.notification.Commentable;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.CollectionTable;
@@ -30,7 +32,7 @@ import java.util.List;
         @Index(name = "idx_project_comments_created_at", columnList = "created_at")
     }
 )
-public class ProjectComment {
+public class ProjectComment implements CommentEvent {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -196,5 +198,28 @@ public class ProjectComment {
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
+
+    @Override
+    public Long id() { return id; }
+
+    @Override
+    public String content() { return content; }
+
+    @Override
+    public String authorName() { return authorName; }
+
+    @Override
+    public String authorAvatar() { return authorAvatar; }
+
+    @Override
+    public String parentAuthorName() {
+        return parent != null ? parent.getAuthorName() : null;
+    }
+
+    @Override
+    public List<String> mentions() { return mentions; }
+
+    @Override
+    public Commentable target() { return project; }
 }
 

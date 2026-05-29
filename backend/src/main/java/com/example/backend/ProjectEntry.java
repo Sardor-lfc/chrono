@@ -1,4 +1,6 @@
 package com.example.backend;
+
+import com.example.backend.notification.Commentable;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -13,17 +15,21 @@ import java.util.List;
     @Index(name = "idx_project_created_at", columnList = "created_at"),
     @Index(name = "idx_project_user_email", columnList = "user_email")
 })
-public class ProjectEntry {
+public class ProjectEntry implements Commentable {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(name = "user_email")
     private String userEmail;
+
     @Column(nullable = false)
     private String name;
+
     @Column(name = "budget_hours")
     private Integer budgetHours;
+
     @Column(name = "client")
     private String client;
 
@@ -36,23 +42,32 @@ public class ProjectEntry {
     @Deprecated
     @Column(name = "tasks", columnDefinition = "TEXT")
     private String tasks;
+
     @Column(name = "hourly_rate")
     private Double hourlyRate;
+
     @Column(name = "team")
     private String team;
+
+    @Convert(converter = ProjectStatusConverter.class)
     @Column(name = "status")
-    private String status; // "in-progress" or "completed"
+    private ProjectStatus status = ProjectStatus.IN_PROGRESS;
+
     @Column(name = "last_activity")
     private String lastActivity;
+
     @Column(name = "time_spent")
-    private Double timeSpent; // in hours
+    private Double timeSpent = 0.0;
+
     @Column(name = "budget_used")
-    private Double budgetUsed; // in currency
+    private Double budgetUsed = 0.0;
+
     @Column(name = "created_at")
     private LocalDateTime createdAt;
+
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
-    
+
     private String startTime;
     private String endTime;
     private String project;
@@ -62,24 +77,70 @@ public class ProjectEntry {
     private LocalDate entryDate;
 
     public ProjectEntry() {
-        this.createdAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
-        this.status = "in-progress";
-        this.timeSpent = 0.0;
-        this.budgetUsed = 0.0;
-        this.lastActivity = LocalDateTime.now().toString();
-        this.entryDate = LocalDate.now();
     }
 
     public ProjectEntry(String name, Integer budgetHours, String client, String tasks,
-                       Double hourlyRate, String team) {
-        this();
+                        Double hourlyRate, String team) {
         this.name = name;
         this.budgetHours = budgetHours;
         this.client = client;
         this.tasks = tasks;
         this.hourlyRate = hourlyRate;
         this.team = team;
+    }
+
+    @PrePersist
+    void onPersist() {
+        LocalDateTime now = LocalDateTime.now();
+        if (createdAt == null) createdAt = now;
+        if (updatedAt == null) updatedAt = now;
+        if (status == null) status = ProjectStatus.IN_PROGRESS;
+        if (entryDate == null) entryDate = LocalDate.now();
+        if (lastActivity == null) lastActivity = now.toString();
+    }
+
+    @PreUpdate
+    void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
+
+    public void complete() {
+        this.status = ProjectStatus.COMPLETED;
+        touchActivity();
+    }
+
+    public void reopen() {
+        this.status = ProjectStatus.IN_PROGRESS;
+        touchActivity();
+    }
+
+    public void assignOwner(String email) {
+        this.userEmail = email;
+    }
+
+    public void rename(String newName) {
+        this.name = newName;
+        touchActivity();
+    }
+
+    public void recordTimeSpent(double hours) {
+        this.timeSpent = hours;
+        touchActivity();
+    }
+
+    public void recordBudgetUsed(double amount) {
+        this.budgetUsed = amount;
+        touchActivity();
+    }
+
+    public boolean isOverBudget() {
+        if (budgetHours == null || hourlyRate == null) return false;
+        double budgetTotal = budgetHours * hourlyRate;
+        return budgetUsed != null && budgetUsed > budgetTotal;
+    }
+
+    private void touchActivity() {
+        this.lastActivity = LocalDateTime.now().toString();
     }
 
     public void addTask(ProjectTask task) {
@@ -92,22 +153,19 @@ public class ProjectEntry {
         task.setProject(null);
     }
 
-    public void setProjectTasksFromNames(List<String> taskNames) {
+    public void replaceTasks(List<String> taskNames) {
         projectTasks.clear();
-        if (taskNames != null) {
-            for (int i = 0; i < taskNames.size(); i++) {
-                ProjectTask task = new ProjectTask(taskNames.get(i), this, i);
-                projectTasks.add(task);
-            }
+        if (taskNames == null) return;
+        for (int i = 0; i < taskNames.size(); i++) {
+            projectTasks.add(new ProjectTask(taskNames.get(i), this, i));
         }
     }
 
     public List<String> getProjectTaskNames() {
         return projectTasks.stream()
-                .sorted((t1, t2) -> {
-                    // Sort by taskOrder if available, otherwise by id
-                    if (t1.getTaskOrder() != null && t2.getTaskOrder() != null) {
-                        return t1.getTaskOrder().compareTo(t2.getTaskOrder());
+                .sorted((a, b) -> {
+                    if (a.getTaskOrder() != null && b.getTaskOrder() != null) {
+                        return a.getTaskOrder().compareTo(b.getTaskOrder());
                     }
                     return 0;
                 })
@@ -115,176 +173,88 @@ public class ProjectEntry {
                 .toList();
     }
 
-    public Long getId() {
+    @Override
+    public String entityType() {
+        return "project";
+    }
+
+    @Override
+    public Long entityId() {
         return id;
     }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public Integer getBudgetHours() {
-        return budgetHours;
-    }
-
-    public void setBudgetHours(Integer budgetHours) {
-        this.budgetHours = budgetHours;
-    }
-
-    public String getClient() {
-        return client;
-    }
-
-    public void setClient(String client) {
-        this.client = client;
+    @Override
+    public String displayLabel() {
+        return name != null && !name.isBlank() ? name : "Project #" + id;
     }
 
     @Deprecated
-    public String getTasks() {
-        return tasks;
+    public void setProjectTasksFromNames(List<String> taskNames) {
+        replaceTasks(taskNames);
     }
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+
+    public Integer getBudgetHours() { return budgetHours; }
+    public void setBudgetHours(Integer budgetHours) { this.budgetHours = budgetHours; }
+
+    public String getClient() { return client; }
+    public void setClient(String client) { this.client = client; }
 
     @Deprecated
-    public void setTasks(String tasks) {
-        this.tasks = tasks;
-    }
+    public String getTasks() { return tasks; }
 
-    public List<ProjectTask> getProjectTasks() {
-        return projectTasks;
-    }
+    @Deprecated
+    public void setTasks(String tasks) { this.tasks = tasks; }
 
-    public void setProjectTasks(List<ProjectTask> projectTasks) {
-        this.projectTasks = projectTasks;
-    }
+    public List<ProjectTask> getProjectTasks() { return projectTasks; }
+    public void setProjectTasks(List<ProjectTask> projectTasks) { this.projectTasks = projectTasks; }
 
-    public List<ProjectComment> getProjectComments() {
-        return projectComments;
-    }
+    public List<ProjectComment> getProjectComments() { return projectComments; }
+    public void setProjectComments(List<ProjectComment> projectComments) { this.projectComments = projectComments; }
 
-    public void setProjectComments(List<ProjectComment> projectComments) {
-        this.projectComments = projectComments;
-    }
+    public Double getHourlyRate() { return hourlyRate; }
+    public void setHourlyRate(Double hourlyRate) { this.hourlyRate = hourlyRate; }
 
-    public Double getHourlyRate() {
-        return hourlyRate;
-    }
+    public String getTeam() { return team; }
+    public void setTeam(String team) { this.team = team; }
 
-    public void setHourlyRate(Double hourlyRate) {
-        this.hourlyRate = hourlyRate;
-    }
+    public ProjectStatus getStatus() { return status; }
 
-    public String getTeam() {
-        return team;
-    }
+    public String getLastActivity() { return lastActivity; }
+    public void setLastActivity(String lastActivity) { this.lastActivity = lastActivity; }
 
-    public void setTeam(String team) {
-        this.team = team;
-    }
+    public Double getTimeSpent() { return timeSpent; }
+    public void setTimeSpent(Double timeSpent) { this.timeSpent = timeSpent; }
 
-    public String getStatus() {
-        return status;
-    }
+    public Double getBudgetUsed() { return budgetUsed; }
+    public void setBudgetUsed(Double budgetUsed) { this.budgetUsed = budgetUsed; }
 
-    public void setStatus(String status) {
-        this.status = status;
-        this.updatedAt = LocalDateTime.now();
-    }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 
-    public String getLastActivity() {
-        return lastActivity;
-    }
+    public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
 
-    public void setLastActivity(String lastActivity) {
-        this.lastActivity = lastActivity;
-    }
+    public String getStartTime() { return startTime; }
+    public void setStartTime(String startTime) { this.startTime = startTime; }
 
-    public Double getTimeSpent() {
-        return timeSpent;
-    }
+    public String getEndTime() { return endTime; }
+    public void setEndTime(String endTime) { this.endTime = endTime; }
 
-    public void setTimeSpent(Double timeSpent) {
-        this.timeSpent = timeSpent;
-        this.updatedAt = LocalDateTime.now();
-    }
+    public String getProject() { return project; }
+    public void setProject(String project) { this.project = project; }
 
-    public Double getBudgetUsed() {
-        return budgetUsed;
-    }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
 
-    public void setBudgetUsed(Double budgetUsed) {
-        this.budgetUsed = budgetUsed;
-        this.updatedAt = LocalDateTime.now();
-    }
+    public LocalDate getEntryDate() { return entryDate; }
+    public void setEntryDate(LocalDate entryDate) { this.entryDate = entryDate; }
 
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
-    }
-
-    public String getStartTime() {
-        return startTime;
-    }
-
-    public void setStartTime(String startTime) {
-        this.startTime = startTime;
-    }
-
-    public String getEndTime() {
-        return endTime;
-    }
-
-    public void setEndTime(String endTime) {
-        this.endTime = endTime;
-    }
-
-    public String getProject() {
-        return project;
-    }
-
-    public void setProject(String project) {
-        this.project = project;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public LocalDate getEntryDate() {
-        return entryDate;
-    }
-
-    public void setEntryDate(LocalDate entryDate) {
-        this.entryDate = entryDate;
-    }
-
-    public String getUserEmail() {
-        return userEmail;
-    }
-
-    public void setUserEmail(String userEmail) {
-        this.userEmail = userEmail;
-    }
+    public String getUserEmail() { return userEmail; }
+    public void setUserEmail(String userEmail) { this.userEmail = userEmail; }
 }

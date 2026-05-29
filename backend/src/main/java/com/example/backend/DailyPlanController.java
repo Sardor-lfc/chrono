@@ -74,7 +74,7 @@ public class DailyPlanController {
                 Map<String, Object> m = new HashMap<>();
                 m.put("id", p.getId());
                 m.put("name", p.getName());
-                m.put("status", p.getStatus());
+                m.put("status", p.getStatus() != null ? p.getStatus().wire() : null);
                 m.put("budgetHours", p.getBudgetHours());
                 m.put("timeSpent", p.getTimeSpent());
                 m.put("budgetUsed", p.getBudgetUsed());
