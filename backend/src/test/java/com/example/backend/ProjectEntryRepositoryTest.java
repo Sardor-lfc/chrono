@@ -36,17 +36,16 @@ public class ProjectEntryRepositoryTest {
     @Test
     void testFindByUserEmailWithFilters_ByStatus() {
         ProjectEntry entry1 = new ProjectEntry("Project A", 100, "ClientX", "Task1", 50.0, "Team Alpha");
-        entry1.setStatus("in-progress");
         entry1.setUserEmail(TEST_USER);
 
         ProjectEntry entry2 = new ProjectEntry("Project B", 80, "ClientY", "Task2", 60.0, "Team Beta");
-        entry2.setStatus("completed");
         entry2.setUserEmail(TEST_USER);
+        entry2.complete();
 
         repository.save(entry1);
         repository.save(entry2);
 
-        List<ProjectEntry> results = repository.findByUserEmailWithFilters(TEST_USER, "completed", null);
+        List<ProjectEntry> results = repository.findByUserEmailWithFilters(TEST_USER, ProjectStatus.COMPLETED, null);
 
         assertEquals(1, results.size());
         assertEquals("Project B", results.get(0).getName());
@@ -55,19 +54,18 @@ public class ProjectEntryRepositoryTest {
     @Test
     void testFindByUserEmailWithFilters_ByStatusAndClient() {
         ProjectEntry entry1 = new ProjectEntry("Project A", 100, "", "Task1", 50.0, "Team Alpha");
-        entry1.setStatus("completed");
         entry1.setClient("ClientX");
         entry1.setUserEmail(TEST_USER);
+        entry1.complete();
 
         ProjectEntry entry2 = new ProjectEntry("Project B", 80, "", "Task2", 40.0, "Team Beta");
-        entry2.setStatus("in-progress");
         entry2.setClient("ClientB");
         entry2.setUserEmail(TEST_USER);
 
         repository.save(entry1);
         repository.save(entry2);
 
-        List<ProjectEntry> results = repository.findByUserEmailWithFilters(TEST_USER, "completed", "ClientX");
+        List<ProjectEntry> results = repository.findByUserEmailWithFilters(TEST_USER, ProjectStatus.COMPLETED, "ClientX");
         assertEquals(1, results.size());
         assertEquals("Project A", results.get(0).getName());
     }
