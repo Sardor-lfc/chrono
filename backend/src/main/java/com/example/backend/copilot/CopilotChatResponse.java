@@ -1,10 +1,13 @@
 package com.example.backend.copilot;
 
+import java.util.List;
+
 public class CopilotChatResponse {
 
     private String message;
     private Long conversationId;
     private String error;
+    private List<CopilotAction> actions;
 
     public CopilotChatResponse() {}
 
@@ -21,4 +24,7 @@ public class CopilotChatResponse {
 
     public String getError() { return error; }
     public void setError(String error) { this.error = error; }
+
+    public List<CopilotAction> getActions() { return actions; }
+    public void setActions(List<CopilotAction> actions) { this.actions = actions; }
 }
