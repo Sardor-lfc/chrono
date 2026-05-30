@@ -16,13 +16,13 @@ const WELCOME_MESSAGE: Message = {
   role: 'assistant',
   content: `Hey! I'm AI Cortex, your project management assistant.
 
-I have access to your real project data, tasks, and team information. Ask me anything like:
+I can read your projects, tasks and team data, and I can also take action for you. Try things like:
 - "Which projects are at risk of going over budget?"
-- "Who on the team is overloaded?"
-- "What should I focus on today?"
-- "Give me a summary of our current projects"
+- "Log 2 hours of design work this morning"
+- "Create a task to review the Acme mockups"
+- "Mark the onboarding task as done"
 
-What would you like to know?`,
+I'll always confirm before changing anything. What do you need?`,
   timestamp: new Date()
 }
 
@@ -136,7 +136,8 @@ export function useCopilot() {
         id: generateId(),
         role: 'assistant',
         content: response.message,
-        timestamp: new Date()
+        timestamp: new Date(),
+        actions: response.actions
       }
 
       setMessages(prev => {

@@ -104,10 +104,17 @@ export interface ChatMessage {
   content: string
 }
 
+export interface CopilotAction {
+  type: string
+  summary: string
+  entityId?: number
+}
+
 export interface ChatResponse {
   message: string
   conversationId?: number
   error?: string
+  actions?: CopilotAction[]
 }
 
 export interface ConversationDTO {

@@ -1,6 +1,9 @@
-import { fetchGet, fetchDelete, fetchWithRetry } from '../fetchWithRetry';
+import { fetchGet, fetchDelete, fetchPost, fetchWithRetry } from '../fetchWithRetry';
 
 const VOICE_API_BASE = process.env.NEXT_PUBLIC_VOICE_API_URL || 'http://localhost:8000';
+// transcription lives in the Python service, but parsing and saving the entry
+// go through the main Spring backend so they run against the user's real data
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
 export interface Transcription {
   filename: string;
@@ -30,6 +33,16 @@ interface AnalyticsResponse {
 interface TranscribeResponse {
   transcription: string;
   error?: string;
+}
+
+export interface ParsedTimeEntry {
+  category: string;
+  startTime: string;
+  endTime: string;
+  date: string;
+  hours: number;
+  matchedExisting: boolean;
+  note?: string;
 }
 
 export async function fetchTranscriptions(): Promise<Transcription[]> {
@@ -78,4 +91,12 @@ export async function transcribeAudio(audioBlob: Blob): Promise<string> {
   }
 
   return data.transcription;
+}
+
+export async function interpretTranscript(transcript: string): Promise<ParsedTimeEntry> {
+  return fetchPost<ParsedTimeEntry>(`${API_BASE}/api/voice/interpret`, { transcript });
+}
+
+export async function logTimeEntry(entry: ParsedTimeEntry): Promise<void> {
+  await fetchPost(`${API_BASE}/api/voice/log`, entry);
 }

@@ -5,7 +5,7 @@ import ReactMarkdown from 'react-markdown'
 import { Message } from '../types'
 import { cn } from '@/lib/utils'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { Bot, User } from 'lucide-react'
+import { Bot, User, Check } from 'lucide-react'
 import type { ThemeColors } from '@/contexts/ThemeContext'
 
 interface ChatMessageProps {
@@ -83,6 +83,27 @@ export function ChatMessage({ message, themeColors }: ChatMessageProps) {
             </div>
           )}
         </div>
+
+        {!isUser && message.actions && message.actions.length > 0 && (
+          <div className="flex flex-col gap-1.5 mt-2 w-full">
+            {message.actions.map((action, i) => (
+              <div
+                key={i}
+                className="flex items-center gap-2 text-xs rounded-lg px-2.5 py-1.5"
+                style={{ backgroundColor: themeColors.accent + '15', color: themeColors.primary }}
+              >
+                <span
+                  className="flex items-center justify-center h-4 w-4 rounded-full shrink-0"
+                  style={{ backgroundColor: themeColors.accent }}
+                >
+                  <Check className="h-2.5 w-2.5 text-white" />
+                </span>
+                {action.summary}
+              </div>
+            ))}
+          </div>
+        )}
+
         <span className="text-xs mt-1" style={{ color: themeColors.secondary, opacity: 0.5 }}>
           {formatTime(message.timestamp)}
         </span>

@@ -1,9 +1,16 @@
+export interface AgentAction {
+  type: string
+  summary: string
+  entityId?: number
+}
+
 export interface Message {
   id: string
   role: 'user' | 'assistant'
   content: string
   timestamp: Date
   isStreaming?: boolean
+  actions?: AgentAction[]
 }
 
 export interface ProjectRisk {
