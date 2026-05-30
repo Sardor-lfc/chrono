@@ -6,6 +6,7 @@ import VoiceRecordingInterface from './components/VoiceRecordingInterface';
 import CommandExamples from './components/CommandExamples';
 import VoiceCommandHistory from './components/VoiceCommandHistory';
 import VoiceAnalytics from './components/VoiceAnalytics';
+import ParsedEntryCard from './components/ParsedEntryCard';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useVoiceRecording } from './hooks/useVoiceRecording';
@@ -13,6 +14,7 @@ import { useTranscriptions } from './hooks/useTranscriptions';
 import { DeleteDialogState } from './types';
 import { useTheme } from '@/contexts/ThemeContext';
 import { PageLayout } from '@/components/layout';
+import { toast } from 'sonner';
 
 const VoiceTimeEntryPage = () => {
   const { themeColors } = useTheme();
@@ -32,9 +34,14 @@ const VoiceTimeEntryPage = () => {
     currentTranscript,
     recordingDuration,
     error,
+    parsedEntry,
+    isInterpreting,
+    isSaving,
     startRecording,
     stopRecording,
     toggleRecording,
+    confirmEntry,
+    discardEntry,
     clearError,
   } = useVoiceRecording(refreshTranscriptions);
 
@@ -43,6 +50,11 @@ const VoiceTimeEntryPage = () => {
   // Handler to clear transcript and start fresh
   const handleNewRecording = () => {
     clearError();
+  };
+
+  const handleConfirmEntry = async () => {
+    const saved = await confirmEntry();
+    if (saved) toast.success('Time entry logged');
   };
 
   return (
@@ -91,6 +103,22 @@ const VoiceTimeEntryPage = () => {
           onStopRecording={stopRecording}
           onNewRecording={handleNewRecording}
         />
+
+        {isInterpreting && (
+          <div className="flex items-center justify-center gap-2 text-sm" style={{ color: themeColors.secondary }}>
+            <div className="animate-spin rounded-full h-4 w-4 border-b-2" style={{ borderColor: themeColors.primary }} />
+            Reading that into a time entry...
+          </div>
+        )}
+
+        {parsedEntry && !isInterpreting && (
+          <ParsedEntryCard
+            entry={parsedEntry}
+            isSaving={isSaving}
+            onConfirm={handleConfirmEntry}
+            onDiscard={discardEntry}
+          />
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 md:gap-8">
           <CommandExamples />

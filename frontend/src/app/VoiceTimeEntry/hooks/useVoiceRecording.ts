@@ -1,7 +1,12 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { INITIAL_DURATION, TIMER_INTERVAL } from '../constants';
 import { formatDuration } from '../utils';
-import { transcribeAudio } from '@/lib/api/voice/voiceApi';
+import {
+  transcribeAudio,
+  interpretTranscript,
+  logTimeEntry,
+  ParsedTimeEntry,
+} from '@/lib/api/voice/voiceApi';
 
 interface UseVoiceRecordingReturn {
   isRecording: boolean;
@@ -9,9 +14,14 @@ interface UseVoiceRecordingReturn {
   currentTranscript: string;
   recordingDuration: string;
   error: string | null;
+  parsedEntry: ParsedTimeEntry | null;
+  isInterpreting: boolean;
+  isSaving: boolean;
   startRecording: () => Promise<void>;
   stopRecording: () => void;
   toggleRecording: () => void;
+  confirmEntry: () => Promise<boolean>;
+  discardEntry: () => void;
   clearError: () => void;
 }
 
@@ -23,6 +33,9 @@ export const useVoiceRecording = (
   const [currentTranscript, setCurrentTranscript] = useState('');
   const [recordingDuration, setRecordingDuration] = useState(INITIAL_DURATION);
   const [error, setError] = useState<string | null>(null);
+  const [parsedEntry, setParsedEntry] = useState<ParsedTimeEntry | null>(null);
+  const [isInterpreting, setIsInterpreting] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
@@ -44,6 +57,7 @@ export const useVoiceRecording = (
     try {
       setError(null);
       setCurrentTranscript('');
+      setParsedEntry(null);
 
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const mediaRecorder = new MediaRecorder(stream);
@@ -68,6 +82,16 @@ export const useVoiceRecording = (
           setCurrentTranscript(transcription);
           setError(null);
           onTranscriptionComplete?.();
+
+          setIsInterpreting(true);
+          try {
+            setParsedEntry(await interpretTranscript(transcription));
+          } catch {
+            // transcription still worked, the user just won't get a parsed entry
+            setParsedEntry(null);
+          } finally {
+            setIsInterpreting(false);
+          }
         } catch (err) {
           setError(err instanceof Error ? err.message : 'Failed to transcribe audio');
         } finally {
@@ -103,6 +127,24 @@ export const useVoiceRecording = (
     }
   }, [isRecording, startRecording, stopRecording]);
 
+  const confirmEntry = useCallback(async (): Promise<boolean> => {
+    if (!parsedEntry) return false;
+    setIsSaving(true);
+    try {
+      await logTimeEntry(parsedEntry);
+      setParsedEntry(null);
+      setCurrentTranscript('');
+      return true;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to save time entry');
+      return false;
+    } finally {
+      setIsSaving(false);
+    }
+  }, [parsedEntry]);
+
+  const discardEntry = useCallback(() => setParsedEntry(null), []);
+
   const clearError = useCallback(() => setError(null), []);
 
   return {
@@ -111,9 +153,14 @@ export const useVoiceRecording = (
     currentTranscript,
     recordingDuration,
     error,
+    parsedEntry,
+    isInterpreting,
+    isSaving,
     startRecording,
     stopRecording,
     toggleRecording,
+    confirmEntry,
+    discardEntry,
     clearError,
   };
 };
