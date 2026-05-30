@@ -66,6 +66,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/attachments/**").authenticated()
                 .requestMatchers("/api/messages/**").authenticated()
                 .requestMatchers("/api/copilot/**").authenticated()
+                .requestMatchers("/api/voice/**").authenticated()
                 .anyRequest().authenticated()
             )
             .sessionManagement(session -> session
