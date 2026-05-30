@@ -1,17 +1,12 @@
 package com.example.backend.copilot;
 
+import com.example.backend.ai.OpenAiClient;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -20,23 +15,30 @@ public class CopilotService {
 
     private static final Logger log = LoggerFactory.getLogger(CopilotService.class);
 
+    // gpt-4o-mini handles tool calling fine and keeps cost low. Bump to gpt-4o
+    // if you want more reliable multi-step planning.
+    private static final String MODEL = "gpt-4o-mini";
+
+    // safety net so a confused model can't loop on tool calls forever
+    private static final int MAX_TOOL_ROUNDS = 6;
+
     private final CopilotConversationRepository conversationRepo;
     private final CopilotMessageRepository messageRepo;
-    private final ObjectMapper mapper;
-    private final HttpClient httpClient;
-
-    @Value("${OPENAI_API_KEY:}")
-    private String openaiApiKey;
+    private final CopilotTools tools;
+    private final OpenAiClient openAi;
+    private final ObjectMapper mapper = new ObjectMapper();
 
     public CopilotService(CopilotConversationRepository conversationRepo,
-                          CopilotMessageRepository messageRepo) {
+                          CopilotMessageRepository messageRepo,
+                          CopilotTools tools,
+                          OpenAiClient openAi) {
         this.conversationRepo = conversationRepo;
         this.messageRepo = messageRepo;
-        this.mapper = new ObjectMapper();
-        this.httpClient = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(10))
-                .build();
+        this.tools = tools;
+        this.openAi = openAi;
     }
+
+    private record AgentResult(String message, List<CopilotAction> actions) {}
 
     public CopilotChatResponse chat(String userEmail, CopilotChatRequest request) {
         CopilotConversation conversation;
@@ -55,25 +57,25 @@ public class CopilotService {
         userMsg.setConversation(conversation);
         messageRepo.save(userMsg);
 
-        // call openai
-        String aiResponse;
+        AgentResult result;
         try {
-            aiResponse = callOpenAI(request.getMessages(), request.getContext());
+            result = runAgent(userEmail, request.getMessages(), request.getContext());
         } catch (Exception e) {
-            log.error("OpenAI call failed", e);
-            aiResponse = "Sorry, I couldn't process that right now. Please try again.";
+            log.error("Agent run failed", e);
+            result = new AgentResult("Sorry, I couldn't process that right now. Please try again.", List.of());
         }
 
         // save assistant response directly
-        CopilotMessage assistantMsg = new CopilotMessage("assistant", aiResponse);
+        CopilotMessage assistantMsg = new CopilotMessage("assistant", result.message());
         assistantMsg.setConversation(conversation);
         messageRepo.save(assistantMsg);
 
-        // update timestamp on conversation
         conversation.setUpdatedAt(LocalDateTime.now());
         conversationRepo.save(conversation);
 
-        return new CopilotChatResponse(aiResponse, conversation.getId());
+        CopilotChatResponse response = new CopilotChatResponse(result.message(), conversation.getId());
+        response.setActions(result.actions());
+        return response;
     }
 
     public List<CopilotConversationDTO> getConversations(String userEmail) {
@@ -122,45 +124,79 @@ public class CopilotService {
         conversationRepo.deleteById(id);
     }
 
-    private String callOpenAI(List<CopilotChatRequest.ChatMsg> messages, Map<String, Object> context) throws Exception {
-        if (openaiApiKey == null || openaiApiKey.isBlank()) {
-            throw new RuntimeException("OpenAI API key not configured");
+    /**
+     * Runs the chat through OpenAI with tool calling enabled. The model can ask
+     * to call a tool, we run it, feed the result back, and repeat until it has a
+     * final answer (or we hit the round limit). Any writes the tools performed
+     * are collected so the caller can show them to the user.
+     */
+    private AgentResult runAgent(String userEmail,
+                                 List<CopilotChatRequest.ChatMsg> history,
+                                 Map<String, Object> context) {
+        List<Map<String, Object>> messages = new ArrayList<>();
+        messages.add(message("system", buildSystemPrompt(context)));
+        for (var msg : history) {
+            messages.add(message(msg.getRole(), msg.getContent()));
         }
 
-        String systemPrompt = buildSystemPrompt(context);
+        List<CopilotAction> actions = new ArrayList<>();
 
-        List<Map<String, String>> openaiMessages = new ArrayList<>();
-        openaiMessages.add(Map.of("role", "system", "content", systemPrompt));
+        for (int round = 0; round < MAX_TOOL_ROUNDS; round++) {
+            Map<String, Object> body = new HashMap<>();
+            body.put("model", MODEL);
+            body.put("messages", messages);
+            body.put("tools", tools.specs());
+            body.put("temperature", 0.4);
 
-        for (var msg : messages) {
-            openaiMessages.add(Map.of("role", msg.getRole(), "content", msg.getContent()));
+            JsonNode message = openAi.chat(body).path("choices").get(0).path("message");
+            JsonNode toolCalls = message.path("tool_calls");
+
+            if (!toolCalls.isArray() || toolCalls.isEmpty()) {
+                return new AgentResult(message.path("content").asText(""), actions);
+            }
+
+            // echo the assistant's tool request back into the history, then
+            // answer each call with a matching tool message
+            Map<String, Object> assistant = new HashMap<>();
+            assistant.put("role", "assistant");
+            assistant.put("content", message.hasNonNull("content") ? message.get("content").asText() : null);
+            assistant.put("tool_calls", mapper.convertValue(toolCalls, List.class));
+            messages.add(assistant);
+
+            for (JsonNode call : toolCalls) {
+                String name = call.path("function").path("name").asText();
+                JsonNode args = parseArguments(call.path("function").path("arguments").asText());
+                CopilotTools.ToolResult result = tools.run(name, args, userEmail);
+
+                Map<String, Object> toolMessage = new HashMap<>();
+                toolMessage.put("role", "tool");
+                toolMessage.put("tool_call_id", call.path("id").asText());
+                toolMessage.put("content", result.content());
+                messages.add(toolMessage);
+
+                if (result.action() != null) actions.add(result.action());
+            }
         }
 
-        Map<String, Object> body = new HashMap<>();
-        body.put("model", "gpt-4o-mini");
-        body.put("messages", openaiMessages);
-        body.put("temperature", 0.7);
-        body.put("max_tokens", 1000);
+        return new AgentResult(
+                "I started on that but it took more steps than I can do in one go. Try breaking it into smaller asks.",
+                actions);
+    }
 
-        String jsonBody = mapper.writeValueAsString(body);
+    private Map<String, Object> message(String role, String content) {
+        Map<String, Object> m = new HashMap<>();
+        m.put("role", role);
+        m.put("content", content);
+        return m;
+    }
 
-        HttpRequest req = HttpRequest.newBuilder()
-                .uri(URI.create("https://api.openai.com/v1/chat/completions"))
-                .header("Content-Type", "application/json")
-                .header("Authorization", "Bearer " + openaiApiKey)
-                .timeout(Duration.ofSeconds(30))
-                .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
-                .build();
-
-        HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString());
-
-        if (resp.statusCode() != 200) {
-            log.error("OpenAI returned {}: {}", resp.statusCode(), resp.body());
-            throw new RuntimeException("OpenAI API error: " + resp.statusCode());
+    private JsonNode parseArguments(String raw) {
+        try {
+            return raw == null || raw.isBlank() ? mapper.createObjectNode() : mapper.readTree(raw);
+        } catch (Exception e) {
+            log.warn("Could not parse tool arguments: {}", raw);
+            return mapper.createObjectNode();
         }
-
-        JsonNode root = mapper.readTree(resp.body());
-        return root.path("choices").get(0).path("message").path("content").asText();
     }
 
     @SuppressWarnings("unchecked")
@@ -226,18 +262,30 @@ public class CopilotService {
 
     private String getBasePrompt(String dataSection) {
         return """
-            You are AI Cortex, a project management assistant. You help managers understand their projects, team workload, and priorities.
+            You are AI Cortex, a project management assistant. You help managers understand
+            their projects, team workload and priorities, and you can take actions on their
+            behalf using the tools provided.
+
+            The snapshot below is a quick summary for context. For anything that needs the
+            current, exact state (task ids, full project list) call the matching tool instead
+            of relying on the snapshot.
 
             CURRENT DATA:
             """ + dataSection + """
 
+            TOOLS:
+            - You can log time, create tasks and update task status.
+            - Before any tool that changes data (log_time, create_task, update_task_status),
+              confirm the details with the user first, unless they have clearly already told
+              you to go ahead. Never guess missing details like project name or times.
+            - To update a task, find its id with list_tasks first.
+
             RULES:
-            1. Answer based on the data above
-            2. Flag over-budget projects and overloaded team members
-            3. Suggest priorities for in-progress tasks
-            4. Use markdown for readability
-            5. Be concise and actionable
-            6. >100% workload = overloaded, >80% = high, <50% = underutilized
+            1. Flag over-budget projects and overloaded team members.
+            2. Suggest priorities for in-progress tasks.
+            3. Use markdown for readability and keep replies concise and actionable.
+            4. >100% workload = overloaded, >80% = high, <50% = underutilized.
+            5. After you take an action, tell the user plainly what you did.
             """;
     }
 
