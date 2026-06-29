@@ -20,7 +20,10 @@ AWS_SECRET_ACCESS_KEY = os.getenv("AWS_SECRET_ACCESS_KEY")
 AWS_REGION = os.getenv("AWS_REGION")
 S3_BUCKET = os.getenv("S3_BUCKET")  # Read from environment variables
 
-print(f"🚀 Server starting with S3 bucket: {S3_BUCKET}")
+# How long a signed link stays good, seconds (default 1h)
+URL_EXPIRY_SECONDS = int(os.getenv("S3_URL_EXPIRY_SECONDS", "3600"))
+
+print(f"Server starting with S3 bucket: {S3_BUCKET}")
 
 # Initialize S3 client only if credentials are available
 s3 = None
@@ -30,6 +33,15 @@ if AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY and S3_BUCKET:
         region_name=AWS_REGION,
         aws_access_key_id=AWS_ACCESS_KEY_ID,
         aws_secret_access_key=AWS_SECRET_ACCESS_KEY,
+    )
+
+
+def presigned_url(key: str) -> str:
+    """Signed link so we can keep the bucket private."""
+    return s3.generate_presigned_url(
+        "get_object",
+        Params={"Bucket": S3_BUCKET, "Key": key},
+        ExpiresIn=URL_EXPIRY_SECONDS,
     )
 
 # Initialize FastAPI app
@@ -145,9 +157,9 @@ async def transcribe(file: UploadFile = File(...)):
                 s3.upload_file(audio_filename, S3_BUCKET, f"recordingsChrono/{audio_filename}")
                 s3.upload_file(text_filename, S3_BUCKET, f"recordingsChrono/{text_filename}")
 
-                # Build public S3 URLs (if bucket is public)
-                audio_url = f"https://{S3_BUCKET}.s3.{AWS_REGION}.amazonaws.com/recordingsChrono/{audio_filename}"
-                text_url = f"https://{S3_BUCKET}.s3.{AWS_REGION}.amazonaws.com/recordingsChrono/{text_filename}"
+                # Hand back signed links, no public bucket needed
+                audio_url = presigned_url(f"recordingsChrono/{audio_filename}")
+                text_url = presigned_url(f"recordingsChrono/{text_filename}")
                 
                 print(f"Successfully uploaded files to S3: {audio_filename}, {text_filename}")
                 
