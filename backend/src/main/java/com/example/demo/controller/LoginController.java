@@ -9,6 +9,9 @@ import com.example.demo.service.SessionInfoFactory;
 import com.example.demo.service.RateLimitService;
 import com.example.demo.service.RateLimitService.RateLimitResult;
 import com.example.demo.dto.SessionInfo;
+import com.example.demo.dto.LoginDto;
+import com.example.demo.dto.ChangePasswordDto;
+import com.example.demo.dto.TwoFactorLoginDto;
 import com.example.backend.exception.ResourceNotFoundException;
 import com.example.backend.exception.UnauthorizedException;
 import com.example.backend.exception.BadRequestException;
@@ -247,119 +250,5 @@ public class LoginController {
         }
 
         return request.getRemoteAddr();
-    }
-
-    // DTO class for login
-    public static class LoginDto {
-        private String email;
-        private String password;
-        private String device;
-        private String browser;
-        private String ipAddress;
-        private String location;
-
-        // Getters and setters
-        public String getEmail() {
-            return email;
-        }
-
-        public void setEmail(String email) {
-            this.email = email;
-        }
-
-        public String getPassword() {
-            return password;
-        }
-
-        public void setPassword(String password) {
-            this.password = password;
-        }
-
-        public String getDevice() {
-            return device;
-        }
-
-        public void setDevice(String device) {
-            this.device = device;
-        }
-
-        public String getBrowser() {
-            return browser;
-        }
-
-        public void setBrowser(String browser) {
-            this.browser = browser;
-        }
-
-        public String getIpAddress() {
-            return ipAddress;
-        }
-
-        public void setIpAddress(String ipAddress) {
-            this.ipAddress = ipAddress;
-        }
-
-        public String getLocation() {
-            return location;
-        }
-
-        public void setLocation(String location) {
-            this.location = location;
-        }
-    }
-
-    // DTO class for password change
-    public static class ChangePasswordDto {
-        private String currentPassword;
-        private String newPassword;
-        private String changedAt; // ISO timestamp from client (optional)
-
-        // Getters and setters
-        public String getCurrentPassword() {
-            return currentPassword;
-        }
-
-        public void setCurrentPassword(String currentPassword) {
-            this.currentPassword = currentPassword;
-        }
-
-        public String getNewPassword() {
-            return newPassword;
-        }
-
-        public void setNewPassword(String newPassword) {
-            this.newPassword = newPassword;
-        }
-
-        public String getChangedAt() {
-            return changedAt;
-        }
-
-        public void setChangedAt(String changedAt) {
-            this.changedAt = changedAt;
-        }
-    }
-
-    // DTO class for 2FA login verification
-    public static class TwoFactorLoginDto {
-        private String email;
-        private String code;
-
-        // Getters and setters
-        public String getEmail() {
-            return email;
-        }
-
-        public void setEmail(String email) {
-            this.email = email;
-        }
-
-        public String getCode() {
-            return code;
-        }
-
-        public void setCode(String code) {
-            this.code = code;
-        }
     }
 }
