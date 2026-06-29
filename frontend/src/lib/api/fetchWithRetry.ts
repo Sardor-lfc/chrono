@@ -12,6 +12,37 @@ import { getSession } from 'next-auth/react';
 import { showApiError } from './apiToast';
 import { RETRY_TIMING, ERROR_MESSAGES } from '../constants';
 
+// cache the access token in-memory so we don't hit /api/auth/session on every request.
+// NextAuth's getSession() does a round-trip, which adds up fast on pages with many fetches.
+let cachedToken: string | null = null;
+let cachedTokenExpiresAt = 0;
+
+// refresh just before the underlying session would expire. NextAuth defaults to 30d sessions
+// but our JWTs expire in 24h, so a 60s grace window is plenty.
+const TOKEN_TTL_MS = 60_000;
+
+async function getAccessToken(): Promise<string | null> {
+  const now = Date.now();
+  if (cachedToken && cachedTokenExpiresAt > now) {
+    return cachedToken;
+  }
+  try {
+    const session = await getSession();
+    const token = (session as { accessToken?: string } | null)?.accessToken ?? null;
+    cachedToken = token;
+    cachedTokenExpiresAt = now + TOKEN_TTL_MS;
+    return token;
+  } catch {
+    return null;
+  }
+}
+
+// call this when a request hits 401 so the next request re-fetches the session
+function invalidateToken() {
+  cachedToken = null;
+  cachedTokenExpiresAt = 0;
+}
+
 export interface RetryConfig {
   maxRetries?: number;
   baseDelay?: number;
@@ -266,15 +297,8 @@ export async function fetchWithRetry<T = unknown>(
 ): Promise<T> {
   const config: ResolvedConfig = { ...DEFAULT_CONFIG, ...retryConfig };
 
-  const authHeaders: Record<string, string> = {};
-  try {
-    const session = await getSession();
-    if ((session as any)?.accessToken) {
-      authHeaders['Authorization'] = `Bearer ${(session as any).accessToken}`;
-    }
-  } catch {
-    // no session available, proceed without auth
-  }
+  const token = await getAccessToken();
+  const authHeaders: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
 
   const requestOptions: RequestInit = {
     ...options,
@@ -285,7 +309,15 @@ export async function fetchWithRetry<T = unknown>(
     },
   };
 
-  return executeWithRetry<T>(url, requestOptions, config);
+  try {
+    return await executeWithRetry<T>(url, requestOptions, config);
+  } catch (err) {
+    // if we hit 401, drop the cached token so the next call refetches the session
+    if ((err as ApiError)?.status === 401) {
+      invalidateToken();
+    }
+    throw err;
+  }
 }
 
 /**
@@ -334,23 +366,22 @@ export function fetchDelete<T = unknown>(url: string, config?: RetryConfig): Pro
  * automatic JSON parsing and retry logic.
  */
 export async function authFetch(url: string, options: RequestInit = {}): Promise<Response> {
-  const authHeaders: Record<string, string> = {};
-  try {
-    const session = await getSession();
-    if ((session as any)?.accessToken) {
-      authHeaders['Authorization'] = `Bearer ${(session as any).accessToken}`;
-    }
-  } catch {
-    // no session, proceed without auth
-  }
+  const token = await getAccessToken();
+  const authHeaders: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
 
-  return fetch(url, {
+  const response = await fetch(url, {
     ...options,
     headers: {
       ...authHeaders,
       ...options.headers,
     },
   });
+
+  if (response.status === 401) {
+    invalidateToken();
+  }
+
+  return response;
 }
 
 export default fetchWithRetry;

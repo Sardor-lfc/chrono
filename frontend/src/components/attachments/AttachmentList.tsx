@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { deleteAttachment, formatFileSize, getDownloadUrl } from '@/lib/api';
+import { deleteAttachment, formatFileSize, fetchAttachmentDownloadUrl } from '@/lib/api';
 import type { AttachmentDTO } from '@/types';
 
 interface AttachmentListProps {
@@ -60,8 +60,13 @@ export function AttachmentList({
     }
   };
 
-  const handleDownload = (attachment: AttachmentDTO) => {
-    window.open(getDownloadUrl(attachment.id), '_blank');
+  const handleDownload = async (attachment: AttachmentDTO) => {
+    try {
+      const url = await fetchAttachmentDownloadUrl(attachment.id);
+      window.open(url, '_blank', 'noopener');
+    } catch (err) {
+      console.error('Failed to get download link:', err);
+    }
   };
 
   if (attachments.length === 0) {
@@ -79,8 +84,6 @@ export function AttachmentList({
         const Icon = getIconForType(attachment.fileType);
         const isDeleting = deletingId === attachment.id;
 
-        const fileUrl = getDownloadUrl(attachment.id);
-
         return (
           <div
             key={attachment.id}
@@ -92,7 +95,7 @@ export function AttachmentList({
           >
             <div
               className="flex items-center gap-3 flex-1 min-w-0 cursor-pointer"
-              onClick={() => window.open(fileUrl, '_blank')}
+              onClick={() => handleDownload(attachment)}
               title="Click to open"
             >
               <div className="flex-shrink-0">

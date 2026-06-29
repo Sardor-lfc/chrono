@@ -62,6 +62,12 @@ export function getDownloadUrl(id: number): string {
   return `${API_BASE_URL}/${id}/download`;
 }
 
+// Get a signed S3 link instead of routing the file through our server
+export async function fetchAttachmentDownloadUrl(id: number): Promise<string> {
+  const res = await fetchGet<{ url: string }>(`${API_BASE_URL}/${id}/download-url`);
+  return res.url;
+}
+
 export function formatFileSize(bytes: number): string {
   if (bytes === 0) return '0 B';
   const k = 1024;

@@ -111,6 +111,7 @@ export {
   getTaskAttachments,
   deleteAttachment,
   getDownloadUrl,
+  fetchAttachmentDownloadUrl,
   formatFileSize,
   getFileIcon
 } from './attachments/attachmentsApi';
