@@ -8,40 +8,16 @@
  * - Shorthand methods for common HTTP verbs
  */
 
-import { getSession } from 'next-auth/react';
 import { showApiError } from './apiToast';
-import { RETRY_TIMING, ERROR_MESSAGES } from '../constants';
+import { RETRY_TIMING } from '../constants';
+import { getAccessToken, invalidateToken, authHeaders } from './tokenCache';
+import {
+  ApiError,
+  parseErrorResponse,
+  parseSuccessResponse,
+} from './httpErrors';
 
-// cache the access token in-memory so we don't hit /api/auth/session on every request.
-// NextAuth's getSession() does a round-trip, which adds up fast on pages with many fetches.
-let cachedToken: string | null = null;
-let cachedTokenExpiresAt = 0;
-
-// refresh just before the underlying session would expire. NextAuth defaults to 30d sessions
-// but our JWTs expire in 24h, so a 60s grace window is plenty.
-const TOKEN_TTL_MS = 60_000;
-
-async function getAccessToken(): Promise<string | null> {
-  const now = Date.now();
-  if (cachedToken && cachedTokenExpiresAt > now) {
-    return cachedToken;
-  }
-  try {
-    const session = await getSession();
-    const token = (session as { accessToken?: string } | null)?.accessToken ?? null;
-    cachedToken = token;
-    cachedTokenExpiresAt = now + TOKEN_TTL_MS;
-    return token;
-  } catch {
-    return null;
-  }
-}
-
-// call this when a request hits 401 so the next request re-fetches the session
-function invalidateToken() {
-  cachedToken = null;
-  cachedTokenExpiresAt = 0;
-}
+export type { ApiError, ApiErrorData, FieldError } from './httpErrors';
 
 export interface RetryConfig {
   maxRetries?: number;
@@ -49,23 +25,6 @@ export interface RetryConfig {
   maxDelay?: number;
   showToast?: boolean;
   toastMessage?: string;
-}
-
-export interface ApiError extends Error {
-  status?: number;
-  statusText?: string;
-  data?: ApiErrorData;
-}
-
-export interface ApiErrorData {
-  message?: string;
-  error?: string;
-  fieldErrors?: FieldError[];
-}
-
-export interface FieldError {
-  field: string;
-  message: string;
 }
 
 type ResolvedConfig = Required<RetryConfig>;
@@ -136,31 +95,6 @@ function logRetry(url: string, attempt: number, delayMs: number, reason: string)
   }
 }
 
-function createApiError(message: string, status?: number, statusText?: string): ApiError {
-  const error = new Error(message) as ApiError;
-  error.status = status;
-  error.statusText = statusText;
-  return error;
-}
-
-async function parseErrorResponse(response: Response): Promise<ApiError> {
-  const error = createApiError('', response.status, response.statusText);
-
-  try {
-    const data = await response.json();
-    error.data = data;
-    error.message = data.message || data.error || `HTTP ${response.status}: ${response.statusText}`;
-  } catch {
-    error.message = `HTTP ${response.status}: ${response.statusText}`;
-  }
-
-  return error;
-}
-
-function createNetworkError(): ApiError {
-  return createApiError(ERROR_MESSAGES.NETWORK_CHECK);
-}
-
 function notifyError(error: ApiError, config: ResolvedConfig): void {
   if (config.showToast) {
     showApiError(error, config.toastMessage || undefined);
@@ -170,15 +104,6 @@ function notifyError(error: ApiError, config: ResolvedConfig): void {
 function throwWithNotification(error: ApiError, config: ResolvedConfig): never {
   notifyError(error, config);
   throw error;
-}
-
-async function parseSuccessResponse<T>(response: Response): Promise<T> {
-  const text = await response.text();
-  // handle empty responses (common for DELETE)
-  if (!text) {
-    return {} as T;
-  }
-  return JSON.parse(text) as T;
 }
 
 async function executeWithRetry<T>(
@@ -297,14 +222,11 @@ export async function fetchWithRetry<T = unknown>(
 ): Promise<T> {
   const config: ResolvedConfig = { ...DEFAULT_CONFIG, ...retryConfig };
 
-  const token = await getAccessToken();
-  const authHeaders: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
-
   const requestOptions: RequestInit = {
     ...options,
     headers: {
       ...DEFAULT_HEADERS,
-      ...authHeaders,
+      ...(await authHeaders()),
       ...options.headers,
     },
   };
@@ -320,42 +242,22 @@ export async function fetchWithRetry<T = unknown>(
   }
 }
 
-/**
- * GET request
- * @example const users = await fetchGet<User[]>('/api/users');
- */
 export function fetchGet<T = unknown>(url: string, config?: RetryConfig): Promise<T> {
   return fetchWithRetry<T>(url, { method: 'GET' }, config);
 }
 
-/**
- * POST request
- * @example const user = await fetchPost<User>('/api/users', { name: 'John' });
- */
 export function fetchPost<T = unknown>(url: string, body: unknown, config?: RetryConfig): Promise<T> {
   return fetchWithRetry<T>(url, { method: 'POST', body: JSON.stringify(body) }, config);
 }
 
-/**
- * PUT request
- * @example await fetchPut('/api/users/1', { name: 'Jane' });
- */
 export function fetchPut<T = unknown>(url: string, body: unknown, config?: RetryConfig): Promise<T> {
   return fetchWithRetry<T>(url, { method: 'PUT', body: JSON.stringify(body) }, config);
 }
 
-/**
- * PATCH request
- * @example await fetchPatch('/api/users/1', { name: 'Jane' });
- */
 export function fetchPatch<T = unknown>(url: string, body: unknown, config?: RetryConfig): Promise<T> {
   return fetchWithRetry<T>(url, { method: 'PATCH', body: JSON.stringify(body) }, config);
 }
 
-/**
- * DELETE request
- * @example await fetchDelete('/api/users/1');
- */
 export function fetchDelete<T = unknown>(url: string, config?: RetryConfig): Promise<T> {
   return fetchWithRetry<T>(url, { method: 'DELETE' }, config);
 }
@@ -366,13 +268,10 @@ export function fetchDelete<T = unknown>(url: string, config?: RetryConfig): Pro
  * automatic JSON parsing and retry logic.
  */
 export async function authFetch(url: string, options: RequestInit = {}): Promise<Response> {
-  const token = await getAccessToken();
-  const authHeaders: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
-
   const response = await fetch(url, {
     ...options,
     headers: {
-      ...authHeaders,
+      ...(await authHeaders()),
       ...options.headers,
     },
   });
