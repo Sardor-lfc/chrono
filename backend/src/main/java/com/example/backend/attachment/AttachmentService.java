@@ -3,17 +3,12 @@ package com.example.backend.attachment;
 import com.example.backend.exception.BadRequestException;
 import com.example.backend.exception.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
-import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.net.MalformedURLException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -22,7 +17,8 @@ import java.util.UUID;
 public class AttachmentService {
 
     private final AttachmentRepository attachmentRepository;
-    private final Path uploadPath;
+    private final S3StorageService storage;
+    private final String keyPrefix;
 
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
     private static final Set<String> ALLOWED_TYPES = Set.of(
@@ -38,64 +34,52 @@ public class AttachmentService {
 
     public AttachmentService(
             AttachmentRepository attachmentRepository,
-            @Value("${app.upload.dir:./data/attachments}") String uploadDir) {
+            S3StorageService storage,
+            @Value("${aws.s3.prefix:attachments}") String keyPrefix) {
         this.attachmentRepository = attachmentRepository;
-        this.uploadPath = Paths.get(uploadDir).toAbsolutePath().normalize();
-        createUploadDirectory();
-    }
-
-    private void createUploadDirectory() {
-        try {
-            Files.createDirectories(this.uploadPath);
-        } catch (IOException e) {
-            throw new RuntimeException("Could not create upload directory", e);
-        }
+        this.storage = storage;
+        this.keyPrefix = keyPrefix;
     }
 
     public AttachmentDTO uploadFile(MultipartFile file, Long projectId, Long taskId, String uploadedBy) {
         validateFile(file);
 
         String originalFilename = file.getOriginalFilename();
-        String fileExtension = getFileExtension(originalFilename);
-        String storedFilename = UUID.randomUUID().toString() + fileExtension;
+        String storedFilename = UUID.randomUUID() + getFileExtension(originalFilename);
+        String key = keyPrefix + "/" + storedFilename;
 
         try {
-            Path targetLocation = this.uploadPath.resolve(storedFilename);
-            Files.copy(file.getInputStream(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
-
-            Attachment attachment = new Attachment();
-            attachment.setFilename(storedFilename);
-            attachment.setOriginalFilename(originalFilename);
-            attachment.setFileType(file.getContentType());
-            attachment.setFileSize(file.getSize());
-            attachment.setFilePath(targetLocation.toString());
-            attachment.setProjectId(projectId);
-            attachment.setTaskId(taskId);
-            attachment.setUploadedBy(uploadedBy);
-
-            Attachment saved = attachmentRepository.save(attachment);
-            return AttachmentDTO.fromEntity(saved);
+            storage.upload(key, file.getInputStream(), file.getSize(), file.getContentType());
         } catch (IOException e) {
-            throw new RuntimeException("Failed to store file", e);
+            throw new RuntimeException("Failed to read uploaded file", e);
         }
+
+        Attachment attachment = new Attachment();
+        attachment.setFilename(storedFilename);
+        attachment.setOriginalFilename(originalFilename);
+        attachment.setFileType(file.getContentType());
+        attachment.setFileSize(file.getSize());
+        attachment.setFilePath(key);
+        attachment.setProjectId(projectId);
+        attachment.setTaskId(taskId);
+        attachment.setUploadedBy(uploadedBy);
+
+        Attachment saved = attachmentRepository.save(attachment);
+        return AttachmentDTO.fromEntity(saved);
     }
 
     public Resource downloadFile(Long id) {
         Attachment attachment = attachmentRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Attachment not found: " + id));
 
-        try {
-            Path filePath = Paths.get(attachment.getFilePath());
-            Resource resource = new UrlResource(filePath.toUri());
+        byte[] data = storage.download(attachment.getFilePath());
+        return new ByteArrayResource(data);
+    }
 
-            if (resource.exists() && resource.isReadable()) {
-                return resource;
-            } else {
-                throw new ResourceNotFoundException("File not found on disk: " + id);
-            }
-        } catch (MalformedURLException e) {
-            throw new RuntimeException("Error reading file", e);
-        }
+    public String getDownloadUrl(Long id) {
+        Attachment attachment = attachmentRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Attachment not found: " + id));
+        return storage.presignedDownloadUrl(attachment.getFilePath(), attachment.getOriginalFilename());
     }
 
     public AttachmentDTO getAttachment(Long id) {
@@ -130,10 +114,9 @@ public class AttachmentService {
             .orElseThrow(() -> new ResourceNotFoundException("Attachment not found: " + id));
 
         try {
-            Path filePath = Paths.get(attachment.getFilePath());
-            Files.deleteIfExists(filePath);
-        } catch (IOException e) {
-            // log but don't fail - DB record will still be deleted
+            storage.delete(attachment.getFilePath());
+        } catch (Exception e) {
+            // don't fail if S3 delete fails, still drop the DB row
         }
 
         attachmentRepository.delete(attachment);

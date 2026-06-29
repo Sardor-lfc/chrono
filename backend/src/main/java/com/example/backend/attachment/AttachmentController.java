@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/attachments")
@@ -50,6 +51,11 @@ public class AttachmentController {
             .header(HttpHeaders.CONTENT_DISPOSITION,
                 "attachment; filename=\"" + attachment.getOriginalFilename() + "\"")
             .body(resource);
+    }
+
+    @GetMapping("/{id}/download-url")
+    public ResponseEntity<Map<String, String>> getDownloadUrl(@PathVariable Long id) {
+        return ResponseEntity.ok(Map.of("url", attachmentService.getDownloadUrl(id)));
     }
 
     @GetMapping("/project/{projectId}")
