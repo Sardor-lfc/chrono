@@ -16,7 +16,8 @@ export const ENTRY_TYPE_COLORS: Record<EntryType, string> = {
   client: '#10B981',
   project: '#8B5CF6',
   task: '#F59E0B',
-  session: '#EC4899'
+  session: '#EC4899',
+  planning_task: '#6366F1'
 };
 
 // lighter versions for backgrounds
@@ -25,7 +26,8 @@ export const ENTRY_TYPE_BG_COLORS: Record<EntryType, string> = {
   client: '#D1FAE5',
   project: '#EDE9FE',
   task: '#FEF3C7',
-  session: '#FCE7F3'
+  session: '#FCE7F3',
+  planning_task: '#E0E7FF'
 };
 
 export const ENTRY_TYPE_LABELS: Record<EntryType, string> = {
@@ -33,7 +35,8 @@ export const ENTRY_TYPE_LABELS: Record<EntryType, string> = {
   client: 'Clients',
   project: 'Projects',
   task: 'Tasks',
-  session: 'Sessions'
+  session: 'Sessions',
+  planning_task: 'Planning Tasks'
 };
 
 export const ENTRY_TYPE_ICONS: Record<EntryType, string> = {
@@ -41,7 +44,8 @@ export const ENTRY_TYPE_ICONS: Record<EntryType, string> = {
   client: 'Users',
   project: 'FolderKanban',
   task: 'CheckSquare',
-  session: 'Video'
+  session: 'Video',
+  planning_task: 'ListChecks'
 };
 
 export const VIEW_MODES: { id: GanttViewMode; label: string; days: number }[] = [

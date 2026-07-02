@@ -11,6 +11,7 @@ function toArray(val: any): any[] {
 export function mapBackendDataToCalendarFormat(data: any) {
   const activities: (ActivityFormData & { createdAt?: string })[] = toArray(data.activities).map((activity: ActivityDTO) => ({
     id: activity.id,
+    entryDate: activity.entryDate || '',
     startTime: activity.startTime || '',
     endTime: activity.endTime || '',
     category: activity.category || 'Uncategorized',
@@ -19,6 +20,7 @@ export function mapBackendDataToCalendarFormat(data: any) {
 
   const clients: (ClientEntryFormData & { createdAt?: string })[] = toArray(data.clients).map((client: ClientEntryDTO) => ({
     id: client.id,
+    entryDate: client.entryDate || '',
     startTime: client.startTime || '',
     endTime: client.endTime || '',
     client: client.clientName || '',
@@ -30,6 +32,7 @@ export function mapBackendDataToCalendarFormat(data: any) {
   // they're used for other purposes like project lists
   const projects: (EntryFormData & { createdAt?: string })[] = toArray(data.projects).map((project: ProjectEntryDTO) => ({
     id: project.id,
+    entryDate: '',
     startTime: '', // projects dont track time directly
     endTime: '',
     project: project.name || '',
@@ -39,6 +42,7 @@ export function mapBackendDataToCalendarFormat(data: any) {
 
   const tasks: (TaskEntryFormData & { createdAt?: string })[] = toArray(data.tasks).map((task: TaskEntryDTO) => ({
     id: task.id,
+    entryDate: task.entryDate || '',
     startTime: task.startTime || '',
     endTime: task.endTime || '',
     taskName: task.taskName || '',
@@ -53,6 +57,7 @@ export function mapBackendDataToCalendarFormat(data: any) {
 
   const sessions: (SessionFormData & { createdAt?: string })[] = toArray(data.sessions).map((session: any) => ({
     id: session.id,
+    entryDate: session.entryDate || '',
     startTime: session.startTime || '',
     endTime: session.endTime || '',
     type: session.type || 'Work',
