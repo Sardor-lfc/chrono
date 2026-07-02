@@ -127,7 +127,8 @@ export function getTypeName(type: EntryType): string {
     client: 'Clients',
     project: 'Projects',
     task: 'Tasks',
-    session: 'Sessions'
+    session: 'Sessions',
+    planning_task: 'Planning Tasks'
   };
   return names[type] || type;
 }

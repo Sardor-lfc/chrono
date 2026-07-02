@@ -95,7 +95,10 @@ export default function GanttView({ events, currentDate, onEditEvent, onRefresh 
             tasks: originalData.tasks || [],
             hourlyRate: originalData.hourlyRate || 0,
             team: originalData.team || '',
-            status: originalData.status || 'active'
+            status: originalData.status || 'in-progress',
+            lastActivity: originalData.lastActivity || '',
+            timeSpent: originalData.timeSpent || 0,
+            budgetUsed: originalData.budgetUsed || 0
           });
           break;
 
