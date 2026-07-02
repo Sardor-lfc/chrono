@@ -44,10 +44,6 @@ interface SettingsContextType {
   error: string | null;
   fetchUserProfile: () => Promise<void>;
 
-  refreshProjectCount: () => Promise<void>;
-  refreshTeamMemberCount: () => Promise<void>;
-  refreshUsageStats: () => Promise<void>;
-
   activeTab: string;
   setActiveTab: (tab: string) => void;
 
@@ -134,11 +130,6 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
       }
     }))
   }, [projects, teamMembers])
-
-  // kept for the context API; counts now refresh through the data context above
-  const fetchProjectCount = async () => {}
-  const fetchTeamMemberCount = async () => {}
-  const refreshUsageStats = async () => {}
 
   useEffect(() => {
     if (status === 'authenticated' && session) {
@@ -286,10 +277,6 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
     loading,
     error,
     fetchUserProfile,
-
-    refreshProjectCount: fetchProjectCount,
-    refreshTeamMemberCount: fetchTeamMemberCount,
-    refreshUsageStats,
 
     activeTab,
     setActiveTab,

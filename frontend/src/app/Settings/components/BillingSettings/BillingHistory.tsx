@@ -71,7 +71,7 @@ const BillingHistory: React.FC<BillingHistoryProps> = ({ billingInfo }) => {
             <div key={invoice.id} className="flex items-center justify-between p-4 border rounded-lg">
               <div>
                 <p className="font-medium">{invoice.description}</p>
-                <p className="text-sm text-gray-600">{formatDate(invoice.date)}</p>
+                <p className="text-sm text-gray-600">{invoice.date ? formatDate(invoice.date) : '—'}</p>
               </div>
 
               <div className="flex items-center gap-3">
