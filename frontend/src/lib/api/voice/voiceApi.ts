@@ -6,9 +6,11 @@ const VOICE_API_BASE = process.env.NEXT_PUBLIC_VOICE_API_URL || 'http://localhos
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
 export interface Transcription {
+  key: string;
   filename: string;
   text: string;
   timestamp: string;
+  size: number;
 }
 
 export interface VoiceAnalytics {

@@ -14,6 +14,7 @@ export interface ClientEntryDTO extends Timestamps {
   startTime: string;
   endTime: string;
   description: string;
+  entryDate?: string;
 }
 
 // Team member from API
@@ -44,6 +45,10 @@ export interface ProjectEntryDTO extends Timestamps {
   lastActivity: string;
   timeSpent: number;
   budgetUsed: number;
+  // optional scheduling fields the backend also stores
+  startTime?: string;
+  endTime?: string;
+  description?: string;
 }
 
 // Generic project from API
@@ -72,6 +77,7 @@ export interface TaskEntryDTO extends Timestamps {
   description: string;
   startTime: string;
   endTime: string;
+  entryDate?: string;
 }
 
 // Generic task from API
@@ -107,6 +113,7 @@ export interface ActivityDTO extends Timestamps {
   startTime: string;
   endTime: string;
   category: string;
+  entryDate?: string;
 }
 
 // Time category for analytics
@@ -124,6 +131,7 @@ export interface SessionDTO extends Timestamps {
   startTime: string;
   endTime: string;
   type: string;
+  entryDate?: string;
 }
 
 // Auth session with token

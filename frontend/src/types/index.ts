@@ -49,5 +49,8 @@ export * from './planning';
 // Milestones
 export * from './milestone';
 
+// getStatusColor is exported by both planning and milestone; the barrel uses planning's
+export { getStatusColor } from './planning';
+
 // Attachments
 export * from './attachment';
