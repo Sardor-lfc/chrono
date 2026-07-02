@@ -90,7 +90,7 @@ export const useClientPortal = () => {
     if (!showEditDialog) return
 
     try {
-      const updatedClient = await editClient(clients.find(c => c.name === editFormData.name)?.id || '', editFormData)
+      const updatedClient = await editClient(String(clients.find(c => c.name === editFormData.name)?.id || ''), editFormData)
       closeEditDialog()
       showSuccess('Client Updated Successfully', createSuccessData(updatedClient))
     } catch (err) {

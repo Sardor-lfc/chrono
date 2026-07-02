@@ -86,7 +86,7 @@ export const useClients = () => {
       team: client.team
     }
 
-    const updatedClient = await editClient(client.id, clientData)
+    const updatedClient = await editClient(String(client.id ?? ''), clientData)
     updatedClient.status = newStatus
 
     setClients(prev => prev.map(c => c.id === client.id ? updatedClient : c))
