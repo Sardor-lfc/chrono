@@ -19,8 +19,8 @@ export default function ClientStats({ clients }: ClientStatsProps) {
   const { t } = useTranslation()
 
   const totalActiveClients = clients.filter(c => c.status === 'active').length
-  const totalBillableAmount = clients.reduce((sum, client) => sum + client.billableAmount, 0)
-  const totalHoursSpent = clients.reduce((sum, client) => sum + client.timeSpent, 0)
+  const totalBillableAmount = clients.reduce((sum, client) => sum + (client.billableAmount ?? 0), 0)
+  const totalHoursSpent = clients.reduce((sum, client) => sum + (client.timeSpent ?? 0), 0)
   const averageRate = clients.length > 0
     ? Math.round(clients.reduce((sum, c) => sum + c.hourlyRate, 0) / clients.length)
     : 0

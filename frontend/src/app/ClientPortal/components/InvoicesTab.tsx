@@ -88,7 +88,7 @@ const InvoicesTab: React.FC<InvoicesTabProps> = ({ invoices, onOpenCommentSystem
                   Invoice Items
                 </h4>
                 <div className="space-y-1.5 sm:space-y-2">
-                  {invoice.items.map((item, index) => (
+                  {(invoice.items || []).map((item, index) => (
                     <div
                       key={index}
                       className="flex items-center justify-between p-2 sm:p-3 rounded"

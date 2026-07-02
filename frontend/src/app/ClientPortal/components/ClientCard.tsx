@@ -39,7 +39,7 @@ const ClientCard = React.memo(function ClientCard({
   getStatusBadgeVariant
 }: ClientCardProps) {
   const { t } = useTranslation()
-  const progressPercentage = client.hours > 0 ? Math.round((client.timeSpent / client.hours) * 100) : 0
+  const progressPercentage = client.hours > 0 ? Math.round(((client.timeSpent ?? 0) / client.hours) * 100) : 0
   
   return (
     <div className="px-3 py-3 sm:px-6 sm:py-4 hover:bg-gray-50 transition-colors">
@@ -84,7 +84,7 @@ const ClientCard = React.memo(function ClientCard({
               </div>
               <div className="flex items-center space-x-1">
                 <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                <span>{formatDate(client.lastActivity)}</span>
+                <span>{client.lastActivity ? formatDate(client.lastActivity) : '—'}</span>
               </div>
             </div>
           </div>
@@ -121,7 +121,7 @@ const ClientCard = React.memo(function ClientCard({
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => onDelete(client.id)}
+            onClick={() => client.id != null && onDelete(String(client.id))}
             className="text-red-600 hover:text-red-800 hover:bg-red-50 h-8 w-8 sm:h-9 sm:w-9 p-0"
             title={t.clientPortal.clientCard.deleteClient}
           >
