@@ -38,9 +38,9 @@ const ThemeCard: React.FC<{
       isSelected ? 'ring-2 ring-offset-2 shadow-lg scale-[1.02]' : 'hover:shadow-md hover:-translate-y-0.5'
     }`}
     style={{
-      ringColor: isSelected ? theme.preview.primary : undefined,
+      '--tw-ring-color': isSelected ? theme.preview.primary : undefined,
       borderColor: theme.preview.border,
-    }}
+    } as React.CSSProperties}
     onClick={onSelect}
   >
     <div

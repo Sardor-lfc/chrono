@@ -1,6 +1,7 @@
 "use client";
 
 import { EntryFormData } from "../types";
+import type { ProjectEntryDTO } from "@/types";
 import {
   fetchProjects as apiFetchProjects,
   createProject,
@@ -44,7 +45,7 @@ export function useProjectHandlers(
 
   const handleProjectSubmit = async (data: EntryFormData) => {
     try {
-      const backendData = {
+      const backendData: Omit<ProjectEntryDTO, 'id' | 'createdAt' | 'updatedAt'> = {
         name: data.project,
         startTime: data.startTime,
         endTime: data.endTime,
@@ -54,7 +55,10 @@ export function useProjectHandlers(
         tasks: [],
         hourlyRate: 0,
         team: '',
-        status: 'active',
+        status: 'in-progress',
+        lastActivity: '',
+        timeSpent: 0,
+        budgetUsed: 0,
       };
 
       if (data.id) {
