@@ -46,38 +46,45 @@ export function useNotificationApi({ userEmail }: UseNotificationApiProps) {
     async (notificationId: number) => {
       if (!userEmail) return
 
+      // mark it read in the ui first, revert if the call fails
+      const snapshot = notifications
+      setNotifications((prev) =>
+        prev.map((n) =>
+          n.id === notificationId
+            ? { ...n, read: true, readAt: new Date().toISOString() }
+            : n
+        )
+      )
+      setUnreadCount((prev) => Math.max(0, prev - 1))
+
       try {
         await api.markNotificationAsRead(notificationId)
-
-        setNotifications((prev) =>
-          prev.map((n) =>
-            n.id === notificationId
-              ? { ...n, read: true, readAt: new Date().toISOString() }
-              : n
-          )
-        )
-        setUnreadCount((prev) => Math.max(0, prev - 1))
       } catch (err) {
         console.error('Error marking notification as read:', err)
+        setNotifications(snapshot)
+        setUnreadCount(countUnread(snapshot))
       }
     },
-    [userEmail]
+    [userEmail, notifications]
   )
 
   const markAllAsRead = useCallback(async () => {
     if (!userEmail) return
 
+    const snapshot = notifications
+    setNotifications((prev) =>
+      prev.map((n) => ({ ...n, read: true, readAt: new Date().toISOString() }))
+    )
+    setUnreadCount(0)
+
     try {
       await api.markAllNotificationsAsRead()
-
-      setNotifications((prev) =>
-        prev.map((n) => ({ ...n, read: true, readAt: new Date().toISOString() }))
-      )
-      setUnreadCount(0)
     } catch (err) {
       console.error('Error marking all notifications as read:', err)
+      setNotifications(snapshot)
+      setUnreadCount(countUnread(snapshot))
     }
-  }, [userEmail])
+  }, [userEmail, notifications])
 
   const navigateToNotification = useCallback(
     (notification: Notification) => {

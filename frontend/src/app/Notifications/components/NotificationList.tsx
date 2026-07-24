@@ -7,6 +7,7 @@ import NotificationItem from './NotificationItem'
 import NotificationHeader from './NotificationHeader'
 import FilterTabs, { ViewMode } from './FilterTabs'
 import EmptyState from './EmptyState'
+import { SkeletonList } from '@/components/ui/skeleton'
 
 // main list component that brings everything together
 const NotificationList: React.FC = () => {
@@ -23,9 +24,9 @@ const NotificationList: React.FC = () => {
   const displayedNotifications =
     viewMode === 'unread' ? unreadNotifications : readNotifications
 
-  // show loading state when we're fetching for the first time
+  // show skeleton rows while we're fetching for the first time
   if (loading && notifications.length === 0) {
-    return <EmptyState type="loading" />
+    return <SkeletonList rows={5} />
   }
 
   // no notifications at all yet

@@ -14,7 +14,8 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { useSession } from 'next-auth/react';
 import { TranslationProvider, useTranslation } from '@/app/Personalization/i18n/TranslationContext';
 import { PageLayout, PageHeader } from '@/components/layout';
-import { PageLoading, PageError } from '@/components/layout';
+import { PageError } from '@/components/layout';
+import { Skeleton, SkeletonList } from '@/components/ui/skeleton';
 
 function ProjectsContent() {
   const { themeColors } = useTheme();
@@ -58,7 +59,14 @@ function ProjectsContent() {
   if (loading) {
     return (
       <PageLayout>
-        <PageLoading text={t.projects.loading} />
+        <div className="space-y-6">
+          <Skeleton className="h-9 w-1/3" />
+          <div className="flex gap-3">
+            <Skeleton className="h-10 w-40" />
+            <Skeleton className="h-10 w-40" />
+          </div>
+          <SkeletonList rows={6} />
+        </div>
       </PageLayout>
     );
   }
