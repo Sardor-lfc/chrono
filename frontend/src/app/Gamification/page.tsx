@@ -18,6 +18,7 @@ import type { UserStats } from './types'
 import { useTheme } from '@/contexts/ThemeContext'
 import { TranslationProvider, useTranslation } from '@/app/Personalization/i18n/TranslationContext'
 import { PageLayout } from '@/components/layout'
+import { Skeleton, SkeletonGrid } from '@/components/ui/skeleton'
 
 const DEFAULT_STATS: UserStats = {
   totalPoints: 0,
@@ -152,7 +153,10 @@ const GamificationContent = () => {
 
           <TabsContent value="overview" className="space-y-5">
             {dataLoading && !stats ? (
-              <LoadingBar text={t.gamification.loading.overview} />
+              <div className="space-y-5">
+                <Skeleton className="h-28 w-full" />
+                <SkeletonGrid count={4} columns={4} lines={1} />
+              </div>
             ) : stats ? (
               <>
                 <LevelProgress
@@ -173,7 +177,7 @@ const GamificationContent = () => {
 
           <TabsContent value="achievements" className="space-y-5">
             {dataLoading && achievementsList.length === 0 ? (
-              <LoadingBar text={t.gamification.loading.achievements} />
+              <SkeletonGrid count={6} columns={3} />
             ) : (
               <AchievementGallery achievements={achievementsList} />
             )}
@@ -181,7 +185,7 @@ const GamificationContent = () => {
 
           <TabsContent value="challenges" className="space-y-5">
             {dataLoading && challengesList.length === 0 ? (
-              <LoadingBar text={t.gamification.loading.challenges} />
+              <SkeletonGrid count={4} columns={2} />
             ) : (
               <ActiveChallenges challenges={challengesList} />
             )}

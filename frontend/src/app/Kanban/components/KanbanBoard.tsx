@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Plus, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,23 @@ import {
   deletePlanningTask,
 } from '@/lib/api/planning/planningApi';
 import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
+import { Skeleton } from '@/components/ui/skeleton';
+
+// placeholder columns while the board is loading its tasks
+function BoardSkeleton() {
+  return (
+    <div className="flex gap-3 sm:gap-4 pb-4 min-w-max">
+      {KANBAN_COLUMNS.map((column) => (
+        <div key={column.id} className="w-[280px] shrink-0 space-y-3">
+          <Skeleton className="h-6 w-1/2" />
+          {[1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-24 w-full" style={{ opacity: 1 - i * 0.15 }} />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 interface KanbanBoardProps {
   tasks: PlanningTask[];
@@ -34,6 +51,25 @@ export default function KanbanBoard({
   });
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<PlanningTask | null>(null);
+
+  // local copy of the tasks so a drag can move the card straight away without
+  // waiting for the server. gets resynced whenever the parent sends fresh data.
+  const [localTasks, setLocalTasks] = useState<PlanningTask[]>(tasks);
+  useEffect(() => {
+    setLocalTasks(tasks);
+  }, [tasks]);
+
+  // walk the tree and set a new status on the matching task
+  const setStatusInTree = (list: PlanningTask[], id: number, status: PlanningTaskStatus): PlanningTask[] =>
+    list.map((task) => {
+      if (task.id === id) {
+        return { ...task, status, computedStatus: status };
+      }
+      if (task.children?.length > 0) {
+        return { ...task, children: setStatusInTree(task.children, id, status) };
+      }
+      return task;
+    });
 
   const getColumnTitle = (columnId: PlanningTaskStatus): string => {
     const columnMap: Record<PlanningTaskStatus, string> = {
@@ -58,9 +94,9 @@ export default function KanbanBoard({
       }
     };
 
-    flatten(tasks);
+    flatten(localTasks);
     return result;
-  }, [tasks]);
+  }, [localTasks]);
 
   // group by status
   const tasksByStatus = useMemo(() => {
@@ -97,22 +133,31 @@ export default function KanbanBoard({
 
     handleDragEnd();
 
+    // move the card now, sync with server after
+    const snapshot = localTasks;
+    setLocalTasks((prev) => setStatusInTree(prev, taskId, newStatus));
+
     try {
       await updatePlanningTask(taskId, { status: newStatus });
       toast.success(t.kanban.messages.taskMoved.replace('{column}', getColumnTitle(newStatus)));
       onRefresh();
     } catch (err) {
+      setLocalTasks(snapshot);
       toast.error(t.kanban.messages.updateFailed);
       console.error('Status update failed:', err);
     }
   };
 
   const handleStatusChange = async (taskId: number, newStatus: PlanningTaskStatus) => {
+    const snapshot = localTasks;
+    setLocalTasks((prev) => setStatusInTree(prev, taskId, newStatus));
+
     try {
       await updatePlanningTask(taskId, { status: newStatus });
       toast.success(t.kanban.messages.statusUpdated);
       onRefresh();
     } catch {
+      setLocalTasks(snapshot);
       toast.error(t.kanban.messages.statusUpdateFailed);
     }
   };
@@ -198,22 +243,26 @@ export default function KanbanBoard({
       </div>
 
       <div className="flex-1 overflow-x-auto -mx-3 px-3 sm:mx-0 sm:px-0">
-        <div className="flex gap-3 sm:gap-4 pb-4 min-w-max">
-          {KANBAN_COLUMNS.map((column) => (
-            <KanbanColumn
-              key={column.id}
-              column={{ ...column, title: getColumnTitle(column.id) }}
-              tasks={tasksByStatus[column.id]}
-              onEdit={handleEdit}
-              onDelete={handleDelete}
-              onStatusChange={handleStatusChange}
-              onDragStart={handleDragStart}
-              onDragEnd={handleDragEnd}
-              onDrop={handleDrop}
-              dragState={dragState}
-            />
-          ))}
-        </div>
+        {isLoading && flattenedTasks.length === 0 ? (
+          <BoardSkeleton />
+        ) : (
+          <div className="flex gap-3 sm:gap-4 pb-4 min-w-max">
+            {KANBAN_COLUMNS.map((column) => (
+              <KanbanColumn
+                key={column.id}
+                column={{ ...column, title: getColumnTitle(column.id) }}
+                tasks={tasksByStatus[column.id]}
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+                onStatusChange={handleStatusChange}
+                onDragStart={handleDragStart}
+                onDragEnd={handleDragEnd}
+                onDrop={handleDrop}
+                dragState={dragState}
+              />
+            ))}
+          </div>
+        )}
       </div>
 
       <TaskModal

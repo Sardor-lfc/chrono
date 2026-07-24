@@ -1,6 +1,7 @@
 import React from 'react'
 import { useTheme } from '@/contexts/ThemeContext'
-import { getTextColor, getSubtextColor, getBorderColor } from '@/app/Settings/utils/themeUtils'
+import { getTextColor, getBorderColor } from '@/app/Settings/utils/themeUtils'
+import { SkeletonGrid } from '@/components/ui/skeleton'
 
 interface TabStateProps {
   loading: boolean
@@ -10,17 +11,12 @@ interface TabStateProps {
   children: React.ReactNode
 }
 
-// shared loading spinner / error box wrapper for the data-backed portal tabs
-export default function TabState({ loading, error, loadingText, errorTitle, children }: TabStateProps) {
+// shared loading / error box wrapper for the data-backed portal tabs
+export default function TabState({ loading, error, errorTitle, children }: TabStateProps) {
   const { themeColors } = useTheme()
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center py-8">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2" style={{ borderColor: themeColors.primary }}></div>
-        <span className="ml-2" style={{ color: getSubtextColor(themeColors.background) }}>{loadingText}</span>
-      </div>
-    )
+    return <SkeletonGrid count={6} columns={3} />
   }
 
   if (error) {

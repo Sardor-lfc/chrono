@@ -13,6 +13,7 @@ import ProjectOverview from './components/ProjectOverview'
 import TimeCategories from './components/TimeCategories'
 import { useTheme } from '@/contexts/ThemeContext'
 import { PageLayout } from '@/components/layout'
+import { Skeleton, SkeletonGrid } from '@/components/ui/skeleton'
 
 const AnalyticsContent = () => {
   const [timeRange, setTimeRange] = useState<TimeRangeValue>('week')
@@ -30,6 +31,22 @@ const AnalyticsContent = () => {
     totalHoursWorked,
     avgHourlyRate
   } = useAnalyticsData()
+
+  // nothing cached yet and still fetching - show placeholders
+  if (projectsLoading && projects.length === 0) {
+    return (
+      <PageLayout>
+        <PageHeader timeRange={timeRange} onTimeRangeChange={setTimeRange} />
+        <div className="space-y-6">
+          <SkeletonGrid count={6} columns={3} lines={1} />
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+            <Skeleton className="h-72 lg:col-span-2" />
+            <Skeleton className="h-72" />
+          </div>
+        </div>
+      </PageLayout>
+    )
+  }
 
   return (
     <PageLayout>
