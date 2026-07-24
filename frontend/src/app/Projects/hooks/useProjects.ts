@@ -3,6 +3,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import { ProjectEntry, CreateProjectData } from '@/types/ProjectEntry';
 import { projectApi, formatters, PROJECT_CONSTANTS } from '../utils/projectUtils';
+import { cacheGet, cacheSet, cacheIsStale } from '@/lib/cache';
+
+const PROJECTS_KEY = 'projects:all';
+const CLIENTS_KEY = 'projects:clients';
 
 // Hook return type for better code completion
 interface UseProjectsReturn {
@@ -43,13 +47,17 @@ interface UseProjectsReturn {
 
 // Custom hook that handles all project-related state and operations
 export const useProjects = (): UseProjectsReturn => {
+  // seed from cache so a revisit paints instantly instead of a blank spinner
+  const cachedProjects = cacheGet<ProjectEntry[]>(PROJECTS_KEY);
+  const cachedClients = cacheGet<string[]>(CLIENTS_KEY);
+
   // Project data
-  const [projects, setProjects] = useState<ProjectEntry[]>([]);
-  const [filteredProjects, setFilteredProjects] = useState<ProjectEntry[]>([]);
-  const [clients, setClients] = useState<string[]>([]);
+  const [projects, setProjects] = useState<ProjectEntry[]>(cachedProjects ?? []);
+  const [filteredProjects, setFilteredProjects] = useState<ProjectEntry[]>(cachedProjects ?? []);
+  const [clients, setClients] = useState<string[]>(cachedClients ?? []);
 
   // Loading and error states
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!cachedProjects);
   const [error, setError] = useState<string | null>(null);
 
   // Filter states
@@ -67,13 +75,15 @@ export const useProjects = (): UseProjectsReturn => {
   const [taskInput, setTaskInput] = useState('');
   const [projectToDelete, setProjectToDelete] = useState<number | null>(null);
 
-  // Loads all projects from the API
+  // Loads all projects from the API. Only shows the full spinner when we have
+  // nothing cached, otherwise it's a quiet background refresh.
   const fetchProjects = useCallback(async () => {
     try {
-      setLoading(true);
+      setLoading(cacheGet<ProjectEntry[]>(PROJECTS_KEY) === undefined);
       setError(null);
       const data = await projectApi.getProjects();
       setProjects(data);
+      cacheSet(PROJECTS_KEY, data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to fetch projects');
     } finally {
@@ -86,9 +96,19 @@ export const useProjects = (): UseProjectsReturn => {
     try {
       const data = await projectApi.getClients();
       setClients(data);
+      cacheSet(CLIENTS_KEY, data);
     } catch (err) {
       console.error('Failed to fetch clients:', err);
     }
+  }, []);
+
+  // Update the project list and keep the cache in sync
+  const commitProjects = useCallback((next: (prev: ProjectEntry[]) => ProjectEntry[]) => {
+    setProjects((prev) => {
+      const updated = next(prev);
+      cacheSet(PROJECTS_KEY, updated);
+      return updated;
+    });
   }, []);
 
   // Applies status and client filters to the project list
@@ -122,7 +142,7 @@ export const useProjects = (): UseProjectsReturn => {
       e.preventDefault();
       try {
         const newProject = await projectApi.createProject(formData);
-        setProjects((prev) => [...prev, newProject]);
+        commitProjects((prev) => [...prev, newProject]);
         setIsAddDialogOpen(false);
         resetForm();
         fetchClients(); // refresh client list in case new client was added
@@ -142,7 +162,7 @@ export const useProjects = (): UseProjectsReturn => {
       try {
         const updatedData = { ...editingProject, ...formData };
         const updatedProject = await projectApi.updateProject(editingProject.id!, updatedData);
-        setProjects((prev) =>
+        commitProjects((prev) =>
           prev.map((p) => (p.id === editingProject.id ? updatedProject : p))
         );
         setIsEditDialogOpen(false);
@@ -161,37 +181,49 @@ export const useProjects = (): UseProjectsReturn => {
     setIsConfirmDialogOpen(true);
   }, []);
 
-  // Actually deletes the project after user confirms
+  // Actually deletes the project after user confirms.
+  // Drop it from the list right away, restore it if the request fails.
   const confirmDeleteProject = useCallback(async () => {
     if (!projectToDelete) return;
 
+    const snapshot = projects;
+    commitProjects((prev) => prev.filter((p) => p.id !== projectToDelete));
+    setIsConfirmDialogOpen(false);
+    setProjectToDelete(null);
+
     try {
       await projectApi.deleteProject(projectToDelete);
-      setProjects((prev) => prev.filter((p) => p.id !== projectToDelete));
-      setIsConfirmDialogOpen(false);
-      setProjectToDelete(null);
       fetchClients(); // refresh client list
     } catch (err) {
+      commitProjects(() => snapshot);
       setError(err instanceof Error ? err.message : 'Failed to delete project');
     }
-  }, [projectToDelete, fetchClients]);
+  }, [projectToDelete, projects, commitProjects, fetchClients]);
 
-  // Toggles project status between "in-progress" and "completed"
+  // Toggles project status between "in-progress" and "completed".
+  // Update the badge instantly, roll back if the save didnt work.
   const handleStatusToggle = useCallback(async (project: ProjectEntry) => {
     const newStatus = project.status === 'in-progress' ? 'completed' : 'in-progress';
+
+    commitProjects((prev) =>
+      prev.map((p) => (p.id === project.id ? { ...p, status: newStatus } : p))
+    );
 
     try {
       const updatedProject = await projectApi.updateProject(project.id!, {
         ...project,
         status: newStatus,
       });
-      setProjects((prev) =>
+      commitProjects((prev) =>
         prev.map((p) => (p.id === project.id ? updatedProject : p))
       );
     } catch (err) {
+      commitProjects((prev) =>
+        prev.map((p) => (p.id === project.id ? project : p))
+      );
       setError(err instanceof Error ? err.message : 'Failed to update status');
     }
-  }, []);
+  }, [commitProjects]);
 
   // Opens the edit dialog and fills form with project data
   const openEditDialog = useCallback((project: ProjectEntry) => {
@@ -226,10 +258,14 @@ export const useProjects = (): UseProjectsReturn => {
     }));
   }, []);
 
-  // Load data on mount
+  // Load data on mount. Skip the projects call while the cache is still fresh,
+  // clients are cheap so we just keep them in sync.
   useEffect(() => {
-    fetchProjects();
+    if (cacheIsStale(PROJECTS_KEY)) {
+      fetchProjects();
+    }
     fetchClients();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetchProjects, fetchClients]);
 
   // Re-apply filters when projects or filters change

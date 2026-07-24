@@ -21,6 +21,7 @@ import DataPrivacySettings from './DataPrivacySettings'
 import { subscriptionPlans } from '../data/billingData'
 import { useTheme } from '@/contexts/ThemeContext'
 import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
+import { Skeleton } from '@/components/ui/skeleton'
 
 const SettingsContent: React.FC = () => {
   // Get settings state from provider
@@ -49,8 +50,25 @@ const SettingsContent: React.FC = () => {
   const { themeColors } = useTheme()
   const { t } = useTranslation()
 
+  // profile hasnt come back yet - show placeholders instead of a blank screen
   if (!userProfile) {
-    return null
+    return (
+      <div className="min-h-screen" style={{ backgroundColor: themeColors.background }}>
+        <div className="max-w-7xl mx-auto px-3 py-4 sm:px-6 sm:py-8 space-y-6">
+          <Skeleton className="h-16 w-full" />
+          <div className="flex gap-2">
+            {[1, 2, 3, 4, 5].map(i => (
+              <Skeleton key={i} className="h-9 w-24" />
+            ))}
+          </div>
+          <div className="space-y-4">
+            {[1, 2, 3, 4].map(i => (
+              <Skeleton key={i} className="h-12 w-full" />
+            ))}
+          </div>
+        </div>
+      </div>
+    )
   }
 
   return (

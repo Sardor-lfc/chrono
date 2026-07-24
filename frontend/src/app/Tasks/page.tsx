@@ -12,6 +12,7 @@ import {
   DeleteConfirmDialog,
 } from './components'
 import { Button } from '@/components/ui/button'
+import { SkeletonList } from '@/components/ui/skeleton'
 import { RefreshCw } from 'lucide-react'
 import { useTheme } from '@/contexts/ThemeContext'
 import { TranslationProvider, useTranslation } from '@/app/Personalization/i18n/TranslationContext'
@@ -109,17 +110,21 @@ function TasksContent() {
           themeColors={themeColors}
         />
 
-        {/* list of tasks */}
-        <TaskList
-          tasks={filteredTasks}
-          onStatusChange={updateTaskStatus}
-          onEdit={openEditDialog}
-          onDelete={openDeleteDialog}
-          onAddTask={openCreateDialog}
-          isEmpty={filteredTasks.length === 0}
-          isFiltered={tasks.length > 0 && filteredTasks.length === 0}
-          themeColors={themeColors}
-        />
+        {/* list of tasks - show skeleton on the very first load */}
+        {isLoading && tasks.length === 0 ? (
+          <SkeletonList rows={5} />
+        ) : (
+          <TaskList
+            tasks={filteredTasks}
+            onStatusChange={updateTaskStatus}
+            onEdit={openEditDialog}
+            onDelete={openDeleteDialog}
+            onAddTask={openCreateDialog}
+            isEmpty={filteredTasks.length === 0}
+            isFiltered={tasks.length > 0 && filteredTasks.length === 0}
+            themeColors={themeColors}
+          />
+        )}
 
         {/* delete confirmation */}
         <DeleteConfirmDialog
