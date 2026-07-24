@@ -61,12 +61,22 @@ function TimeIntelligenceContent() {
   }, [])
 
   const handleDismiss = useCallback(async (patternKey: string) => {
+    const key = `${API_BASE}/api/time-suggestions/today`
+    // drop the card right away, revalidate handles the rollback if it fails
+    mutate(
+      key,
+      (current: TodaySuggestionsResponse | undefined) =>
+        current
+          ? { ...current, suggestions: current.suggestions.filter(s => s.patternKey !== patternKey) }
+          : current,
+      { revalidate: false }
+    )
     try {
       await dismissSuggestion(patternKey)
-      mutate(`${API_BASE}/api/time-suggestions/today`)
       toast.success('Suggestion dismissed for today')
     } catch (err) {
       toast.error('Failed to dismiss suggestion')
+      mutate(key) // pull the real list back
     }
   }, [])
 

@@ -5,6 +5,7 @@ import { Clock } from 'lucide-react'
 import { Transcription } from '../types'
 import { copyToClipboard, downloadTextFile, formatFileSize } from '../utils'
 import { useTheme } from '@/contexts/ThemeContext'
+import { Skeleton } from '@/components/ui/skeleton'
 
 interface VoiceCommandHistoryProps {
   transcriptions: Transcription[]
@@ -37,9 +38,21 @@ const VoiceCommandHistory: React.FC<VoiceCommandHistoryProps> = ({
       </CardHeader>
       <CardContent>
         {loadingSaved ? (
-          <div className="flex items-center justify-center p-8">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 mr-3" style={{ borderColor: themeColors.primary }}></div>
-            <span style={{ color: themeColors.secondary }}>Loading voice commands...</span>
+          <div className="space-y-4">
+            {[1, 2, 3].map(i => (
+              <div
+                key={i}
+                className="p-3 sm:p-4 rounded-lg border-2 space-y-3"
+                style={{ backgroundColor: `${themeColors.primary}08`, borderColor: `${themeColors.primary}20` }}
+              >
+                <div className="flex justify-between">
+                  <Skeleton className="h-5 w-24" />
+                  <Skeleton className="h-5 w-16" />
+                </div>
+                <Skeleton className="h-3 w-3/4" />
+                <Skeleton className="h-3 w-1/2" />
+              </div>
+            ))}
           </div>
         ) : transcriptions.length > 0 ? (
           <div className="space-y-4">
