@@ -52,8 +52,8 @@ public class UserSessionController {
             User user = userRepository.findByEmail(userDetails.getUsername())
                     .orElseThrow(() -> new RuntimeException("User not found"));
             
-            boolean revoked = sessionService.revokeSession(sessionId);
-            
+            boolean revoked = sessionService.revokeSession(sessionId, user.getId());
+
             if (revoked) {
                 return ResponseEntity.ok(Map.of("message", "Session revoked successfully"));
             } else {
@@ -89,16 +89,23 @@ public class UserSessionController {
     }
     
     @PostMapping("/update-activity")
-    public ResponseEntity<?> updateActivity(@RequestBody Map<String, String> request) {
+    public ResponseEntity<?> updateActivity(@RequestBody Map<String, String> request,
+                                           @AuthenticationPrincipal UserDetails userDetails) {
         try {
+            User user = userRepository.findByEmail(userDetails.getUsername())
+                    .orElseThrow(() -> new RuntimeException("User not found"));
+
             String sessionId = request.get("sessionId");
             if (sessionId == null) {
                 return ResponseEntity.badRequest()
                         .body(Map.of("error", "Session ID is required"));
             }
-            
-            sessionService.updateLastActive(sessionId);
-            
+
+            if (!sessionService.updateLastActive(sessionId, user.getId())) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(Map.of("error", "Session not found"));
+            }
+
             return ResponseEntity.ok(Map.of("message", "Activity updated"));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

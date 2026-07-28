@@ -1,5 +1,7 @@
 package com.example.demo.controller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -15,6 +17,8 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/settings")
 public class UserSettingsController {
+
+    private static final Logger logger = LoggerFactory.getLogger(UserSettingsController.class);
 
     @Autowired
     private SettingsService settingsService;
@@ -46,7 +50,8 @@ public class UserSettingsController {
             UserNotificationSettings settings = settingsService.getOrCreateNotificationSettings(userId);
             return ResponseEntity.ok(SettingsMapper.toDto(settings));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error fetching notification settings: " + e.getMessage());
+            logger.error("Error fetching notification settings", e);
+            return ResponseEntity.badRequest().body("Error fetching notification settings");
         }
     }
 
@@ -63,7 +68,8 @@ public class UserSettingsController {
 
             return ResponseEntity.ok(Map.of("message", "Notification settings updated successfully"));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error updating notification settings: " + e.getMessage());
+            logger.error("Error updating notification settings", e);
+            return ResponseEntity.badRequest().body("Error updating notification settings");
         }
     }
 
@@ -79,7 +85,8 @@ public class UserSettingsController {
             UserBackupSettings settings = settingsService.getOrCreateBackupSettings(userId);
             return ResponseEntity.ok(SettingsMapper.toDto(settings));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error fetching backup settings: " + e.getMessage());
+            logger.error("Error fetching backup settings", e);
+            return ResponseEntity.badRequest().body("Error fetching backup settings");
         }
     }
 
@@ -96,7 +103,8 @@ public class UserSettingsController {
 
             return ResponseEntity.ok(Map.of("message", "Backup settings updated successfully"));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error updating backup settings: " + e.getMessage());
+            logger.error("Error updating backup settings", e);
+            return ResponseEntity.badRequest().body("Error updating backup settings");
         }
     }
 
@@ -112,7 +120,8 @@ public class UserSettingsController {
             UserDataPrivacySettings settings = settingsService.getOrCreatePrivacySettings(userId);
             return ResponseEntity.ok(SettingsMapper.toDto(settings));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error fetching privacy settings: " + e.getMessage());
+            logger.error("Error fetching privacy settings", e);
+            return ResponseEntity.badRequest().body("Error fetching privacy settings");
         }
     }
 
@@ -129,7 +138,8 @@ public class UserSettingsController {
 
             return ResponseEntity.ok(Map.of("message", "Privacy settings updated successfully"));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error updating privacy settings: " + e.getMessage());
+            logger.error("Error updating privacy settings", e);
+            return ResponseEntity.badRequest().body("Error updating privacy settings");
         }
     }
 
@@ -145,7 +155,8 @@ public class UserSettingsController {
             UserTeamSettings settings = settingsService.getOrCreateTeamSettings(userId);
             return ResponseEntity.ok(SettingsMapper.toDto(settings));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error fetching team settings: " + e.getMessage());
+            logger.error("Error fetching team settings", e);
+            return ResponseEntity.badRequest().body("Error fetching team settings");
         }
     }
 
@@ -162,7 +173,8 @@ public class UserSettingsController {
 
             return ResponseEntity.ok(Map.of("message", "Team settings updated successfully"));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error updating team settings: " + e.getMessage());
+            logger.error("Error updating team settings", e);
+            return ResponseEntity.badRequest().body("Error updating team settings");
         }
     }
 }

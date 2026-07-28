@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,62 +22,61 @@ public class ThemePreferenceController {
     @Autowired
     private ThemePreferenceService themePreferenceService;
 
+    // always the signed in user, never an email from the request
+    private String currentUser() {
+        return SecurityContextHolder.getContext().getAuthentication().getName();
+    }
+
     /**
-     * Get user theme preferences by email
-     * GET /api/theme-preferences?email=user@example.com
+     * Get theme preferences for the signed in user.
+     * GET /api/theme-preferences
      */
     @GetMapping(value = {"", "/"})
-    public ResponseEntity<ThemePreferenceDTO> getUserThemePreference(@RequestParam String email) {
-        logger.info("GET /api/theme-preferences - email: {}", email);
+    public ResponseEntity<ThemePreferenceDTO> getUserThemePreference() {
         try {
-            ThemePreferenceDTO preference = themePreferenceService.getUserThemePreference(email);
-            logger.info("Returning preference for {}: theme={}", email, preference.getSelectedThemeId());
-            return ResponseEntity.ok(preference);
+            return ResponseEntity.ok(themePreferenceService.getUserThemePreference(currentUser()));
         } catch (Exception e) {
-            logger.error("Error getting theme preference for email: {}", email, e);
+            logger.error("Error getting theme preference", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
     /**
-     * Save or update user theme preferences
+     * Save or update theme preferences for the signed in user.
      * POST /api/theme-preferences
      */
     @PostMapping(value = {"", "/"})
     public ResponseEntity<ThemePreferenceDTO> saveUserThemePreference(@RequestBody ThemePreferenceDTO dto) {
         try {
-            logger.info("Saving theme preference for user: {}, theme: {}", dto.getUserEmail(), dto.getSelectedThemeId());
-            ThemePreferenceDTO savedPreference = themePreferenceService.saveUserThemePreference(dto);
-            return ResponseEntity.ok(savedPreference);
+            dto.setUserEmail(currentUser());
+            return ResponseEntity.ok(themePreferenceService.saveUserThemePreference(dto));
         } catch (Exception e) {
-            logger.error("Error saving theme preference for user: {}", dto.getUserEmail(), e);
+            logger.error("Error saving theme preference", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
     /**
-     * Get all custom themes for a user
-     * GET /api/theme-preferences/custom-themes?email=user@example.com
+     * Get all custom themes for the signed in user.
+     * GET /api/theme-preferences/custom-themes
      */
     @GetMapping("/custom-themes")
-    public ResponseEntity<List<CustomThemeDTO>> getUserCustomThemes(@RequestParam String email) {
+    public ResponseEntity<List<CustomThemeDTO>> getUserCustomThemes() {
         try {
-            List<CustomThemeDTO> themes = themePreferenceService.getUserCustomThemes(email);
-            return ResponseEntity.ok(themes);
+            return ResponseEntity.ok(themePreferenceService.getUserCustomThemes(currentUser()));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
     /**
-     * Create a new custom theme
-     * POST /api/theme-preferences/custom-themes?email=user@example.com
+     * Create a new custom theme for the signed in user.
+     * POST /api/theme-preferences/custom-themes
      */
     @PostMapping("/custom-themes")
-    public ResponseEntity<CustomThemeDTO> createCustomTheme(@RequestParam String email,
-                                                            @RequestBody CustomThemeDTO dto) {
+    public ResponseEntity<CustomThemeDTO> createCustomTheme(@RequestBody CustomThemeDTO dto) {
         try {
-            CustomThemeDTO createdTheme = themePreferenceService.createCustomTheme(email, dto);
+            CustomThemeDTO createdTheme = themePreferenceService.createCustomTheme(currentUser(), dto);
             return ResponseEntity.status(HttpStatus.CREATED).body(createdTheme);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
@@ -84,14 +84,13 @@ public class ThemePreferenceController {
     }
 
     /**
-     * Delete a custom theme
-     * DELETE /api/theme-preferences/custom-themes/{themeId}?email=user@example.com
+     * Delete one of the signed in user's custom themes.
+     * DELETE /api/theme-preferences/custom-themes/{themeId}
      */
     @DeleteMapping("/custom-themes/{themeId}")
-    public ResponseEntity<Void> deleteCustomTheme(@RequestParam String email,
-                                                  @PathVariable String themeId) {
+    public ResponseEntity<Void> deleteCustomTheme(@PathVariable String themeId) {
         try {
-            themePreferenceService.deleteCustomTheme(email, themeId);
+            themePreferenceService.deleteCustomTheme(currentUser(), themeId);
             return ResponseEntity.noContent().build();
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
