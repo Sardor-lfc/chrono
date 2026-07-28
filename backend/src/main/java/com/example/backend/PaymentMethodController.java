@@ -35,9 +35,15 @@ public class PaymentMethodController {
         return ResponseEntity.ok(dtos);
     }
 
+    // only return cards belonging to the caller
+    private Optional<PaymentMethod> ownedMethod(Long id) {
+        return paymentMethodRepository.findById(id)
+                .filter(pm -> getCurrentUserEmail().equals(pm.getUserId()));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<PaymentMethodDTO> getPaymentMethodById(@PathVariable Long id) {
-        return paymentMethodRepository.findById(id)
+        return ownedMethod(id)
                 .map(pm -> ResponseEntity.ok(PaymentMethodDTO.fromEntity(pm)))
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -59,7 +65,7 @@ public class PaymentMethodController {
 
     @PutMapping("/{id}")
     public ResponseEntity<PaymentMethodDTO> updatePaymentMethod(@PathVariable Long id, @RequestBody PaymentMethodDTO dto) {
-        Optional<PaymentMethod> existing = paymentMethodRepository.findById(id);
+        Optional<PaymentMethod> existing = ownedMethod(id);
         if (existing.isEmpty() || !existing.get().getIsActive()) {
             return ResponseEntity.notFound().build();
         }
@@ -79,16 +85,17 @@ public class PaymentMethodController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletePaymentMethod(@PathVariable Long id) {
-        if (!paymentMethodRepository.existsById(id)) {
+        Optional<PaymentMethod> existing = ownedMethod(id);
+        if (existing.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
-        paymentMethodRepository.deleteById(id);
+        paymentMethodRepository.delete(existing.get());
         return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/{id}/set-primary")
     public ResponseEntity<PaymentMethodDTO> setPrimaryPaymentMethod(@PathVariable Long id) {
-        Optional<PaymentMethod> opt = paymentMethodRepository.findById(id);
+        Optional<PaymentMethod> opt = ownedMethod(id);
         if (opt.isEmpty()) {
             return ResponseEntity.notFound().build();
         }

@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 @Table(name = "attachments", indexes = {
     @Index(name = "idx_attachment_project", columnList = "project_id"),
     @Index(name = "idx_attachment_task", columnList = "task_id"),
+    @Index(name = "idx_attachment_owner", columnList = "owner_email"),
     @Index(name = "idx_attachment_uploaded_at", columnList = "uploaded_at")
 })
 public class Attachment {
@@ -38,6 +39,10 @@ public class Attachment {
 
     @Column(name = "uploaded_by")
     private String uploadedBy;
+
+    // scopes every lookup to the owner
+    @Column(name = "owner_email")
+    private String ownerEmail;
 
     @Column(name = "uploaded_at", nullable = false)
     private LocalDateTime uploadedAt;
@@ -126,6 +131,14 @@ public class Attachment {
 
     public void setUploadedBy(String uploadedBy) {
         this.uploadedBy = uploadedBy;
+    }
+
+    public String getOwnerEmail() {
+        return ownerEmail;
+    }
+
+    public void setOwnerEmail(String ownerEmail) {
+        this.ownerEmail = ownerEmail;
     }
 
     public LocalDateTime getUploadedAt() {
