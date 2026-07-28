@@ -42,39 +42,29 @@ export default function Verify2FAPage() {
     setMessage("");
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/verify-2fa`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email: email,
-          code: code,
-        }),
+      const preAuthToken = sessionStorage.getItem("preAuthToken");
+      if (!preAuthToken) {
+        setMessage("Your login session expired. Please sign in again.");
+        return;
+      }
+
+      // nextauth calls the backend, so we only get a session for a code it verified
+      const result = await signIn("credentials", {
+        email,
+        twoFactorCode: code,
+        preAuthToken,
+        callbackUrl: "/Home",
+        redirect: false,
       });
 
-      const data = await response.json();
-
-      if (response.ok && data.accessToken) {
-        // 2FA verification successful - sign in with NextAuth
-        const result = await signIn("credentials", {
-          email: email,
-          password: "2fa-verified", // Special flag to indicate 2FA was already verified
-          accessToken: data.accessToken,
-          callbackUrl: "/Home",
-          redirect: false,
-        });
-
-        if (result?.ok) {
-          setMessage("2FA verification successful! Redirecting...");
-          setTimeout(() => {
-            window.location.href = "/Home";
-          }, 1000);
-        } else {
-          setMessage("Session creation failed. Please try again.");
-        }
+      if (result?.ok) {
+        sessionStorage.removeItem("preAuthToken");
+        setMessage("2FA verification successful! Redirecting...");
+        setTimeout(() => {
+          window.location.href = "/Home";
+        }, 1000);
       } else {
-        setMessage(data.message || "Invalid 2FA code. Please try again.");
+        setMessage("Invalid 2FA code. Please try again.");
       }
     } catch (error) {
       setMessage("Network error. Please try again.");

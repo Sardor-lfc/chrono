@@ -1,8 +1,13 @@
 import NextAuth from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 
+// no fallback, a secret sitting in the repo means anyone can forge a session
+if (!process.env.NEXTAUTH_SECRET) {
+  throw new Error("NEXTAUTH_SECRET is not set");
+}
+
 export const authOptions = {
-  secret: process.env.NEXTAUTH_SECRET || "your-secret-key-here-should-be-32-characters-long",
+  secret: process.env.NEXTAUTH_SECRET,
   providers: [
     CredentialsProvider({
       name: "Credentials",
@@ -12,13 +17,29 @@ export const authOptions = {
       },
       async authorize(credentials) {
         try {
-          if (credentials.password === "2fa-verified" && credentials.accessToken) {
-            return {
-              id: "temp",
-              email: credentials.email,
-              name: "User",
-              accessToken: credentials.accessToken
-            };
+          // let the backend check the code, never trust a token sent by the client
+          if (credentials.twoFactorCode) {
+            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/verify-2fa`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                email: credentials.email,
+                code: credentials.twoFactorCode,
+                preAuthToken: credentials.preAuthToken,
+              }),
+            });
+
+            const verified = await res.json();
+            if (res.ok && verified.accessToken) {
+              return {
+                id: verified.id,
+                email: verified.email,
+                name: verified.name,
+                accessToken: verified.accessToken,
+                sessionId: verified.sessionId,
+              };
+            }
+            return null;
           }
 
           const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/login`, {
@@ -34,7 +55,7 @@ export const authOptions = {
 
           if (res.ok) {
             if (user.requiresTwoFactor) {
-              throw new Error(`2FA_REQUIRED:${user.email}`);
+              throw new Error(`2FA_REQUIRED:${user.email}:${user.preAuthToken}`);
             } else if (user.accessToken) {
               return {
                 id: user.id,

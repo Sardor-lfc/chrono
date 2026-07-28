@@ -55,7 +55,9 @@ export default function LoginPage() {
           window.location.href = "/Home";
         }, REDIRECT_TIMING.AFTER_LOGIN);
       } else if (result?.error?.startsWith("2FA_REQUIRED:")) {
-        const userEmail = result.error.split(":")[1];
+        const [, userEmail, preAuthToken] = result.error.split(":");
+        // not in the URL so it stays out of history and referrers
+        sessionStorage.setItem("preAuthToken", preAuthToken);
         setMessage(INFO_MESSAGES.TWO_FA_REQUIRED);
         setTimeout(() => {
           router.push(`/verify-2fa?email=${encodeURIComponent(userEmail)}`);

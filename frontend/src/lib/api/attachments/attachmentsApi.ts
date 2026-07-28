@@ -4,18 +4,18 @@ import { getSession } from 'next-auth/react';
 
 const API_BASE_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/attachments`;
 
+// still accepted so callers don't break, but the server takes the uploader from the token
 export async function uploadAttachment(
   file: File,
   projectId?: number,
   taskId?: number,
-  uploadedBy?: string
+  _uploadedBy?: string
 ): Promise<AttachmentDTO> {
   const formData = new FormData();
   formData.append('file', file);
 
   if (projectId) formData.append('projectId', projectId.toString());
   if (taskId) formData.append('taskId', taskId.toString());
-  if (uploadedBy) formData.append('uploadedBy', uploadedBy);
 
   const session = await getSession();
   const headers: HeadersInit = {};
