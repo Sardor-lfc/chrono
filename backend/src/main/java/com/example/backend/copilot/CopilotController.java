@@ -30,8 +30,9 @@ public class CopilotController {
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             log.error("Chat failed for {}", email, e);
+            // don't send the raw message back, it can leak OpenAI details
             CopilotChatResponse err = new CopilotChatResponse();
-            err.setError(e.getMessage());
+            err.setError("Something went wrong handling that request. Please try again.");
             return ResponseEntity.internalServerError().body(err);
         }
     }
@@ -43,13 +44,13 @@ public class CopilotController {
     }
 
     @GetMapping("/conversations/{id}")
-    public ResponseEntity<CopilotConversationDTO> getConversation(@PathVariable Long id) {
-        return ResponseEntity.ok(copilotService.getConversation(id));
+    public ResponseEntity<CopilotConversationDTO> getConversation(@PathVariable Long id, Authentication auth) {
+        return ResponseEntity.ok(copilotService.getConversation(id, auth.getName()));
     }
 
     @DeleteMapping("/conversations/{id}")
-    public ResponseEntity<Void> deleteConversation(@PathVariable Long id) {
-        copilotService.deleteConversation(id);
+    public ResponseEntity<Void> deleteConversation(@PathVariable Long id, Authentication auth) {
+        copilotService.deleteConversation(id, auth.getName());
         return ResponseEntity.noContent().build();
     }
 }

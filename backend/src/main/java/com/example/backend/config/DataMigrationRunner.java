@@ -46,6 +46,9 @@ public class DataMigrationRunner implements CommandLineRunner {
         migrateTable("notifications", defaultEmail);
         migrateTable("copilot_conversations", defaultEmail);
 
+        // attachments are scoped by owner_email rather than user_email
+        migrateTable("attachments", "owner_email", defaultEmail);
+
         logger.info("Data migration completed");
     }
 
@@ -62,10 +65,14 @@ public class DataMigrationRunner implements CommandLineRunner {
     }
 
     private void migrateTable(String tableName, String defaultEmail) {
+        migrateTable(tableName, "user_email", defaultEmail);
+    }
+
+    private void migrateTable(String tableName, String column, String defaultEmail) {
         try {
             // Check if the column exists first
             int updated = jdbcTemplate.update(
-                "UPDATE " + tableName + " SET user_email = ? WHERE user_email IS NULL",
+                "UPDATE " + tableName + " SET " + column + " = ? WHERE " + column + " IS NULL",
                 defaultEmail
             );
             if (updated > 0) {

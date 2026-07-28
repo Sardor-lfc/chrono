@@ -1,6 +1,7 @@
 package com.example.backend.attachment;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ContentDisposition;
 import org.springframework.stereotype.Service;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
@@ -11,6 +12,7 @@ import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest;
 
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 
 @Service
@@ -67,10 +69,17 @@ public class S3StorageService {
 
     // Signed link so the browser pulls straight from S3, bucket stays private
     public String presignedDownloadUrl(String key, String originalFilename) {
+        // encode it, a quote in the filename would let extra directives through
+        String name = originalFilename != null ? originalFilename : "file";
+        String disposition = ContentDisposition.attachment()
+            .filename(name, StandardCharsets.UTF_8)
+            .build()
+            .toString();
+
         GetObjectRequest getRequest = GetObjectRequest.builder()
             .bucket(bucket)
             .key(key)
-            .responseContentDisposition("attachment; filename=\"" + originalFilename + "\"")
+            .responseContentDisposition(disposition)
             .build();
 
         GetObjectPresignRequest presignRequest = GetObjectPresignRequest.builder()
