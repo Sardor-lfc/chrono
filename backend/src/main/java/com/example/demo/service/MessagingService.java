@@ -61,7 +61,8 @@ public class MessagingService {
 
     @Transactional
     public Message sendMessage(Long conversationId, Long senderId, String content) {
-        Conversation conv = conversationRepository.findById(conversationId).orElse(null);
+        // scope to the sender, otherwise anyone can post into any thread
+        Conversation conv = conversationRepository.findByIdAndUserId(conversationId, senderId).orElse(null);
         if (conv == null) {
             return null;
         }

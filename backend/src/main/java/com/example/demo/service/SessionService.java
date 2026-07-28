@@ -53,14 +53,27 @@ public class SessionService {
         return sessionRepository.findByUserIdAndRevokedFalse(userId);
     }
     
-    public void updateLastActive(String sessionId) {
-        sessionRepository.updateLastActive(sessionId, LocalDateTime.now());
-    }
-    
-    public boolean revokeSession(String sessionId) {
+    // only revoke if the session belongs to this user
+    public boolean revokeSession(String sessionId, Long userId) {
         Optional<UserSession> session = sessionRepository.findBySessionIdAndRevokedFalse(sessionId);
-        if (session.isPresent()) {
+        if (session.isPresent() && session.get().getUserId().equals(userId)) {
             sessionRepository.revokeSession(sessionId);
+            return true;
+        }
+        return false;
+    }
+
+    public void revokeAllSessions(Long userId) {
+        for (UserSession session : sessionRepository.findByUserIdAndRevokedFalse(userId)) {
+            session.setRevoked(true);
+            sessionRepository.save(session);
+        }
+    }
+
+    public boolean updateLastActive(String sessionId, Long userId) {
+        Optional<UserSession> session = sessionRepository.findBySessionIdAndRevokedFalse(sessionId);
+        if (session.isPresent() && session.get().getUserId().equals(userId)) {
+            sessionRepository.updateLastActive(sessionId, LocalDateTime.now());
             return true;
         }
         return false;
