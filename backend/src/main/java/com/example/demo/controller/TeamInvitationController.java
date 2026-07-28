@@ -1,5 +1,7 @@
 package com.example.demo.controller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -16,6 +18,8 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/team")
 public class TeamInvitationController {
+
+    private static final Logger logger = LoggerFactory.getLogger(TeamInvitationController.class);
 
     @Autowired
     private UserRepository userRepository;
@@ -44,7 +48,8 @@ public class TeamInvitationController {
 
             return ResponseEntity.ok(result);
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error fetching invitations: " + e.getMessage());
+            logger.error("Error fetching invitations", e);
+            return ResponseEntity.badRequest().body("Error fetching invitations");
         }
     }
 
@@ -74,7 +79,8 @@ public class TeamInvitationController {
             TeamInvitation invitation = invitationService.createInvitation(userId, email, role);
             return ResponseEntity.ok(invitationService.invitationToMap(invitation));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error creating invitation: " + e.getMessage());
+            logger.error("Error creating invitation", e);
+            return ResponseEntity.badRequest().body("Error creating invitation");
         }
     }
 
@@ -100,7 +106,8 @@ public class TeamInvitationController {
             invitationService.deleteInvitation(invitation);
             return ResponseEntity.ok(Map.of("message", "Invitation cancelled"));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error cancelling invitation: " + e.getMessage());
+            logger.error("Error cancelling invitation", e);
+            return ResponseEntity.badRequest().body("Error cancelling invitation");
         }
     }
 
@@ -113,7 +120,8 @@ public class TeamInvitationController {
             }
             return ResponseEntity.ok(Map.of("teamSize", invitationService.getTeamSize()));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error fetching team size: " + e.getMessage());
+            logger.error("Error fetching team size", e);
+            return ResponseEntity.badRequest().body("Error fetching team size");
         }
     }
 }

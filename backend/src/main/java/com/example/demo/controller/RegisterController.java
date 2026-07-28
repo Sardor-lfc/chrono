@@ -5,6 +5,7 @@ import com.example.backend.exception.ValidationException;
 import com.example.backend.exception.RateLimitExceededException;
 import com.example.demo.service.RateLimitService;
 import com.example.demo.service.RateLimitService.RateLimitResult;
+import com.example.demo.util.ClientIpResolver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,9 +34,12 @@ public class RegisterController {
     @Autowired
     private RateLimitService rateLimitService;
 
+    @Autowired
+    private ClientIpResolver clientIpResolver;
+
     @PostMapping("/auth/register")
     public ResponseEntity<?> register(@RequestBody RegisterDto dto, HttpServletRequest request) {
-        String clientIp = getClientIp(request);
+        String clientIp = clientIpResolver.resolve(request);
 
         // Check rate limit before processing
         RateLimitResult rateLimitResult = rateLimitService.checkRegistrationAttempt(clientIp);
@@ -83,23 +87,6 @@ public class RegisterController {
             "message", "User registered successfully",
             "email", user.getEmail()
         ));
-    }
-
-    /**
-     * Extract real client IP, handling proxies and load balancers.
-     */
-    private String getClientIp(HttpServletRequest request) {
-        String xForwardedFor = request.getHeader("X-Forwarded-For");
-        if (xForwardedFor != null && !xForwardedFor.isEmpty()) {
-            return xForwardedFor.split(",")[0].trim();
-        }
-
-        String xRealIp = request.getHeader("X-Real-IP");
-        if (xRealIp != null && !xRealIp.isEmpty()) {
-            return xRealIp.trim();
-        }
-
-        return request.getRemoteAddr();
     }
 
     // DTO class for registration

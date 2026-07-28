@@ -1,5 +1,7 @@
 package com.example.demo.controller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -20,6 +22,8 @@ import java.util.stream.Collectors;
 @RequestMapping("/api/messages")
 public class MessagingController {
 
+    private static final Logger logger = LoggerFactory.getLogger(MessagingController.class);
+
     @Autowired
     private UserRepository userRepository;
 
@@ -33,6 +37,10 @@ public class MessagingController {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String email = auth.getName();
         return userRepository.findByEmail(email).map(User::getId).orElse(null);
+    }
+
+    private String getCurrentUserEmail() {
+        return SecurityContextHolder.getContext().getAuthentication().getName();
     }
 
     @GetMapping("/conversations")
@@ -50,7 +58,8 @@ public class MessagingController {
 
             return ResponseEntity.ok(result);
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error fetching conversations: " + e.getMessage());
+            logger.error("Error fetching conversations", e);
+            return ResponseEntity.badRequest().body("Error fetching conversations");
         }
     }
 
@@ -69,8 +78,8 @@ public class MessagingController {
 
             Long participantId = Long.valueOf(participantIdObj.toString());
 
-            // Check if team member exists
-            if (!teamMemberRepository.existsById(participantId)) {
+            // must be one of the caller's own team members
+            if (!teamMemberRepository.existsByIdAndOwnerEmail(participantId, getCurrentUserEmail())) {
                 return ResponseEntity.badRequest().body("Team member not found with id: " + participantId);
             }
 
@@ -82,7 +91,8 @@ public class MessagingController {
 
             return ResponseEntity.ok(messagingService.conversationToMap(conv, userId));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error creating conversation: " + e.getMessage());
+            logger.error("Error creating conversation", e);
+            return ResponseEntity.badRequest().body("Error creating conversation");
         }
     }
 
@@ -101,7 +111,8 @@ public class MessagingController {
 
             return ResponseEntity.ok(messagingService.conversationToMap(conv, userId));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error fetching conversation: " + e.getMessage());
+            logger.error("Error fetching conversation", e);
+            return ResponseEntity.badRequest().body("Error fetching conversation");
         }
     }
 
@@ -116,7 +127,8 @@ public class MessagingController {
             messagingService.deleteConversation(id, userId);
             return ResponseEntity.ok(Map.of("message", "Conversation deleted"));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error deleting conversation: " + e.getMessage());
+            logger.error("Error deleting conversation", e);
+            return ResponseEntity.badRequest().body("Error deleting conversation");
         }
     }
 
@@ -140,7 +152,8 @@ public class MessagingController {
 
             return ResponseEntity.ok(messagingService.messageToMap(msg));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error sending message: " + e.getMessage());
+            logger.error("Error sending message", e);
+            return ResponseEntity.badRequest().body("Error sending message");
         }
     }
 
@@ -155,7 +168,8 @@ public class MessagingController {
             messagingService.markConversationAsRead(id, userId);
             return ResponseEntity.ok(Map.of("message", "Marked as read"));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error marking as read: " + e.getMessage());
+            logger.error("Error marking as read", e);
+            return ResponseEntity.badRequest().body("Error marking as read");
         }
     }
 
@@ -170,7 +184,8 @@ public class MessagingController {
             int count = messagingService.getTotalUnreadCount(userId);
             return ResponseEntity.ok(Map.of("unreadCount", count));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error fetching unread count: " + e.getMessage());
+            logger.error("Error fetching unread count", e);
+            return ResponseEntity.badRequest().body("Error fetching unread count");
         }
     }
 
@@ -182,7 +197,8 @@ public class MessagingController {
                 return ResponseEntity.status(401).body("User not authenticated");
             }
 
-            List<TeamMember> members = teamMemberRepository.findAll();
+            // scope to the caller, findAll would return everyone's team members
+            List<TeamMember> members = teamMemberRepository.findByOwnerEmail(getCurrentUserEmail());
             List<Map<String, Object>> result = members.stream()
                 .map(m -> {
                     Map<String, Object> map = new HashMap<>();
@@ -198,7 +214,8 @@ public class MessagingController {
 
             return ResponseEntity.ok(result);
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error fetching users: " + e.getMessage());
+            logger.error("Error fetching users", e);
+            return ResponseEntity.badRequest().body("Error fetching users");
         }
     }
 }

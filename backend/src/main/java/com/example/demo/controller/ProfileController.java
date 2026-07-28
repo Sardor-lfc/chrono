@@ -1,5 +1,7 @@
 package com.example.demo.controller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -14,6 +16,8 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/api")
 public class ProfileController {
+
+    private static final Logger logger = LoggerFactory.getLogger(ProfileController.class);
 
     @Autowired
     private UserRepository userRepository;
@@ -51,7 +55,8 @@ public class ProfileController {
                 return ResponseEntity.notFound().build();
             }
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error fetching profile: " + e.getMessage());
+            logger.error("Error fetching profile", e);
+            return ResponseEntity.badRequest().body("Error fetching profile");
         }
     }
 
@@ -80,7 +85,8 @@ public class ProfileController {
                 return ResponseEntity.notFound().build();
             }
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error updating profile: " + e.getMessage());
+            logger.error("Error updating profile", e);
+            return ResponseEntity.badRequest().body("Error updating profile");
         }
     }
 
@@ -99,7 +105,8 @@ public class ProfileController {
                 return ResponseEntity.notFound().build();
             }
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error deleting account: " + e.getMessage());
+            logger.error("Error deleting account", e);
+            return ResponseEntity.badRequest().body("Error deleting account");
         }
     }
 

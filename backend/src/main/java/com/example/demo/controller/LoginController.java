@@ -8,6 +8,7 @@ import com.example.demo.service.SessionService;
 import com.example.demo.service.SessionInfoFactory;
 import com.example.demo.service.RateLimitService;
 import com.example.demo.service.RateLimitService.RateLimitResult;
+import com.example.demo.util.ClientIpResolver;
 import com.example.demo.dto.SessionInfo;
 import com.example.demo.dto.LoginDto;
 import com.example.demo.dto.ChangePasswordDto;
@@ -23,6 +24,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
@@ -61,9 +63,12 @@ public class LoginController {
     @Autowired
     private RateLimitService rateLimitService;
 
+    @Autowired
+    private ClientIpResolver clientIpResolver;
+
     @PostMapping("/auth/login")
     public ResponseEntity<?> login(@RequestBody LoginDto dto, HttpServletRequest request) {
-        String clientIp = getClientIp(request);
+        String clientIp = clientIpResolver.resolve(request);
         logger.info("Login attempt for email: {} from IP: {}", dto.getEmail(), clientIp);
 
         // Check rate limit before processing
@@ -97,9 +102,11 @@ public class LoginController {
 
             if (has2FA) {
                 logger.info("2FA required for user: {}", user.getEmail());
+                // verify-2fa needs this to prove the password step happened
                 return ResponseEntity.ok(Map.of(
                     "requiresTwoFactor", true,
                     "email", user.getEmail(),
+                    "preAuthToken", jwtService.generatePreAuthToken(user.getEmail()),
                     "message", "2FA verification required"
                 ));
             }
@@ -144,8 +151,15 @@ public class LoginController {
             );
         }
 
+        // otherwise the code alone would be enough to sign in
+        if (!jwtService.isPreAuthTokenValid(dto.getPreAuthToken(), dto.getEmail())) {
+            rateLimitService.recordFailedTwoFa(dto.getEmail());
+            throw new UnauthorizedException("Your login session expired. Please sign in again.");
+        }
+
+        // same message as a bad code so this can't be used to find valid emails
         User user = userRepo.findByEmail(dto.getEmail())
-            .orElseThrow(() -> new ResourceNotFoundException("User", "email", dto.getEmail()));
+            .orElseThrow(() -> new UnauthorizedException("Invalid 2FA code. Please try again."));
 
         if (user.isTwoFactorEnabled() == null || !user.isTwoFactorEnabled()) {
             throw new BadRequestException("2FA is not enabled for this account");
@@ -176,18 +190,14 @@ public class LoginController {
     }
 
     @PostMapping("/auth/change-password")
-    public ResponseEntity<?> changePassword(@RequestBody ChangePasswordDto dto,
-                                         @RequestHeader("Authorization") String authHeader) {
-        // Extract token from Authorization header
-        String token = authHeader.substring(7); // Remove "Bearer " prefix
-
-        // Validate token and get user email
-        String userEmail = jwtService.extractUsername(token);
-        if (userEmail == null) {
+    public ResponseEntity<?> changePassword(@RequestBody ChangePasswordDto dto) {
+        // endpoint is authenticated, no need to parse the header ourselves
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated()) {
             throw new UnauthorizedException("Invalid or expired token");
         }
+        String userEmail = auth.getName();
 
-        // Find user by email
         User user = userRepo.findByEmail(userEmail)
             .orElseThrow(() -> new ResourceNotFoundException("User", "email", userEmail));
 
@@ -201,16 +211,13 @@ public class LoginController {
             throw new BadRequestException("newPassword", "Password must be at least 8 characters long");
         }
 
-        // Update password and timestamp
+        // use our own clock, the client could backdate this
         user.setPassword(passwordEncoder.encode(dto.getNewPassword()));
-        java.time.OffsetDateTime changedAt;
-        try {
-            changedAt = dto.getChangedAt() != null ? java.time.OffsetDateTime.parse(dto.getChangedAt()) : java.time.OffsetDateTime.now();
-        } catch (Exception parseEx) {
-            changedAt = java.time.OffsetDateTime.now();
-        }
-        user.setPasswordLastChanged(changedAt);
+        user.setPasswordLastChanged(java.time.OffsetDateTime.now());
         userRepo.save(user);
+
+        // anything signed in with the old password should be kicked out
+        sessionService.revokeAllSessions(user.getId());
 
         logger.info("Password changed successfully for: {}", userEmail);
         return ResponseEntity.ok(Map.of(
@@ -233,22 +240,4 @@ public class LoginController {
                dto.getIpAddress() != null || dto.getLocation() != null;
     }
 
-    /**
-     * Extract real client IP, handling proxies and load balancers.
-     * Checks X-Forwarded-For and X-Real-IP headers first.
-     */
-    private String getClientIp(HttpServletRequest request) {
-        String xForwardedFor = request.getHeader("X-Forwarded-For");
-        if (xForwardedFor != null && !xForwardedFor.isEmpty()) {
-            // X-Forwarded-For can contain multiple IPs, first one is the real client
-            return xForwardedFor.split(",")[0].trim();
-        }
-
-        String xRealIp = request.getHeader("X-Real-IP");
-        if (xRealIp != null && !xRealIp.isEmpty()) {
-            return xRealIp.trim();
-        }
-
-        return request.getRemoteAddr();
-    }
 }
