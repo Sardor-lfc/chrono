@@ -1,5 +1,7 @@
 package com.example.demo.controller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -15,6 +17,8 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/billing")
 public class BillingController {
+
+    private static final Logger logger = LoggerFactory.getLogger(BillingController.class);
 
     @Autowired
     private UserRepository userRepository;
@@ -37,7 +41,8 @@ public class BillingController {
                 .collect(Collectors.toList());
             return ResponseEntity.ok(result);
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error fetching plans: " + e.getMessage());
+            logger.error("Error fetching plans", e);
+            return ResponseEntity.badRequest().body("Error fetching plans");
         }
     }
 
@@ -50,7 +55,8 @@ public class BillingController {
             }
             return ResponseEntity.ok(billingService.getSubscriptionDetails(userId));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error fetching subscription: " + e.getMessage());
+            logger.error("Error fetching subscription", e);
+            return ResponseEntity.badRequest().body("Error fetching subscription");
         }
     }
 
@@ -63,7 +69,8 @@ public class BillingController {
             }
             return ResponseEntity.ok(billingService.getUsageStats(userId));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error fetching usage: " + e.getMessage());
+            logger.error("Error fetching usage", e);
+            return ResponseEntity.badRequest().body("Error fetching usage");
         }
     }
 
@@ -76,7 +83,8 @@ public class BillingController {
             }
             return ResponseEntity.ok(billingService.getUserInvoices(userId));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error fetching invoices: " + e.getMessage());
+            logger.error("Error fetching invoices", e);
+            return ResponseEntity.badRequest().body("Error fetching invoices");
         }
     }
 
@@ -100,7 +108,8 @@ public class BillingController {
             billingService.updateUserPlan(userId, planId);
             return ResponseEntity.ok(Map.of("message", "Subscription updated successfully"));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error updating subscription: " + e.getMessage());
+            logger.error("Error updating subscription", e);
+            return ResponseEntity.badRequest().body("Error updating subscription");
         }
     }
 }

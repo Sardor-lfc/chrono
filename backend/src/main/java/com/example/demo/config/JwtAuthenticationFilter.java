@@ -48,6 +48,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String userEmail;
         try {
             userEmail = jwtService.extractUsername(jwt);
+            // pre-auth tokens are only for the 2FA step, not for calling the API
+            if (jwtService.isPreAuthToken(jwt)) {
+                log.debug("Rejected pre-auth token used as a session token");
+                filterChain.doFilter(request, response);
+                return;
+            }
         } catch (JwtException | IllegalArgumentException e) {
             // bad / expired / forged token. Fall through unauthenticated, let the security chain return 401.
             log.debug("Rejected token: {}", e.getMessage());

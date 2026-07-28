@@ -1,6 +1,7 @@
 package com.example.backend.copilot;
 
 import com.example.backend.ai.OpenAiClient;
+import com.example.backend.exception.ResourceNotFoundException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
@@ -43,8 +44,8 @@ public class CopilotService {
     public CopilotChatResponse chat(String userEmail, CopilotChatRequest request) {
         CopilotConversation conversation;
         if (request.getConversationId() != null) {
-            conversation = conversationRepo.findById(request.getConversationId())
-                    .orElseThrow(() -> new RuntimeException("Conversation not found"));
+            conversation = conversationRepo.findByIdAndUserEmail(request.getConversationId(), userEmail)
+                    .orElseThrow(() -> new ResourceNotFoundException("Conversation", "id", request.getConversationId()));
         } else {
             String title = extractTitle(request.getMessages());
             conversation = new CopilotConversation(userEmail, title);
@@ -93,9 +94,9 @@ public class CopilotService {
         }).toList();
     }
 
-    public CopilotConversationDTO getConversation(Long id) {
-        CopilotConversation conv = conversationRepo.findById(id)
-                .orElseThrow(() -> new RuntimeException("Conversation not found"));
+    public CopilotConversationDTO getConversation(Long id, String userEmail) {
+        CopilotConversation conv = conversationRepo.findByIdAndUserEmail(id, userEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("Conversation", "id", id));
 
         // query messages separately, never touch the lazy collection
         List<CopilotMessage> msgs = messageRepo.findByConversationIdOrderByCreatedAtAsc(id);
@@ -119,9 +120,12 @@ public class CopilotService {
         return dto;
     }
 
-    public void deleteConversation(Long id) {
-        messageRepo.deleteAll(messageRepo.findByConversationIdOrderByCreatedAtAsc(id));
-        conversationRepo.deleteById(id);
+    public void deleteConversation(Long id, String userEmail) {
+        CopilotConversation conv = conversationRepo.findByIdAndUserEmail(id, userEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("Conversation", "id", id));
+
+        messageRepo.deleteAll(messageRepo.findByConversationIdOrderByCreatedAtAsc(conv.getId()));
+        conversationRepo.delete(conv);
     }
 
     /**
