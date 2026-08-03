@@ -49,6 +49,40 @@ export {
   createSession as createCalendarSession
 } from './calendar/calendarApi';
 
+// TIMER APIs
+export {
+  fetchCurrentTimer,
+  startTimer,
+  updateTimer,
+  stopTimer,
+  discardTimer
+} from './timer/timerApi';
+
+export type { RunningTimer, StartTimerInput, StoppedTimer } from './timer/timerApi';
+
+// INVOICE APIs
+export {
+  fetchInvoices,
+  fetchUnbilled,
+  generateInvoice,
+  updateInvoiceStatus,
+  voidInvoice,
+  deleteInvoice
+} from './invoices/invoicesApi';
+
+export type {
+  ClientInvoice,
+  InvoiceLine,
+  InvoiceStatus,
+  UnbilledGroup,
+  UnbilledPreview,
+  GenerateInvoiceInput
+} from './invoices/invoicesApi';
+
+// WEEKLY REVIEW APIs
+export { fetchWeeklyReview, fillGap } from './review/weeklyReviewApi';
+export type { WeekReview, DayReview, DayFlag } from './review/weeklyReviewApi';
+
 // GAMIFICATION APIs
 export {
   fetchUserStats,

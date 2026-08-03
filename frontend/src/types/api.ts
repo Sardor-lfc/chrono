@@ -114,6 +114,13 @@ export interface ActivityDTO extends Timestamps {
   endTime: string;
   category: string;
   entryDate?: string;
+  projectName?: string;
+  clientName?: string;
+  description?: string;
+  billable?: boolean;
+  rateSnapshot?: number;
+  invoiceId?: number;
+  durationHours?: number;
 }
 
 // Time category for analytics

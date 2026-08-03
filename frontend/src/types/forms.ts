@@ -9,6 +9,12 @@ export interface ActivityFormData extends Timestamps {
   startTime: string;
   endTime: string;
   category: string;
+  projectName?: string;
+  clientName?: string;
+  description?: string;
+  billable?: boolean;
+  rateSnapshot?: number;
+  invoiceId?: number;
 }
 
 // Project entry form
