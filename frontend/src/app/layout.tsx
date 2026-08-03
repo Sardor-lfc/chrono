@@ -28,6 +28,7 @@ import {
   LucideIcon,
   HeartPulse,
   Zap,
+  ClipboardCheck,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Toaster } from 'sonner'
@@ -42,6 +43,7 @@ import { MessagesProvider } from "@/contexts/MessagesContext"
 import { DataProvider } from "@/contexts/DataProvider"
 import { NotificationProvider } from "@/app/Notifications/NotificationContext"
 import { ThemeProvider, useTheme } from "@/contexts/ThemeContext"
+import { TimerProvider } from "@/contexts/TimerContext"
 import GlobalMessagesModal from "@/components/GlobalMessagesModal"
 import { SWRConfig } from 'swr'
 import { swrConfig } from '@/lib/swr-config'
@@ -52,7 +54,7 @@ import { TranslationProvider, useTranslation } from '@/app/Personalization/i18n/
 
 const inter = Inter({ subsets: ['latin'] });
 
-type SidebarItemKey = 'home' | 'dashboard' | 'projects' | 'kanban' | 'tasks' | 'team' | 'analytics' | 'voiceEntry' | 'aiCopilot' | 'wellness' | 'timeIntelligence' | 'clientPortal' | 'gamification' | 'personalization' | 'settings';
+type SidebarItemKey = 'home' | 'dashboard' | 'projects' | 'kanban' | 'tasks' | 'team' | 'analytics' | 'voiceEntry' | 'aiCopilot' | 'wellness' | 'timeIntelligence' | 'weeklyReview' | 'clientPortal' | 'gamification' | 'personalization' | 'settings';
 
 interface SidebarItem {
   icon: LucideIcon;
@@ -72,6 +74,7 @@ const mainSidebarItems: SidebarItem[] = [
   { icon: Bot, labelKey: "aiCopilot", href: "/AICopilot" },
   { icon: HeartPulse, labelKey: "wellness", href: "/Wellness" },
   { icon: Zap, labelKey: "timeIntelligence", href: "/TimeIntelligence" },
+  { icon: ClipboardCheck, labelKey: "weeklyReview", href: "/WeeklyReview" },
 ]
 
 const bottomSidebarItems: SidebarItem[] = [
@@ -210,10 +213,12 @@ function RootLayoutClient({ children }: { children: React.ReactNode }) {
           <DataProvider>
             <NotificationProvider>
               <MessagesProvider>
-                <LayoutWithTranslation isLandingPage={isLandingPage}>
-                  {children}
-                </LayoutWithTranslation>
-                <Toaster richColors position="top-right" />
+                <TimerProvider>
+                  <LayoutWithTranslation isLandingPage={isLandingPage}>
+                    {children}
+                  </LayoutWithTranslation>
+                  <Toaster richColors position="top-right" />
+                </TimerProvider>
               </MessagesProvider>
             </NotificationProvider>
           </DataProvider>

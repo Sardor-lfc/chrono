@@ -28,7 +28,6 @@ import TabState from './components/TabState'
 import SuccessModal from '@/app/Home/components/SuccessModal'
 
 import { useClientPortal } from './hooks/useClientPortal'
-import { invoices } from './data/mockData'
 import { TabType } from './types'
 import { useClientProjects } from './hooks/useProjects'
 import { useTimesheets } from './hooks/useTimesheets'
@@ -174,8 +173,8 @@ const ClientPortalContent = () => {
           </TabsContent>
 
           <TabsContent value="invoices">
-            <InvoicesTab 
-              invoices={invoices} 
+            <InvoicesTab
+              clients={clients.map(c => c.name).filter(Boolean)}
               onOpenCommentSystem={handleOpenCommentSystem}
             />
           </TabsContent>
