@@ -12,7 +12,8 @@ export {
   NumberInput,
   TextArea,
   SelectInput,
-  SelectWithCustomInput
+  SelectWithCustomInput,
+  ToggleInput
 } from './FormInputs';
 
 // data fetching hooks

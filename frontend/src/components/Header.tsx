@@ -30,6 +30,7 @@ import {
   Trophy,
   Palette,
   Settings,
+  ClipboardCheck,
   LucideIcon
 } from "lucide-react"
 import {
@@ -48,8 +49,9 @@ import { useNotifications } from "@/app/Notifications/NotificationContext"
 import NotificationList from "@/app/Notifications/components/NotificationList"
 import { useTheme } from "@/contexts/ThemeContext"
 import { useTranslation } from "@/app/Personalization/i18n/TranslationContext"
+import { TimerWidget } from "@/components/TimerWidget"
 
-type SidebarItemKey = 'home' | 'dashboard' | 'projects' | 'kanban' | 'tasks' | 'team' | 'analytics' | 'voiceEntry' | 'aiCopilot' | 'wellness' | 'clientPortal' | 'gamification' | 'personalization' | 'settings';
+type SidebarItemKey = 'home' | 'dashboard' | 'projects' | 'kanban' | 'tasks' | 'team' | 'analytics' | 'voiceEntry' | 'aiCopilot' | 'wellness' | 'weeklyReview' | 'clientPortal' | 'gamification' | 'personalization' | 'settings';
 
 interface MobileSidebarItem {
   icon: LucideIcon;
@@ -68,6 +70,7 @@ const mobileNavMain: MobileSidebarItem[] = [
   { icon: MicVocal, labelKey: "voiceEntry", href: "/VoiceTimeEntry" },
   { icon: Bot, labelKey: "aiCopilot", href: "/AICopilot" },
   { icon: HeartPulse, labelKey: "wellness", href: "/Wellness" },
+  { icon: ClipboardCheck, labelKey: "weeklyReview", href: "/WeeklyReview" },
 ]
 
 const mobileNavBottom: MobileSidebarItem[] = [
@@ -186,7 +189,9 @@ function Header() {
         </Link>
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2 sm:gap-4">
+        {session && <TimerWidget />}
+
         <Button
           variant="ghost"
           size="icon"

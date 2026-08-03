@@ -14,4 +14,5 @@ export const sidebar = {
   personalization: 'Персонализация',
   settings: 'Настройки',
   timeIntelligence: 'Умное Время',
+  weeklyReview: 'Обзор недели',
 }
