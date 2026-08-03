@@ -7,7 +7,8 @@ import { ACTIVITY_CATEGORIES } from "../../lib/constants";
 import { FormWrapper } from "./FormWrapper";
 import { FormHeader } from "./FormHeader";
 import { FormButtons } from "./FormButtons";
-import { DateInput, TimeInput, SelectWithCustomInput } from "./FormInputs";
+import { DateInput, TimeInput, SelectWithCustomInput, SelectInput, ToggleInput } from "./FormInputs";
+import { useProjectOptions } from "./useFormData";
 import { useTranslation } from "@/app/Personalization/i18n/TranslationContext";
 
 interface ActivityFormProps {
@@ -24,6 +25,7 @@ export const ActivityForm = ({
   selectedDate
 }: ActivityFormProps) => {
   const { t } = useTranslation();
+  const { projects, loading: projectsLoading } = useProjectOptions();
 
   const getDefaultDate = () => {
     const dateToUse = selectedDate || new Date();
@@ -35,7 +37,9 @@ export const ActivityForm = ({
     entryDate: editingActivity?.entryDate || getDefaultDate(),
     startTime: editingActivity?.startTime || '',
     endTime: editingActivity?.endTime || '',
-    category: editingActivity?.category || ACTIVITY_CATEGORIES[0]
+    category: editingActivity?.category || ACTIVITY_CATEGORIES[0],
+    projectName: editingActivity?.projectName || '',
+    billable: editingActivity?.billable ?? false
   });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -78,6 +82,23 @@ export const ActivityForm = ({
           options={ACTIVITY_CATEGORIES}
           placeholder={t.home.forms.activity.selectCategory}
           customPlaceholder={t.home.forms.activity.customActivity}
+        />
+
+        <SelectInput
+          label="Project"
+          value={formData.projectName || ''}
+          onChange={(val) => setFormData({ ...formData, projectName: val, billable: val ? true : formData.billable })}
+          options={projects}
+          placeholder={projectsLoading ? 'Loading projects...' : 'No project'}
+          disabled={projectsLoading}
+          hint="Attach a project so the hours can be invoiced later."
+        />
+
+        <ToggleInput
+          label="Billable"
+          hint="Bills at the project or client rate. Only billable hours can go on an invoice."
+          checked={!!formData.billable}
+          onChange={(val) => setFormData({ ...formData, billable: val })}
         />
 
         <FormButtons

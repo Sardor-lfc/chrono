@@ -3,6 +3,7 @@ export { default as DashboardHeader } from './DashboardHeader';
 export { default as KeyMetrics } from './KeyMetrics';
 export { default as ChartsGrid } from './ChartsGrid';
 export { default as QuickActions } from './QuickActions';
+export { default as BillableSplit } from './BillableSplit';
 
 // reusable cards
 export { default as MetricsCard } from './MetricsCard';

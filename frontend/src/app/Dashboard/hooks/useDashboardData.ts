@@ -4,13 +4,32 @@ import { fetchAndProcessCalendarData } from '../utils/dataFetcher';
 import { DailyStats } from '../types';
 import { calculateDuration } from '@/app/Home/lib/timeHelpers';
 
+export interface BillableSummary {
+  billableHours: number;
+  internalHours: number;
+  totalHours: number;
+  billablePercent: number;
+  amount: number;
+  untaggedCount: number;
+}
+
 interface DashboardData {
   dailyStats: DailyStats;
   weeklyFocusTotal: number;
+  billableSummary: BillableSummary;
   loading: boolean;
   error: string | null;
   refetch: () => void;
 }
+
+const EMPTY_BILLABLE: BillableSummary = {
+  billableHours: 0,
+  internalHours: 0,
+  totalHours: 0,
+  billablePercent: 0,
+  amount: 0,
+  untaggedCount: 0,
+};
 
 // default empty stats
 const EMPTY_DAILY_STATS: DailyStats = {
@@ -214,9 +233,49 @@ export function useDashboardData(): DashboardData {
     return totalFocusMinutes / 60; // return hours
   }, [rawData]);
 
+  // total hours is what people track, billable hours is what they get paid for, and
+  // those two numbers are usually further apart than anyone expects
+  const billableSummary = useMemo((): BillableSummary => {
+    if (!rawData) return EMPTY_BILLABLE;
+
+    let billableMinutes = 0;
+    let internalMinutes = 0;
+    let amount = 0;
+    let untaggedCount = 0;
+
+    (rawData.activities || []).forEach((activity: any) => {
+      if (!isEntryFromThisWeek(activity)) return;
+
+      const duration = getEntryDuration(activity);
+      if (duration <= 0) return;
+
+      if (activity.billable) {
+        billableMinutes += duration;
+        if (activity.rateSnapshot) amount += (duration / 60) * activity.rateSnapshot;
+      } else {
+        internalMinutes += duration;
+      }
+
+      if (!activity.projectName && !activity.clientName) untaggedCount++;
+    });
+
+    const totalMinutes = billableMinutes + internalMinutes;
+    const round = (value: number) => Math.round(value * 10) / 10;
+
+    return {
+      billableHours: round(billableMinutes / 60),
+      internalHours: round(internalMinutes / 60),
+      totalHours: round(totalMinutes / 60),
+      billablePercent: totalMinutes > 0 ? Math.round((billableMinutes / totalMinutes) * 100) : 0,
+      amount: Math.round(amount * 100) / 100,
+      untaggedCount,
+    };
+  }, [rawData]);
+
   return {
     dailyStats,
     weeklyFocusTotal,
+    billableSummary,
     loading,
     error,
     refetch: fetchData,

@@ -295,3 +295,30 @@ export const SelectWithCustomInput = ({
     </div>
   );
 };
+
+// on/off switch for flags like billable
+interface ToggleInputProps {
+  label: string;
+  hint?: string;
+  checked: boolean;
+  onChange: (value: boolean) => void;
+}
+
+export const ToggleInput = ({ label, hint, checked, onChange }: ToggleInputProps) => {
+  const styles = useFormStyles();
+
+  return (
+    <label className="flex items-start gap-2.5 cursor-pointer py-1">
+      <input
+        type="checkbox"
+        className="mt-0.5 h-4 w-4 rounded"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+      />
+      <span className="flex flex-col">
+        <span className="text-xs font-medium" style={styles.label}>{label}</span>
+        {hint && <span className="text-[11px]" style={styles.hint}>{hint}</span>}
+      </span>
+    </label>
+  );
+};
