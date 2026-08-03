@@ -1,12 +1,18 @@
 package com.example.backend;
 
+import com.example.backend.time.TimeMath;
 import jakarta.persistence.*;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 @Entity
 @Table(name = "activity_entries", indexes = {
-    @Index(name = "idx_activity_user_email", columnList = "user_email")
+    @Index(name = "idx_activity_user_email", columnList = "user_email"),
+    @Index(name = "idx_activity_entry_date", columnList = "entry_date"),
+    @Index(name = "idx_activity_invoice", columnList = "invoice_id"),
+    @Index(name = "idx_activity_start_instant", columnList = "start_instant")
 })
 public class ActivityEntry {
     @Id
@@ -27,6 +33,32 @@ public class ActivityEntry {
 
     @Column(name = "entry_date")
     private LocalDate entryDate;
+
+    @Column(name = "project_name")
+    private String projectName;
+
+    @Column(name = "client_name")
+    private String clientName;
+
+    @Column(name = "description", columnDefinition = "TEXT")
+    private String description;
+
+    @Column(name = "billable", nullable = false)
+    private boolean billable = false;
+
+    // rate at the time the entry was recorded, so raising a client's rate next year doesn't
+    // silently rewrite what you already invoiced
+    @Column(name = "rate_snapshot")
+    private Double rateSnapshot;
+
+    @Column(name = "invoice_id")
+    private Long invoiceId;
+
+    @Column(name = "start_instant")
+    private Instant startInstant;
+
+    @Column(name = "end_instant")
+    private Instant endInstant;
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;
@@ -112,5 +144,85 @@ public class ActivityEntry {
 
     public void setUserEmail(String userEmail) {
         this.userEmail = userEmail;
+    }
+
+    public String getProjectName() {
+        return projectName;
+    }
+
+    public void setProjectName(String projectName) {
+        this.projectName = projectName;
+    }
+
+    public String getClientName() {
+        return clientName;
+    }
+
+    public void setClientName(String clientName) {
+        this.clientName = clientName;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public boolean isBillable() {
+        return billable;
+    }
+
+    public void setBillable(boolean billable) {
+        this.billable = billable;
+    }
+
+    public Double getRateSnapshot() {
+        return rateSnapshot;
+    }
+
+    public void setRateSnapshot(Double rateSnapshot) {
+        this.rateSnapshot = rateSnapshot;
+    }
+
+    public Long getInvoiceId() {
+        return invoiceId;
+    }
+
+    public void setInvoiceId(Long invoiceId) {
+        this.invoiceId = invoiceId;
+    }
+
+    public Instant getStartInstant() {
+        return startInstant;
+    }
+
+    public void setStartInstant(Instant startInstant) {
+        this.startInstant = startInstant;
+    }
+
+    public Instant getEndInstant() {
+        return endInstant;
+    }
+
+    public void setEndInstant(Instant endInstant) {
+        this.endInstant = endInstant;
+    }
+
+    public double durationHours() {
+        return TimeMath.hoursBetween(startTime, endTime);
+    }
+
+    public double billableAmount() {
+        if (!billable || rateSnapshot == null) return 0;
+        return durationHours() * rateSnapshot;
+    }
+
+    // the HH:mm strings stay the source of truth since the whole frontend reads them, these
+    // are derived so the db can range-filter without parsing text
+    public void syncInstants(ZoneId zone) {
+        this.startInstant = TimeMath.startInstant(entryDate, startTime, zone);
+        this.endInstant = TimeMath.endInstant(entryDate, startTime, endTime, zone);
     }
 } 

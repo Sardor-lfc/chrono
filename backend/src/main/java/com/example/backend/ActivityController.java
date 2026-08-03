@@ -6,8 +6,9 @@ import org.springframework.web.bind.annotation.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.example.backend.time.TimeMath;
+
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -16,10 +17,13 @@ import java.util.stream.Collectors;
 public class ActivityController {
 
     private static final Logger logger = LoggerFactory.getLogger(ActivityController.class);
-    private final ActivityEntryRepository activityEntryRepository;
 
-    public ActivityController(ActivityEntryRepository activityEntryRepository) {
+    private final ActivityEntryRepository activityEntryRepository;
+    private final ActivityService activityService;
+
+    public ActivityController(ActivityEntryRepository activityEntryRepository, ActivityService activityService) {
         this.activityEntryRepository = activityEntryRepository;
+        this.activityService = activityService;
     }
 
     private String getCurrentUserEmail() {
@@ -32,6 +36,13 @@ public class ActivityController {
         dto.setStartTime(entity.getStartTime());
         dto.setEndTime(entity.getEndTime());
         dto.setCategory(entity.getCategory());
+        dto.setProjectName(entity.getProjectName());
+        dto.setClientName(entity.getClientName());
+        dto.setDescription(entity.getDescription());
+        dto.setBillable(entity.isBillable());
+        dto.setRateSnapshot(entity.getRateSnapshot());
+        dto.setInvoiceId(entity.getInvoiceId());
+        dto.setDurationHours(TimeMath.roundHours(entity.durationHours()));
         dto.setCreatedAt(entity.getCreatedAt());
         dto.setUpdatedAt(entity.getUpdatedAt());
         if (entity.getEntryDate() != null) {
@@ -46,14 +57,13 @@ public class ActivityController {
         entity.setStartTime(dto.getStartTime());
         entity.setEndTime(dto.getEndTime());
         entity.setCategory(dto.getCategory());
+        entity.setProjectName(dto.getProjectName());
+        entity.setClientName(dto.getClientName());
+        entity.setDescription(dto.getDescription());
+        entity.setBillable(Boolean.TRUE.equals(dto.getBillable()));
+        entity.setRateSnapshot(dto.getRateSnapshot());
         if (dto.getEntryDate() != null && !dto.getEntryDate().isEmpty()) {
             entity.setEntryDate(LocalDate.parse(dto.getEntryDate()));
-        }
-        if (dto.getCreatedAt() != null) {
-            entity.setCreatedAt(dto.getCreatedAt());
-        }
-        if (dto.getUpdatedAt() != null) {
-            entity.setUpdatedAt(dto.getUpdatedAt());
         }
         return entity;
     }
@@ -63,27 +73,23 @@ public class ActivityController {
         String userEmail = getCurrentUserEmail();
         logger.info("Creating activity for user: {}", userEmail);
 
-        ActivityEntry entity = convertToEntity(activity);
-        entity.setId(null);
-        entity.setUserEmail(userEmail);
-
-        LocalDateTime now = LocalDateTime.now();
-        entity.setCreatedAt(now);
-        entity.setUpdatedAt(now);
-
-        ActivityEntry saved = activityEntryRepository.save(entity);
+        ActivityEntry saved = activityService.create(convertToEntity(activity), userEmail);
         logger.info("Activity saved with ID: {}", saved.getId());
         return ResponseEntity.ok(convertToDTO(saved));
     }
 
     @GetMapping
     public ResponseEntity<List<ActivityDTO>> getAllActivities(
-            @RequestParam(required = false) String category) {
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) String from,
+            @RequestParam(required = false) String to) {
 
         String userEmail = getCurrentUserEmail();
 
         List<ActivityEntry> entities;
-        if (category != null && !category.isEmpty() && !category.equals("all")) {
+        if (from != null && to != null) {
+            entities = activityService.between(userEmail, LocalDate.parse(from), LocalDate.parse(to));
+        } else if (category != null && !category.isEmpty() && !category.equals("all")) {
             entities = activityEntryRepository.findByUserEmailAndCategory(userEmail, category);
         } else {
             entities = activityEntryRepository.findByUserEmailOrderByCreatedAtDesc(userEmail);
@@ -106,29 +112,14 @@ public class ActivityController {
     @PutMapping("/{id}")
     public ResponseEntity<ActivityDTO> updateActivity(@PathVariable Long id, @RequestBody ActivityDTO updatedActivity) {
         String userEmail = getCurrentUserEmail();
-
-        ActivityEntry existing = activityEntryRepository.findByIdAndUserEmail(id, userEmail)
-                .orElseThrow(() -> new com.example.backend.exception.ResourceNotFoundException("Activity", "id", id));
-
-        ActivityEntry entity = convertToEntity(updatedActivity);
-        entity.setId(id);
-        entity.setUserEmail(userEmail);
-        entity.setCreatedAt(existing.getCreatedAt());
-        entity.setUpdatedAt(LocalDateTime.now());
-
-        ActivityEntry saved = activityEntryRepository.save(entity);
+        ActivityEntry saved = activityService.update(id, convertToEntity(updatedActivity), userEmail);
         return ResponseEntity.ok(convertToDTO(saved));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteActivity(@PathVariable Long id) {
         String userEmail = getCurrentUserEmail();
-
-        if (!activityEntryRepository.existsByIdAndUserEmail(id, userEmail)) {
-            return ResponseEntity.notFound().build();
-        }
-
-        activityEntryRepository.deleteById(id);
+        activityService.delete(id, userEmail);
         return ResponseEntity.ok("Activity deleted successfully");
     }
 }

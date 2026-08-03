@@ -9,8 +9,71 @@ public class ActivityDTO {
     private String startTime;
     private String endTime;
     private String category;
+    private String projectName;
+    private String clientName;
+    private String description;
+    private Boolean billable;
+    private Double rateSnapshot;
+    private Long invoiceId;
+    private Double durationHours;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+
+    public String getProjectName() {
+        return projectName;
+    }
+
+    public void setProjectName(String projectName) {
+        this.projectName = projectName;
+    }
+
+    public String getClientName() {
+        return clientName;
+    }
+
+    public void setClientName(String clientName) {
+        this.clientName = clientName;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public Boolean getBillable() {
+        return billable;
+    }
+
+    public void setBillable(Boolean billable) {
+        this.billable = billable;
+    }
+
+    public Double getRateSnapshot() {
+        return rateSnapshot;
+    }
+
+    public void setRateSnapshot(Double rateSnapshot) {
+        this.rateSnapshot = rateSnapshot;
+    }
+
+    public Long getInvoiceId() {
+        return invoiceId;
+    }
+
+    public void setInvoiceId(Long invoiceId) {
+        this.invoiceId = invoiceId;
+    }
+
+    public Double getDurationHours() {
+        return durationHours;
+    }
+
+    public void setDurationHours(Double durationHours) {
+        this.durationHours = durationHours;
+    }
 
     public Long getId() {
         return id;
