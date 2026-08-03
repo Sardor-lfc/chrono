@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarElement, LineElement, PointElement, Filler } from 'chart.js';
 import { useSession } from 'next-auth/react';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
-import { DashboardHeader, KeyMetrics, ChartsGrid, QuickActions } from './components';
+import { DashboardHeader, KeyMetrics, ChartsGrid, QuickActions, BillableSplit } from './components';
 import { PeriodType } from './types';
 import { calculateEfficiencyRate } from './helpers';
 import { useDashboardData } from './hooks/useDashboardData';
@@ -40,7 +40,7 @@ function DashboardContent() {
   const { themeColors } = useTheme();
   const { t } = useTranslation();
 
-  const { dailyStats, weeklyFocusTotal, loading, error } = useDashboardData();
+  const { dailyStats, weeklyFocusTotal, billableSummary, loading, error } = useDashboardData();
 
   const totalFocusToday = dailyStats.totalMinutes.focus;
   const totalWorkToday = dailyStats.totalMinutes.work;
@@ -67,6 +67,8 @@ function DashboardContent() {
               efficiencyRate={efficiencyRate}
               weeklyFocusTotal={weeklyFocusTotal}
             />
+
+            <BillableSplit summary={billableSummary} />
 
             <ChartsGrid dailyStats={dailyStats} />
 

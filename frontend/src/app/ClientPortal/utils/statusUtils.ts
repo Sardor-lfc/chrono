@@ -20,6 +20,8 @@ export const getStatusColor = (status: string): string => {
     case 'paid': return 'text-green-600 bg-green-50 border-green-200'
     case 'sent': return 'text-blue-600 bg-blue-50 border-blue-200'
     case 'overdue': return 'text-red-600 bg-red-50 border-red-200'
+    case 'draft': return 'text-gray-600 bg-gray-50 border-gray-200'
+    case 'void': return 'text-red-600 bg-red-50 border-red-200'
     default: return 'text-gray-600 bg-gray-50 border-gray-200'
   }
 }
@@ -35,6 +37,8 @@ export const getStatusIcon = (status: string) => {
     case 'paid': return CheckCircle
     case 'sent': return Send
     case 'overdue': return XCircle
+    case 'draft': return Clock
+    case 'void': return XCircle
     default: return Clock
   }
 } 
