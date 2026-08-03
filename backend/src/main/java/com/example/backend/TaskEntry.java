@@ -1,5 +1,6 @@
 package com.example.backend;
 
+import com.example.backend.time.TimeMath;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -48,6 +49,12 @@ public class TaskEntry {
 
     @Column(name = "end_time")
     private String endTime;
+
+    @Column(name = "billable", nullable = false)
+    private boolean billable = false;
+
+    @Column(name = "rate_snapshot")
+    private Double rateSnapshot;
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;
@@ -183,5 +190,25 @@ public class TaskEntry {
 
     public void setUserEmail(String userEmail) {
         this.userEmail = userEmail;
+    }
+
+    public boolean isBillable() {
+        return billable;
+    }
+
+    public void setBillable(boolean billable) {
+        this.billable = billable;
+    }
+
+    public Double getRateSnapshot() {
+        return rateSnapshot;
+    }
+
+    public void setRateSnapshot(Double rateSnapshot) {
+        this.rateSnapshot = rateSnapshot;
+    }
+
+    public double durationHours() {
+        return TimeMath.hoursBetween(startTime, endTime);
     }
 } 

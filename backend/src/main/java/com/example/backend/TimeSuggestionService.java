@@ -2,6 +2,9 @@ package com.example.backend;
 
 import org.springframework.stereotype.Service;
 
+import com.example.backend.time.TimeMath;
+import com.example.backend.time.UserZone;
+
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -21,10 +24,17 @@ public class TimeSuggestionService {
 
     private final ActivityEntryRepository activityRepo;
     private final DismissedSuggestionRepository dismissedRepo;
+    private final ActivityService activityService;
+    private final UserZone zones;
 
-    public TimeSuggestionService(ActivityEntryRepository activityRepo, DismissedSuggestionRepository dismissedRepo) {
+    public TimeSuggestionService(ActivityEntryRepository activityRepo,
+                                 DismissedSuggestionRepository dismissedRepo,
+                                 ActivityService activityService,
+                                 UserZone zones) {
         this.activityRepo = activityRepo;
         this.dismissedRepo = dismissedRepo;
+        this.activityService = activityService;
+        this.zones = zones;
     }
 
     private record ParsedEntry(String category, LocalTime start, long durationMinutes) {}
@@ -45,11 +55,17 @@ public class TimeSuggestionService {
 
     // suggestions for today, based on what the user usually does on this weekday
     public List<TimeSuggestionDTO> getTodaySuggestions(String userEmail) {
-        LocalDate today = LocalDate.now();
-        DayOfWeek todayDow = today.getDayOfWeek();
-        LocalDate cutoff = today.minusWeeks(WEEKS_TO_ANALYZE);
-        long totalWeeks = ChronoUnit.WEEKS.between(cutoff, today);
-        String todayDayName = todayDow.getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+        LocalDate today = zones.today(userEmail);
+        return suggestionsFor(userEmail, today, true);
+    }
+
+    // same analysis, but the weekly review points it at a day in the past to ask whether an
+    // empty day should have had something on it, so the date and dismissals are parameters
+    public List<TimeSuggestionDTO> suggestionsFor(String userEmail, LocalDate target, boolean applyDismissals) {
+        DayOfWeek dow = target.getDayOfWeek();
+        LocalDate cutoff = target.minusWeeks(WEEKS_TO_ANALYZE);
+        long totalWeeks = ChronoUnit.WEEKS.between(cutoff, target);
+        String dayName = dow.getDisplayName(TextStyle.FULL, Locale.ENGLISH);
 
         List<ActivityEntry> allActivities = activityRepo.findByUserEmailOrderByCreatedAtDesc(userEmail);
 
@@ -58,33 +74,30 @@ public class TimeSuggestionService {
         for (ActivityEntry a : allActivities) {
             LocalDate d = a.getEntryDate();
             if (d == null || a.getCategory() == null) continue;
-            if (d.isBefore(cutoff) || !d.isBefore(today)) continue;
-            if (d.getDayOfWeek() != todayDow) continue;
+            if (d.isBefore(cutoff) || !d.isBefore(target)) continue;
+            if (d.getDayOfWeek() != dow) continue;
 
-            LocalTime start = parseTime(a.getStartTime());
-            LocalTime end = parseTime(a.getEndTime());
-            if (start == null || end == null) continue;
-
-            long dur = ChronoUnit.MINUTES.between(start, end);
-            if (dur < 0) dur += 24 * 60;
+            LocalTime start = TimeMath.parseTime(a.getStartTime());
+            long dur = TimeMath.minutesBetween(a.getStartTime(), a.getEndTime());
+            if (start == null || dur < 0) continue;
 
             String key = a.getCategory().trim().toLowerCase();
             byCategory.computeIfAbsent(key, k -> new ArrayList<>())
                     .add(new ParsedEntry(a.getCategory(), start, dur));
         }
 
-        Set<String> dismissedKeys = dismissedRepo
-                .findByUserEmailAndDismissedDate(userEmail, today)
-                .stream()
-                .map(DismissedSuggestion::getPatternKey)
-                .collect(Collectors.toSet());
+        Set<String> dismissedKeys = applyDismissals
+                ? dismissedRepo.findByUserEmailAndDismissedDate(userEmail, target).stream()
+                    .map(DismissedSuggestion::getPatternKey)
+                    .collect(Collectors.toSet())
+                : Set.of();
 
         List<TimeSuggestionDTO> suggestions = new ArrayList<>();
         for (Map.Entry<String, List<ParsedEntry>> entry : byCategory.entrySet()) {
             List<ParsedEntry> group = entry.getValue();
             if (group.size() < MIN_OCCURRENCES) continue;
 
-            String patternKey = todayDow.name().toLowerCase() + "_" + entry.getKey().replace(" ", "_");
+            String patternKey = dow.name().toLowerCase() + "_" + entry.getKey().replace(" ", "_");
             if (dismissedKeys.contains(patternKey)) continue;
 
             String originalCategory = group.get(0).category();
@@ -105,8 +118,8 @@ public class TimeSuggestionService {
             dto.setOccurrences(group.size());
             dto.setTotalWeeksAnalyzed((int) totalWeeks);
             dto.setConfidence(confidence);
-            dto.setDayOfWeek(todayDayName);
-            dto.setDescription(buildDescription(originalCategory, group.size(), (int) totalWeeks, todayDow));
+            dto.setDayOfWeek(dayName);
+            dto.setDescription(buildDescription(originalCategory, group.size(), (int) totalWeeks, dow));
 
             suggestions.add(dto);
         }
@@ -117,7 +130,7 @@ public class TimeSuggestionService {
 
     // heatmap of category counts per weekday, plus per-day patterns
     public WeeklyPatterns getWeeklyPatterns(String userEmail) {
-        LocalDate today = LocalDate.now();
+        LocalDate today = zones.today(userEmail);
         LocalDate cutoff = today.minusWeeks(WEEKS_TO_ANALYZE);
 
         List<ActivityEntry> activities = activityRepo.findByUserEmailOrderByCreatedAtDesc(userEmail).stream()
@@ -159,12 +172,10 @@ public class TimeSuggestionService {
                 List<LocalTime> starts = new ArrayList<>();
                 List<Long> durations = new ArrayList<>();
                 for (ActivityEntry a : entry.getValue()) {
-                    LocalTime s = parseTime(a.getStartTime());
-                    LocalTime e = parseTime(a.getEndTime());
-                    if (s != null && e != null) {
+                    LocalTime s = TimeMath.parseTime(a.getStartTime());
+                    long d = TimeMath.minutesBetween(a.getStartTime(), a.getEndTime());
+                    if (s != null && d >= 0) {
                         starts.add(s);
-                        long d = ChronoUnit.MINUTES.between(s, e);
-                        if (d < 0) d += 24 * 60;
                         durations.add(d);
                     }
                 }
@@ -190,7 +201,7 @@ public class TimeSuggestionService {
     }
 
     public SuggestionStats getStats(String userEmail) {
-        LocalDate today = LocalDate.now();
+        LocalDate today = zones.today(userEmail);
         LocalDate cutoff = today.minusWeeks(WEEKS_TO_ANALYZE);
 
         List<ActivityEntry> activities = activityRepo.findByUserEmailOrderByCreatedAtDesc(userEmail).stream()
@@ -210,13 +221,7 @@ public class TimeSuggestionService {
 
         double totalHours = 0;
         for (ActivityEntry a : activities) {
-            LocalTime s = parseTime(a.getStartTime());
-            LocalTime e = parseTime(a.getEndTime());
-            if (s != null && e != null) {
-                long min = ChronoUnit.MINUTES.between(s, e);
-                if (min < 0) min += 24 * 60;
-                totalHours += min / 60.0;
-            }
+            totalHours += a.durationHours();
         }
 
         Map<String, Long> dayDistribution = activities.stream()
@@ -245,38 +250,28 @@ public class TimeSuggestionService {
 
     // creates an activity from an accepted suggestion, returns the new activity id
     public Long acceptSuggestion(String userEmail, TimeSuggestionDTO suggestion) {
+        return acceptSuggestion(userEmail, suggestion, zones.today(userEmail));
+    }
+
+    public Long acceptSuggestion(String userEmail, TimeSuggestionDTO suggestion, LocalDate onDate) {
         ActivityEntry entry = new ActivityEntry();
-        entry.setUserEmail(userEmail);
         entry.setCategory(suggestion.getCategory() != null ? suggestion.getCategory() : "General");
         entry.setStartTime(suggestion.getSuggestedStartTime());
         entry.setEndTime(suggestion.getSuggestedEndTime());
-        entry.setEntryDate(LocalDate.now());
-        entry.setCreatedAt(LocalDateTime.now());
-        entry.setUpdatedAt(LocalDateTime.now());
+        entry.setProjectName(suggestion.getProject());
+        entry.setEntryDate(onDate);
 
-        return activityRepo.save(entry).getId();
+        return activityService.create(entry, userEmail).getId();
     }
 
     // hides a suggestion for the rest of today; returns true if it was newly dismissed
     public boolean dismissSuggestion(String userEmail, String patternKey) {
-        LocalDate today = LocalDate.now();
+        LocalDate today = zones.today(userEmail);
         if (dismissedRepo.existsByUserEmailAndPatternKeyAndDismissedDate(userEmail, patternKey, today)) {
             return false;
         }
         dismissedRepo.save(new DismissedSuggestion(userEmail, patternKey, today));
         return true;
-    }
-
-    private LocalTime parseTime(String timeStr) {
-        if (timeStr == null || timeStr.isBlank()) return null;
-        try {
-            if (timeStr.contains("T")) {
-                return LocalTime.parse(timeStr.substring(timeStr.indexOf("T") + 1).substring(0, 5));
-            }
-            return LocalTime.parse(timeStr.length() > 5 ? timeStr.substring(0, 5) : timeStr);
-        } catch (Exception e) {
-            return null;
-        }
     }
 
     // average of a set of times, rounded to the nearest 15 minutes
