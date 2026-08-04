@@ -19,9 +19,12 @@ public class NotificationService {
     private static final int PREVIEW_LENGTH = 50;
 
     private final NotificationRepository notificationRepository;
+    private final NotificationDispatcher dispatcher;
 
-    public NotificationService(NotificationRepository notificationRepository) {
+    public NotificationService(NotificationRepository notificationRepository,
+                               NotificationDispatcher dispatcher) {
         this.notificationRepository = notificationRepository;
+        this.dispatcher = dispatcher;
     }
 
     @Transactional
@@ -70,6 +73,27 @@ public class NotificationService {
         createCommentNotifications(comment, currentUserEmail);
     }
 
+    // for notifications the app raises itself, like a budget warning or a forgotten timer,
+    // rather than ones a person triggered by commenting
+    @Transactional
+    public Notification notifySystem(String userEmail, NotificationType type, String title,
+                                     String message, String entityType, Long entityId) {
+        if (userEmail == null || userEmail.isBlank()) return null;
+
+        Notification n = new Notification();
+        n.setUserEmail(userEmail);
+        n.setType(type);
+        n.setTitle(title);
+        n.setMessage(message);
+        n.setEntityType(entityType);
+        n.setEntityId(entityId);
+        n.setAuthorName("Chrono");
+
+        Notification saved = notificationRepository.save(n);
+        dispatcher.dispatch(saved);
+        return saved;
+    }
+
     private void save(String userEmail, NotificationType type, String title, String message, CommentEvent event) {
         Commentable target = event.target();
         Notification n = new Notification();
@@ -82,7 +106,7 @@ public class NotificationService {
         n.setCommentId(event.id());
         n.setAuthorName(event.authorName());
         n.setAuthorAvatar(event.authorAvatar());
-        notificationRepository.save(n);
+        dispatcher.dispatch(notificationRepository.save(n));
     }
 
     public List<NotificationDTO> getUserNotifications(String userEmail) {

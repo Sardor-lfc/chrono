@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Repository
@@ -13,6 +14,9 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
 
     // Get all notifications for a user, ordered by most recent first
     List<Notification> findByUserEmailOrderByCreatedAtDesc(String userEmail);
+
+    // Everything raised since the last digest went out
+    List<Notification> findByUserEmailAndCreatedAtAfterOrderByCreatedAtDesc(String userEmail, LocalDateTime since);
 
     // Get unread notifications for a user
     List<Notification> findByUserEmailAndReadFalseOrderByCreatedAtDesc(String userEmail);
