@@ -16,12 +16,16 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
+// projects are scoped to the signed-in user, so the request needs an authenticated
+// principal for the controller to have an owner email to save against
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@WithMockUser(username = "test@example.com")
 public class ProjectEntryControllerIntegrationTest {
 
     @Autowired
@@ -61,12 +65,15 @@ public class ProjectEntryControllerIntegrationTest {
         ProjectDTO createdProject = objectMapper.readValue(response, ProjectDTO.class);
         Long createdId = createdProject.getId();
 
-        mockMvc.perform(get("/api/projects"))
+        // without paginated=false this endpoint answers with a page envelope, not a bare list
+        mockMvc.perform(get("/api/projects")
+                .param("paginated", "false"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$[0].id").value(createdId))
             .andExpect(jsonPath("$[0].name").value("Test Project"));
 
         mockMvc.perform(get("/api/projects")
+                .param("paginated", "false")
                 .param("client", "Test Client"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$[0].client").value("Test Client"));

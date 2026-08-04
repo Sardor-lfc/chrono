@@ -84,6 +84,10 @@ public class SecurityConfig {
                 .requestMatchers("/api/messages/**").authenticated()
                 .requestMatchers("/api/copilot/**").authenticated()
                 .requestMatchers("/api/voice/**").authenticated()
+                .requestMatchers("/api/timer/**").authenticated()
+                .requestMatchers("/api/invoices/**").authenticated()
+                .requestMatchers("/api/weekly-review/**").authenticated()
+                .requestMatchers("/api/time-suggestions/**").authenticated()
                 .anyRequest().authenticated()
             )
             .sessionManagement(session -> session

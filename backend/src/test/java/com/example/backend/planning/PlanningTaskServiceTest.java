@@ -8,11 +8,11 @@ import com.example.backend.planning.dto.UpdatePlanningTaskRequest;
 import com.example.backend.planning.exception.PlanningTaskException;
 import com.example.backend.planning.repository.PlanningTaskRepository;
 import com.example.backend.planning.repository.TaskDependencyRepository;
+import com.example.backend.planning.service.PlanningTaskMapper;
 import com.example.backend.planning.service.PlanningTaskService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -36,7 +36,8 @@ class PlanningTaskServiceTest {
     @Mock
     private ProjectEntryRepository projectRepository;
 
-    @InjectMocks
+    // the mapper only reads through these same repositories, so a real one keeps the DTO
+    // assertions below meaningful instead of asserting against a null-returning mock
     private PlanningTaskService taskService;
 
     private static final String TEST_USER = "test@example.com";
@@ -45,6 +46,9 @@ class PlanningTaskServiceTest {
 
     @BeforeEach
     void setUp() {
+        PlanningTaskMapper mapper = new PlanningTaskMapper(taskRepository, dependencyRepository, projectRepository);
+        taskService = new PlanningTaskService(taskRepository, dependencyRepository, projectRepository, mapper);
+
         testProject = new ProjectEntry();
         testProject.setId(1L);
         testProject.setName("Test Project");
