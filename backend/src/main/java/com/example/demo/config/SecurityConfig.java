@@ -88,6 +88,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/invoices/**").authenticated()
                 .requestMatchers("/api/weekly-review/**").authenticated()
                 .requestMatchers("/api/time-suggestions/**").authenticated()
+                .requestMatchers("/api/wellness/**").authenticated()
                 .anyRequest().authenticated()
             )
             .sessionManagement(session -> session
