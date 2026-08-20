@@ -11,6 +11,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import com.example.backend.exception.ResourceNotFoundException;
+import com.example.backend.wellness.WellnessService;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -25,9 +26,11 @@ public class TeamMemberController {
     private static final Logger logger = LoggerFactory.getLogger(TeamMemberController.class);
 
     private final TeamMemberRepository teamMemberRepository;
+    private final WellnessService wellness;
 
-    public TeamMemberController(TeamMemberRepository teamMemberRepository) {
+    public TeamMemberController(TeamMemberRepository teamMemberRepository, WellnessService wellness) {
         this.teamMemberRepository = teamMemberRepository;
+        this.wellness = wellness;
     }
 
     private String currentUser() {
@@ -140,6 +143,7 @@ public class TeamMemberController {
         if (!teamMemberRepository.existsByIdAndOwnerEmail(id, owner)) {
             throw new ResourceNotFoundException("TeamMember", "id", id);
         }
+        wellness.deleteLogsForMember(owner, id);
         teamMemberRepository.deleteById(id);
         return ResponseEntity.ok("Team member deleted");
     }

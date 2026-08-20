@@ -263,7 +263,6 @@ public class PlanningTaskService {
         return mapper.convertToFlatDTO(task);
     }
 
-    // ========== internal helpers ==========
 
     private void addDependencies(PlanningTask task, List<Long> dependsOnIds) {
         for (Long dependsOnId : dependsOnIds) {
