@@ -4,10 +4,9 @@ import React from 'react'
 import { Palette, Accessibility, Keyboard, Brain, Globe } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 
-import { accessibilityFeatures } from './data/mockAccessibilityFeatures'
-import { keyboardShortcuts } from './data/mockKeyboardShortcuts'
-import { productivityInsights } from './data/mockProductivityInsights'
-import { languages } from './data/mockLanguages'
+import { accessibilityFeatures } from './data/accessibilityFeatures'
+import { keyboardShortcuts } from './data/keyboardShortcuts'
+import { languages } from './data/languages'
 
 import ThemeCustomization from './components/ThemeCustomization'
 import AccessibilitySettings from './components/AccessibilitySettings'
@@ -40,6 +39,7 @@ const PersonalizationContent = () => {
     fontSize,
     animationsEnabled,
     soundEnabled,
+    accessibilityFeatures: enabledAccessibility,
     availableThemes,
     themeColors,
     showCreateModal,
@@ -47,6 +47,7 @@ const PersonalizationContent = () => {
     handleThemeSelect,
     handleFontSizeChange,
     handleAnimationsToggle,
+    handleAccessibilityToggle,
     handleSoundToggle,
     handleDeleteTheme,
     handleCreateTheme,
@@ -105,6 +106,8 @@ const PersonalizationContent = () => {
           {activeTab === TABS.ACCESSIBILITY && (
             <AccessibilitySettings
               accessibilityFeatures={accessibilityFeatures}
+              enabledIds={enabledAccessibility}
+              onToggle={handleAccessibilityToggle}
               themeColors={themeColors}
             />
           )}
@@ -117,10 +120,7 @@ const PersonalizationContent = () => {
           )}
 
           {activeTab === TABS.INSIGHTS && (
-            <ProductivityInsights
-              productivityInsights={productivityInsights}
-              themeColors={themeColors}
-            />
+            <ProductivityInsights themeColors={themeColors} />
           )}
 
           {activeTab === TABS.LANGUAGE && (

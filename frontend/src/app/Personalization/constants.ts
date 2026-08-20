@@ -15,20 +15,6 @@ export const FONT_SIZE = {
   STEP: 2,
 } as const
 
-// Performance metrics
-export const PERFORMANCE_METRICS = {
-  FOCUS_SCORE: 87,
-  TIME_MANAGEMENT: 92,
-  WORK_LIFE_BALANCE: 74,
-} as const
-
-// Translation status percentages
-export const TRANSLATION_STATUS = {
-  INTERFACE: 100,
-  DOCUMENTATION: 85,
-  EMAIL_TEMPLATES: 92,
-} as const
-
 // Shortcut categories for filtering
 export const SHORTCUT_CATEGORIES = ['navigation', 'actions', 'editing', 'views'] as const
 
@@ -40,27 +26,6 @@ export const KEY_SYMBOLS = {
   Shift: '⇧',
   Alt: '⌥',
 } as const
-
-// Date format options
-export const DATE_FORMATS = [
-  { value: 'MM/DD/YYYY', label: 'MM/DD/YYYY (US)' },
-  { value: 'DD/MM/YYYY', label: 'DD/MM/YYYY (EU)' },
-  { value: 'YYYY-MM-DD', label: 'YYYY-MM-DD (ISO)' },
-] as const
-
-// Time format options
-export const TIME_FORMATS = [
-  { value: '12h', label: '12-hour (AM/PM)' },
-  { value: '24h', label: '24-hour' },
-] as const
-
-// Currency options
-export const CURRENCIES = [
-  { value: 'USD', label: 'USD ($)' },
-  { value: 'EUR', label: 'EUR (€)' },
-  { value: 'GBP', label: 'GBP (£)' },
-  { value: 'JPY', label: 'JPY (¥)' },
-] as const
 
 // Messages and labels
 export const MESSAGES = {
