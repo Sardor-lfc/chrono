@@ -2,17 +2,12 @@ import { getSession } from "next-auth/react";
 import type { SessionWithToken } from '@/types';
 import { AUTH_ENDPOINTS, PROFILE_ENDPOINTS, ERROR_MESSAGES, API_DEFAULTS } from '../../constants';
 
-// Extend the session type to include accessToken
 declare module "next-auth" {
   interface Session {
     accessToken?: string;
   }
 }
 
-// -------------------------
-// FETCH WITH AUTHENTICATION
-// -------------------------
-// Used for making authenticated API requests across the application
 export async function fetchWithAuth(url: string) {
   const session = await getSession();
   const res = await fetch(url, {
@@ -23,53 +18,35 @@ export async function fetchWithAuth(url: string) {
   return res.json();
 }
 
-// -------------------------
-// CHECK USER AUTHENTICATION
-// -------------------------
-// Used to verify if user is authenticated before accessing protected pages
 export async function checkAuth(): Promise<boolean> {
   try {
     const session = await getSession();
     return !!session?.accessToken;
-  } catch (error) {
-    console.error('Error checking authentication:', error);
+  } catch (err) {
+    console.error('Error checking authentication:', err);
     return false;
   }
 }
 
-// -------------------------
-// GET USER SESSION
-// -------------------------
-// Used to get current user session information
 export async function getUserSession(): Promise<SessionWithToken | null> {
   try {
-    const session = await getSession();
-    return session;
-  } catch (error) {
-    console.error('Error getting user session:', error);
+    return await getSession();
+  } catch (err) {
+    console.error('Error getting user session:', err);
     return null;
   }
 }
 
-// -------------------------
-// LOGOUT USER
-// -------------------------
-// Used to logout user and clear session
 export async function logoutUser(): Promise<void> {
   try {
-    // Clear session and redirect to login
     await fetch(AUTH_ENDPOINTS.LOGIN, {
       method: 'POST',
     });
-  } catch (error) {
-    console.error('Error logging out user:', error);
+  } catch (err) {
+    console.error('Error logging out user:', err);
   }
 }
 
-// -------------------------
-// DELETE USER ACCOUNT
-// -------------------------
-// Used to permanently delete user account and all associated data
 export async function deleteAccount(): Promise<{ success: boolean; message: string }> {
   try {
     const session = await getSession();
@@ -86,18 +63,17 @@ export async function deleteAccount(): Promise<{ success: boolean; message: stri
       },
     });
 
-    if (response.ok) {
-      const message = await response.text();
-      return { success: true, message };
-    } else {
+    if (!response.ok) {
       const errorMessage = await response.text();
       throw new Error(errorMessage || ERROR_MESSAGES.ACCOUNT_DELETE_FAILED);
     }
-  } catch (error) {
-    console.error('Error deleting account:', error);
+
+    return { success: true, message: await response.text() };
+  } catch (err) {
+    console.error('Error deleting account:', err);
     return {
       success: false,
-      message: error instanceof Error ? error.message : ERROR_MESSAGES.ACCOUNT_DELETE_FAILED
+      message: err instanceof Error ? err.message : ERROR_MESSAGES.ACCOUNT_DELETE_FAILED
     };
   }
-} 
+}
