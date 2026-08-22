@@ -279,3 +279,70 @@
     padding: 2px 4px;
   }
 }
+
+/* Accessibility preferences.
+   ThemeProvider writes the enabled feature ids onto <html data-a11y="...">, and
+   [data-a11y~="id"] matches a single id out of that space separated list. */
+
+[data-a11y~="large-text"] {
+  font-size: 118%;
+}
+
+/* sidebar sizes itself in rem, let it keep its own scale or it eats half the page */
+[data-a11y~="large-text"] aside {
+  font-size: 1rem;
+}
+
+[data-a11y~="reduced-motion"] *,
+[data-a11y~="reduced-motion"] *::before,
+[data-a11y~="reduced-motion"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* hover lifts count as motion too, they are what makes long lists feel jumpy */
+[data-a11y~="reduced-motion"] *:hover {
+  transform: none !important;
+}
+
+[data-a11y~="high-contrast"] {
+  --chrono-border: #111827;
+}
+
+[data-a11y~="high-contrast"] body {
+  color: #111827;
+}
+
+/* muted greys are always the first thing to fail a contrast check */
+[data-a11y~="high-contrast"] .text-gray-400,
+[data-a11y~="high-contrast"] .text-gray-500,
+[data-a11y~="high-contrast"] .opacity-60,
+[data-a11y~="high-contrast"] .opacity-70 {
+  color: #1f2937 !important;
+  opacity: 1 !important;
+}
+
+[data-a11y~="high-contrast"] button,
+[data-a11y~="high-contrast"] input,
+[data-a11y~="high-contrast"] select,
+[data-a11y~="high-contrast"] textarea,
+[data-a11y~="high-contrast"] [role="dialog"] {
+  border-color: #111827 !important;
+}
+
+[data-a11y~="focus-indicators"] :focus-visible {
+  outline: 3px solid #2563eb !important;
+  outline-offset: 2px !important;
+  border-radius: 2px;
+}
+
+[data-a11y~="simplified-ui"] * {
+  box-shadow: none !important;
+  background-image: none !important;
+}
+
+[data-a11y~="simplified-ui"] *:hover {
+  transform: none !important;
+}

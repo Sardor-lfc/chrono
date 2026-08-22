@@ -17,12 +17,12 @@ export interface Theme {
   category: 'light' | 'dark' | 'high-contrast' | 'custom'
 }
 
+// whether a feature is on lives in the users saved prefernce, not in this catalogue
 export interface AccessibilityFeature {
   id: string
   name: string
   description: string
   icon: React.ReactNode
-  enabled: boolean
   category: 'visual' | 'motor' | 'cognitive' | 'auditory'
 }
 
