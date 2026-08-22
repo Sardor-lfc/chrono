@@ -40,7 +40,7 @@ export default function AlertList({ alerts }: AlertListProps) {
                   {alert.message}
                 </p>
                 <p className="text-xs mt-1" style={{ color: getSubtextColor(themeColors.background) }}>
-                  Detected {new Date(alert.detectedAt).toLocaleString()}
+                  Last logged {new Date(alert.detectedAt).toLocaleDateString()}
                 </p>
               </div>
             </div>

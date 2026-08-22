@@ -1,80 +1,77 @@
 "use client"
 
 import React from 'react'
-import { AlertTriangle, TrendingUp } from 'lucide-react'
+import { AlertTriangle, TrendingDown, Activity } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useTheme } from '@/contexts/ThemeContext'
 import { getTextColor, getSubtextColor } from '@/app/Settings/utils/themeUtils'
-import { TeamWellnessStats } from '../types'
+import { MemberWellness, TeamWellnessStats } from '../types'
 import { RISK_FACTOR_ICONS, COLORS } from '../constants'
+import { sumFactor } from '../utils'
 
 interface RiskFactorsSidebarProps {
   stats: TeamWellnessStats
+  members: MemberWellness[]
 }
 
 // ranked bar colors: top factor is red, second orange, rest yellow
 const barColors = [COLORS.red, COLORS.orange, COLORS.yellow]
 
-const insights = [
-  {
-    title: 'Team Overtime Trend',
-    value: '+23%',
-    description: 'increase in overtime hours compared to last month',
-    trend: 'negative' as const,
-  },
-  {
-    title: 'Vacation Utilization',
-    value: '34%',
-    description: 'of allocated vacation days used (team average)',
-    trend: 'warning' as const,
-  },
-  {
-    title: 'Work-Life Balance',
-    value: '2.4',
-    description: 'avg weekend work sessions per person this month',
-    trend: 'negative' as const,
-  },
-]
-
-const trendColorMap = {
-  negative: COLORS.red,
-  warning: COLORS.yellow,
-  positive: COLORS.green,
-} as const
-
-export default function RiskFactorsSidebar({ stats }: RiskFactorsSidebarProps) {
+export default function RiskFactorsSidebar({ stats, members }: RiskFactorsSidebarProps) {
   const { themeColors } = useTheme()
-  const maxCount = Math.max(...stats.topRiskFactors.map(f => f.count))
+  const subtext = getSubtextColor(themeColors.background)
+  const text = getTextColor(themeColors.background)
+  const border = `${themeColors.secondary}30`
+
+  const scored = members.filter(m => m.loggedDays > 0)
+
+  // Math.max of an empty list gives back -Infinity and that blows up every bar width
+  const maxCount = stats.topRiskFactors.length
+    ? Math.max(...stats.topRiskFactors.map(f => f.count))
+    : 0
+
+  const totals = [
+    { label: 'Overtime logged', value: `${Math.round(sumFactor(scored, 'overtime'))}h`, color: COLORS.orange },
+    { label: 'Weekend days worked', value: `${sumFactor(scored, 'weekend')}`, color: COLORS.red },
+    { label: 'Sessions past 9 PM', value: `${sumFactor(scored, 'late-nights')}`, color: COLORS.yellow },
+  ]
+
+  const falling = scored
+    .map(m => ({ member: m, drop: m.previousScore - m.wellnessScore }))
+    .filter(entry => entry.drop > 0)
+    .sort((a, b) => b.drop - a.drop)
+    .slice(0, 3)
 
   return (
     <div className="space-y-4">
-      <Card style={{ backgroundColor: themeColors.background, borderColor: `${themeColors.secondary}30` }}>
+      <Card style={{ backgroundColor: themeColors.background, borderColor: border }}>
         <CardHeader className="pb-3">
-          <CardTitle
-            className="text-base flex items-center gap-2"
-            style={{ color: getTextColor(themeColors.background) }}
-          >
+          <CardTitle className="text-base flex items-center gap-2" style={{ color: text }}>
             <AlertTriangle className="h-4 w-4 text-orange-500" />
             Top Risk Factors
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
+          {stats.topRiskFactors.length === 0 && (
+            <p className="text-sm" style={{ color: subtext }}>
+              Nothing over the limit this week.
+            </p>
+          )}
+
           {stats.topRiskFactors.map((factor, i) => {
             const Icon = RISK_FACTOR_ICONS[factor.name] || AlertTriangle
             const color = barColors[i] ?? COLORS.yellow
-            const percentage = (factor.count / maxCount) * 100
+            const percentage = maxCount ? (factor.count / maxCount) * 100 : 0
 
             return (
               <div key={factor.name}>
                 <div className="flex items-center justify-between mb-1">
                   <div className="flex items-center gap-2">
                     <Icon className="h-4 w-4" style={{ color }} />
-                    <span className="text-sm" style={{ color: getTextColor(themeColors.background) }}>
-                      {factor.name}
-                    </span>
+                    <span className="text-sm" style={{ color: text }}>{factor.name}</span>
                   </div>
-                  <span className="text-sm font-medium" style={{ color: getSubtextColor(themeColors.background) }}>
-                    {factor.count} members
+                  <span className="text-sm font-medium" style={{ color: subtext }}>
+                    {factor.count} {factor.count === 1 ? 'member' : 'members'}
                   </span>
                 </div>
                 <div className="h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: `${themeColors.secondary}20` }}>
@@ -89,69 +86,53 @@ export default function RiskFactorsSidebar({ stats }: RiskFactorsSidebarProps) {
         </CardContent>
       </Card>
 
-      <Card style={{ backgroundColor: themeColors.background, borderColor: `${themeColors.secondary}30` }}>
+      <Card style={{ backgroundColor: themeColors.background, borderColor: border }}>
         <CardHeader className="pb-3">
-          <CardTitle
-            className="text-base flex items-center gap-2"
-            style={{ color: getTextColor(themeColors.background) }}
-          >
-            <TrendingUp className="h-4 w-4" style={{ color: themeColors.primary }} />
-            Quick Insights
+          <CardTitle className="text-base flex items-center gap-2" style={{ color: text }}>
+            <Activity className="h-4 w-4" style={{ color: themeColors.primary }} />
+            This Week
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-          {insights.map((insight, i) => {
-            const color = trendColorMap[insight.trend]
-            return (
-              <div key={i} className="p-3 rounded-lg" style={{ backgroundColor: `${color}10` }}>
-                <div className="flex items-baseline justify-between mb-1">
-                  <span className="text-xs font-medium" style={{ color: getSubtextColor(themeColors.background) }}>
-                    {insight.title}
-                  </span>
-                  <span className="text-lg font-bold" style={{ color }}>
-                    {insight.value}
-                  </span>
-                </div>
-                <p className="text-xs" style={{ color: getSubtextColor(themeColors.background) }}>
-                  {insight.description}
-                </p>
-              </div>
-            )
-          })}
+        <CardContent className="space-y-3">
+          {totals.map(total => (
+            <div key={total.label} className="flex items-baseline justify-between">
+              <span className="text-xs" style={{ color: subtext }}>{total.label}</span>
+              <span className="text-lg font-bold" style={{ color: total.color }}>{total.value}</span>
+            </div>
+          ))}
+
+          {stats.membersWithoutData > 0 && (
+            <p className="text-xs pt-2 border-t" style={{ color: subtext, borderColor: border }}>
+              {stats.membersWithoutData} of {stats.totalMembers} have no hours logged, so they are
+              left out of the team average.
+            </p>
+          )}
         </CardContent>
       </Card>
 
-      {/* prediction box */}
-      <Card style={{ backgroundColor: `${COLORS.purple}10`, borderColor: `${COLORS.purple}30` }}>
-        <CardContent className="pt-5">
-          <div className="flex items-start gap-3">
-            <div className="p-2 rounded-lg" style={{ backgroundColor: `${COLORS.purple}20` }}>
-              <svg
-                className="h-5 w-5"
-                style={{ color: COLORS.purple }}
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
-                />
-              </svg>
-            </div>
-            <div>
-              <h4 className="font-semibold text-sm mb-1" style={{ color: COLORS.purple }}>
-                AI Prediction
-              </h4>
-              <p className="text-xs" style={{ color: getSubtextColor(themeColors.background) }}>
-                Based on current trends, <strong>2 team members</strong> are predicted to reach critical burnout levels within the next 2-3 weeks if no intervention is taken.
-              </p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      {falling.length > 0 && (
+        <Card style={{ backgroundColor: `${COLORS.red}08`, borderColor: `${COLORS.red}30` }}>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base flex items-center gap-2" style={{ color: COLORS.red }}>
+              <TrendingDown className="h-4 w-4" />
+              Falling Fastest
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {falling.map(({ member, drop }) => (
+              <div key={member.id} className="flex items-center justify-between">
+                <span className="text-sm truncate" style={{ color: text }}>{member.name}</span>
+                <span className="text-sm font-medium" style={{ color: COLORS.red }}>
+                  -{drop} pts
+                </span>
+              </div>
+            ))}
+            <p className="text-xs pt-1" style={{ color: subtext }}>
+              Compared with the same seven days a week earlier.
+            </p>
+          </CardContent>
+        </Card>
+      )}
     </div>
   )
 }
