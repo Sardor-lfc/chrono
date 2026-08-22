@@ -6,6 +6,7 @@ import com.example.backend.PaymentMethodRepository;
 import com.example.backend.notification.NotificationRepository;
 import com.example.backend.gamification.repository.UserAchievementProgressRepository;
 import com.example.backend.gamification.repository.UserChallengeProgressRepository;
+import com.example.backend.wellness.TeamMemberWorkLogRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,6 +50,9 @@ public class UserDataCleanupService {
     @Autowired
     private UserChallengeProgressRepository challengeProgressRepository;
 
+    @Autowired
+    private TeamMemberWorkLogRepository workLogRepository;
+
     @Transactional
     public void deleteAllUserData(User user) {
         Long userId = user.getId();
@@ -72,6 +76,9 @@ public class UserDataCleanupService {
 
         // delete payment methods
         paymentMethodRepository.deleteByUserId(userId.toString());
+
+        // delete hours logged against this owners teammates
+        workLogRepository.deleteByOwnerEmail(email);
 
         // delete gamification progress
         achievementProgressRepository.deleteByUser(user);

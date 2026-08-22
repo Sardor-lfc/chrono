@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -26,7 +27,6 @@ public class ThemePreferenceService {
     @Autowired
     private CustomThemeRepository customThemeRepository;
 
-    // Get user theme preferences by email
     public ThemePreferenceDTO getUserThemePreference(String userEmail) {
         logger.info("Getting theme preference for user: {}", userEmail);
         UserThemePreference preference = themePreferenceRepository.findByUserEmail(userEmail)
@@ -36,7 +36,6 @@ public class ThemePreferenceService {
         return convertToDTO(preference);
     }
 
-    // Save or update user theme preferences
     @Transactional
     public ThemePreferenceDTO saveUserThemePreference(ThemePreferenceDTO dto) {
         logger.info("Saving theme preference - email: {}, theme: {}", dto.getUserEmail(), dto.getSelectedThemeId());
@@ -50,6 +49,7 @@ public class ThemePreferenceService {
         preference.setAnimationsEnabled(dto.getAnimationsEnabled() != null ? dto.getAnimationsEnabled() : true);
         preference.setSoundEnabled(dto.getSoundEnabled() != null ? dto.getSoundEnabled() : true);
         preference.setLanguage(dto.getLanguage() != null ? dto.getLanguage() : "en");
+        preference.setAccessibilityFeatures(joinFeatures(dto.getAccessibilityFeatures()));
 
         logger.info("Saving to database...");
         preference = themePreferenceRepository.save(preference);
@@ -57,7 +57,6 @@ public class ThemePreferenceService {
         return convertToDTO(preference);
     }
 
-    // Get all custom themes for a user
     public List<CustomThemeDTO> getUserCustomThemes(String userEmail) {
         List<CustomTheme> themes = customThemeRepository.findByUserEmail(userEmail);
         return themes.stream()
@@ -65,7 +64,6 @@ public class ThemePreferenceService {
                 .collect(Collectors.toList());
     }
 
-    // Create a new custom theme
     @Transactional
     public CustomThemeDTO createCustomTheme(String userEmail, CustomThemeDTO dto) {
         CustomTheme theme = new CustomTheme(userEmail, dto.getThemeId(), dto.getThemeName());
@@ -81,13 +79,11 @@ public class ThemePreferenceService {
         return convertThemeToDTO(theme);
     }
 
-    // Delete a custom theme
     @Transactional
     public void deleteCustomTheme(String userEmail, String themeId) {
         customThemeRepository.deleteByUserEmailAndThemeId(userEmail, themeId);
     }
 
-    // Helper methods
     private UserThemePreference createDefaultPreference(String userEmail) {
         UserThemePreference preference = new UserThemePreference(userEmail);
         return themePreferenceRepository.save(preference);
@@ -100,8 +96,27 @@ public class ThemePreferenceService {
                 preference.getFontSize(),
                 preference.getAnimationsEnabled(),
                 preference.getSoundEnabled(),
-                preference.getLanguage() != null ? preference.getLanguage() : "en"
+                preference.getLanguage() != null ? preference.getLanguage() : "en",
+                splitFeatures(preference.getAccessibilityFeatures())
         );
+    }
+
+    // stored as csv, handed back out as a list
+    private String joinFeatures(List<String> features) {
+        if (features == null || features.isEmpty()) return "";
+        return features.stream()
+                .filter(f -> f != null && !f.isBlank())
+                .map(String::trim)
+                .distinct()
+                .collect(Collectors.joining(","));
+    }
+
+    private List<String> splitFeatures(String csv) {
+        if (csv == null || csv.isBlank()) return List.of();
+        return Arrays.stream(csv.split(","))
+                .map(String::trim)
+                .filter(f -> !f.isEmpty())
+                .collect(Collectors.toList());
     }
 
     private CustomThemeDTO convertThemeToDTO(CustomTheme theme) {
