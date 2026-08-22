@@ -1,5 +1,7 @@
 package com.example.demo.dto;
 
+import java.util.List;
+
 public class ThemePreferenceDTO {
     private String userEmail;
     private String selectedThemeId;
@@ -7,17 +9,20 @@ public class ThemePreferenceDTO {
     private Boolean animationsEnabled;
     private Boolean soundEnabled;
     private String language;
+    private List<String> accessibilityFeatures;
 
     public ThemePreferenceDTO() {}
 
     public ThemePreferenceDTO(String userEmail, String selectedThemeId, Integer fontSize,
-                             Boolean animationsEnabled, Boolean soundEnabled, String language) {
+                             Boolean animationsEnabled, Boolean soundEnabled, String language,
+                             List<String> accessibilityFeatures) {
         this.userEmail = userEmail;
         this.selectedThemeId = selectedThemeId;
         this.fontSize = fontSize;
         this.animationsEnabled = animationsEnabled;
         this.soundEnabled = soundEnabled;
         this.language = language;
+        this.accessibilityFeatures = accessibilityFeatures;
     }
 
     // Getters and Setters
@@ -67,5 +72,13 @@ public class ThemePreferenceDTO {
 
     public void setLanguage(String language) {
         this.language = language;
+    }
+
+    public List<String> getAccessibilityFeatures() {
+        return accessibilityFeatures;
+    }
+
+    public void setAccessibilityFeatures(List<String> accessibilityFeatures) {
+        this.accessibilityFeatures = accessibilityFeatures;
     }
 }

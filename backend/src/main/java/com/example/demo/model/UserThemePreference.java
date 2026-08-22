@@ -14,22 +14,23 @@ public class UserThemePreference {
     @Column(nullable = false, unique = true)
     private String userEmail;
 
-    // Selected theme ID
     @Column(nullable = false)
     private String selectedThemeId = "default-light";
 
-    // Font size
     @Column(nullable = false)
     private Integer fontSize = 16;
 
-    // Feature toggles
     private Boolean animationsEnabled = true;
     private Boolean soundEnabled = true;
 
     // Language preference (en, ru, etc.)
     private String language = "en";
 
-    // Timestamps
+    // ids of the accessibility features the user turned on, comma separated. a handful of flags
+    // isnt worth its own table and this way adding one needs no migraton.
+    @Column(name = "accessibility_features", length = 512)
+    private String accessibilityFeatures = "";
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -47,14 +48,12 @@ public class UserThemePreference {
         updatedAt = LocalDateTime.now();
     }
 
-    // Constructors
     public UserThemePreference() {}
 
     public UserThemePreference(String userEmail) {
         this.userEmail = userEmail;
     }
 
-    // Getters and Setters
     public Long getId() {
         return id;
     }
@@ -109,6 +108,14 @@ public class UserThemePreference {
 
     public void setLanguage(String language) {
         this.language = language;
+    }
+
+    public String getAccessibilityFeatures() {
+        return accessibilityFeatures;
+    }
+
+    public void setAccessibilityFeatures(String accessibilityFeatures) {
+        this.accessibilityFeatures = accessibilityFeatures;
     }
 
     public LocalDateTime getCreatedAt() {
