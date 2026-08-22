@@ -25,7 +25,7 @@ export default function RecommendationList({ recommendations }: RecommendationLi
         style={{ color: themeColors.primary }}
       >
         <Lightbulb className="h-5 w-5" />
-        AI Recommendations
+        What To Do
       </h3>
       <ul className="space-y-2">
         {recommendations.map((rec, i) => (

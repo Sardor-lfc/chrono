@@ -15,9 +15,10 @@ interface MemberHeaderProps {
   email: string
   department: string
   riskLevel: RiskLevel
+  showRisk: boolean
 }
 
-export default function MemberHeader({ name, email, department, riskLevel }: MemberHeaderProps) {
+export default function MemberHeader({ name, email, department, riskLevel, showRisk }: MemberHeaderProps) {
   const { themeColors } = useTheme()
   const riskColors = getRiskLevelColor(riskLevel)
 
@@ -49,10 +50,12 @@ export default function MemberHeader({ name, email, department, riskLevel }: Mem
             </div>
           </div>
         </div>
-        <Badge className={`${riskColors.bg} ${riskColors.text} border ${riskColors.border} text-sm px-3 py-1`}>
-          {riskLevel === 'critical' && <AlertCircle className="h-4 w-4 mr-1" />}
-          {capitalize(riskLevel)} Risk
-        </Badge>
+        {showRisk && (
+          <Badge className={`${riskColors.bg} ${riskColors.text} border ${riskColors.border} text-sm px-3 py-1`}>
+            {riskLevel === 'critical' && <AlertCircle className="h-4 w-4 mr-1" />}
+            {capitalize(riskLevel)} Risk
+          </Badge>
+        )}
       </div>
     </DialogHeader>
   )

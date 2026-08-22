@@ -17,6 +17,10 @@ interface ThemeContextType {
   themeColors: ThemeColors
   setThemeColors: (colors: ThemeColors) => void
   themeVersion: number  // used to force re-renders when theme changes
+  accessibilityFeatures: string[]
+  setAccessibilityFeatures: (features: string[]) => void
+  animationsEnabled: boolean
+  setAnimationsEnabled: (enabled: boolean) => void
 }
 
 // default theme colors (light theme - eye-comfort)
@@ -32,8 +36,15 @@ const defaultColors: ThemeColors = {
 const ThemeContext = createContext<ThemeContextType>({
   themeColors: defaultColors,
   setThemeColors: () => {},
-  themeVersion: 0
+  themeVersion: 0,
+  accessibilityFeatures: [],
+  setAccessibilityFeatures: () => {},
+  animationsEnabled: true,
+  setAnimationsEnabled: () => {}
 })
+
+const A11Y_STORAGE_KEY = 'chrono-a11y'
+const MOTION_STORAGE_KEY = 'chrono-animations'
 
 // hook to use the theme in any component
 export const useTheme = () => {
@@ -59,7 +70,7 @@ const getInitialTheme = (): ThemeColors => {
   return defaultColors
 }
 
-// must match IDs in Personalization/data/mockThemes.ts
+// must match IDs in Personalization/data/themes.ts
 const defaultThemes: Record<string, ThemeColors> = {
   'default-light': {
     primary: '#4F6EF7',
@@ -116,8 +127,50 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [themeColors, setThemeColors] = useState<ThemeColors>(defaultColors)
   const [themeVersion, setThemeVersion] = useState(0)
   const [isLoaded, setIsLoaded] = useState(false)
+  const [accessibilityFeatures, setAccessibilityFeatures] = useState<string[]>([])
+  const [animationsEnabled, setAnimationsEnabled] = useState(true)
   const { data: session, status } = useSession()
   const userEmail = session?.user?.email
+
+  // accessibility flags ride on <html data-a11y="..."> and globals.css picks each one out with
+  // a ~= selector. turning animations off is the same as reduced motion so it folds into the set.
+  useEffect(() => {
+    if (typeof document === 'undefined') return
+
+    const flags = new Set(accessibilityFeatures)
+    if (!animationsEnabled) flags.add('reduced-motion')
+
+    const root = document.documentElement
+    if (flags.size) root.setAttribute('data-a11y', Array.from(flags).join(' '))
+    else root.removeAttribute('data-a11y')
+  }, [accessibilityFeatures, animationsEnabled])
+
+  // read the last known flags before the profile request lands, otherwise every page load
+  // flashes the unadjusted layout for a moment first
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    try {
+      const saved = localStorage.getItem(A11Y_STORAGE_KEY)
+      if (saved) setAccessibilityFeatures(JSON.parse(saved))
+      setAnimationsEnabled(localStorage.getItem(MOTION_STORAGE_KEY) !== 'false')
+    } catch {
+      // corrupt entry, defaults will do
+    }
+  }, [])
+
+  const applyAccessibility = useCallback((features: string[]) => {
+    setAccessibilityFeatures(features)
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(A11Y_STORAGE_KEY, JSON.stringify(features))
+    }
+  }, [])
+
+  const applyAnimations = useCallback((enabled: boolean) => {
+    setAnimationsEnabled(enabled)
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(MOTION_STORAGE_KEY, String(enabled))
+    }
+  }, [])
 
   // track if we already loaded theme for this user to avoid duplicate fetches
   const loadedForUserRef = useRef<string | null>(null)
@@ -201,6 +254,9 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const prefs = await getUserThemePreference(userEmail)
         const selectedThemeId = prefs.selectedThemeId
 
+        applyAccessibility(prefs.accessibilityFeatures ?? [])
+        applyAnimations(prefs.animationsEnabled ?? true)
+
         // don't overwrite if user already changed theme manually
         if (userChangedThemeRef.current) {
           return
@@ -231,10 +287,18 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
 
     loadThemeFromDatabase()
-  }, [userEmail, status, applyTheme])
+  }, [userEmail, status, applyTheme, applyAccessibility, applyAnimations])
 
   return (
-    <ThemeContext.Provider value={{ themeColors, setThemeColors: setThemeColorsWithStorage, themeVersion }}>
+    <ThemeContext.Provider value={{
+      themeColors,
+      setThemeColors: setThemeColorsWithStorage,
+      themeVersion,
+      accessibilityFeatures,
+      setAccessibilityFeatures: applyAccessibility,
+      animationsEnabled,
+      setAnimationsEnabled: applyAnimations
+    }}>
       {/* show children immediately - we have initial theme from localStorage */}
       {children}
     </ThemeContext.Provider>

@@ -1,13 +1,3 @@
-/**
- * Fetch wrapper with retry logic and toast notifications.
- *
- * Features:
- * - Automatic retries with exponential backoff
- * - Toast notifications on errors
- * - Proper error parsing from backend
- * - Shorthand methods for common HTTP verbs
- */
-
 import { showApiError } from './apiToast';
 import { RETRY_TIMING } from '../constants';
 import { getAccessToken, invalidateToken, authHeaders } from './tokenCache';
@@ -67,11 +57,9 @@ function isRetryableResponse(response: Response): boolean {
 }
 
 function shouldRetryError(error: unknown, response?: Response): boolean {
-  // network errors are always retryable
   if (!response && error instanceof Error) {
     return true;
   }
-  // only retry specific server errors
   if (response) {
     return isRetryableResponse(response);
   }
@@ -79,11 +67,9 @@ function shouldRetryError(error: unknown, response?: Response): boolean {
 }
 
 function calculateDelay(attempt: number, config: ResolvedConfig): number {
-  // exponential backoff: 1s, 2s, 4s, 8s...
   const exponential = config.baseDelay * Math.pow(2, attempt);
-  // add jitter to avoid thundering herd
+  // jitter so a wave of failed clients doesnt all retry in lockstep
   const jitter = Math.random() * JITTER_MAX_MS;
-  // cap at max delay
   return Math.min(exponential + jitter, config.maxDelay);
 }
 
@@ -120,12 +106,10 @@ async function executeWithRetry<T>(
     } catch (error) {
       lastError = error as ApiError;
 
-      // if it's the last attempt, we're done
       if (attempt === config.maxRetries) {
         break;
       }
 
-      // check if we should retry
       const shouldRetry = await handleRetryableError(error, url, attempt, config);
       if (!shouldRetry) {
         throw error;
@@ -133,7 +117,6 @@ async function executeWithRetry<T>(
     }
   }
 
-  // all retries exhausted
   if (lastError) {
     throwWithNotification(lastError, config);
   }
@@ -154,17 +137,14 @@ async function attemptFetch<T>(
 
   const error = await parseErrorResponse(response);
 
-  // non-retryable error (like 400, 401, 403, 404)
   if (!shouldRetryError(error, response)) {
     throwWithNotification(error, config);
   }
 
-  // last attempt
   if (attempt === config.maxRetries) {
     throwWithNotification(error, config);
   }
 
-  // wait and let the caller retry
   const delay = calculateDelay(attempt, config);
   logRetry(url, attempt, delay, 'Request failed');
   await sleep(delay);
@@ -190,31 +170,12 @@ async function handleRetryableError(
     return true;
   }
 
-  // unknown error, notify and don't retry
   if (error instanceof Error) {
     notifyError(error as ApiError, config);
   }
   return false;
 }
 
-/**
- * Fetch with automatic retry for failed requests.
- *
- * @example
- * // basic GET
- * const projects = await fetchWithRetry('/api/projects');
- *
- * @example
- * // POST with body
- * const newProject = await fetchWithRetry('/api/projects', {
- *   method: 'POST',
- *   body: JSON.stringify({ name: 'New Project' })
- * });
- *
- * @example
- * // custom retry config
- * const data = await fetchWithRetry('/api/data', {}, { maxRetries: 5, showToast: false });
- */
 export async function fetchWithRetry<T = unknown>(
   url: string,
   options: RequestInit = {},
@@ -262,11 +223,7 @@ export function fetchDelete<T = unknown>(url: string, config?: RetryConfig): Pro
   return fetchWithRetry<T>(url, { method: 'DELETE' }, config);
 }
 
-/**
- * Drop-in replacement for fetch() that auto-attaches the JWT token.
- * Use this in places that need raw Response handling instead of fetchWithRetry's
- * automatic JSON parsing and retry logic.
- */
+// for callers that need the raw Response, so no json parsng and no retries
 export async function authFetch(url: string, options: RequestInit = {}): Promise<Response> {
   const response = await fetch(url, {
     ...options,

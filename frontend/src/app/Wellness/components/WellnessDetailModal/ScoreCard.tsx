@@ -10,9 +10,11 @@ interface ScoreCardProps {
   score: number
   previousScore: number
   scoreColor: string
+  trackedHours: number
+  loggedDays: number
 }
 
-export default function ScoreCard({ score, previousScore, scoreColor }: ScoreCardProps) {
+export default function ScoreCard({ score, previousScore, scoreColor, trackedHours, loggedDays }: ScoreCardProps) {
   const { themeColors } = useTheme()
   const scoreChange = score - previousScore
 
@@ -29,7 +31,7 @@ export default function ScoreCard({ score, previousScore, scoreColor }: ScoreCar
           className="font-medium"
           style={{ color: getTextColor(themeColors.background) }}
         >
-          Current Wellness Score
+          Wellness Score This Week
         </span>
         <div className="flex items-center gap-3">
           <span
@@ -45,6 +47,9 @@ export default function ScoreCard({ score, previousScore, scoreColor }: ScoreCar
         </div>
       </div>
       <Progress value={score} className="h-3" />
+      <p className="text-xs mt-2 opacity-70" style={{ color: getTextColor(themeColors.background) }}>
+        Built from {trackedHours}h across {loggedDays} day{loggedDays === 1 ? '' : 's'}
+      </p>
     </div>
   )
 }
