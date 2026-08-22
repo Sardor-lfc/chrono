@@ -1,9 +1,9 @@
 import React from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
-import { Check, Info, ChevronDown } from 'lucide-react'
+import { Check, Info } from 'lucide-react'
 import { Language } from '../types'
-import { DATE_FORMATS, TIME_FORMATS, CURRENCIES, TRANSLATION_STATUS } from '../constants'
+import { translationCoverage, type SupportedLanguage } from '../i18n'
 import { isLanguageSelected } from '../utils'
 import { useTranslation } from '../i18n/TranslationContext'
 import type { ThemeColors } from '@/contexts/ThemeContext'
@@ -48,27 +48,6 @@ const LangCard: React.FC<{
   </button>
 )
 
-const SelectField: React.FC<{
-  label: string
-  options: readonly { value: string; label: string }[]
-  borderColor: string
-}> = ({ label, options, borderColor }) => (
-  <div>
-    <label className="text-sm font-medium text-gray-700 mb-1.5 block">{label}</label>
-    <div className="relative">
-      <select
-        className="w-full appearance-none px-3 py-2.5 pr-9 text-sm border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-offset-1"
-        style={{ borderColor }}
-      >
-        {options.map((opt) => (
-          <option key={opt.value} value={opt.value}>{opt.label}</option>
-        ))}
-      </select>
-      <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
-    </div>
-  </div>
-)
-
 const TranslationBar: React.FC<{
   label: string
   pct: number
@@ -97,6 +76,10 @@ const LanguageSettings: React.FC<LanguageSettingsProps> = ({
   const { t } = useTranslation()
   const currentLang = languages.find(l => l.code === selectedLanguage)
 
+  // counted off the translation files instead of a number somebody has to remember to update.
+  // it drops on its own the moment a new english string lands with no translaton
+  const coverage = translationCoverage(selectedLanguage as SupportedLanguage)
+
   return (
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -104,7 +87,7 @@ const LanguageSettings: React.FC<LanguageSettingsProps> = ({
           <h2 className="text-xl font-semibold" style={{ color: themeColors.primary }}>
             {t.headers.languageLocalization}
           </h2>
-          <p className="text-sm text-gray-500 mt-1">Set your preferred language and regional formats</p>
+          <p className="text-sm text-gray-500 mt-1">Choose the language the interface is shown in</p>
         </div>
         {currentLang && (
           <Badge
@@ -136,55 +119,29 @@ const LanguageSettings: React.FC<LanguageSettingsProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div
-          className="rounded-xl border p-5"
-          style={{ borderColor: themeColors.border, backgroundColor: themeColors.cardBg }}
-        >
-          <h3 className="text-sm font-semibold mb-4" style={{ color: themeColors.primary }}>
-            {t.headers.regionalSettings}
-          </h3>
-          <div className="space-y-4">
-            <SelectField label={t.labels.dateFormat} options={DATE_FORMATS} borderColor={themeColors.border} />
-            <SelectField label={t.labels.timeFormat} options={TIME_FORMATS} borderColor={themeColors.border} />
-            <SelectField label={t.labels.currency} options={CURRENCIES} borderColor={themeColors.border} />
-          </div>
-        </div>
+      <div
+        className="rounded-xl border p-5 max-w-xl"
+        style={{ borderColor: themeColors.border, backgroundColor: themeColors.cardBg }}
+      >
+        <h3 className="text-sm font-semibold mb-4" style={{ color: themeColors.primary }}>
+          {t.headers.translationStatus}
+        </h3>
+
+        <TranslationBar
+          label={t.labels.interfaceTranslation}
+          pct={coverage}
+          color={coverage === 100 ? '#10b981' : '#3b82f6'}
+        />
 
         <div
-          className="rounded-xl border p-5"
-          style={{ borderColor: themeColors.border, backgroundColor: themeColors.cardBg }}
+          className="mt-5 flex items-start gap-2 p-3 rounded-lg text-sm"
+          style={{ backgroundColor: `${themeColors.accent}08`, color: themeColors.primary }}
         >
-          <h3 className="text-sm font-semibold mb-4" style={{ color: themeColors.primary }}>
-            {t.headers.translationStatus}
-          </h3>
-          <div className="space-y-4">
-            <TranslationBar
-              label={t.labels.interfaceTranslation}
-              pct={TRANSLATION_STATUS.INTERFACE}
-              color="#10b981"
-            />
-            <TranslationBar
-              label={t.labels.helpDocumentation}
-              pct={TRANSLATION_STATUS.DOCUMENTATION}
-              color="#3b82f6"
-            />
-            <TranslationBar
-              label={t.labels.emailTemplates}
-              pct={TRANSLATION_STATUS.EMAIL_TEMPLATES}
-              color="#8b5cf6"
-            />
-          </div>
-
-          <div
-            className="mt-5 flex items-start gap-2 p-3 rounded-lg text-sm"
-            style={{ backgroundColor: `${themeColors.accent}08`, color: themeColors.primary }}
-          >
-            <Info className="h-4 w-4 flex-shrink-0 mt-0.5" style={{ color: themeColors.accent }} />
-            <span className="text-xs text-gray-600">{t.messages.translationNote}</span>
-          </div>
+          <Info className="h-4 w-4 flex-shrink-0 mt-0.5" style={{ color: themeColors.accent }} />
+          <span className="text-xs text-gray-600">{t.messages.translationNote}</span>
         </div>
       </div>
+
     </div>
   )
 }

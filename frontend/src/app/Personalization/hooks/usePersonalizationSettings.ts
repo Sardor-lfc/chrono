@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useSession } from 'next-auth/react'
 
-import { themes } from '../data/mockThemes'
+import { themes } from '../data/themes'
 import { TABS, FONT_SIZE } from '../constants'
 import { useThemeApply } from './useThemeApply'
 import { useTheme } from '@/contexts/ThemeContext'
@@ -30,14 +30,19 @@ interface CreateThemeInput {
 
 export function usePersonalizationSettings() {
   const { t, language, setLanguage } = useTranslation()
-  const { setThemeColors } = useTheme()
+  const {
+    setThemeColors,
+    accessibilityFeatures,
+    setAccessibilityFeatures,
+    animationsEnabled,
+    setAnimationsEnabled
+  } = useTheme()
   const { data: session } = useSession()
   const userEmail = session?.user?.email || ''
 
   const [activeTab, setActiveTab] = useState<string>(TABS.THEMES)
   const [selectedTheme, setSelectedTheme] = useState('default-light')
   const [fontSize, setFontSize] = useState<number>(FONT_SIZE.DEFAULT)
-  const [animationsEnabled, setAnimationsEnabled] = useState(true)
   const [soundEnabled, setSoundEnabled] = useState(true)
   const [availableThemes, setAvailableThemes] = useState(themes)
   const [showCreateModal, setShowCreateModal] = useState(false)
@@ -79,7 +84,6 @@ export function usePersonalizationSettings() {
         const prefs = await getUserThemePreference(userEmail)
         setSelectedTheme(prefs.selectedThemeId)
         setFontSize(prefs.fontSize)
-        setAnimationsEnabled(prefs.animationsEnabled)
         setSoundEnabled(prefs.soundEnabled)
       } catch (err) {
         toast.error(t.toasts.loadFailed)
@@ -117,7 +121,8 @@ export function usePersonalizationSettings() {
         fontSize,
         animationsEnabled,
         soundEnabled,
-        language
+        language,
+        accessibilityFeatures
       }).then(() => {
         toast.success(t.toasts.preferenceSaved)
       }).catch(() => {
@@ -126,10 +131,20 @@ export function usePersonalizationSettings() {
     }, 500)
 
     return () => clearTimeout(timeoutId)
-  }, [selectedTheme, fontSize, animationsEnabled, soundEnabled, userEmail, isLoading, hasUserMadeChanges, language])
+  }, [selectedTheme, fontSize, animationsEnabled, soundEnabled, userEmail, isLoading,
+      hasUserMadeChanges, language, accessibilityFeatures])
 
   const handleAnimationsToggle = () => {
     setAnimationsEnabled(!animationsEnabled)
+    setHasUserMadeChanges(true)
+  }
+
+  const handleAccessibilityToggle = (featureId: string) => {
+    const next = accessibilityFeatures.includes(featureId)
+      ? accessibilityFeatures.filter(id => id !== featureId)
+      : [...accessibilityFeatures, featureId]
+
+    setAccessibilityFeatures(next)
     setHasUserMadeChanges(true)
   }
 
@@ -248,6 +263,7 @@ export function usePersonalizationSettings() {
     fontSize,
     animationsEnabled,
     soundEnabled,
+    accessibilityFeatures,
     availableThemes,
     themeColors,
     showCreateModal,
@@ -255,6 +271,7 @@ export function usePersonalizationSettings() {
     handleThemeSelect,
     handleFontSizeChange,
     handleAnimationsToggle,
+    handleAccessibilityToggle,
     handleSoundToggle,
     handleDeleteTheme,
     handleCreateTheme,

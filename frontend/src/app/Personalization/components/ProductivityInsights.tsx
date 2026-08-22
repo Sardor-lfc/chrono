@@ -1,23 +1,12 @@
 import React from 'react'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import {
-  TrendingUp,
-  Target,
-  Clock,
-  CheckCircle,
-  Lightbulb,
-  AlertCircle,
-  Star,
-  Info,
-} from 'lucide-react'
+import { PieChart, Lightbulb, AlertCircle, Star, Info } from 'lucide-react'
 import { ProductivityInsight } from '../types'
-import { PERFORMANCE_METRICS } from '../constants'
 import { useTranslation } from '../i18n/TranslationContext'
+import { useProductivityInsights } from '../hooks/useProductivityInsights'
 import type { ThemeColors } from '@/contexts/ThemeContext'
 
 interface ProductivityInsightsProps {
-  productivityInsights: ProductivityInsight[]
   themeColors: ThemeColors
 }
 
@@ -31,8 +20,7 @@ const insightConfig: Record<string, { icon: typeof Lightbulb; color: string; bg:
 const InsightCard: React.FC<{
   insight: ProductivityInsight
   impactLabels: Record<string, string>
-  buttonLabels: { apply: string; dismiss: string }
-}> = ({ insight, impactLabels, buttonLabels }) => {
+}> = ({ insight, impactLabels }) => {
   const config = insightConfig[insight.type] || insightConfig.tip
   const Icon = config.icon
 
@@ -55,68 +43,22 @@ const InsightCard: React.FC<{
             {impactLabels[insight.impact] || insight.impact}
           </Badge>
         </div>
-        <p className="text-sm text-gray-600 mb-3">{insight.description}</p>
-        <div className="flex gap-2">
-          <Button size="sm" className="h-7 text-xs px-3" style={{ backgroundColor: config.color }}>
-            {buttonLabels.apply}
-          </Button>
-          <Button variant="ghost" size="sm" className="h-7 text-xs px-3 text-gray-500">
-            {buttonLabels.dismiss}
-          </Button>
-        </div>
+        <p className="text-sm text-gray-600">{insight.description}</p>
       </div>
     </div>
   )
 }
 
-const Metric: React.FC<{
-  label: string
-  value: number
-  color: string
-}> = ({ label, value, color }) => (
+const Stat: React.FC<{ label: string; value: string }> = ({ label, value }) => (
   <div>
-    <div className="flex justify-between items-center mb-1.5">
-      <span className="text-sm text-gray-600">{label}</span>
-      <span className="text-sm font-medium" style={{ color }}>{value}%</span>
-    </div>
-    <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
-      <div
-        className="h-full rounded-full transition-all"
-        style={{ width: `${value}%`, backgroundColor: color }}
-      />
-    </div>
+    <div className="text-xs text-gray-500">{label}</div>
+    <div className="text-xl font-semibold text-gray-900 mt-0.5">{value}</div>
   </div>
 )
 
-const GoalRow: React.FC<{
-  icon: React.ReactNode
-  label: string
-  status: string
-  variant: 'done' | 'active' | 'pending'
-}> = ({ icon, label, status, variant }) => {
-  const styles = {
-    done: { bg: '#ecfdf5', color: '#059669' },
-    active: { bg: '#eff6ff', color: '#2563eb' },
-    pending: { bg: '#f3f4f6', color: '#6b7280' },
-  }
-  const s = styles[variant]
-
-  return (
-    <div className="flex items-center gap-3 py-2.5">
-      <span className="flex-shrink-0">{icon}</span>
-      <span className="flex-1 text-sm text-gray-700">{label}</span>
-      <span
-        className="text-xs font-medium px-2 py-0.5 rounded-full"
-        style={{ backgroundColor: s.bg, color: s.color }}
-      >
-        {status}
-      </span>
-    </div>
-  )
-}
-
-const ProductivityInsights: React.FC<ProductivityInsightsProps> = ({ productivityInsights, themeColors }) => {
+const ProductivityInsights: React.FC<ProductivityInsightsProps> = ({ themeColors }) => {
   const { t } = useTranslation()
+  const { stats, insights, categories, isLoading, error } = useProductivityInsights()
 
   const impactLabels: Record<string, string> = {
     low: t.impact.low,
@@ -130,70 +72,77 @@ const ProductivityInsights: React.FC<ProductivityInsightsProps> = ({ productivit
         <h2 className="text-lg sm:text-xl font-semibold" style={{ color: themeColors.primary }}>
           {t.headers.productivityInsights}
         </h2>
-        <p className="text-sm text-gray-500 mt-1">Tips and insights to help you work smarter</p>
+        <p className="text-sm text-gray-500 mt-1">
+          {stats
+            ? `Read from the last ${stats.weeksAnalyzed} weeks of your tracked time`
+            : 'Read from your tracked time'}
+        </p>
       </div>
 
-      <div className="space-y-3">
-        {productivityInsights.map((insight) => (
-          <InsightCard
-            key={insight.id}
-            insight={insight}
-            impactLabels={impactLabels}
-            buttonLabels={{ apply: t.buttons.apply, dismiss: t.buttons.dismiss }}
-          />
-        ))}
-      </div>
+      {isLoading && <p className="text-sm text-gray-500">Reading your entries...</p>}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div
-          className="rounded-xl border p-4 sm:p-5"
-          style={{ borderColor: themeColors.border, backgroundColor: themeColors.cardBg }}
-        >
-          <div className="flex items-center gap-2 mb-4 sm:mb-5">
-            <TrendingUp className="h-4 w-4 text-emerald-500" />
-            <h3 className="text-sm font-semibold" style={{ color: themeColors.primary }}>
-              {t.headers.performanceTrends}
-            </h3>
-          </div>
-          <div className="space-y-4">
-            <Metric label={t.labels.focusScore} value={PERFORMANCE_METRICS.FOCUS_SCORE} color="#3b82f6" />
-            <Metric label={t.labels.timeManagement} value={PERFORMANCE_METRICS.TIME_MANAGEMENT} color="#10b981" />
-            <Metric label={t.labels.workLifeBalance} value={PERFORMANCE_METRICS.WORK_LIFE_BALANCE} color="#f59e0b" />
-          </div>
-        </div>
+      {error && (
+        <p className="text-sm text-gray-500">
+          Could not load your tracking history right now.
+        </p>
+      )}
 
-        <div
-          className="rounded-xl border p-4 sm:p-5"
-          style={{ borderColor: themeColors.border, backgroundColor: themeColors.cardBg }}
-        >
-          <div className="flex items-center gap-2 mb-4">
-            <Target className="h-4 w-4 text-blue-500" />
-            <h3 className="text-sm font-semibold" style={{ color: themeColors.primary }}>
-              {t.headers.weeklyGoals}
-            </h3>
+      {!isLoading && !error && (
+        <>
+          <div className="space-y-3">
+            {insights.map((insight) => (
+              <InsightCard key={insight.id} insight={insight} impactLabels={impactLabels} />
+            ))}
           </div>
-          <div className="divide-y" style={{ borderColor: themeColors.border }}>
-            <GoalRow
-              icon={<CheckCircle className="h-4 w-4 text-emerald-500" />}
-              label={t.weeklyGoals.completeFocusedWork}
-              status={t.labels.done}
-              variant="done"
-            />
-            <GoalRow
-              icon={<Clock className="h-4 w-4 text-blue-500" />}
-              label={t.weeklyGoals.takeBreaks}
-              status={t.labels.inProgress}
-              variant="active"
-            />
-            <GoalRow
-              icon={<Target className="h-4 w-4 text-gray-400" />}
-              label={t.weeklyGoals.limitMeetings}
-              status={t.labels.pending}
-              variant="pending"
-            />
-          </div>
-        </div>
-      </div>
+
+          {stats && stats.totalEntries > 0 && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div
+                className="rounded-xl border p-4 sm:p-5"
+                style={{ borderColor: themeColors.border, backgroundColor: themeColors.cardBg }}
+              >
+                <h3 className="text-sm font-semibold mb-4" style={{ color: themeColors.primary }}>
+                  Tracking Summary
+                </h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <Stat label="Hours tracked" value={`${Math.round(stats.totalHoursTracked)}h`} />
+                  <Stat label="Average per day" value={`${stats.avgHoursPerDay}h`} />
+                  <Stat label="Entries logged" value={String(stats.totalEntries)} />
+                  <Stat label="Categories used" value={String(stats.uniqueCategories)} />
+                </div>
+              </div>
+
+              <div
+                className="rounded-xl border p-4 sm:p-5"
+                style={{ borderColor: themeColors.border, backgroundColor: themeColors.cardBg }}
+              >
+                <div className="flex items-center gap-2 mb-4">
+                  <PieChart className="h-4 w-4 text-blue-500" />
+                  <h3 className="text-sm font-semibold" style={{ color: themeColors.primary }}>
+                    Where Your Time Goes
+                  </h3>
+                </div>
+                <div className="space-y-3">
+                  {categories.map((category) => (
+                    <div key={category.name}>
+                      <div className="flex justify-between items-center mb-1.5">
+                        <span className="text-sm text-gray-600 truncate">{category.name}</span>
+                        <span className="text-sm font-medium text-gray-900">{category.percent}%</span>
+                      </div>
+                      <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-all"
+                          style={{ width: `${category.percent}%`, backgroundColor: themeColors.accent }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+        </>
+      )}
     </div>
   )
 }
