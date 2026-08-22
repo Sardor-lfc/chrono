@@ -1,4 +1,4 @@
-import { RiskLevel } from './types'
+import { MemberWellness, RiskLevel } from './types'
 import { COLORS } from './constants'
 
 export const getRiskLevelColor = (level: RiskLevel) => {
@@ -22,3 +22,10 @@ export const getInitials = (name: string) =>
 
 export const capitalize = (str: string) =>
   str.charAt(0).toUpperCase() + str.slice(1)
+
+// factor ids come from the backend scorer and dont change, so lookng one up by id is safe
+export const factorValue = (member: MemberWellness, id: string) =>
+  member.riskFactors.find(f => f.id === id)?.value ?? 0
+
+export const sumFactor = (members: MemberWellness[], id: string) =>
+  members.reduce((total, m) => total + factorValue(m, id), 0)

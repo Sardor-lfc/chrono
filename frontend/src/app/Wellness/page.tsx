@@ -1,7 +1,8 @@
 "use client"
 
-import React, { useState, useMemo, useRef } from 'react'
+import React, { useMemo, useState } from 'react'
 import { useSession } from 'next-auth/react'
+import { Users } from 'lucide-react'
 import ProtectedRoute from '@/components/auth/ProtectedRoute'
 import { useTheme } from '@/contexts/ThemeContext'
 import { TranslationProvider } from '@/app/Personalization/i18n/TranslationContext'
@@ -10,25 +11,30 @@ import {
   WellnessOverviewCards,
   WellnessCard,
   WellnessDetailModal,
-  RiskFactorsSidebar
+  RiskFactorsSidebar,
+  LogHoursDialog
 } from './components'
 import SearchFilterBar, { SortOption, FilterOption } from './components/SearchFilterBar'
-import { mockTeamWellness, mockTeamStats } from './mockData'
-import { TeamMemberWellness } from './types'
+import { MemberWellness } from './types'
 import { RISK_ORDER } from './constants'
 import { getSubtextColor } from '@/app/Settings/utils/themeUtils'
-import { PageLayout } from '@/components/layout'
+import { PageLayout, PageLoading, PageError, PageEmpty } from '@/components/layout'
+import { useWellnessBoard } from './hooks/useWellnessBoard'
 
 function WellnessContent() {
   const { themeColors } = useTheme()
+  const { board, isLoading, isRefreshing, error, refresh } = useWellnessBoard()
+
   const [searchQuery, setSearchQuery] = useState('')
   const [sortBy, setSortBy] = useState<SortOption>('score-asc')
   const [filterBy, setFilterBy] = useState<FilterOption>('all')
-  const [selectedMember, setSelectedMember] = useState<TeamMemberWellness | null>(null)
-  const lastUpdated = useRef(new Date().toISOString()).current
+  const [selectedMember, setSelectedMember] = useState<MemberWellness | null>(null)
+  const [loggingFor, setLoggingFor] = useState<MemberWellness | null>(null)
 
-  const filteredAndSortedMembers = useMemo(() => {
-    let result = [...mockTeamWellness]
+  const members = board?.members ?? []
+
+  const visibleMembers = useMemo(() => {
+    let result = [...members]
 
     if (searchQuery) {
       const query = searchQuery.toLowerCase()
@@ -54,63 +60,104 @@ function WellnessContent() {
     })
 
     return result
-  }, [searchQuery, sortBy, filterBy])
+  }, [members, searchQuery, sortBy, filterBy])
 
-  const handleRefresh = () => {
-    // TODO: hook up to backend
+  if (isLoading) {
+    return (
+      <PageLayout>
+        <PageLoading text="Working out this week's scores..." />
+      </PageLayout>
+    )
+  }
+
+  if (error || !board) {
+    return (
+      <PageLayout>
+        <PageError
+          title="Could not load wellness data"
+          message="The scores are built from tracked hours. Check the connection and try again."
+          onRetry={refresh}
+        />
+      </PageLayout>
+    )
   }
 
   return (
     <PageLayout>
-        <WellnessHeader lastUpdated={lastUpdated} onRefresh={handleRefresh} />
-        <WellnessOverviewCards stats={mockTeamStats} />
+      <WellnessHeader
+        generatedAt={board.generatedAt}
+        refreshing={isRefreshing}
+        onRefresh={refresh}
+      />
+      <WellnessOverviewCards stats={board.stats} />
 
-        <SearchFilterBar
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          filterBy={filterBy}
-          onFilterChange={setFilterBy}
-          sortBy={sortBy}
-          onSortChange={setSortBy}
-        />
+      <SearchFilterBar
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        filterBy={filterBy}
+        onFilterChange={setFilterBy}
+        sortBy={sortBy}
+        onSortChange={setSortBy}
+      />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-          <div className="lg:col-span-2">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-              {filteredAndSortedMembers.map(member => (
-                <WellnessCard
-                  key={member.id}
-                  member={member}
-                  onClick={() => setSelectedMember(member)}
-                />
-              ))}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+        <div className="lg:col-span-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+            {visibleMembers.map(member => (
+              <WellnessCard
+                key={member.id}
+                member={member}
+                onClick={() => setSelectedMember(member)}
+                onLogHours={member.self ? undefined : () => setLoggingFor(member)}
+              />
+            ))}
+          </div>
+
+          {visibleMembers.length === 0 && members.length > 0 && (
+            <div
+              className="text-center py-12 rounded-xl"
+              style={{
+                backgroundColor: themeColors.background,
+                border: `1px solid ${themeColors.secondary}30`
+              }}
+            >
+              <p style={{ color: getSubtextColor(themeColors.background) }}>
+                No team members match your search criteria
+              </p>
             </div>
+          )}
 
-            {filteredAndSortedMembers.length === 0 && (
-              <div
-                className="text-center py-12 rounded-xl"
-                style={{
-                  backgroundColor: themeColors.background,
-                  border: `1px solid ${themeColors.secondary}30`
-                }}
-              >
-                <p style={{ color: getSubtextColor(themeColors.background) }}>
-                  No team members match your search criteria
-                </p>
-              </div>
-            )}
-          </div>
-
-          <div>
-            <RiskFactorsSidebar stats={mockTeamStats} />
-          </div>
+          {members.length === 0 && (
+            <PageEmpty
+              icon={Users}
+              title="No one to score yet"
+              description="Add teammates on the Team Dashboard, then log their hours here to get a wellness score."
+            />
+          )}
         </div>
 
-        <WellnessDetailModal
-          member={selectedMember}
-          open={!!selectedMember}
-          onClose={() => setSelectedMember(null)}
-        />
+        <div>
+          <RiskFactorsSidebar stats={board.stats} members={members} />
+        </div>
+      </div>
+
+      <WellnessDetailModal
+        member={selectedMember}
+        open={!!selectedMember}
+        onClose={() => setSelectedMember(null)}
+        onLogHours={() => {
+          if (selectedMember && !selectedMember.self) setLoggingFor(selectedMember)
+          setSelectedMember(null)
+        }}
+      />
+
+      <LogHoursDialog
+        memberId={loggingFor?.id ?? null}
+        memberName={loggingFor?.name ?? ''}
+        open={!!loggingFor}
+        onClose={() => setLoggingFor(null)}
+        onSaved={refresh}
+      />
     </PageLayout>
   )
 }
