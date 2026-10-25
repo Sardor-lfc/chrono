@@ -31,7 +31,17 @@ public class InvoiceLine {
     @Column(name = "amount", nullable = false)
     private Double amount;
 
+    @Column(name = "kind", length = 20)
+    private String kind = "time";
+
     public InvoiceLine() {
+    }
+
+    public static InvoiceLine expense(String description, String projectName, double amount) {
+        InvoiceLine line = new InvoiceLine(description, projectName, 0.0, 0.0);
+        line.setAmount(Math.round(amount * 100.0) / 100.0);
+        line.setKind("expense");
+        return line;
     }
 
     public InvoiceLine(String description, String projectName, Double hours, Double rate) {
@@ -96,5 +106,13 @@ public class InvoiceLine {
 
     public void setAmount(Double amount) {
         this.amount = amount;
+    }
+
+    public String getKind() {
+        return kind == null ? "time" : kind;
+    }
+
+    public void setKind(String kind) {
+        this.kind = kind;
     }
 }

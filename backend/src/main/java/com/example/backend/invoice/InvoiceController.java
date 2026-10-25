@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 import com.example.backend.invoice.InvoiceDTOs.GenerateRequest;
 import com.example.backend.invoice.InvoiceDTOs.InvoiceView;
+import com.example.backend.invoice.InvoiceDTOs.SendRequest;
 import com.example.backend.invoice.InvoiceDTOs.StatusRequest;
 import com.example.backend.invoice.InvoiceDTOs.UnbilledPreview;
 import com.example.backend.time.UserZone;
@@ -67,6 +68,11 @@ public class InvoiceController {
     public ResponseEntity<InvoiceView> updateStatus(@PathVariable Long id, @RequestBody StatusRequest request) {
         ClientInvoice saved = service.updateStatus(id, request.getStatus(), getCurrentUserEmail());
         return ResponseEntity.ok(InvoiceView.of(saved));
+    }
+
+    @PostMapping("/{id}/send")
+    public ResponseEntity<InvoiceView> send(@PathVariable Long id, @RequestBody SendRequest request) {
+        return ResponseEntity.ok(InvoiceView.of(service.send(id, request, getCurrentUserEmail())));
     }
 
     @PostMapping("/{id}/void")

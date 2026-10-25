@@ -1,7 +1,10 @@
 package com.example.backend.invoice;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
+
+import com.example.backend.expense.ExpenseDTOs.ExpenseView;
 
 // wire shapes for the invoice endpoints, small enough to keep together rather than spread
 // across six near-empty files
@@ -16,11 +19,12 @@ public final class InvoiceDTOs {
             String projectName,
             Double hours,
             Double rate,
-            Double amount) {
+            Double amount,
+            String kind) {
 
         static LineView of(InvoiceLine line) {
             return new LineView(line.getId(), line.getDescription(), line.getProjectName(),
-                    line.getHours(), line.getRate(), line.getAmount());
+                    line.getHours(), line.getRate(), line.getAmount(), line.getKind());
         }
     }
 
@@ -36,9 +40,12 @@ public final class InvoiceDTOs {
             Double totalHours,
             Double amount,
             String notes,
+            String sentTo,
+            LocalDateTime sentAt,
+            LocalDateTime paidAt,
             List<LineView> lines) {
 
-        static InvoiceView of(ClientInvoice invoice) {
+        public static InvoiceView of(ClientInvoice invoice) {
             return new InvoiceView(
                     invoice.getId(),
                     invoice.getNumber(),
@@ -51,6 +58,9 @@ public final class InvoiceDTOs {
                     invoice.getTotalHours(),
                     invoice.getAmount(),
                     invoice.getNotes(),
+                    invoice.getSentTo(),
+                    invoice.getSentAt(),
+                    invoice.getPaidAt(),
                     invoice.getLines().stream().map(LineView::of).toList());
         }
     }
@@ -73,7 +83,12 @@ public final class InvoiceDTOs {
             Double totalHours,
             Double totalAmount,
             List<UnbilledGroup> groups,
+            List<ExpenseView> expenses,
+            Double expensesTotal,
             List<String> warnings) {
+    }
+
+    public record SendRequest(String email, String message) {
     }
 
     public static class GenerateRequest {

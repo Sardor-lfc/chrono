@@ -1,6 +1,7 @@
 package com.example.backend.invoice;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -15,13 +16,21 @@ import org.springframework.transaction.annotation.Transactional;
 import com.example.backend.ActivityEntry;
 import com.example.backend.ActivityEntryRepository;
 import com.example.backend.billing.RateResolver;
+import com.example.backend.exception.BadRequestException;
 import com.example.backend.exception.ConflictException;
 import com.example.backend.exception.ResourceNotFoundException;
+import com.example.backend.expense.Expense;
+import com.example.backend.expense.ExpenseDTOs.ExpenseView;
+import com.example.backend.expense.ExpenseRepository;
 import com.example.backend.invoice.InvoiceDTOs.GenerateRequest;
+import com.example.backend.invoice.InvoiceDTOs.SendRequest;
 import com.example.backend.invoice.InvoiceDTOs.UnbilledGroup;
 import com.example.backend.invoice.InvoiceDTOs.UnbilledPreview;
+import com.example.backend.notification.NotificationMailer;
 import com.example.backend.notification.NotificationService;
 import com.example.backend.notification.NotificationType;
+import com.example.backend.share.ClientShareLink;
+import com.example.backend.share.ShareLinkService;
 import com.example.backend.time.TimeMath;
 import com.example.backend.time.UserZone;
 
@@ -37,17 +46,26 @@ public class InvoiceService {
     private final RateResolver rates;
     private final NotificationService notifications;
     private final UserZone zones;
+    private final ExpenseRepository expenses;
+    private final ShareLinkService shareLinks;
+    private final NotificationMailer mailer;
 
     public InvoiceService(ClientInvoiceRepository invoices,
                           ActivityEntryRepository activities,
                           RateResolver rates,
                           NotificationService notifications,
-                          UserZone zones) {
+                          UserZone zones,
+                          ExpenseRepository expenses,
+                          ShareLinkService shareLinks,
+                          NotificationMailer mailer) {
         this.invoices = invoices;
         this.activities = activities;
         this.rates = rates;
         this.notifications = notifications;
         this.zones = zones;
+        this.expenses = expenses;
+        this.shareLinks = shareLinks;
+        this.mailer = mailer;
     }
 
     public List<ClientInvoice> list(String userEmail, String status) {
@@ -106,13 +124,18 @@ public class InvoiceService {
 
         groups.sort(Comparator.comparing(UnbilledGroup::projectName));
 
+        List<Expense> unbilledExpenses = expenses.findUnbilled(userEmail, blankToNull(clientName), from, to);
+        double expensesTotal = unbilledExpenses.stream().mapToDouble(Expense::getAmount).sum();
+
         return new UnbilledPreview(
                 clientName,
                 from,
                 to,
                 TimeMath.roundHours(totalHours),
-                round(totalAmount),
+                round(totalAmount + expensesTotal),
                 groups,
+                unbilledExpenses.stream().map(ExpenseView::of).toList(),
+                round(expensesTotal),
                 warnings);
     }
 
@@ -134,8 +157,9 @@ public class InvoiceService {
                     .filter(e -> request.getEntryIds().contains(e.getId()))
                     .toList();
         }
-        if (entries.isEmpty()) {
-            throw new ConflictException("There are no unbilled hours for " + request.getClientName() + " in that period.");
+        List<Expense> billableExpenses = expenses.findUnbilled(userEmail, request.getClientName(), from, to);
+        if (entries.isEmpty() && billableExpenses.isEmpty()) {
+            throw new ConflictException("There are no unbilled hours or expenses for " + request.getClientName() + " in that period.");
         }
 
         LocalDate today = zones.today(userEmail);
@@ -172,8 +196,15 @@ public class InvoiceService {
                     rate == null ? 0.0 : rate));
         }
 
+        for (Expense expense : billableExpenses) {
+            invoice.addLine(InvoiceLine.expense("Expense - " + expense.getDescription(), expense.getProjectName(), expense.getAmount()));
+        }
+
         invoice.recalculate();
         ClientInvoice saved = invoices.save(invoice);
+
+        billableExpenses.forEach(e -> e.setInvoiceId(saved.getId()));
+        expenses.saveAll(billableExpenses);
 
         // stamping the id is what stops the same hour going out on a second invoice
         for (ActivityEntry entry : entries) {
@@ -189,8 +220,68 @@ public class InvoiceService {
                 saved.getTotalHours() + "h for " + saved.getClientName() + ", " + saved.getAmount() + " total.",
                 "invoice", saved.getId());
 
-        log.info("Invoice {} generated for {} covering {} entries", saved.getNumber(), userEmail, entries.size());
+        log.info("Invoice {} generated for {} covering {} entries and {} expenses",
+                saved.getNumber(), userEmail, entries.size(), billableExpenses.size());
         return saved;
+    }
+
+    @Transactional
+    public ClientInvoice send(Long id, SendRequest request, String userEmail) {
+        ClientInvoice invoice = get(id, userEmail);
+        if (invoice.getStatus() == InvoiceStatus.VOID || invoice.getStatus() == InvoiceStatus.PAID) {
+            throw new ConflictException("Only draft or sent invoices can be emailed.");
+        }
+
+        String email = request.email() == null ? "" : request.email().trim();
+        if (!email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
+            throw new BadRequestException("email", "That email address doesn't look right");
+        }
+        if (!mailer.isAvailable()) {
+            throw new ConflictException("Email is not set up on this server yet. Set MAIL_HOST and try again.");
+        }
+
+        ClientShareLink link = shareLinks.linkFor(userEmail, invoice.getClientName());
+        String url = shareLinks.urlFor(link) + "?invoice=" + invoice.getId();
+
+        StringBuilder body = new StringBuilder();
+        body.append("Hi,\n\n");
+        body.append("You have a new invoice ").append(invoice.getNumber())
+                .append(" for ").append(String.format("%.2f", invoice.getAmount()));
+        if (invoice.getDueDate() != null) {
+            body.append(", due on ").append(invoice.getDueDate());
+        }
+        body.append(".\n\n");
+        if (request.message() != null && !request.message().isBlank()) {
+            body.append(request.message().trim()).append("\n\n");
+        }
+        body.append("You can view the invoice, download a PDF and pay online here:\n").append(url).append("\n\n");
+        body.append("Thanks,\n").append(userEmail);
+
+        mailer.send(email, "Invoice " + invoice.getNumber() + " for " + invoice.getClientName(), body.toString());
+
+        invoice.setSentTo(email);
+        invoice.setSentAt(LocalDateTime.now());
+        invoice.setStatus(InvoiceStatus.SENT);
+        return invoices.save(invoice);
+    }
+
+    @Transactional
+    public void markPaidFromStripe(Long id, String sessionId) {
+        ClientInvoice invoice = invoices.findById(id).orElse(null);
+        if (invoice == null || invoice.getStatus() == InvoiceStatus.PAID) return;
+        if (sessionId == null || !sessionId.equals(invoice.getStripeSessionId())) {
+            log.warn("Stripe session {} does not match invoice {}", sessionId, id);
+            return;
+        }
+
+        invoice.setStatus(InvoiceStatus.PAID);
+        invoice.setPaidAt(LocalDateTime.now());
+        invoices.save(invoice);
+
+        notifications.notifySystem(invoice.getUserEmail(), NotificationType.INVOICE,
+                "Invoice " + invoice.getNumber() + " paid",
+                invoice.getClientName() + " paid " + invoice.getAmount() + " online.",
+                "invoice", invoice.getId());
     }
 
     @Transactional
@@ -221,6 +312,7 @@ public class InvoiceService {
         List<ActivityEntry> attached = activities.findByInvoiceId(invoice.getId());
         attached.forEach(e -> e.setInvoiceId(null));
         activities.saveAll(attached);
+        releaseExpenses(invoice.getId());
 
         invoice.setStatus(InvoiceStatus.VOID);
         ClientInvoice saved = invoices.save(invoice);
@@ -239,8 +331,15 @@ public class InvoiceService {
         List<ActivityEntry> attached = activities.findByInvoiceId(invoice.getId());
         attached.forEach(e -> e.setInvoiceId(null));
         activities.saveAll(attached);
+        releaseExpenses(invoice.getId());
 
         invoices.delete(invoice);
+    }
+
+    private void releaseExpenses(Long invoiceId) {
+        List<Expense> attached = expenses.findByInvoiceId(invoiceId);
+        attached.forEach(e -> e.setInvoiceId(null));
+        expenses.saveAll(attached);
     }
 
     private Double effectiveRate(String userEmail, String projectName, String clientName, List<ActivityEntry> rows) {
