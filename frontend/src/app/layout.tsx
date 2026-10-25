@@ -206,6 +206,15 @@ function RootLayoutClient({ children }: { children: React.ReactNode }) {
 
   useKeyboardNavigation();
 
+  if (pathname?.startsWith('/share/')) {
+    return (
+      <>
+        {children}
+        <Toaster richColors position="top-right" />
+      </>
+    );
+  }
+
   return (
     <SWRConfig value={swrConfig}>
       <SessionProvider>

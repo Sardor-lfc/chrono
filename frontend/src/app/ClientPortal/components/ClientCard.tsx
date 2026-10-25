@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { Client, ClientStatus } from '../types/Client'
 import { useTranslation } from '@/app/Personalization/i18n/TranslationContext'
+import ShareLinkButton from './ShareLinkButton'
 
 interface ClientCardProps {
   client: Client
@@ -91,6 +92,8 @@ const ClientCard = React.memo(function ClientCard({
         </div>
 
         <div className="flex items-center gap-1 sm:space-x-2 sm:ml-4 self-end sm:self-start">
+          {client.status === 'active' && <ShareLinkButton clientName={client.name} />}
+
           <Button
             variant="ghost"
             size="sm"

@@ -61,7 +61,7 @@ export function GenerateInvoiceDialog({
     }
   }
 
-  const nothingToBill = !preview || preview.groups.length === 0
+  const nothingToBill = !preview || (preview.groups.length === 0 && preview.expenses.length === 0)
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -99,7 +99,7 @@ export function GenerateInvoiceDialog({
 
           <div className="rounded-lg border">
             <div className="flex items-center justify-between px-4 py-2.5 border-b text-sm font-medium">
-              <span>Unbilled hours</span>
+              <span>Unbilled hours and expenses</span>
               {previewLoading && <Loader2 className="h-4 w-4 animate-spin" />}
             </div>
 
@@ -107,7 +107,7 @@ export function GenerateInvoiceDialog({
               <div className="px-4 py-8 text-center text-sm opacity-70">
                 {previewLoading
                   ? 'Checking...'
-                  : 'Nothing billable and uninvoiced in this period. Entries need to be marked billable to show up here.'}
+                  : 'Nothing billable and uninvoiced in this period. Entries and expenses need to be marked billable to show up here.'}
               </div>
             ) : (
               <div className="divide-y">
@@ -124,6 +124,16 @@ export function GenerateInvoiceDialog({
                       <div className="font-medium">{group.hours}h</div>
                       <div className="text-xs opacity-60">{group.amount.toLocaleString()}</div>
                     </div>
+                  </div>
+                ))}
+
+                {preview!.expenses.map(expense => (
+                  <div key={`expense-${expense.id}`} className="flex items-center justify-between px-4 py-2.5 text-sm">
+                    <div>
+                      <div className="font-medium">{expense.description}</div>
+                      <div className="text-xs opacity-60">Expense on {expense.expenseDate}</div>
+                    </div>
+                    <div className="font-medium">{expense.amount.toLocaleString()}</div>
                   </div>
                 ))}
 

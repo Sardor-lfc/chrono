@@ -7,4 +7,4 @@ export type { Timesheet, Invoice } from '@/types/client';
 
 export type { CommentContext } from '@/types/messaging';
 
-export type TabType = 'projects' | 'timesheets' | 'milestones' | 'invoices' | 'client-active' | 'client-archived';
+export type TabType = 'projects' | 'timesheets' | 'milestones' | 'invoices' | 'expenses' | 'client-active' | 'client-archived';

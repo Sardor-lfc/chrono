@@ -9,6 +9,7 @@ import {
   Clock,
   Target,
   DollarSign,
+  Receipt,
   UserCheck,
   Archive
 } from 'lucide-react'
@@ -18,6 +19,7 @@ import ProjectsTab from './components/ProjectsTab'
 import TimesheetsTab from './components/TimesheetsTab'
 import MilestonesTab from './components/MilestonesTab'
 import InvoicesTab from './components/InvoicesTab'
+import ExpensesTab from './components/ExpensesTab'
 import ActiveClientsTab from './components/ActiveClientsTab'
 import ArchivedClientsTab from './components/ArchivedClientsTab'
 import CommentSystemModal from './components/CommentSystemModal'
@@ -92,6 +94,7 @@ const ClientPortalContent = () => {
     { value: 'timesheets', icon: Clock, label: t.clientPortal.tabs.timesheets, shortLabel: 'Time' },
     { value: 'milestones', icon: Target, label: t.clientPortal.tabs.milestones, shortLabel: 'Goals' },
     { value: 'invoices', icon: DollarSign, label: t.clientPortal.tabs.invoices, shortLabel: 'Bills' },
+    { value: 'expenses', icon: Receipt, label: t.clientPortal.tabs.expenses, shortLabel: 'Costs' },
     { value: 'client-active', icon: UserCheck, label: t.clientPortal.tabs.activeClients, shortLabel: 'Active' },
     { value: 'client-archived', icon: Archive, label: t.clientPortal.tabs.archivedClients, shortLabel: 'Archive' },
   ]
@@ -123,7 +126,7 @@ const ClientPortalContent = () => {
         <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4 sm:space-y-6">
           {/* horizontal scroll on mobile, neat grid on desktop */}
           <TabsList
-            className="!flex overflow-x-auto no-scrollbar md:!grid md:grid-cols-6 w-full gap-1 h-auto p-1.5"
+            className="!flex overflow-x-auto no-scrollbar md:!grid md:grid-cols-7 w-full gap-1 h-auto p-1.5"
             style={{
               backgroundColor: getBorderColor(themeColors.secondary, '10'),
               borderColor: getBorderColor(themeColors.accent, '30')
@@ -177,6 +180,10 @@ const ClientPortalContent = () => {
               clients={clients.map(c => c.name).filter(Boolean)}
               onOpenCommentSystem={handleOpenCommentSystem}
             />
+          </TabsContent>
+
+          <TabsContent value="expenses">
+            <ExpensesTab clients={clients.map(c => c.name).filter(Boolean)} />
           </TabsContent>
 
           <TabsContent value="client-active">
