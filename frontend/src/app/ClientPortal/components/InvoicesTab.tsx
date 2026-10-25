@@ -4,13 +4,15 @@ import React, { useState } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Clock, DollarSign, Download, MessageCircle, Plus, Send, CheckCircle, Ban, Trash2 } from 'lucide-react'
+import { Clock, DollarSign, Download, MessageCircle, Plus, Send, CheckCircle, Ban, Trash2, Mail } from 'lucide-react'
 import { useTheme } from '@/contexts/ThemeContext'
 import { getTextColor, getSubtextColor, getBorderColor } from '@/app/Settings/utils/themeUtils'
 import { getStatusColor, getStatusIcon } from '../utils/statusUtils'
 import { generateInvoicePdf } from '../utils/invoicePdf'
 import { useInvoices } from '../hooks/useInvoices'
 import { GenerateInvoiceDialog } from './GenerateInvoiceDialog'
+import { SendInvoiceDialog } from './SendInvoiceDialog'
+import type { ClientInvoice } from '@/lib/api/invoices/invoicesApi'
 
 interface InvoicesTabProps {
   clients: string[]
@@ -24,10 +26,11 @@ const InvoicesTab: React.FC<InvoicesTabProps> = ({ clients, onOpenCommentSystem 
 
   const {
     invoices, loading, preview, previewLoading,
-    loadPreview, generate, setStatus, cancel, remove, defaults,
+    loadPreview, generate, setStatus, send, cancel, remove, defaults,
   } = useInvoices()
 
   const [dialogOpen, setDialogOpen] = useState(false)
+  const [sendTarget, setSendTarget] = useState<ClientInvoice | null>(null)
 
   const StatusIcon = (status: string) => {
     const IconComponent = getStatusIcon(status)
@@ -112,6 +115,12 @@ const InvoicesTab: React.FC<InvoicesTabProps> = ({ clients, onOpenCommentSystem 
                     {invoice.clientName} &middot; {invoice.periodStart} to {invoice.periodEnd}
                     {invoice.dueDate && ` · due ${invoice.dueDate}`}
                   </CardDescription>
+                  {invoice.sentTo && (
+                    <p className="text-xs mt-1" style={{ color: subtextColor }}>
+                      Emailed to {invoice.sentTo}
+                      {invoice.paidAt && ` · paid online ${new Date(invoice.paidAt).toLocaleDateString()}`}
+                    </p>
+                  )}
                 </div>
                 <div className="flex sm:flex-col items-center sm:items-end gap-2 sm:gap-0">
                   <Badge className={`${getStatusColor(invoice.status)} border gap-1`}>
@@ -142,7 +151,7 @@ const InvoicesTab: React.FC<InvoicesTabProps> = ({ clients, onOpenCommentSystem 
                         {line.description}
                       </p>
                       <p className="text-xs sm:text-sm" style={{ color: subtextColor }}>
-                        {line.hours}h &times; {line.rate}/hr
+                        {line.kind === 'expense' ? 'Expense' : <>{line.hours}h &times; {line.rate}/hr</>}
                       </p>
                     </div>
                     <p className="font-bold text-sm sm:text-base ml-2 flex-shrink-0" style={{ color: textColor }}>
@@ -183,8 +192,15 @@ const InvoicesTab: React.FC<InvoicesTabProps> = ({ clients, onOpenCommentSystem 
                   Discuss
                 </Button>
 
+                {(invoice.status === 'draft' || invoice.status === 'sent') && (
+                  <Button size="sm" className="gap-1.5" onClick={() => setSendTarget(invoice)}>
+                    <Mail className="h-4 w-4" />
+                    {invoice.sentTo ? 'Resend' : 'Email to client'}
+                  </Button>
+                )}
+
                 {invoice.status === 'draft' && (
-                  <Button size="sm" className="gap-1.5" onClick={() => setStatus(invoice.id, 'sent')}>
+                  <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setStatus(invoice.id, 'sent')}>
                     <Send className="h-4 w-4" />
                     Mark sent
                   </Button>
@@ -237,6 +253,8 @@ const InvoicesTab: React.FC<InvoicesTabProps> = ({ clients, onOpenCommentSystem 
         onPreview={loadPreview}
         onGenerate={generate}
       />
+
+      <SendInvoiceDialog invoice={sendTarget} onClose={() => setSendTarget(null)} onSend={send} />
     </div>
   )
 }

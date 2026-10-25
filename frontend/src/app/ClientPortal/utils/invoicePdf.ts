@@ -45,8 +45,8 @@ export function generateInvoicePdf(invoice: ClientInvoice) {
     head: [['Description', 'Hours', 'Rate', 'Amount']],
     body: invoice.lines.map(line => [
       line.description,
-      line.hours.toFixed(2),
-      money(line.rate),
+      line.kind === 'expense' ? '-' : line.hours.toFixed(2),
+      line.kind === 'expense' ? '-' : money(line.rate),
       money(line.amount),
     ]),
     theme: 'striped',

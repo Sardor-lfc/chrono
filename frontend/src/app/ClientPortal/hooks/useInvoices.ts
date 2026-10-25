@@ -7,6 +7,7 @@ import {
   updateInvoiceStatus as apiUpdateStatus,
   voidInvoice as apiVoid,
   deleteInvoice as apiDelete,
+  sendInvoice as apiSend,
   type ClientInvoice,
   type InvoiceStatus,
   type UnbilledPreview,
@@ -65,6 +66,12 @@ export const useInvoices = () => {
     await load();
   };
 
+  const send = async (id: number, email: string, message?: string) => {
+    await apiSend(id, email, message);
+    toast.success(`Invoice sent to ${email}`);
+    await load();
+  };
+
   const cancel = async (id: number) => {
     await apiVoid(id);
     toast.success('Invoice voided, its hours are unbilled again');
@@ -90,6 +97,7 @@ export const useInvoices = () => {
     loadPreview,
     generate,
     setStatus,
+    send,
     cancel,
     remove,
   };
