@@ -8,12 +8,15 @@ import SuccessModal from './SuccessModal';
 import PDFReportsModal from './PDFReportsModal';
 import DailyPlanPanel from './DailyPlanPanel';
 import FormModals from './FormModals';
+import TemplatesModal from './TemplatesModal';
+import CalendarFeedsModal from './CalendarFeedsModal';
 
 interface CalendarModalsProps {
   state: ReturnType<typeof useCalendarState>;
   handlers: ReturnType<typeof useCalendarHandlers>;
   actions: ReturnType<typeof useCalendarActions>;
   dailyPlan: ReturnType<typeof useDailyPlan>;
+  onCalendarFeedsChanged: () => void;
   showDailyPlan: boolean;
   onCloseDailyPlan: () => void;
 }
@@ -23,6 +26,7 @@ export default function CalendarModals({
   handlers,
   actions,
   dailyPlan,
+  onCalendarFeedsChanged,
   showDailyPlan,
   onCloseDailyPlan
 }: CalendarModalsProps) {
@@ -69,7 +73,6 @@ export default function CalendarModals({
         clientEntries={state.clientEntries}
         projectEntries={state.projectEntries}
         taskEntries={state.taskEntries}
-        sessions={state.sessions}
       />
 
       <DailyPlanPanel
@@ -86,12 +89,26 @@ export default function CalendarModals({
         onRemoveBlock={dailyPlan.removeBlock}
       />
 
+      {state.showTemplates && (
+        <TemplatesModal
+          selectedDate={state.date}
+          onClose={() => state.setShowTemplates(false)}
+          onChanged={handlers.loadInitialData}
+        />
+      )}
+
+      {state.showCalendarFeeds && (
+        <CalendarFeedsModal
+          onClose={() => state.setShowCalendarFeeds(false)}
+          onChanged={onCalendarFeedsChanged}
+        />
+      )}
+
       <FormModals
         showActivityForm={state.showActivityForm}
         showProjectForm={state.showProjectForm}
         showClientForm={state.showClientForm}
         showTaskForm={state.showTaskForm}
-        showSessionForm={state.showSessionForm}
         showPlannedSessionForm={state.showPlannedSessionForm}
         showPlanScheduleForm={state.showPlanScheduleForm}
         selectedDate={state.date}
@@ -99,19 +116,16 @@ export default function CalendarModals({
         editingClient={state.editingClient}
         editingProject={state.editingProject}
         editingTask={state.editingTask}
-        editingSession={state.editingSession}
         onCloseActivityForm={closeForm(state.setShowActivityForm, () => state.setEditingActivity(null))}
         onCloseProjectForm={closeForm(state.setShowProjectForm, () => state.setEditingProject(null))}
         onCloseClientForm={closeForm(state.setShowClientForm, () => state.setEditingClient(null))}
         onCloseTaskForm={closeForm(state.setShowTaskForm, () => state.setEditingTask(null))}
-        onCloseSessionForm={closeForm(state.setShowSessionForm, () => state.setEditingSession(null))}
         onClosePlannedSessionForm={() => state.setShowPlannedSessionForm(false)}
         onClosePlanScheduleForm={() => state.setShowPlanScheduleForm(false)}
         onActivitySubmit={submitAndReload(handlers.handleActivitySubmit)}
         onProjectSubmit={submitAndReload(handlers.handleProjectSubmit)}
         onClientSubmit={submitAndReload(handlers.handleClientSubmit)}
         onTaskSubmit={submitAndReload(handlers.handleTaskSubmit)}
-        onSessionSubmit={submitAndReload(handlers.handleSessionSubmit)}
         onPlannedSessionSubmit={async (data) => {
           await handlers.handlePlannedSessionSubmit(data);
           state.setShowPlannedSessionForm(false);

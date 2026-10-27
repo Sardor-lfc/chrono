@@ -5,8 +5,7 @@ import {
   ActivityFormData,
   EntryFormData,
   ClientEntryFormData,
-  TaskEntryFormData,
-  SessionFormData
+  TaskEntryFormData
 } from "../types";
 
 // manages all the state for the calendar component
@@ -29,23 +28,22 @@ export function useCalendarState() {
   const [clientEntries, setClientEntries] = useState<ClientEntryFormData[]>([]);
   const [projectEntries, setProjectEntries] = useState<EntryFormData[]>([]);
   const [taskEntries, setTaskEntries] = useState<TaskEntryFormData[]>([]);
-  const [sessions, setSessions] = useState<SessionFormData[]>([]);
 
   // Form visibility state
   const [showActivityForm, setShowActivityForm] = useState(false);
   const [showProjectForm, setShowProjectForm] = useState(false);
   const [showClientForm, setShowClientForm] = useState(false);
   const [showTaskForm, setShowTaskForm] = useState(false);
-  const [showSessionForm, setShowSessionForm] = useState(false);
   const [showPlannedSessionForm, setShowPlannedSessionForm] = useState(false);
   const [showPlanScheduleForm, setShowPlanScheduleForm] = useState(false);
+  const [showTemplates, setShowTemplates] = useState(false);
+  const [showCalendarFeeds, setShowCalendarFeeds] = useState(false);
 
   // Editing state
   const [editingActivity, setEditingActivity] = useState<ActivityFormData | null>(null);
   const [editingClient, setEditingClient] = useState<ClientEntryFormData | null>(null);
   const [editingProject, setEditingProject] = useState<EntryFormData | null>(null);
   const [editingTask, setEditingTask] = useState<TaskEntryFormData | null>(null);
-  const [editingSession, setEditingSession] = useState<SessionFormData | null>(null);
 
   // Modal state
   const [showPDFReports, setShowPDFReports] = useState(false);
@@ -81,8 +79,6 @@ export function useCalendarState() {
     setProjectEntries,
     taskEntries,
     setTaskEntries,
-    sessions,
-    setSessions,
 
     // Form visibility state
     showActivityForm,
@@ -93,12 +89,14 @@ export function useCalendarState() {
     setShowClientForm,
     showTaskForm,
     setShowTaskForm,
-    showSessionForm,
-    setShowSessionForm,
     showPlannedSessionForm,
     setShowPlannedSessionForm,
     showPlanScheduleForm,
     setShowPlanScheduleForm,
+    showTemplates,
+    setShowTemplates,
+    showCalendarFeeds,
+    setShowCalendarFeeds,
 
     // Editing state
     editingActivity,
@@ -109,8 +107,6 @@ export function useCalendarState() {
     setEditingProject,
     editingTask,
     setEditingTask,
-    editingSession,
-    setEditingSession,
 
     // Modal state
     showPDFReports,

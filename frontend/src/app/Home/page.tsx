@@ -15,7 +15,6 @@ interface DailyStats {
   totalHours?: number;
   activitiesCount?: number;
   tasksCount?: number;
-  sessionsCount?: number;
 }
 
 export default function HomePage() {

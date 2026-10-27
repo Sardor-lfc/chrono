@@ -17,6 +17,7 @@ import {
 import { DayView, WeekView, MonthView } from "./components/CalendarViews";
 import { GanttView } from "./components/Gantt";
 import { useDailyPlan } from "./hooks/useDailyPlan";
+import { useExternalEvents } from "./hooks/useExternalEvents";
 import { generateCalendarEvents } from "./lib";
 
 const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
@@ -26,24 +27,22 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
   const dailyPlan = useDailyPlan();
 
   const state = useCalendarState();
+  const external = useExternalEvents(state.date);
 
   const handlers = useCalendarHandlers(
     state.setActivities,
     state.setClientEntries,
     state.setProjectEntries,
     state.setTaskEntries,
-    state.setSessions,
     state.setSuccessModal,
     state.setShowActivityForm,
     state.setShowClientForm,
     state.setShowProjectForm,
     state.setShowTaskForm,
-    state.setShowSessionForm,
     state.setEditingActivity,
     state.setEditingClient,
     state.setEditingProject,
-    state.setEditingTask,
-    state.setEditingSession
+    state.setEditingTask
   );
 
   const events = useMemo(() =>
@@ -52,10 +51,10 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
       state.clientEntries,
       state.projectEntries,
       state.taskEntries,
-      state.sessions,
-      state.useCreatedAtDate
+      state.useCreatedAtDate,
+      external.events
     ),
-    [state.activities, state.clientEntries, state.projectEntries, state.taskEntries, state.sessions, state.useCreatedAtDate]
+    [state.activities, state.clientEntries, state.projectEntries, state.taskEntries, state.useCreatedAtDate, external.events]
   );
 
   const actions = useCalendarActions({ state, handlers, events, view, setView });
@@ -144,7 +143,7 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
         )}
         {view === 'gantt' && (
           <GanttView
-            events={events}
+            events={events.filter(e => e.resource?.type !== 'calendar')}
             currentDate={state.date}
             onEditEvent={actions.handleEditEvent}
             onRefresh={handlers.loadInitialData}
@@ -157,6 +156,7 @@ const Calendar = ({ onStatsChange = () => {} }: CalendarProps) => {
         handlers={handlers}
         actions={actions}
         dailyPlan={dailyPlan}
+        onCalendarFeedsChanged={external.reload}
         showDailyPlan={showDailyPlan}
         onCloseDailyPlan={() => setShowDailyPlan(false)}
       />

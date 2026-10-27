@@ -1,9 +1,12 @@
 import { useState } from 'react';
-import { addDays, subDays } from 'date-fns';
+import { addDays, subDays, format, startOfWeek } from 'date-fns';
+import { toast } from 'sonner';
 import { useTranslation } from '@/app/Personalization/i18n/TranslationContext';
 import { generateCalendarEvents } from '../lib';
 import { useCalendarState } from './CalendarState';
 import { useCalendarHandlers } from './CalendarHandlers';
+import { copyActivities } from '@/lib/api/templates/templatesApi';
+import type { ExternalEvent } from '@/lib/api/calendarFeeds/calendarFeedsApi';
 
 type ViewType = 'day' | 'week' | 'month' | 'gantt';
 type CalendarState = ReturnType<typeof useCalendarState>;
@@ -50,10 +53,18 @@ export function useCalendarActions({ state, handlers, events, view, setView }: U
         state.setEditingTask(originalData);
         state.setShowTaskForm(true);
         break;
-      case 'session':
-        state.setEditingSession(originalData);
-        state.setShowSessionForm(true);
+      case 'calendar': {
+        const ext = originalData as ExternalEvent;
+        state.setEditingActivity({
+          entryDate: ext.date,
+          startTime: ext.startTime,
+          endTime: ext.endTime,
+          category: 'Meeting',
+          description: ext.title,
+        });
+        state.setShowActivityForm(true);
         break;
+      }
     }
   };
 
@@ -61,6 +72,7 @@ export function useCalendarActions({ state, handlers, events, view, setView }: U
     const event = events.find(e => e.id === id);
     if (!event) return;
     const eventType = event.resource?.type || 'event';
+    if (eventType === 'calendar') return;
     setDeleteConfirm({ isOpen: true, eventId: id, eventType });
   };
 
@@ -92,9 +104,6 @@ export function useCalendarActions({ state, handlers, events, view, setView }: U
           break;
         case 'task':
           await handlers.handleDeleteTask(originalData.id);
-          break;
-        case 'session':
-          await handlers.handleDeleteSession(originalData.id);
           break;
         default:
           return;
@@ -132,9 +141,6 @@ export function useCalendarActions({ state, handlers, events, view, setView }: U
       case 'addTask':
         state.setShowTaskForm(true);
         break;
-      case 'addSession':
-        state.setShowSessionForm(true);
-        break;
       case 'addPlannedSession':
         state.setShowPlannedSessionForm(true);
         break;
@@ -144,10 +150,31 @@ export function useCalendarActions({ state, handlers, events, view, setView }: U
       case 'refreshSchedule':
         handlers.handleRefreshSchedule();
         break;
-      case 'clearSchedule':
-        handlers.handleClearSchedule();
+      case 'templates':
+        state.setShowTemplates(true);
         break;
+      case 'calendarFeeds':
+        state.setShowCalendarFeeds(true);
+        break;
+      case 'copyPreviousDay':
+        copyInto(subDays(state.date, 1), subDays(state.date, 1), state.date);
+        break;
+      case 'copyPreviousWeek': {
+        const thisWeek = startOfWeek(state.date, { weekStartsOn: 1 });
+        const lastWeek = subDays(thisWeek, 7);
+        copyInto(lastWeek, addDays(lastWeek, 6), thisWeek);
+        break;
+      }
     }
+  };
+
+  const copyInto = async (from: Date, to: Date, target: Date) => {
+    const day = (d: Date) => format(d, 'yyyy-MM-dd');
+    try {
+      const { copied } = await copyActivities(day(from), day(to), day(target));
+      await handlers.loadInitialData();
+      toast.success(copied === 0 ? 'Nothing new to copy' : `Copied ${copied} ${copied === 1 ? 'entry' : 'entries'}`);
+    } catch {}
   };
 
   const handleNavigate = (action: 'PREV' | 'NEXT' | 'TODAY') => {

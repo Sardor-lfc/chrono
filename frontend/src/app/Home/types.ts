@@ -19,7 +19,6 @@ export type {
   EntryFormData,
   ClientEntryFormData,
   TaskEntryFormData,
-  SessionFormData,
   PlannedSessionFormData,
   PlanScheduleFormData,
 } from '@/types/forms';
@@ -33,12 +32,10 @@ export interface DayColumnProps {
   clientEntries?: import('@/types/forms').ClientEntryFormData[];
   projectEntries?: import('@/types/forms').EntryFormData[];
   taskEntries?: import('@/types/forms').TaskEntryFormData[];
-  sessions?: import('@/types/forms').SessionFormData[];
   onAddActivity?: () => void;
   onAddProjectEntry?: () => void;
   onAddClientEntry?: () => void;
   onAddTaskEntry?: () => void;
-  onAddSession?: () => void;
   onAddPlannedSession?: () => void;
   onAddPlanSchedule?: () => void;
   onRefreshSchedule?: () => void;
