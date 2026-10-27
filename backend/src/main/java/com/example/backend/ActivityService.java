@@ -2,12 +2,15 @@ package com.example.backend;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Objects;
 
 import org.springframework.stereotype.Service;
 
 import com.example.backend.billing.BudgetMonitor;
 import com.example.backend.billing.RateResolver;
+import com.example.backend.exception.BadRequestException;
 import com.example.backend.exception.ConflictException;
 import com.example.backend.exception.ResourceNotFoundException;
 import com.example.backend.time.UserZone;
@@ -82,6 +85,36 @@ public class ActivityService {
 
     public List<ActivityEntry> between(String userEmail, LocalDate from, LocalDate to) {
         return repo.findByUserEmailAndEntryDateBetweenOrderByEntryDateAsc(userEmail, from, to);
+    }
+
+    public int copyDays(String userEmail, LocalDate from, LocalDate to, LocalDate target) {
+        if (to.isBefore(from) || ChronoUnit.DAYS.between(from, to) > 31) {
+            throw new BadRequestException("Pick a range of up to 31 days, with 'to' on or after 'from'");
+        }
+        long shift = ChronoUnit.DAYS.between(from, target);
+        if (shift == 0) return 0;
+
+        List<ActivityEntry> existing = between(userEmail, target, target.plusDays(ChronoUnit.DAYS.between(from, to)));
+        int copied = 0;
+
+        for (ActivityEntry src : between(userEmail, from, to)) {
+            LocalDate day = src.getEntryDate().plusDays(shift);
+            boolean already = existing.stream().anyMatch(e -> day.equals(e.getEntryDate())
+                    && Objects.equals(e.getCategory(), src.getCategory())
+                    && Objects.equals(e.getStartTime(), src.getStartTime())
+                    && Objects.equals(e.getEndTime(), src.getEndTime()));
+            if (already) continue;
+
+            ActivityEntry copy = new ActivityEntry(src.getStartTime(), src.getEndTime(), src.getCategory());
+            copy.setEntryDate(day);
+            copy.setProjectName(src.getProjectName());
+            copy.setClientName(src.getClientName());
+            copy.setDescription(src.getDescription());
+            copy.setBillable(src.isBillable());
+            create(copy, userEmail);
+            copied++;
+        }
+        return copied;
     }
 
     private ActivityEntry saveEnriched(ActivityEntry entry, String userEmail) {

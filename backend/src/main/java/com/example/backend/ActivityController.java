@@ -10,6 +10,7 @@ import com.example.backend.time.TimeMath;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @RestController
@@ -107,6 +108,16 @@ public class ActivityController {
         String userEmail = getCurrentUserEmail();
         List<String> categories = activityEntryRepository.findDistinctCategoriesByUserEmail(userEmail);
         return ResponseEntity.ok(categories);
+    }
+
+    @PostMapping("/copy")
+    public ResponseEntity<Map<String, Object>> copyActivities(
+            @RequestParam String from,
+            @RequestParam String to,
+            @RequestParam String target) {
+        int copied = activityService.copyDays(getCurrentUserEmail(),
+                LocalDate.parse(from), LocalDate.parse(to), LocalDate.parse(target));
+        return ResponseEntity.ok(Map.of("copied", copied));
     }
 
     @PutMapping("/{id}")
