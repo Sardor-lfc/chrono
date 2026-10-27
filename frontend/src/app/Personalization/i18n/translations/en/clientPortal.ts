@@ -12,6 +12,7 @@ export const clientPortal = {
     timesheets: 'Timesheets',
     milestones: 'Milestones',
     invoices: 'Invoices',
+    expenses: 'Expenses',
     activeClients: 'Active Clients',
     archivedClients: 'Archived Clients',
   },
