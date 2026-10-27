@@ -1,4 +1,5 @@
 import { fetchGet, fetchPost, fetchPut, fetchDelete } from '../fetchWithRetry'
+import type { Expense } from '../expenses/expensesApi'
 
 const API_BASE = `${process.env.NEXT_PUBLIC_API_URL}/api/invoices`
 
@@ -11,6 +12,7 @@ export interface InvoiceLine {
   hours: number
   rate: number
   amount: number
+  kind: 'time' | 'expense'
 }
 
 export interface ClientInvoice {
@@ -25,6 +27,9 @@ export interface ClientInvoice {
   totalHours: number
   amount: number
   notes?: string
+  sentTo?: string
+  sentAt?: string
+  paidAt?: string
   lines: InvoiceLine[]
 }
 
@@ -45,6 +50,8 @@ export interface UnbilledPreview {
   totalHours: number
   totalAmount: number
   groups: UnbilledGroup[]
+  expenses: Expense[]
+  expensesTotal: number
   warnings: string[]
 }
 
@@ -78,6 +85,10 @@ export async function generateInvoice(input: GenerateInvoiceInput): Promise<Clie
 
 export async function updateInvoiceStatus(id: number, status: InvoiceStatus): Promise<ClientInvoice> {
   return fetchPut<ClientInvoice>(`${API_BASE}/${id}/status`, { status })
+}
+
+export async function sendInvoice(id: number, email: string, message?: string): Promise<ClientInvoice> {
+  return fetchPost<ClientInvoice>(`${API_BASE}/${id}/send`, { email, message })
 }
 
 export async function voidInvoice(id: number): Promise<ClientInvoice> {
