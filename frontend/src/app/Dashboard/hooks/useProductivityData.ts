@@ -22,8 +22,7 @@ export function useProductivityData() {
         calendarData.activities || [],
         calendarData.clients || [],
         calendarData.projects || [],
-        calendarData.tasks || [],
-        calendarData.sessions || []
+        calendarData.tasks || []
       );
 
       setProductivityData(calculatedProductivityData);

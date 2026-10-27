@@ -1,5 +1,5 @@
 import { startOfWeek, addDays, parseISO, subWeeks } from 'date-fns';
-import { ActivityFormData, ClientEntryFormData, EntryFormData, TaskEntryFormData, SessionFormData } from '@/app/Home/types';
+import { ActivityFormData, ClientEntryFormData, EntryFormData, TaskEntryFormData } from '@/app/Home/types';
 import { calculateDuration } from '@/app/Home/lib/timeHelpers';
 
 export interface ProductivityData {
@@ -63,8 +63,7 @@ function calculateWeekProductivity(
   activities: ActivityFormData[],
   clients: ClientEntryFormData[],
   projects: EntryFormData[],
-  tasks: TaskEntryFormData[],
-  sessions: SessionFormData[]
+  tasks: TaskEntryFormData[]
 ): { focusMinutes: number; unfocusedMinutes: number } {
   let focusMinutes = 0;
   let unfocusedMinutes = 0;
@@ -106,22 +105,6 @@ function calculateWeekProductivity(
     }
   });
 
-  // process sessions
-  sessions.forEach((session: any) => {
-    const date = getEntryDate(session);
-    if (!date || !isDateInWeek(date, weekStart)) return;
-
-    const duration = getEntryDuration(session);
-    if (duration <= 0) return;
-
-    // breaks and other non-work sessions go to unfocused
-    if (session.type === 'Break' || session.type === 'Other') {
-      unfocusedMinutes += duration;
-    } else {
-      focusMinutes += duration;
-    }
-  });
-
   return { focusMinutes, unfocusedMinutes };
 }
 
@@ -130,8 +113,7 @@ export function calculateWeeklyProductivityData(
   activities: ActivityFormData[],
   clientEntries: ClientEntryFormData[],
   projectEntries: EntryFormData[],
-  taskEntries: TaskEntryFormData[],
-  sessions: SessionFormData[]
+  taskEntries: TaskEntryFormData[]
 ): ProductivityData {
   const labels: string[] = [];
   const focusHours: number[] = [];
@@ -150,8 +132,7 @@ export function calculateWeeklyProductivityData(
       activities,
       clientEntries,
       projectEntries,
-      taskEntries,
-      sessions
+      taskEntries
     );
 
     labels.push(weekLabel);

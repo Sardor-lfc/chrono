@@ -1,4 +1,4 @@
-import { ActivityFormData, ClientEntryFormData, EntryFormData, TaskEntryFormData, SessionFormData } from '@/app/Home/types';
+import { ActivityFormData, ClientEntryFormData, EntryFormData, TaskEntryFormData } from '@/app/Home/types';
 import type { ActivityDTO, ClientEntryDTO, ProjectEntryDTO, TaskEntryDTO } from '@/types';
 
 // some endpoints return paginated { content: [...] } objects, others return plain arrays
@@ -55,14 +55,5 @@ export function mapBackendDataToCalendarFormat(data: any) {
     createdAt: task.createdAt,
   }));
 
-  const sessions: (SessionFormData & { createdAt?: string })[] = toArray(data.sessions).map((session: any) => ({
-    id: session.id,
-    entryDate: session.entryDate || '',
-    startTime: session.startTime || '',
-    endTime: session.endTime || '',
-    type: session.type || 'Work',
-    createdAt: session.createdAt,
-  }));
-
-  return { activities, clients, projects, tasks, sessions };
+  return { activities, clients, projects, tasks };
 } 

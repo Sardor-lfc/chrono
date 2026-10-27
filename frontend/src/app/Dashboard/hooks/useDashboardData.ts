@@ -173,28 +173,6 @@ export function useDashboardData(): DashboardData {
       stats.totalMinutes.focus += duration;
     });
 
-    // process today's sessions
-    (rawData.sessions || []).forEach((session: any) => {
-      if (!isEntryFromToday(session)) return;
-
-      const duration = getEntryDuration(session);
-      if (duration <= 0) return;
-
-      const sessionType = session.type || 'Work';
-      stats.customCategories[`Session: ${sessionType}`] = (stats.customCategories[`Session: ${sessionType}`] || 0) + duration;
-
-      if (sessionType === 'Meeting') {
-        stats.totalMinutes.meetings += duration;
-      } else if (sessionType === 'Break') {
-        stats.totalMinutes.breaks += duration;
-      } else if (sessionType === 'Work' || sessionType === 'Focus') {
-        stats.totalMinutes.work += duration;
-        stats.totalMinutes.focus += duration;
-      } else {
-        stats.totalMinutes.other += duration;
-      }
-    });
-
     return stats;
   }, [rawData]);
 
@@ -220,14 +198,6 @@ export function useDashboardData(): DashboardData {
     (rawData.tasks || []).forEach((task: any) => {
       if (!isEntryFromThisWeek(task)) return;
       totalFocusMinutes += getEntryDuration(task);
-    });
-
-    // sum focus sessions this week
-    (rawData.sessions || []).forEach((session: any) => {
-      if (!isEntryFromThisWeek(session)) return;
-      if (session.type === 'Work' || session.type === 'Focus') {
-        totalFocusMinutes += getEntryDuration(session);
-      }
     });
 
     return totalFocusMinutes / 60; // return hours

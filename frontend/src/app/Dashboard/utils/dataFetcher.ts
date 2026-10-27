@@ -7,7 +7,6 @@ const EMPTY_DATA = {
   clients: [],
   projects: [],
   tasks: [],
-  sessions: [],
 };
 
 // gets calendar data from API and converts it to the format we need
