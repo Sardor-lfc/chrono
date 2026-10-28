@@ -12,6 +12,9 @@ import {
   type RunningTimer,
   type StartTimerInput,
 } from '@/lib/api/timer/timerApi'
+import { useIdleWatch } from '@/hooks/useIdleWatch'
+
+export type IdleChoice = 'keep' | 'trim' | 'trimAndStop'
 
 interface TimerContextValue {
   timer: RunningTimer | null
@@ -21,6 +24,22 @@ interface TimerContextValue {
   stop: () => Promise<void>
   discard: () => Promise<void>
   update: (input: Partial<StartTimerInput>) => Promise<void>
+  idleSince: Date | null
+  idleMinutes: number
+  setIdleMinutes: (minutes: number) => void
+  resolveIdle: (choice: IdleChoice) => Promise<void>
+}
+
+const IDLE_KEY = 'chrono.idleMinutes'
+const DEFAULT_IDLE_MINUTES = 10
+
+function readIdleMinutes() {
+  try {
+    const saved = localStorage.getItem(IDLE_KEY)
+    return saved === null ? DEFAULT_IDLE_MINUTES : Number(saved) || 0
+  } catch {
+    return DEFAULT_IDLE_MINUTES
+  }
 }
 
 const TimerContext = createContext<TimerContextValue | null>(null)
@@ -113,8 +132,68 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
     applyTimer(await updateTimerApi(input))
   }, [applyTimer])
 
+  const [idleSince, setIdleSince] = useState<Date | null>(null)
+  const [idleMinutes, setIdleMinutesState] = useState(DEFAULT_IDLE_MINUTES)
+
+  useEffect(() => {
+    setIdleMinutesState(readIdleMinutes())
+  }, [])
+
+  const setIdleMinutes = useCallback((minutes: number) => {
+    setIdleMinutesState(minutes)
+    try {
+      localStorage.setItem(IDLE_KEY, String(minutes))
+    } catch {}
+  }, [])
+
+  useIdleWatch(!!timer && !idleSince, idleMinutes, since => {
+    const started = startedAtRef.current ?? since.getTime()
+    setIdleSince(new Date(Math.max(since.getTime(), started)))
+  })
+
+  useEffect(() => {
+    if (!timer) setIdleSince(null)
+  }, [timer])
+
+  const resolveIdle = useCallback(async (choice: IdleChoice) => {
+    const since = idleSince
+    setIdleSince(null)
+    if (!since || !timer || choice === 'keep') return
+
+    const workedMs = since.getTime() - new Date(timer.startedAt).getTime()
+    setLoading(true)
+    try {
+      if (workedMs >= 60_000) {
+        const result = await stopTimerApi(since)
+        toast.success(`${result.message}, idle time removed`)
+      } else {
+        await discardTimerApi()
+        toast.success('Nothing was tracked before you went idle, so nothing was logged')
+      }
+
+      if (choice === 'trim') {
+        applyTimer(await startTimerApi({
+          category: timer.category,
+          projectName: timer.projectName,
+          clientName: timer.clientName,
+          description: timer.description,
+          billable: timer.billable,
+        }))
+      } else {
+        applyTimer(null)
+      }
+    } catch {
+      await refresh()
+    } finally {
+      setLoading(false)
+    }
+  }, [idleSince, timer, applyTimer, refresh])
+
   return (
-    <TimerContext.Provider value={{ timer, elapsed, loading, start, stop, discard, update }}>
+    <TimerContext.Provider value={{
+      timer, elapsed, loading, start, stop, discard, update,
+      idleSince, idleMinutes, setIdleMinutes, resolveIdle,
+    }}>
       {children}
     </TimerContext.Provider>
   )
