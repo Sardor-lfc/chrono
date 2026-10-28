@@ -7,8 +7,8 @@ import { ACTIVITY_CATEGORIES } from "../../lib/constants";
 import { FormWrapper } from "./FormWrapper";
 import { FormHeader } from "./FormHeader";
 import { FormButtons } from "./FormButtons";
-import { DateInput, TimeInput, SelectWithCustomInput, SelectInput, ToggleInput } from "./FormInputs";
-import { useProjectOptions } from "./useFormData";
+import { DateInput, TimeInput, SelectWithCustomInput, SelectInput, ToggleInput, TextArea } from "./FormInputs";
+import { useProjectOptions, useClientOptions } from "./useFormData";
 import { useTranslation } from "@/app/Personalization/i18n/TranslationContext";
 
 interface ActivityFormProps {
@@ -26,6 +26,7 @@ export const ActivityForm = ({
 }: ActivityFormProps) => {
   const { t } = useTranslation();
   const { projects, loading: projectsLoading } = useProjectOptions();
+  const { clients, loading: clientsLoading } = useClientOptions();
 
   const getDefaultDate = () => {
     const dateToUse = selectedDate || new Date();
@@ -39,6 +40,8 @@ export const ActivityForm = ({
     endTime: editingActivity?.endTime || '',
     category: editingActivity?.category || ACTIVITY_CATEGORIES[0],
     projectName: editingActivity?.projectName || '',
+    clientName: editingActivity?.clientName || '',
+    description: editingActivity?.description || '',
     billable: editingActivity?.billable ?? false
   });
 
@@ -48,7 +51,7 @@ export const ActivityForm = ({
     onClose();
   };
 
-  const isEditing = !!editingActivity;
+  const isEditing = !!editingActivity?.id;
   const title = isEditing ? t.home.forms.activity.editTitle : t.home.forms.activity.addTitle;
   const buttonText = isEditing ? t.home.forms.activity.updateButton : t.home.forms.activity.addButton;
 
@@ -92,6 +95,23 @@ export const ActivityForm = ({
           placeholder={projectsLoading ? 'Loading projects...' : 'No project'}
           disabled={projectsLoading}
           hint="Attach a project so the hours can be invoiced later."
+        />
+
+        <SelectInput
+          label="Client"
+          value={formData.clientName || ''}
+          onChange={(val) => setFormData({ ...formData, clientName: val })}
+          options={clients}
+          placeholder={clientsLoading ? 'Loading clients...' : "Use the project's client"}
+          disabled={clientsLoading}
+        />
+
+        <TextArea
+          label={t.home.forms.common.description}
+          value={formData.description || ''}
+          onChange={(val) => setFormData({ ...formData, description: val })}
+          placeholder="What did you work on?"
+          required={false}
         />
 
         <ToggleInput

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Video } from "lucide-react";
 import { PlannedSessionFormData } from "../../types";
-import { SESSION_TYPES, PROJECTS, CLIENTS, TASKS } from "../../lib/constants";
+import { PROJECTS, CLIENTS, TASKS } from "../../lib/constants";
 import { FormWrapper } from "./FormWrapper";
 import { FormHeader } from "./FormHeader";
 import { FormButtons } from "./FormButtons";
@@ -23,7 +23,7 @@ export const PlannedSessionForm = ({
   const [formData, setFormData] = useState<PlannedSessionFormData>({
     startTime: '',
     endTime: '',
-    type: SESSION_TYPES[0],
+    type: 'Meeting',
     title: '',
     project: PROJECTS[0],
     client: CLIENTS[0],

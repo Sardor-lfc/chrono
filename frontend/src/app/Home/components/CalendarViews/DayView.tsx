@@ -91,18 +91,20 @@ export function DayView({ events, currentDate, onEditEvent, onDeleteEvent }: Day
                         style={{ borderColor: themeColors.primary + '40', color: themeColors.primary }}
                       >
                         <Pencil className="h-3.5 w-3.5" />
-                        <span className="text-xs font-medium hidden sm:inline">Edit</span>
+                        <span className="text-xs font-medium hidden sm:inline">{event.resource?.type === 'calendar' ? 'Log it' : 'Edit'}</span>
                       </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => onDeleteEvent(event.id || 0)}
-                        className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 h-auto rounded-lg border transition-colors hover:bg-red-50"
-                        style={{ borderColor: '#EF4444' + '40', color: '#EF4444' }}
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                        <span className="text-xs font-medium hidden sm:inline">Delete</span>
-                      </Button>
+                      {event.resource?.type !== 'calendar' && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => onDeleteEvent(event.id || 0)}
+                          className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 h-auto rounded-lg border transition-colors hover:bg-red-50"
+                          style={{ borderColor: '#EF4444' + '40', color: '#EF4444' }}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          <span className="text-xs font-medium hidden sm:inline">Delete</span>
+                        </Button>
+                      )}
                     </div>
                   </div>
                 </CardContent>

@@ -24,6 +24,5 @@ export { ActivityForm } from './ActivityForm';
 export { ProjectEntryForm } from './ProjectEntryForm';
 export { ClientEntryForm } from './ClientEntryForm';
 export { TaskEntryForm } from './TaskEntryForm';
-export { SessionForm } from './SessionForm';
 export { PlannedSessionForm } from './PlannedSessionForm';
 export { PlanScheduleForm } from './PlanScheduleForm';

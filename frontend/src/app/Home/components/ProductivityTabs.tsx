@@ -2,7 +2,7 @@
 
 import React, { useCallback, useMemo } from 'react';
 import { Button } from "@/components/ui/button";
-import { MoreVertical, Activity, Users, FolderKanban, CheckSquare, Video, Plus } from "lucide-react";
+import { MoreVertical, Activity, Users, FolderKanban, CheckSquare, Video, Plus, Copy, Repeat, CalendarDays, RefreshCw } from "lucide-react";
 import { ENTRY_TYPE_COLORS } from './constants';
 import { TabType, MenuItem } from '../types';
 import { useTheme } from "@/contexts/ThemeContext";
@@ -14,7 +14,6 @@ const TAB_TO_ENTRY_TYPE: Record<string, string> = {
   'Clients': 'client',
   'Projects': 'project',
   'Tasks': 'task',
-  'Sessions': 'session',
 };
 
 interface ProductivityTabsProps {
@@ -38,12 +37,18 @@ export default function ProductivityTabs({
     { id: 'Clients', label: t.home.tabs.clients, icon: Users, color: 'emerald' },
     { id: 'Projects', label: t.home.tabs.projects, icon: FolderKanban, color: 'purple' },
     { id: 'Tasks', label: t.home.tabs.tasks, icon: CheckSquare, color: 'amber' },
-    { id: 'Sessions', label: t.home.tabs.sessions, icon: Video, color: 'rose' },
   ], [t]);
 
   const tabMenuItems = useMemo((): Record<TabType, MenuItem[]> => ({
     Activity: [
-      { label: t.home.menu.addActivity, icon: Plus, action: 'addActivity' }
+      { label: t.home.menu.addActivity, icon: Plus, action: 'addActivity' },
+      { label: t.home.menu.templates, icon: Repeat, action: 'templates' },
+      { label: t.home.menu.copyPreviousDay, icon: Copy, action: 'copyPreviousDay' },
+      { label: t.home.menu.copyPreviousWeek, icon: Copy, action: 'copyPreviousWeek' },
+      { label: t.home.menu.connectedCalendars, icon: CalendarDays, action: 'calendarFeeds' },
+      { label: t.home.menu.addPlannedSession, icon: Video, action: 'addPlannedSession' },
+      { label: t.home.menu.addPlanSchedule, icon: Plus, action: 'addPlanSchedule' },
+      { label: t.home.menu.refreshSchedule, icon: RefreshCw, action: 'refreshSchedule' }
     ],
     Clients: [
       { label: t.home.menu.addClientMeeting, icon: Plus, action: 'addClient' },
@@ -56,13 +61,6 @@ export default function ProductivityTabs({
     Tasks: [
       { label: t.home.menu.addTask, icon: Plus, action: 'addTask' },
       { label: t.home.menu.quickTask, icon: Plus, action: 'addTask' }
-    ],
-    Sessions: [
-      { label: t.home.menu.addSession, icon: Plus, action: 'addSession' },
-      { label: t.home.menu.addPlannedSession, icon: Plus, action: 'addPlannedSession' },
-      { label: t.home.menu.addPlanSchedule, icon: Plus, action: 'addPlanSchedule' },
-      { label: t.home.menu.refreshSchedule, icon: Plus, action: 'refreshSchedule' },
-      { label: t.home.menu.clearSchedule, icon: Plus, action: 'clearSchedule' }
     ],
   }), [t]);
 
