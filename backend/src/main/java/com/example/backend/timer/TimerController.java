@@ -42,8 +42,8 @@ public class TimerController {
     }
 
     @PostMapping("/stop")
-    public ResponseEntity<Map<String, Object>> stop() {
-        ActivityEntry saved = service.stop(getCurrentUserEmail());
+    public ResponseEntity<Map<String, Object>> stop(@RequestBody(required = false) StopTimerRequest request) {
+        ActivityEntry saved = service.stop(getCurrentUserEmail(), request != null ? request.getStoppedAt() : null);
 
         Map<String, Object> result = new HashMap<>();
         result.put("activityId", saved.getId());

@@ -62,6 +62,7 @@ public class SecurityConfig {
                 .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
                 // only the pre-login endpoints are public, change-password needs a token
                 .requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/verify-2fa").permitAll()
+                .requestMatchers("/api/public/**").permitAll()
                 .requestMatchers("/api/auth/**").authenticated()
                 .requestMatchers("/api/2fa/**").authenticated()
                 .requestMatchers("/api/profile/**").authenticated()

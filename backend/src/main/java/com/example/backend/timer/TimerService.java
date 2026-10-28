@@ -77,12 +77,24 @@ public class TimerService {
 
     @Transactional
     public ActivityEntry stop(String userEmail) {
+        return stop(userEmail, null);
+    }
+
+    @Transactional
+    public ActivityEntry stop(String userEmail, Instant stopAt) {
         RunningTimer timer = timers.findByUserEmail(userEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("Timer", "user", userEmail));
 
         ZoneId zone = zones.of(userEmail);
         Instant startedAt = timer.getStartedAt();
         Instant stoppedAt = Instant.now();
+
+        if (stopAt != null && stopAt.isBefore(stoppedAt)) {
+            if (!stopAt.isAfter(startedAt)) {
+                throw new ConflictException("Stop time is before the timer started. Discard the timer instead.");
+            }
+            stoppedAt = stopAt;
+        }
 
         // anything under a minute still counts as a minute, otherwise a mistap saves a
         // block with the same start and end time and shows up as an empty row
