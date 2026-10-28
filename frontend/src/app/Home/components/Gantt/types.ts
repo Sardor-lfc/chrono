@@ -2,7 +2,7 @@
 
 import { CalendarEvent } from '../../types';
 
-export type EntryType = 'activity' | 'client' | 'project' | 'task' | 'session' | 'planning_task';
+export type EntryType = 'activity' | 'client' | 'project' | 'task' | 'planning_task';
 
 export type GanttViewMode = 'day' | 'week' | 'month';
 

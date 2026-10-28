@@ -16,7 +16,6 @@ export const ENTRY_TYPE_COLORS: Record<EntryType, string> = {
   client: '#10B981',
   project: '#8B5CF6',
   task: '#F59E0B',
-  session: '#EC4899',
   planning_task: '#6366F1'
 };
 
@@ -26,7 +25,6 @@ export const ENTRY_TYPE_BG_COLORS: Record<EntryType, string> = {
   client: '#D1FAE5',
   project: '#EDE9FE',
   task: '#FEF3C7',
-  session: '#FCE7F3',
   planning_task: '#E0E7FF'
 };
 
@@ -35,7 +33,6 @@ export const ENTRY_TYPE_LABELS: Record<EntryType, string> = {
   client: 'Clients',
   project: 'Projects',
   task: 'Tasks',
-  session: 'Sessions',
   planning_task: 'Planning Tasks'
 };
 
@@ -44,7 +41,6 @@ export const ENTRY_TYPE_ICONS: Record<EntryType, string> = {
   client: 'Users',
   project: 'FolderKanban',
   task: 'CheckSquare',
-  session: 'Video',
   planning_task: 'ListChecks'
 };
 
@@ -64,7 +60,7 @@ export const STATUS_COLORS: Record<string, string> = {
 
 export const WEEKEND_DAYS = [0, 6];
 
-export const DEFAULT_VISIBLE_TYPES: EntryType[] = ['activity', 'client', 'project', 'task', 'session'];
+export const DEFAULT_VISIBLE_TYPES: EntryType[] = ['activity', 'client', 'project', 'task'];
 
 export const ZOOM_LEVELS = [
   { label: 'Compact', dayWidth: 32 },

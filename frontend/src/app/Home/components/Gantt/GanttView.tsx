@@ -13,7 +13,6 @@ import { getTotalItemsCount } from './utils';
 import {
   updateActivity,
   updateTask,
-  updateSession,
   updateProject,
   updateClient
 } from '@/lib/api/calendar/calendarApi';
@@ -67,15 +66,6 @@ export default function GanttView({ events, currentDate, onEditEvent, onRefresh 
 
         case 'task':
           await updateTask(originalData.id, {
-            ...originalData,
-            entryDate,
-            startTime: startTimeStr,
-            endTime: endTimeStr
-          });
-          break;
-
-        case 'session':
-          await updateSession(originalData.id, {
             ...originalData,
             entryDate,
             startTime: startTimeStr,

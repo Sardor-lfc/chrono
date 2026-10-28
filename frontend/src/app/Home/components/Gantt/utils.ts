@@ -55,8 +55,7 @@ export function groupItemsByType(items: GanttItem[]): GanttGroup[] {
     activity: [],
     client: [],
     project: [],
-    task: [],
-    session: []
+    task: []
   };
 
   items.forEach(item => {
@@ -127,7 +126,6 @@ export function getTypeName(type: EntryType): string {
     client: 'Clients',
     project: 'Projects',
     task: 'Tasks',
-    session: 'Sessions',
     planning_task: 'Planning Tasks'
   };
   return names[type] || type;
