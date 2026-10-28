@@ -20,7 +20,6 @@ export const home = {
     clients: 'Клиенты',
     projects: 'Проекты',
     tasks: 'Задачи',
-    sessions: 'Сессии',
   },
 
   menu: {
@@ -31,11 +30,13 @@ export const home = {
     projectReview: 'Обзор проекта',
     addTask: 'Добавить задачу',
     quickTask: 'Быстрая задача',
-    addSession: 'Добавить сессию',
     addPlannedSession: 'Добавить запланированную сессию',
     addPlanSchedule: 'Добавить план расписания',
     refreshSchedule: 'Обновить расписание',
-    clearSchedule: 'Очистить расписание',
+    templates: 'Шаблоны',
+    copyPreviousDay: 'Копировать предыдущий день',
+    copyPreviousWeek: 'Копировать предыдущую неделю',
+    connectedCalendars: 'Подключённые календари',
   },
 
   forms: {
@@ -57,16 +58,6 @@ export const home = {
       whatToDo: 'Чем вы планируете заняться?',
       selectCategory: 'Выберите категорию',
       customActivity: 'Своя активность (необязательно)',
-    },
-
-    session: {
-      addTitle: 'Добавить сессию',
-      editTitle: 'Редактировать сессию',
-      addButton: 'Добавить сессию',
-      updateButton: 'Обновить сессию',
-      sessionType: 'Тип сессии',
-      selectSessionType: 'Выберите тип сессии',
-      customSessionType: 'Свой тип сессии (необязательно)',
     },
 
     client: {
@@ -155,7 +146,6 @@ export const home = {
     clientsCount: 'Записей клиентов: {count}',
     projectsCount: 'Записей проектов: {count}',
     tasksCount: 'Задач: {count}',
-    sessionsCount: 'Сессий: {count}',
     generating: 'Создание...',
     generate: 'Создать отчёт',
     reportTitle: 'Отчёт об активности',
@@ -165,13 +155,11 @@ export const home = {
     totalClients: 'Всего клиентов: {count}',
     totalProjects: 'Всего проектов: {count}',
     totalTasks: 'Всего задач: {count}',
-    totalSessions: 'Всего сессий: {count}',
     sections: {
       activities: 'Активности',
       clientEntries: 'Записи клиентов',
       projectEntries: 'Записи проектов',
       taskEntries: 'Задачи',
-      sessions: 'Сессии',
     },
     columns: {
       activity: 'Активность',

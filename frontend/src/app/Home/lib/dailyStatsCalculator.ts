@@ -2,8 +2,7 @@ import {
   ActivityFormData,
   ClientEntryFormData,
   EntryFormData,
-  TaskEntryFormData,
-  SessionFormData
+  TaskEntryFormData
 } from "../types";
 import { calculateDuration } from "./timeHelpers";
 
@@ -11,8 +10,7 @@ export const calculateDailyStats = (
   activities: ActivityFormData[],
   clientEntries: ClientEntryFormData[],
   projectEntries: EntryFormData[],
-  taskEntries: TaskEntryFormData[],
-  sessions: SessionFormData[]
+  taskEntries: TaskEntryFormData[]
 ) => {
   const customCategories: { [key: string]: number } = {};
 
@@ -89,25 +87,6 @@ export const calculateDailyStats = (
     taskStats[task.taskName] = (taskStats[task.taskName] || 0) + duration;
     customCategories[categoryKey] = (customCategories[categoryKey] || 0) + duration;
     totalMinutes.work += duration;
-  });
-
-  sessions.forEach((session) => {
-    if (!session.startTime || !session.endTime || !session.type) {
-      return;
-    }
-
-    const duration = calculateDuration(session.startTime, session.endTime);
-    const categoryKey = `Session: ${session.type}`;
-
-    customCategories[categoryKey] = (customCategories[categoryKey] || 0) + duration;
-
-    if (session.type === 'Meeting') {
-      totalMinutes.meetings += duration;
-    } else if (session.type === 'Break') {
-      totalMinutes.breaks += duration;
-    } else {
-      totalMinutes.other += duration;
-    }
   });
 
   return {

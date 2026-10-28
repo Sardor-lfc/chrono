@@ -20,7 +20,6 @@ export const home = {
     clients: 'Clients',
     projects: 'Projects',
     tasks: 'Tasks',
-    sessions: 'Sessions',
   },
 
   menu: {
@@ -31,11 +30,13 @@ export const home = {
     projectReview: 'Project Review',
     addTask: 'Add Task',
     quickTask: 'Quick Task',
-    addSession: 'Add Session',
     addPlannedSession: 'Add Planned Session',
     addPlanSchedule: 'Add Plan Schedule',
     refreshSchedule: 'Refresh Schedule',
-    clearSchedule: 'Clear Schedule',
+    templates: 'Templates',
+    copyPreviousDay: 'Copy Previous Day',
+    copyPreviousWeek: 'Copy Previous Week',
+    connectedCalendars: 'Connected Calendars',
   },
 
   forms: {
@@ -57,16 +58,6 @@ export const home = {
       whatToDo: 'What are you going to do?',
       selectCategory: 'Select a category',
       customActivity: 'Custom activity (optional)',
-    },
-
-    session: {
-      addTitle: 'Add Session',
-      editTitle: 'Edit Session',
-      addButton: 'Add Session',
-      updateButton: 'Update Session',
-      sessionType: 'Session Type',
-      selectSessionType: 'Select a session type',
-      customSessionType: 'Custom session type (optional)',
     },
 
     client: {
@@ -155,7 +146,6 @@ export const home = {
     clientsCount: 'Client Entries: {count}',
     projectsCount: 'Project Entries: {count}',
     tasksCount: 'Task Entries: {count}',
-    sessionsCount: 'Sessions: {count}',
     generating: 'Generating...',
     generate: 'Generate Report',
     reportTitle: 'Activity Report',
@@ -165,13 +155,11 @@ export const home = {
     totalClients: 'Total Clients: {count}',
     totalProjects: 'Total Projects: {count}',
     totalTasks: 'Total Tasks: {count}',
-    totalSessions: 'Total Sessions: {count}',
     sections: {
       activities: 'Activities',
       clientEntries: 'Client Entries',
       projectEntries: 'Project Entries',
       taskEntries: 'Task Entries',
-      sessions: 'Sessions',
     },
     columns: {
       activity: 'Activity',

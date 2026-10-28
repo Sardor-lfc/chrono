@@ -15,6 +15,8 @@ export const ACTIVITY_CATEGORIES = [
   "Design",
   "Testing",
   "Research",
+  "Workshop",
+  "Training",
   "Break",
   "Other"
 ];
@@ -41,12 +43,4 @@ export const TASKS = [
   "Task 2",
   "Task 3",
   "Task 4"
-];
-
-export const SESSION_TYPES = [
-  "Meeting",
-  "Workshop",
-  "Training",
-  "Break",
-  "Other"
 ];

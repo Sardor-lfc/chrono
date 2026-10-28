@@ -8,6 +8,5 @@ export {
   ACTIVITY_CATEGORIES,
   PROJECTS,
   CLIENTS,
-  TASKS,
-  SESSION_TYPES
+  TASKS
 } from './constants';

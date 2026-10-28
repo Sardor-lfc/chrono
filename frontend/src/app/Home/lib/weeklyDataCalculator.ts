@@ -3,8 +3,7 @@ import {
   ActivityFormData,
   ClientEntryFormData,
   EntryFormData,
-  TaskEntryFormData,
-  SessionFormData
+  TaskEntryFormData
 } from "../types";
 import { calculateDuration } from "./timeHelpers";
 
@@ -52,8 +51,7 @@ export const calculateWeeklyData = (
   activities: ActivityFormData[],
   clientEntries: ClientEntryFormData[],
   projectEntries: EntryFormData[],
-  taskEntries: TaskEntryFormData[],
-  sessions: SessionFormData[]
+  taskEntries: TaskEntryFormData[]
 ) => {
   const today = new Date();
   const weekStart = startOfWeek(today, { weekStartsOn: 0 }); // Sunday
@@ -93,18 +91,6 @@ export const calculateWeeklyData = (
       const taskDate = getEntryDate(task);
       if (taskDate && isSameDay(taskDate, currentDate)) {
         dayWorkMinutes += getEntryDuration(task);
-      }
-    });
-
-    // count sessions for this day (excluding breaks)
-    sessions.forEach((session: any) => {
-      const sessionDate = getEntryDate(session);
-      if (sessionDate && isSameDay(sessionDate, currentDate)) {
-        const duration = getEntryDuration(session);
-        // only count non-break sessions as work
-        if (session.type !== 'Break') {
-          dayWorkMinutes += duration;
-        }
       }
     });
 
