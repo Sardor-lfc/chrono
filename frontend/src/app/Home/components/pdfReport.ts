@@ -6,7 +6,6 @@ export interface ReportData {
   clientEntries: any[]
   projectEntries: any[]
   taskEntries: any[]
-  sessions: any[]
 }
 
 const HEADER_FILL: [number, number, number] = [59, 130, 246]
@@ -76,7 +75,6 @@ function drawSummary(doc: jsPDF, data: ReportData, y: number): number {
     `Total Clients: ${data.clientEntries.length}`,
     `Total Projects: ${data.projectEntries.length}`,
     `Total Tasks: ${data.taskEntries.length}`,
-    `Total Sessions: ${data.sessions.length}`,
   ]
   for (const line of lines) {
     doc.text(line, 14, y)
@@ -132,16 +130,6 @@ export function generateActivityReport(data: ReportData) {
       t.status || 'N/A',
     ])
     y = drawSection(doc, 'Task Entries', ['Task Name', 'Project', 'Budget Hours', 'Team', 'Status'], rows, y)
-  }
-
-  if (data.sessions.length > 0) {
-    const rows = data.sessions.map(s => [
-      s.activity || 'N/A',
-      s.startTime || 'N/A',
-      s.endTime || 'N/A',
-      s.duration ? `${s.duration} hrs` : 'N/A',
-    ])
-    drawSection(doc, 'Sessions', ['Activity', 'Start Time', 'End Time', 'Duration'], rows, y)
   }
 
   const fileName = `activity-report-${new Date().toISOString().split('T')[0]}.pdf`

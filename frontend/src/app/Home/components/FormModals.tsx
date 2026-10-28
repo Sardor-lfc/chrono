@@ -6,7 +6,6 @@ import {
   ProjectEntryForm,
   ClientEntryForm,
   TaskEntryForm,
-  SessionForm,
   PlannedSessionForm,
   PlanScheduleForm
 } from "./FormsCollection";
@@ -15,7 +14,6 @@ import {
   EntryFormData,
   ClientEntryFormData,
   TaskEntryFormData,
-  SessionFormData,
   PlannedSessionFormData,
   PlanScheduleFormData
 } from "../types";
@@ -25,7 +23,6 @@ interface FormModalsProps {
   showProjectForm: boolean;
   showClientForm: boolean;
   showTaskForm: boolean;
-  showSessionForm: boolean;
   showPlannedSessionForm: boolean;
   showPlanScheduleForm: boolean;
 
@@ -36,13 +33,11 @@ interface FormModalsProps {
   editingClient: ClientEntryFormData | null;
   editingProject: EntryFormData | null;
   editingTask: TaskEntryFormData | null;
-  editingSession: SessionFormData | null;
 
   onCloseActivityForm: () => void;
   onCloseProjectForm: () => void;
   onCloseClientForm: () => void;
   onCloseTaskForm: () => void;
-  onCloseSessionForm: () => void;
   onClosePlannedSessionForm: () => void;
   onClosePlanScheduleForm: () => void;
 
@@ -50,7 +45,6 @@ interface FormModalsProps {
   onProjectSubmit: (data: EntryFormData) => void;
   onClientSubmit: (data: ClientEntryFormData) => void;
   onTaskSubmit: (data: TaskEntryFormData) => void;
-  onSessionSubmit: (data: SessionFormData) => void;
   onPlannedSessionSubmit: (data: PlannedSessionFormData) => void;
   onPlanScheduleSubmit: (data: PlanScheduleFormData) => void;
 }
@@ -60,7 +54,6 @@ export default function FormModals({
   showProjectForm,
   showClientForm,
   showTaskForm,
-  showSessionForm,
   showPlannedSessionForm,
   showPlanScheduleForm,
 
@@ -70,13 +63,11 @@ export default function FormModals({
   editingClient,
   editingProject,
   editingTask,
-  editingSession,
 
   onCloseActivityForm,
   onCloseProjectForm,
   onCloseClientForm,
   onCloseTaskForm,
-  onCloseSessionForm,
   onClosePlannedSessionForm,
   onClosePlanScheduleForm,
 
@@ -84,7 +75,6 @@ export default function FormModals({
   onProjectSubmit,
   onClientSubmit,
   onTaskSubmit,
-  onSessionSubmit,
   onPlannedSessionSubmit,
   onPlanScheduleSubmit
 }: FormModalsProps) {
@@ -122,15 +112,6 @@ export default function FormModals({
           onClose={onCloseTaskForm}
           onSubmit={onTaskSubmit}
           editingTask={editingTask}
-          selectedDate={selectedDate}
-        />
-      )}
-
-      {showSessionForm && (
-        <SessionForm
-          onClose={onCloseSessionForm}
-          onSubmit={onSessionSubmit}
-          editingSession={editingSession}
           selectedDate={selectedDate}
         />
       )}

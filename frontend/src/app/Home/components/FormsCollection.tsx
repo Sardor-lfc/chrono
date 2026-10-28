@@ -10,7 +10,6 @@ export {
   ProjectEntryForm,
   ClientEntryForm,
   TaskEntryForm,
-  SessionForm,
   PlannedSessionForm,
   PlanScheduleForm
 } from './forms';

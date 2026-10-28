@@ -13,7 +13,6 @@ export { default as CalendarModals } from './CalendarModals';
 // Hooks from components
 export { useCalendarState } from './CalendarState';
 export { useCalendarHandlers } from './CalendarHandlers';
-export { useCalendarNavigation } from './CalendarNavigation';
 export { useCalendarActions } from './CalendarActions';
 
 // Forms
@@ -22,7 +21,6 @@ export {
   ProjectEntryForm,
   ClientEntryForm,
   TaskEntryForm,
-  SessionForm,
   PlannedSessionForm,
   PlanScheduleForm
 } from './FormsCollection';

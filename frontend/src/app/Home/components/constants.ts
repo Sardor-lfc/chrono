@@ -36,18 +36,19 @@ export const PRODUCTIVITY_TABS: ProductivityTab[] = [
     icon: CheckSquare,
     color: 'amber'
   },
-  {
-    id: 'Sessions',
-    label: 'Sessions',
-    icon: Video,
-    color: 'rose'
-  },
 ];
 
 // Tab Menu Items - different options for each tab's dropdown
 export const TAB_MENU_ITEMS: Record<TabType, MenuItem[]> = {
   Activity: [
-    { label: 'Add Activity', icon: Plus, action: 'addActivity' }
+    { label: 'Add Activity', icon: Plus, action: 'addActivity' },
+    { label: 'Templates', icon: Plus, action: 'templates' },
+    { label: 'Copy Previous Day', icon: Plus, action: 'copyPreviousDay' },
+    { label: 'Copy Previous Week', icon: Plus, action: 'copyPreviousWeek' },
+    { label: 'Connected Calendars', icon: Plus, action: 'calendarFeeds' },
+    { label: 'Add Planned Session', icon: Video, action: 'addPlannedSession' },
+    { label: 'Add Plan Schedule', icon: Plus, action: 'addPlanSchedule' },
+    { label: 'Refresh Schedule', icon: Plus, action: 'refreshSchedule' }
   ],
   Clients: [
     { label: 'Add Client Meeting', icon: Plus, action: 'addClient' },
@@ -60,13 +61,6 @@ export const TAB_MENU_ITEMS: Record<TabType, MenuItem[]> = {
   Tasks: [
     { label: 'Add Task', icon: Plus, action: 'addTask' },
     { label: 'Quick Task', icon: Plus, action: 'addTask' }
-  ],
-  Sessions: [
-    { label: 'Add Session', icon: Plus, action: 'addSession' },
-    { label: 'Add Planned Session', icon: Plus, action: 'addPlannedSession' },
-    { label: 'Add Plan Schedule', icon: Plus, action: 'addPlanSchedule' },
-    { label: 'Refresh Schedule', icon: Plus, action: 'refreshSchedule' },
-    { label: 'Clear Schedule', icon: Plus, action: 'clearSchedule' }
   ],
 };
 
@@ -101,7 +95,7 @@ export const ENTRY_TYPE_COLORS: Record<string, string> = {
   client: '#10B981',    // emerald/green - for client meetings
   project: '#8B5CF6',   // purple - for projects
   task: '#F59E0B',      // amber/orange - for tasks
-  session: '#F43F5E',   // rose/pink - for sessions
+  calendar: '#94A3B8',
 };
 
 // helper function to get color for an entry type

@@ -13,7 +13,6 @@ interface PDFReportsModalProps {
   clientEntries?: any[];
   projectEntries?: any[];
   taskEntries?: any[];
-  sessions?: any[];
 }
 
 const PDFReportsModal: React.FC<PDFReportsModalProps> = ({
@@ -22,8 +21,7 @@ const PDFReportsModal: React.FC<PDFReportsModalProps> = ({
   activities = [],
   clientEntries = [],
   projectEntries = [],
-  taskEntries = [],
-  sessions = []
+  taskEntries = []
 }) => {
   const { themeColors } = useTheme();
   const { t } = useTranslation();
@@ -34,7 +32,7 @@ const PDFReportsModal: React.FC<PDFReportsModalProps> = ({
   const handleGenerateReport = async () => {
     try {
       setIsGenerating(true);
-      generateActivityReport({ activities, clientEntries, projectEntries, taskEntries, sessions });
+      generateActivityReport({ activities, clientEntries, projectEntries, taskEntries });
       toast.success(t.home.pdf.success);
 
       setTimeout(() => {
@@ -89,7 +87,6 @@ const PDFReportsModal: React.FC<PDFReportsModalProps> = ({
             <p>• {t.home.pdf.clientsCount.replace('{count}', String(clientEntries.length))}</p>
             <p>• {t.home.pdf.projectsCount.replace('{count}', String(projectEntries.length))}</p>
             <p>• {t.home.pdf.tasksCount.replace('{count}', String(taskEntries.length))}</p>
-            <p>• {t.home.pdf.sessionsCount.replace('{count}', String(sessions.length))}</p>
           </div>
         </div>
 
