@@ -5,10 +5,10 @@ import {
   ActivityFormData,
   ClientEntryFormData,
   EntryFormData,
-  TaskEntryFormData,
-  SessionFormData
+  TaskEntryFormData
 } from "../types";
 import { timeStringToDate } from "./timeHelpers";
+import type { ExternalEvent } from "@/lib/api/calendarFeeds/calendarFeedsApi";
 
 // counter for generating unique fallback IDs
 let fallbackIdCounter = 0;
@@ -33,8 +33,8 @@ export const generateCalendarEvents = (
   clientEntries: ClientEntryFormData[],
   projectEntries: EntryFormData[],
   taskEntries: TaskEntryFormData[],
-  sessions: SessionFormData[],
-  useCreatedAtDate: boolean = true
+  useCreatedAtDate: boolean = true,
+  externalEvents: ExternalEvent[] = []
 ): CalendarEvent[] => {
   const events: CalendarEvent[] = [];
   const today = new Date();
@@ -154,30 +154,17 @@ export const generateCalendarEvents = (
     });
   });
 
-  // convert sessions to calendar events
-  (sessions || []).forEach((session) => {
-    if (!session.type) return;
-
-    // use entryDate if available (preferred), fall back to createdAt, then today
-    let baseDate = today;
-    if (session.entryDate) {
-      baseDate = new Date(session.entryDate + 'T00:00:00');
-    } else if (useCreatedAtDate && session.createdAt) {
-      baseDate = new Date(session.createdAt);
-    }
-
-    const startTime = getTimeOrDefault(session.startTime, '10:00');
-    const endTime = getTimeOrDefault(session.endTime, '11:00');
-
+  (externalEvents || []).forEach((ext, i) => {
+    const baseDate = new Date(ext.date + 'T00:00:00');
     events.push({
-      id: session.id ?? getFallbackId('session'),
-      title: `${session.type}\n${startTime} - ${endTime}`,
-      start: timeStringToDate(startTime, baseDate),
-      end: timeStringToDate(endTime, baseDate),
+      id: -(10_000_000 + i),
+      title: `${ext.title}\n${ext.startTime} - ${ext.endTime}`,
+      start: timeStringToDate(ext.startTime, baseDate),
+      end: timeStringToDate(ext.endTime, baseDate),
       resource: {
-        type: 'session',
-        data: session,
-        description: session.type
+        type: 'calendar',
+        data: ext,
+        description: `From ${ext.calendar}. Click to log it as time.`
       }
     });
   });

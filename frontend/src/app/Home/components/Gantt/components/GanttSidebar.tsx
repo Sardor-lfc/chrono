@@ -10,7 +10,6 @@ import {
   Users,
   FolderKanban,
   CheckSquare,
-  Video,
   ListChecks
 } from 'lucide-react';
 import { GanttGroup, GanttItem, GanttConfig, EntryType } from '../types';
@@ -23,7 +22,6 @@ const TYPE_ICONS: Record<EntryType, React.ReactNode> = {
   client: <Users className="w-4 h-4" />,
   project: <FolderKanban className="w-4 h-4" />,
   task: <CheckSquare className="w-4 h-4" />,
-  session: <Video className="w-4 h-4" />,
   planning_task: <ListChecks className="w-4 h-4" />
 };
 

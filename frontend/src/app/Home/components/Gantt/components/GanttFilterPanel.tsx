@@ -32,7 +32,6 @@ export function GanttFilterPanel({
     client: t.home.tabs.clients,
     project: t.home.tabs.projects,
     task: t.home.tabs.tasks,
-    session: t.home.tabs.sessions,
     planning_task: 'Planning Tasks'
   }), [t]);
 
