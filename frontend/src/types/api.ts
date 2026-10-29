@@ -132,15 +132,6 @@ export interface TimeCategoryDTO {
   percentage: number;
 }
 
-// Session from API
-export interface SessionDTO extends Timestamps {
-  id?: number;
-  startTime: string;
-  endTime: string;
-  type: string;
-  entryDate?: string;
-}
-
 // Auth session with token
 export interface SessionWithToken {
   accessToken?: string;

@@ -1,7 +1,7 @@
 // Calendar and Home page types
 
 import { Timestamps } from './common';
-import { ActivityFormData, ClientEntryFormData, TaskEntryFormData, SessionFormData, EntryFormData } from './forms';
+import { ActivityFormData, ClientEntryFormData, TaskEntryFormData, EntryFormData } from './forms';
 
 // Calendar event for big-calendar
 export interface CalendarEvent {
@@ -10,7 +10,7 @@ export interface CalendarEvent {
   start: Date;
   end: Date;
   resource?: {
-    type: 'activity' | 'client' | 'project' | 'task' | 'session';
+    type: 'activity' | 'client' | 'project' | 'task' | 'calendar';
     data: any;
     description?: string;
   };
@@ -31,7 +31,7 @@ export type CalendarView = 'day' | 'week' | 'month' | 'gantt';
 export type NavigationAction = 'PREV' | 'NEXT' | 'TODAY';
 
 // Tab types for the calendar
-export type CalendarTabType = 'Activity' | 'Clients' | 'Projects' | 'Tasks' | 'Sessions';
+export type CalendarTabType = 'Activity' | 'Clients' | 'Projects' | 'Tasks';
 
 // Menu actions in calendar
 export type MenuAction =
@@ -39,11 +39,13 @@ export type MenuAction =
   | 'addClient'
   | 'addProject'
   | 'addTask'
-  | 'addSession'
   | 'addPlannedSession'
   | 'addPlanSchedule'
   | 'refreshSchedule'
-  | 'clearSchedule';
+  | 'templates'
+  | 'copyPreviousDay'
+  | 'copyPreviousWeek'
+  | 'calendarFeeds';
 
 // Success modal state
 export interface SuccessModalState {
@@ -62,17 +64,14 @@ export interface CalendarState {
   clientEntries: ClientEntryFormData[];
   projectEntries: EntryFormData[];
   taskEntries: TaskEntryFormData[];
-  sessions: SessionFormData[];
   showActivityForm: boolean;
   showProjectForm: boolean;
   showClientForm: boolean;
   showTaskForm: boolean;
-  showSessionForm: boolean;
   editingActivity: ActivityFormData | null;
   editingClient: ClientEntryFormData | null;
   editingProject: EntryFormData | null;
   editingTask: TaskEntryFormData | null;
-  editingSession: SessionFormData | null;
   showPDFReports: boolean;
   successModal: SuccessModalState;
 }

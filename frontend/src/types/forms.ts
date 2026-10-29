@@ -52,15 +52,6 @@ export interface TaskEntryFormData extends Timestamps {
   description: string;
 }
 
-// Session form
-export interface SessionFormData extends Timestamps {
-  id?: number;
-  entryDate: string;  // YYYY-MM-DD format - the actual date this entry belongs to
-  startTime: string;
-  endTime: string;
-  type: string;
-}
-
 // Planned session form
 export interface PlannedSessionFormData {
   startTime: string;
