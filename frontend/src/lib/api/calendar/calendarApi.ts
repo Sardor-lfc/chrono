@@ -1,22 +1,20 @@
-import type { ActivityDTO, ClientEntryDTO, ProjectEntryDTO, TaskEntryDTO, SessionDTO } from '@/types';
+import type { ActivityDTO, ClientEntryDTO, ProjectEntryDTO, TaskEntryDTO } from '@/types';
 import { fetchGet, fetchPost, fetchPut } from '../fetchWithRetry';
 
 const ACTIVITIES_API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/activities`;
 const CLIENTS_API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/clients`;
 const PROJECTS_API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/projects`;
 const TASKS_API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/tasks`;
-const SESSIONS_API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/sessions`;
 
 export async function fetchCalendarData() {
-  const [activities, clients, projects, tasks, sessions] = await Promise.all([
+  const [activities, clients, projects, tasks] = await Promise.all([
     fetchActivities(),
     fetchClients(),
     fetchProjects(),
-    fetchTasks(),
-    fetchSessions()
+    fetchTasks()
   ]);
 
-  return { activities, clients, projects, tasks, sessions };
+  return { activities, clients, projects, tasks };
 }
 
 export async function fetchActivities(): Promise<ActivityDTO[]> {
@@ -35,10 +33,6 @@ export async function fetchTasks(): Promise<TaskEntryDTO[]> {
   return fetchGet<TaskEntryDTO[]>(TASKS_API_URL);
 }
 
-export async function fetchSessions(): Promise<SessionDTO[]> {
-  return fetchGet<SessionDTO[]>(SESSIONS_API_URL);
-}
-
 export async function createActivity(activityData: Omit<ActivityDTO, 'id' | 'createdAt' | 'updatedAt'>): Promise<ActivityDTO> {
   return fetchPost<ActivityDTO>(ACTIVITIES_API_URL, activityData);
 }
@@ -55,20 +49,12 @@ export async function createTaskEntry(taskData: Omit<TaskEntryDTO, 'id' | 'creat
   return fetchPost<TaskEntryDTO>(TASKS_API_URL, taskData);
 }
 
-export async function createSession(sessionData: Omit<SessionDTO, 'id' | 'createdAt' | 'updatedAt'>): Promise<SessionDTO> {
-  return fetchPost<SessionDTO>(SESSIONS_API_URL, sessionData);
-}
-
 export async function updateActivity(id: string | number, activityData: ActivityDTO): Promise<ActivityDTO> {
   return fetchPut<ActivityDTO>(`${ACTIVITIES_API_URL}/${id}`, activityData);
 }
 
 export async function updateTask(id: string | number, taskData: TaskEntryDTO): Promise<TaskEntryDTO> {
   return fetchPut<TaskEntryDTO>(`${TASKS_API_URL}/${id}`, taskData);
-}
-
-export async function updateSession(id: string | number, sessionData: SessionDTO): Promise<SessionDTO> {
-  return fetchPut<SessionDTO>(`${SESSIONS_API_URL}/${id}`, sessionData);
 }
 
 export async function updateProject(id: string | number, projectData: ProjectEntryDTO): Promise<ProjectEntryDTO> {

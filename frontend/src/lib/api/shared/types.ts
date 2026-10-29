@@ -9,7 +9,6 @@ export type {
   TimeCategoryDTO,
   SessionWithToken,
   TaskEntryDTO,
-  SessionDTO,
   ProjectDTO,
   TaskDTO,
   ClientDTO,

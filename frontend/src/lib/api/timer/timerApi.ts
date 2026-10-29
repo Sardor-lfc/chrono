@@ -49,8 +49,8 @@ export async function updateTimer(input: Partial<StartTimerInput>): Promise<Runn
   return fetchPut<RunningTimer>(`${API_BASE}/current`, input)
 }
 
-export async function stopTimer(): Promise<StoppedTimer> {
-  return fetchPost<StoppedTimer>(`${API_BASE}/stop`, {})
+export async function stopTimer(stoppedAt?: Date): Promise<StoppedTimer> {
+  return fetchPost<StoppedTimer>(`${API_BASE}/stop`, stoppedAt ? { stoppedAt: stoppedAt.toISOString() } : {})
 }
 
 export async function discardTimer(): Promise<{ message: string }> {
