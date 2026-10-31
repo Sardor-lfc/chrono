@@ -15,6 +15,9 @@ public class SessionService {
     
     @Autowired
     private UserSessionRepository sessionRepository;
+
+    @Autowired
+    private TokenRevocationService tokenRevocation;
     
     public String createOrUpdateSession(Long userId, String device, String browser, 
                                        String ipAddress, String location) {
@@ -37,6 +40,7 @@ public class SessionService {
                 if (!duplicate.getSessionId().equals(session.getSessionId())) {
                     duplicate.setRevoked(true);
                     sessionRepository.save(duplicate);
+                    tokenRevocation.revoke(duplicate.getSessionId());
                 }
             }
             return session.getSessionId();
@@ -58,6 +62,7 @@ public class SessionService {
         Optional<UserSession> session = sessionRepository.findBySessionIdAndRevokedFalse(sessionId);
         if (session.isPresent() && session.get().getUserId().equals(userId)) {
             sessionRepository.revokeSession(sessionId);
+            tokenRevocation.revoke(sessionId);
             return true;
         }
         return false;
@@ -67,6 +72,7 @@ public class SessionService {
         for (UserSession session : sessionRepository.findByUserIdAndRevokedFalse(userId)) {
             session.setRevoked(true);
             sessionRepository.save(session);
+            tokenRevocation.revoke(session.getSessionId());
         }
     }
 
@@ -80,6 +86,11 @@ public class SessionService {
     }
     
     public void revokeAllOtherSessions(Long userId, String currentSessionId) {
+        for (UserSession session : sessionRepository.findByUserIdAndRevokedFalse(userId)) {
+            if (!session.getSessionId().equals(currentSessionId)) {
+                tokenRevocation.revoke(session.getSessionId());
+            }
+        }
         sessionRepository.revokeAllOtherSessions(userId, currentSessionId);
     }
     

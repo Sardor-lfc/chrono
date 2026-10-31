@@ -21,6 +21,7 @@ public class JwtService {
     private static final String TYPE_ACCESS = "access";
     private static final String TYPE_PRE_AUTH = "pre_auth";
     private static final String CLAIM_TYPE = "typ";
+    private static final String CLAIM_SESSION = "sid";
     private static final long PRE_AUTH_EXPIRATION = 5 * 60 * 1000L;
 
     @Value("${jwt.secret}")
@@ -53,6 +54,10 @@ public class JwtService {
         return generateToken(new HashMap<>(), userDetails);
     }
 
+    public String generateToken(UserDetails userDetails, String sessionId) {
+        return generateToken(Map.of(CLAIM_SESSION, sessionId), userDetails);
+    }
+
     public String generateToken(Map<String, Object> extraClaims, UserDetails userDetails) {
         Map<String, Object> claims = new HashMap<>(extraClaims);
         claims.put(CLAIM_TYPE, TYPE_ACCESS);
@@ -70,6 +75,10 @@ public class JwtService {
     private String extractTokenType(String token) {
         String type = extractClaim(token, claims -> claims.get(CLAIM_TYPE, String.class));
         return type != null ? type : TYPE_ACCESS;
+    }
+
+    public String extractSessionId(String token) {
+        return extractClaim(token, claims -> claims.get(CLAIM_SESSION, String.class));
     }
 
     public boolean isPreAuthToken(String token) {

@@ -9,6 +9,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import com.example.demo.model.User;
 import com.example.demo.repository.UserRepository;
+import com.example.demo.service.UserCache;
 import com.example.demo.service.UserDataCleanupService;
 import java.time.LocalDate;
 import java.util.Optional;
@@ -24,6 +25,9 @@ public class ProfileController {
 
     @Autowired
     private UserDataCleanupService userDataCleanupService;
+
+    @Autowired
+    private UserCache userCache;
 
     @GetMapping("/profile")
     public ResponseEntity<?> getProfile() {
@@ -100,6 +104,7 @@ public class ProfileController {
             if (userOpt.isPresent()) {
                 User user = userOpt.get();
                 userDataCleanupService.deleteAllUserData(user);
+                userCache.evict(email);
                 return ResponseEntity.ok("Account deleted successfully");
             } else {
                 return ResponseEntity.notFound().build();

@@ -112,8 +112,6 @@ public class LoginController {
             }
 
             // Generate token and create session
-            String token = jwtService.generateToken(userDetails);
-
             SessionInfo sessionInfo = createSessionInfo(dto, request);
             String sessionId = sessionService.createOrUpdateSession(
                 user.getId(),
@@ -122,6 +120,7 @@ public class LoginController {
                 sessionInfo.getIpAddress(),
                 sessionInfo.getLocation()
             );
+            String token = jwtService.generateToken(userDetails, sessionId);
 
             logger.info("Login successful for: {}", user.getEmail());
             return ResponseEntity.ok(Map.of(
@@ -178,15 +177,34 @@ public class LoginController {
             user.getPassword(),
             new ArrayList<>()
         );
-        String token = jwtService.generateToken(userDetails);
+        SessionInfo sessionInfo = sessionInfoFactory.createFromRequest(request);
+        String sessionId = sessionService.createOrUpdateSession(
+            user.getId(),
+            sessionInfo.getDevice(),
+            sessionInfo.getBrowser(),
+            sessionInfo.getIpAddress(),
+            sessionInfo.getLocation()
+        );
+        String token = jwtService.generateToken(userDetails, sessionId);
 
         logger.info("2FA verification successful for: {}", user.getEmail());
         return ResponseEntity.ok(Map.of(
             "id", user.getId(),
             "email", user.getEmail(),
             "name", user.getName(),
-            "accessToken", token
+            "accessToken", token,
+            "sessionId", sessionId
         ));
+    }
+
+    @PostMapping("/auth/logout")
+    public ResponseEntity<?> logout(HttpServletRequest request) {
+        String sessionId = jwtService.extractSessionId(request.getHeader("Authorization").substring(7));
+        if (sessionId != null) {
+            String email = SecurityContextHolder.getContext().getAuthentication().getName();
+            userRepo.findByEmail(email).ifPresent(user -> sessionService.revokeSession(sessionId, user.getId()));
+        }
+        return ResponseEntity.ok(Map.of("message", "Logged out"));
     }
 
     @PostMapping("/auth/change-password")

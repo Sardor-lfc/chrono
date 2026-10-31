@@ -1,18 +1,17 @@
 package com.example.demo.service;
 
-import com.github.benmanes.caffeine.cache.Cache;
-import com.github.benmanes.caffeine.cache.Caffeine;
-import io.github.bucket4j.Bandwidth;
-import io.github.bucket4j.Bucket;
-import io.github.bucket4j.ConsumptionProbe;
+import com.example.backend.exception.RateLimitExceededException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessException;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.script.DefaultRedisScript;
+import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
-import java.util.concurrent.TimeUnit;
+import java.util.List;
 
-// token bucket per caller, kept in Caffeine so idle keys drop out instead of growng forever.
 @Service
 public class RateLimitService {
 
@@ -27,118 +26,122 @@ public class RateLimitService {
     private static final int TWO_FA_LIMIT = 5;
     private static final Duration TWO_FA_WINDOW = Duration.ofMinutes(1);
 
-    private final Cache<String, Bucket> loginBuckets;
-    private final Cache<String, Bucket> registerBuckets;
-    private final Cache<String, Bucket> twoFaBuckets;
+    private static final int AI_LIMIT = 20;
+    private static final Duration AI_WINDOW = Duration.ofMinutes(10);
 
-    public RateLimitService() {
-        this.loginBuckets = Caffeine.newBuilder()
-            .expireAfterAccess(1, TimeUnit.HOURS)
-            .maximumSize(100_000)
-            .build();
+    private static final int PORTAL_LIMIT = 60;
+    private static final Duration PORTAL_WINDOW = Duration.ofMinutes(1);
 
-        this.registerBuckets = Caffeine.newBuilder()
-            .expireAfterAccess(2, TimeUnit.HOURS)
-            .maximumSize(50_000)
-            .build();
+    private static final RedisScript<Long> INCREMENT = new DefaultRedisScript<>(
+            "local count = redis.call('INCR', KEYS[1]) "
+                    + "if count == 1 then redis.call('PEXPIRE', KEYS[1], ARGV[1]) end "
+                    + "return count",
+            Long.class);
 
-        this.twoFaBuckets = Caffeine.newBuilder()
-            .expireAfterAccess(1, TimeUnit.HOURS)
-            .maximumSize(50_000)
-            .build();
+    private final StringRedisTemplate redis;
+
+    public RateLimitService(StringRedisTemplate redis) {
+        this.redis = redis;
     }
 
-    // keyed on IP and email together, otherwise one noisy address locks out everyone behind it
     public RateLimitResult checkLoginAttempt(String ipAddress, String email) {
-        String key = loginKey(ipAddress, email);
-        Bucket bucket = loginBuckets.get(key, k -> createLoginBucket());
-        return tryConsume(bucket, key, "login");
+        return hit(loginKey(ipAddress, email), LOGIN_LIMIT, LOGIN_WINDOW, "login");
     }
 
-    // a failure burns a second token so guessng costs twice as much as a real sign in
     public void recordFailedLogin(String ipAddress, String email) {
-        String key = loginKey(ipAddress, email);
-        Bucket bucket = loginBuckets.get(key, k -> createLoginBucket());
-        bucket.tryConsume(1);
-        logger.debug("Recorded failed login for key: {}", key);
+        safeIncrement(loginKey(ipAddress, email), LOGIN_WINDOW);
     }
 
     public void resetLoginLimit(String ipAddress, String email) {
-        String key = loginKey(ipAddress, email);
-        loginBuckets.invalidate(key);
-        logger.debug("Reset login rate limit for key: {}", key);
+        reset(loginKey(ipAddress, email));
     }
 
-    // no account exists yet at this point so IP is all we have to key on
     public RateLimitResult checkRegistrationAttempt(String ipAddress) {
-        String key = "register:" + ipAddress;
-        Bucket bucket = registerBuckets.get(key, k -> createRegisterBucket());
-        return tryConsume(bucket, key, "registration");
+        return hit("rate:register:" + ipAddress, REGISTER_LIMIT, REGISTER_WINDOW, "registration");
     }
 
-    // keyed on email not IP, a six digit code is worth brute forcng from anywhere
     public RateLimitResult checkTwoFaAttempt(String email) {
-        String key = twoFaKey(email);
-        Bucket bucket = twoFaBuckets.get(key, k -> createTwoFaBucket());
-        return tryConsume(bucket, key, "2FA");
+        return hit(twoFaKey(email), TWO_FA_LIMIT, TWO_FA_WINDOW, "2FA");
     }
 
     public void recordFailedTwoFa(String email) {
-        String key = twoFaKey(email);
-        Bucket bucket = twoFaBuckets.get(key, k -> createTwoFaBucket());
-        bucket.tryConsume(1);
-        logger.debug("Recorded failed 2FA for key: {}", key);
+        safeIncrement(twoFaKey(email), TWO_FA_WINDOW);
     }
 
     public void resetTwoFaLimit(String email) {
-        twoFaBuckets.invalidate(twoFaKey(email));
-        logger.debug("Reset 2FA rate limit for: {}", email);
+        reset(twoFaKey(email));
+    }
+
+    public void enforceAiLimit(String email) {
+        RateLimitResult result = hit("rate:ai:" + normalise(email), AI_LIMIT, AI_WINDOW, "AI");
+        if (!result.isAllowed()) {
+            throw new RateLimitExceededException(
+                "Too many AI requests. Please wait a few minutes and try again.",
+                result.getRetryAfterSeconds(),
+                "ai"
+            );
+        }
+    }
+
+    public void enforcePortalLimit(String ipAddress) {
+        RateLimitResult result = hit("rate:portal:" + ipAddress, PORTAL_LIMIT, PORTAL_WINDOW, "portal");
+        if (!result.isAllowed()) {
+            throw new RateLimitExceededException(
+                "Too many requests. Please slow down.",
+                result.getRetryAfterSeconds(),
+                "portal"
+            );
+        }
     }
 
     private String loginKey(String ipAddress, String email) {
-        return "login:" + ipAddress + ":" + normalise(email);
+        return "rate:login:" + ipAddress + ":" + normalise(email);
     }
 
     private String twoFaKey(String email) {
-        return "2fa:" + normalise(email);
+        return "rate:2fa:" + normalise(email);
     }
 
     private String normalise(String email) {
         return email != null ? email.toLowerCase() : "unknown";
     }
 
-    private RateLimitResult tryConsume(Bucket bucket, String key, String type) {
-        ConsumptionProbe probe = bucket.tryConsumeAndReturnRemaining(1);
+    private RateLimitResult hit(String key, int limit, Duration window, String type) {
+        try {
+            long count = increment(key, window);
+            if (count <= limit) {
+                return RateLimitResult.allowed(limit - count);
+            }
 
-        if (probe.isConsumed()) {
-            logger.debug("{} allowed for key: {}, remaining: {}", type, key, probe.getRemainingTokens());
-            return RateLimitResult.allowed(probe.getRemainingTokens());
+            Long ttl = redis.getExpire(key);
+            long waitSeconds = ttl != null && ttl > 0 ? ttl : 1;
+            logger.warn("{} rate limit exceeded for key: {}, wait: {}s", type, key, waitSeconds);
+            return RateLimitResult.blocked(waitSeconds);
+        } catch (DataAccessException err) {
+            logger.error("Redis unavailable, letting {} request through: {}", type, err.getMessage());
+            return RateLimitResult.allowed(limit);
         }
-
-        long waitSeconds = probe.getNanosToWaitForRefill() / 1_000_000_000;
-        logger.warn("{} rate limit exceeded for key: {}, wait: {}s", type, key, waitSeconds);
-        return RateLimitResult.blocked(waitSeconds);
     }
 
-    private Bucket createLoginBucket() {
-        return bucketOf(LOGIN_LIMIT, LOGIN_WINDOW);
+    private long increment(String key, Duration window) {
+        Long count = redis.execute(INCREMENT, List.of(key), String.valueOf(window.toMillis()));
+        return count != null ? count : 0;
     }
 
-    private Bucket createRegisterBucket() {
-        return bucketOf(REGISTER_LIMIT, REGISTER_WINDOW);
+    private void safeIncrement(String key, Duration window) {
+        try {
+            increment(key, window);
+        } catch (DataAccessException err) {
+            logger.error("Redis unavailable, could not record failure for {}: {}", key, err.getMessage());
+        }
     }
 
-    private Bucket createTwoFaBucket() {
-        return bucketOf(TWO_FA_LIMIT, TWO_FA_WINDOW);
-    }
-
-    private Bucket bucketOf(int limit, Duration window) {
-        return Bucket.builder()
-            .addLimit(Bandwidth.builder()
-                .capacity(limit)
-                .refillGreedy(limit, window)
-                .build())
-            .build();
+    private void reset(String key) {
+        try {
+            redis.delete(key);
+        } catch (DataAccessException err) {
+            logger.error("Redis unavailable, could not reset {}: {}", key, err.getMessage());
+        }
     }
 
     public static class RateLimitResult {
