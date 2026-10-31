@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useSession, signOut } from "next-auth/react"
+import { logoutUser } from "@/lib/api/auth/authApi"
 import { useEffect, useState } from "react"
 import {
   Bell,
@@ -92,7 +93,8 @@ function Header() {
 
   const getLabel = (key: SidebarItemKey) => t.sidebar[key];
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await logoutUser()
     signOut({ callbackUrl: "/" })
   }
 

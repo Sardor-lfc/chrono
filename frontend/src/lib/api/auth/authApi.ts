@@ -39,8 +39,12 @@ export async function getUserSession(): Promise<SessionWithToken | null> {
 
 export async function logoutUser(): Promise<void> {
   try {
-    await fetch(AUTH_ENDPOINTS.LOGIN, {
+    const session = await getSession();
+    if (!session?.accessToken) return;
+
+    await fetch(AUTH_ENDPOINTS.LOGOUT, {
       method: 'POST',
+      headers: { Authorization: `Bearer ${session.accessToken}` },
     });
   } catch (err) {
     console.error('Error logging out user:', err);

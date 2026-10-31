@@ -13,6 +13,7 @@ export const AUTH_ENDPOINTS = {
   LOGIN: '/api/auth/login',
   REGISTER: `${API_BASE}/api/auth/register`,
   VERIFY_2FA: `${API_BASE}/api/auth/verify-2fa`,
+  LOGOUT: `${API_BASE}/api/auth/logout`,
   SETUP_2FA: `${API_BASE}/api/2fa/setup`,
   ENABLE_2FA: `${API_BASE}/api/2fa/verify`,
   DISABLE_2FA: `${API_BASE}/api/2fa/disable`,
