@@ -3,6 +3,7 @@ package com.example.backend;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 
 @Component
 public class ProjectMapper {
@@ -13,7 +14,7 @@ public class ProjectMapper {
         dto.setName(e.getName());
         dto.setBudgetHours(e.getBudgetHours());
         dto.setClient(e.getClient());
-        dto.setTasks(e.getProjectTaskNames());
+        dto.setTasks(new ArrayList<>(e.getProjectTaskNames()));
         dto.setHourlyRate(e.getHourlyRate());
         dto.setTeam(e.getTeam());
         dto.setStatus(e.getStatus() != null ? e.getStatus().wire() : null);

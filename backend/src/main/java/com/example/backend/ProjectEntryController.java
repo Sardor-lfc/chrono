@@ -1,6 +1,5 @@
 package com.example.backend;
 
-import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -35,7 +34,6 @@ public class ProjectEntryController {
     }
 
     @PostMapping
-    @CacheEvict(value = {"projects", "distinctClients"}, allEntries = true)
     public ResponseEntity<ProjectDTO> createProjectEntry(@RequestBody ProjectDTO dto) {
         String userEmail = currentUserEmail();
         logger.info("Creating project for user: {}", userEmail);
@@ -56,6 +54,9 @@ public class ProjectEntryController {
         String userEmail = currentUserEmail();
 
         if (paginated != null && !paginated) {
+            if (status == null && client == null) {
+                return ResponseEntity.ok(projectService.listAll(userEmail));
+            }
             List<ProjectDTO> dtos = projectService.listFiltered(userEmail, status, client).stream()
                     .map(mapper::toDto)
                     .collect(Collectors.toList());
@@ -83,14 +84,12 @@ public class ProjectEntryController {
     }
 
     @PutMapping("/{id}")
-    @CacheEvict(value = {"projects", "distinctClients"}, allEntries = true)
     public ResponseEntity<ProjectDTO> updateProjectEntry(@PathVariable Long id, @RequestBody ProjectDTO dto) {
         ProjectEntry saved = projectService.update(id, dto, currentUserEmail());
         return ResponseEntity.ok(mapper.toDto(saved));
     }
 
     @DeleteMapping("/{id}")
-    @CacheEvict(value = {"projects", "distinctClients"}, allEntries = true)
     public ResponseEntity<Map<String, String>> deleteProjectEntry(@PathVariable Long id) {
         projectService.delete(id, currentUserEmail());
         return ResponseEntity.ok(Map.of("message", "Project deleted successfully"));

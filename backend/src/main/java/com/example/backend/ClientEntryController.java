@@ -24,33 +24,15 @@ public class ClientEntryController {
 
     private static final Logger logger = LoggerFactory.getLogger(ClientEntryController.class);
     private final ClientEntryRepository clientEntryRepository;
+    private final ClientEntryService clientService;
 
-    public ClientEntryController(ClientEntryRepository clientEntryRepository) {
+    public ClientEntryController(ClientEntryRepository clientEntryRepository, ClientEntryService clientService) {
         this.clientEntryRepository = clientEntryRepository;
+        this.clientService = clientService;
     }
 
     private String getCurrentUserEmail() {
         return SecurityContextHolder.getContext().getAuthentication().getName();
-    }
-
-    private ClientEntryDTO convertToDTO(ClientEntry entity) {
-        ClientEntryDTO dto = new ClientEntryDTO();
-        dto.setId(entity.getId());
-        dto.setClientName(entity.getClientName());
-        dto.setMaxHours(entity.getMaxHours());
-        dto.setHourlyRate(entity.getHourlyRate());
-        dto.setProjects(entity.getProjects());
-        dto.setTeam(entity.getTeam());
-        dto.setStatus(entity.getStatus());
-        dto.setStartTime(entity.getStartTime());
-        dto.setEndTime(entity.getEndTime());
-        dto.setDescription(entity.getDescription());
-        dto.setCreatedAt(entity.getCreatedAt());
-        dto.setUpdatedAt(entity.getUpdatedAt());
-        if (entity.getEntryDate() != null) {
-            dto.setEntryDate(entity.getEntryDate().toString());
-        }
-        return dto;
     }
 
     private ClientEntry convertToEntity(ClientEntryDTO dto) {
@@ -90,9 +72,9 @@ public class ClientEntryController {
         entity.setCreatedAt(now);
         entity.setUpdatedAt(now);
 
-        ClientEntry saved = clientEntryRepository.save(entity);
+        ClientEntry saved = clientService.save(entity);
         logger.info("Client saved with ID: {}", saved.getId());
-        return ResponseEntity.ok(convertToDTO(saved));
+        return ResponseEntity.ok(clientService.toDto(saved));
     }
 
     @GetMapping
@@ -105,18 +87,14 @@ public class ClientEntryController {
         String userEmail = getCurrentUserEmail();
 
         if (paginated != null && !paginated) {
-            List<ClientEntry> entities = clientEntryRepository.findByUserEmail(userEmail);
-            List<ClientEntryDTO> dtos = entities.stream()
-                    .map(this::convertToDTO)
-                    .collect(Collectors.toList());
-            return ResponseEntity.ok(dtos);
+            return ResponseEntity.ok(clientService.listAll(userEmail));
         }
 
         Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy).descending());
         Page<ClientEntry> pageResult = clientEntryRepository.findByUserEmail(userEmail, pageable);
 
         List<ClientEntryDTO> dtos = pageResult.getContent().stream()
-                .map(this::convertToDTO)
+                .map(clientService::toDto)
                 .collect(Collectors.toList());
 
         Map<String, Object> response = new HashMap<>();
@@ -141,19 +119,13 @@ public class ClientEntryController {
         entity.setCreatedAt(existing.getCreatedAt());
         entity.setUpdatedAt(LocalDateTime.now());
 
-        ClientEntry saved = clientEntryRepository.save(entity);
-        return ResponseEntity.ok(convertToDTO(saved));
+        ClientEntry saved = clientService.save(entity);
+        return ResponseEntity.ok(clientService.toDto(saved));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Map<String, String>> deleteClientEntry(@PathVariable Long id) {
-        String userEmail = getCurrentUserEmail();
-
-        if (!clientEntryRepository.existsByIdAndUserEmail(id, userEmail)) {
-            throw new ResourceNotFoundException("Client", "id", id);
-        }
-
-        clientEntryRepository.deleteById(id);
+        clientService.delete(id, getCurrentUserEmail());
         return ResponseEntity.ok(Map.of("message", "Client deleted successfully"));
     }
 }
