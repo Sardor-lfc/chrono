@@ -1,6 +1,7 @@
 package com.example.backend.voice;
 
 import com.example.backend.ActivityEntry;
+import com.example.demo.service.RateLimitService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -20,15 +21,18 @@ public class VoiceController {
 
     private static final Logger log = LoggerFactory.getLogger(VoiceController.class);
     private final VoiceService voiceService;
+    private final RateLimitService rateLimits;
 
-    public VoiceController(VoiceService voiceService) {
+    public VoiceController(VoiceService voiceService, RateLimitService rateLimits) {
         this.voiceService = voiceService;
+        this.rateLimits = rateLimits;
     }
 
     @PostMapping("/interpret")
     public ResponseEntity<ParsedTimeEntry> interpret(@RequestBody VoiceParseRequest request, Authentication auth) {
         String email = auth.getName();
         log.info("Interpreting voice command for {}", email);
+        rateLimits.enforceAiLimit(email);
         return ResponseEntity.ok(voiceService.interpret(email, request.getTranscript()));
     }
 

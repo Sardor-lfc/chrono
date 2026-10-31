@@ -1,5 +1,6 @@
 package com.example.backend.copilot;
 
+import com.example.demo.service.RateLimitService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -14,9 +15,11 @@ public class CopilotController {
 
     private static final Logger log = LoggerFactory.getLogger(CopilotController.class);
     private final CopilotService copilotService;
+    private final RateLimitService rateLimits;
 
-    public CopilotController(CopilotService copilotService) {
+    public CopilotController(CopilotService copilotService, RateLimitService rateLimits) {
         this.copilotService = copilotService;
+        this.rateLimits = rateLimits;
     }
 
     @PostMapping("/chat")
@@ -24,6 +27,7 @@ public class CopilotController {
                                                      Authentication auth) {
         String email = auth.getName();
         log.info("Chat request from {}", email);
+        rateLimits.enforceAiLimit(email);
 
         try {
             CopilotChatResponse response = copilotService.chat(email, request);
