@@ -1,16 +1,14 @@
 package com.example.backend;
 
-import org.springframework.data.domain.Page;
+import com.example.demo.config.CurrentUser;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -23,19 +21,17 @@ public class ProjectEntryController {
 
     private final ProjectService projectService;
     private final ProjectMapper mapper;
+    private final CurrentUser currentUser;
 
-    public ProjectEntryController(ProjectService projectService, ProjectMapper mapper) {
+    public ProjectEntryController(ProjectService projectService, ProjectMapper mapper, CurrentUser currentUser) {
         this.projectService = projectService;
         this.mapper = mapper;
-    }
-
-    private String currentUserEmail() {
-        return SecurityContextHolder.getContext().getAuthentication().getName();
+        this.currentUser = currentUser;
     }
 
     @PostMapping
     public ResponseEntity<ProjectDTO> createProjectEntry(@RequestBody ProjectDTO dto) {
-        String userEmail = currentUserEmail();
+        String userEmail = currentUser.email();
         logger.info("Creating project for user: {}", userEmail);
         ProjectEntry saved = projectService.create(dto, userEmail);
         logger.info("Project saved with ID: {}", saved.getId());
@@ -51,7 +47,7 @@ public class ProjectEntryController {
             @RequestParam(defaultValue = "id") String sortBy,
             @RequestParam(required = false) Boolean paginated) {
 
-        String userEmail = currentUserEmail();
+        String userEmail = currentUser.email();
 
         if (paginated != null && !paginated) {
             if (status == null && client == null) {
@@ -64,34 +60,23 @@ public class ProjectEntryController {
         }
 
         Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy).descending());
-        Page<ProjectEntry> result = projectService.listPaged(userEmail, pageable);
-
-        List<ProjectDTO> dtos = result.getContent().stream()
-                .map(mapper::toDto)
-                .collect(Collectors.toList());
-
-        Map<String, Object> response = new HashMap<>();
-        response.put("content", dtos);
-        response.put("currentPage", result.getNumber());
-        response.put("totalItems", result.getTotalElements());
-        response.put("totalPages", result.getTotalPages());
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(PageResponse.of(projectService.listPaged(userEmail, pageable), mapper::toDto));
     }
 
     @GetMapping("/clients")
     public ResponseEntity<List<String>> getAllClients() {
-        return ResponseEntity.ok(projectService.listClients(currentUserEmail()));
+        return ResponseEntity.ok(projectService.listClients(currentUser.email()));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<ProjectDTO> updateProjectEntry(@PathVariable Long id, @RequestBody ProjectDTO dto) {
-        ProjectEntry saved = projectService.update(id, dto, currentUserEmail());
+        ProjectEntry saved = projectService.update(id, dto, currentUser.email());
         return ResponseEntity.ok(mapper.toDto(saved));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Map<String, String>> deleteProjectEntry(@PathVariable Long id) {
-        projectService.delete(id, currentUserEmail());
+        projectService.delete(id, currentUser.email());
         return ResponseEntity.ok(Map.of("message", "Project deleted successfully"));
     }
 }

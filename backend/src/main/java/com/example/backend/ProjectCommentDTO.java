@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ProjectCommentDTO {
+public class ProjectCommentDTO implements CommentNode<ProjectCommentDTO> {
     private Long id;
     private Long projectId;
     private Long parentId;
@@ -18,6 +18,23 @@ public class ProjectCommentDTO {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private List<ProjectCommentDTO> replies = new ArrayList<>();
+
+    public static ProjectCommentDTO fromEntity(ProjectComment comment) {
+        ProjectCommentDTO dto = new ProjectCommentDTO();
+        dto.setId(comment.getId());
+        dto.setProjectId(comment.getProject().getId());
+        dto.setParentId(comment.getParent() != null ? comment.getParent().getId() : null);
+        dto.setContent(comment.getContent());
+        dto.setAuthorName(comment.getAuthorName());
+        dto.setAuthorRole(comment.getAuthorRole());
+        dto.setAuthorAvatar(comment.getAuthorAvatar());
+        dto.setMentions(comment.getMentions() != null ? new ArrayList<>(comment.getMentions()) : new ArrayList<>());
+        dto.setLikes(comment.getLikes());
+        dto.setLiked(comment.isLiked());
+        dto.setCreatedAt(comment.getCreatedAt());
+        dto.setUpdatedAt(comment.getUpdatedAt());
+        return dto;
+    }
 
     public Long getId() {
         return id;
