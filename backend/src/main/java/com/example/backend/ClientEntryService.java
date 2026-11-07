@@ -3,6 +3,8 @@ package com.example.backend;
 import com.example.backend.exception.ResourceNotFoundException;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -22,6 +24,15 @@ public class ClientEntryService {
         return repo.findByUserEmail(userEmail).stream()
                 .map(this::toDto)
                 .collect(Collectors.toList());
+    }
+
+    public Page<ClientEntry> listPaged(String userEmail, Pageable pageable) {
+        return repo.findByUserEmail(userEmail, pageable);
+    }
+
+    public ClientEntry get(Long id, String userEmail) {
+        return repo.findByIdAndUserEmail(id, userEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("Client", "id", id));
     }
 
     @CacheEvict(value = "clients", key = "#entry.userEmail")

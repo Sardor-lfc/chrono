@@ -1,38 +1,29 @@
 package com.example.backend;
 
-import com.example.backend.exception.ResourceNotFoundException;
+import com.example.demo.config.CurrentUser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/clients")
 public class ClientEntryController {
 
     private static final Logger logger = LoggerFactory.getLogger(ClientEntryController.class);
-    private final ClientEntryRepository clientEntryRepository;
     private final ClientEntryService clientService;
+    private final CurrentUser currentUser;
 
-    public ClientEntryController(ClientEntryRepository clientEntryRepository, ClientEntryService clientService) {
-        this.clientEntryRepository = clientEntryRepository;
+    public ClientEntryController(ClientEntryService clientService, CurrentUser currentUser) {
         this.clientService = clientService;
-    }
-
-    private String getCurrentUserEmail() {
-        return SecurityContextHolder.getContext().getAuthentication().getName();
+        this.currentUser = currentUser;
     }
 
     private ClientEntry convertToEntity(ClientEntryDTO dto) {
@@ -61,7 +52,7 @@ public class ClientEntryController {
 
     @PostMapping
     public ResponseEntity<ClientEntryDTO> createClientEntry(@RequestBody ClientEntryDTO entry) {
-        String userEmail = getCurrentUserEmail();
+        String userEmail = currentUser.email();
         logger.info("Creating client for user: {}", userEmail);
 
         ClientEntry entity = convertToEntity(entry);
@@ -84,34 +75,21 @@ public class ClientEntryController {
             @RequestParam(defaultValue = "id") String sortBy,
             @RequestParam(required = false) Boolean paginated) {
 
-        String userEmail = getCurrentUserEmail();
+        String userEmail = currentUser.email();
 
         if (paginated != null && !paginated) {
             return ResponseEntity.ok(clientService.listAll(userEmail));
         }
 
         Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy).descending());
-        Page<ClientEntry> pageResult = clientEntryRepository.findByUserEmail(userEmail, pageable);
-
-        List<ClientEntryDTO> dtos = pageResult.getContent().stream()
-                .map(clientService::toDto)
-                .collect(Collectors.toList());
-
-        Map<String, Object> response = new HashMap<>();
-        response.put("content", dtos);
-        response.put("currentPage", pageResult.getNumber());
-        response.put("totalItems", pageResult.getTotalElements());
-        response.put("totalPages", pageResult.getTotalPages());
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(PageResponse.of(clientService.listPaged(userEmail, pageable), clientService::toDto));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<ClientEntryDTO> updateClientEntry(@PathVariable Long id, @RequestBody ClientEntryDTO updatedEntry) {
-        String userEmail = getCurrentUserEmail();
+        String userEmail = currentUser.email();
 
-        ClientEntry existing = clientEntryRepository.findByIdAndUserEmail(id, userEmail)
-                .orElseThrow(() -> new ResourceNotFoundException("Client", "id", id));
+        ClientEntry existing = clientService.get(id, userEmail);
 
         ClientEntry entity = convertToEntity(updatedEntry);
         entity.setId(id);
@@ -125,7 +103,7 @@ public class ClientEntryController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Map<String, String>> deleteClientEntry(@PathVariable Long id) {
-        clientService.delete(id, getCurrentUserEmail());
+        clientService.delete(id, currentUser.email());
         return ResponseEntity.ok(Map.of("message", "Client deleted successfully"));
     }
 }

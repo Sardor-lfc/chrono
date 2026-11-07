@@ -87,6 +87,17 @@ public class ActivityService {
         return repo.findByUserEmailAndEntryDateBetweenOrderByEntryDateAsc(userEmail, from, to);
     }
 
+    public List<ActivityEntry> list(String userEmail, String category) {
+        if (category != null && !category.isEmpty() && !category.equals("all")) {
+            return repo.findByUserEmailAndCategory(userEmail, category);
+        }
+        return repo.findByUserEmailOrderByCreatedAtDesc(userEmail);
+    }
+
+    public List<String> categories(String userEmail) {
+        return repo.findDistinctCategoriesByUserEmail(userEmail);
+    }
+
     public int copyDays(String userEmail, LocalDate from, LocalDate to, LocalDate target) {
         if (to.isBefore(from) || ChronoUnit.DAYS.between(from, to) > 31) {
             throw new BadRequestException("Pick a range of up to 31 days, with 'to' on or after 'from'");
