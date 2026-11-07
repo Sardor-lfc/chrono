@@ -1,5 +1,5 @@
 import type { ActivityDTO, ClientEntryDTO, ProjectEntryDTO, TaskEntryDTO } from '@/types';
-import { fetchGet, fetchPost, fetchPut } from '../fetchWithRetry';
+import { authFetch, fetchGet, fetchPost, fetchPut, type RetryConfig } from '../fetchWithRetry';
 
 const ACTIVITIES_API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/activities`;
 const CLIENTS_API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/clients`;
@@ -17,8 +17,8 @@ export async function fetchCalendarData() {
   return { activities, clients, projects, tasks };
 }
 
-export async function fetchActivities(): Promise<ActivityDTO[]> {
-  return fetchGet<ActivityDTO[]>(ACTIVITIES_API_URL);
+export async function fetchActivities(config?: RetryConfig): Promise<ActivityDTO[]> {
+  return fetchGet<ActivityDTO[]>(ACTIVITIES_API_URL, config);
 }
 
 export async function fetchClients(): Promise<ClientEntryDTO[]> {
@@ -33,8 +33,8 @@ export async function fetchTasks(): Promise<TaskEntryDTO[]> {
   return fetchGet<TaskEntryDTO[]>(TASKS_API_URL);
 }
 
-export async function createActivity(activityData: Omit<ActivityDTO, 'id' | 'createdAt' | 'updatedAt'>): Promise<ActivityDTO> {
-  return fetchPost<ActivityDTO>(ACTIVITIES_API_URL, activityData);
+export async function createActivity(activityData: Omit<ActivityDTO, 'id' | 'createdAt' | 'updatedAt'>, config?: RetryConfig): Promise<ActivityDTO> {
+  return fetchPost<ActivityDTO>(ACTIVITIES_API_URL, activityData, config);
 }
 
 export async function createClientEntry(clientData: Omit<ClientEntryDTO, 'id' | 'createdAt' | 'updatedAt'>): Promise<ClientEntryDTO> {
@@ -49,8 +49,14 @@ export async function createTaskEntry(taskData: Omit<TaskEntryDTO, 'id' | 'creat
   return fetchPost<TaskEntryDTO>(TASKS_API_URL, taskData);
 }
 
-export async function updateActivity(id: string | number, activityData: ActivityDTO): Promise<ActivityDTO> {
-  return fetchPut<ActivityDTO>(`${ACTIVITIES_API_URL}/${id}`, activityData);
+export async function updateActivity(id: string | number, activityData: ActivityDTO, config?: RetryConfig): Promise<ActivityDTO> {
+  return fetchPut<ActivityDTO>(`${ACTIVITIES_API_URL}/${id}`, activityData, config);
+}
+
+// the backend answers with plain text here, so skip the JSON parsing in fetchWithRetry
+export async function deleteActivity(id: string | number): Promise<void> {
+  const response = await authFetch(`${ACTIVITIES_API_URL}/${id}`, { method: 'DELETE' });
+  if (!response.ok) throw new Error(`Failed to delete activity: ${response.status}`);
 }
 
 export async function updateTask(id: string | number, taskData: TaskEntryDTO): Promise<TaskEntryDTO> {

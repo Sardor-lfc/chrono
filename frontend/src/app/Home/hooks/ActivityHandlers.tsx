@@ -1,7 +1,15 @@
 "use client";
 
-import { authFetch } from "@/lib/api/fetchWithRetry";
+import {
+  fetchActivities as apiFetchActivities,
+  createActivity,
+  updateActivity,
+  deleteActivity,
+} from "@/lib/api/calendar/calendarApi";
 import { ActivityFormData } from "../types";
+
+// this hook shows its own error modal, so no toast, and no retry so a failed save can't double post
+const OWN_ERRORS = { showToast: false, maxRetries: 0 };
 
 export function useActivityHandlers(
   setActivities: React.Dispatch<React.SetStateAction<ActivityFormData[]>>,
@@ -13,122 +21,71 @@ export function useActivityHandlers(
   setShowActivityForm: React.Dispatch<React.SetStateAction<boolean>>,
   setEditingActivity: React.Dispatch<React.SetStateAction<ActivityFormData | null>>
 ) {
+  const showError = (message: string) =>
+    setSuccessModal({ isOpen: true, title: 'Error', data: { message } });
 
-  // grabs all activities from the backend
   const fetchActivities = async () => {
     try {
-      const response = await authFetch(`${process.env.NEXT_PUBLIC_API_URL}/api/activities`);
-
-      if (!response.ok) {
-        throw new Error(`Failed to fetch activities: ${response.status}`);
-      }
-
-      const activitiesData = await response.json();
-      setActivities(activitiesData);
-    } catch (error) {
-      console.error('Error fetching activities:', error);
-      // show error to user so they know something went wrong
-      setSuccessModal({
-        isOpen: true,
-        title: 'Error',
-        data: { message: 'Could not load activities. Please try again.' }
-      });
+      setActivities((await apiFetchActivities(OWN_ERRORS)) as ActivityFormData[]);
+    } catch (err) {
+      console.error('Error fetching activities:', err);
+      showError('Could not load activities. Please try again.');
     }
   };
 
-  // creates or updates an activity
   const handleActivitySubmit = async (data: ActivityFormData) => {
     try {
       if (data.id) {
-        // updating existing activity
-        const response = await authFetch(`${process.env.NEXT_PUBLIC_API_URL}/api/activities/${data.id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data),
-        });
-
-        if (!response.ok) {
-          throw new Error(`Failed to update activity: ${response.status}`);
-        }
-
-        const updatedActivity = await response.json();
+        const updated = await updateActivity(data.id, data, OWN_ERRORS);
         await fetchActivities();
         setSuccessModal({
           isOpen: true,
           title: 'Activity Updated Successfully',
           data: {
             message: 'Activity has been updated successfully',
-            timestamp: updatedActivity.updatedAt,
-            id: updatedActivity.id
+            timestamp: updated.updatedAt,
+            id: updated.id
           },
         });
       } else {
-        // creating new activity
-        const response = await authFetch(`${process.env.NEXT_PUBLIC_API_URL}/api/activities`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data),
-        });
-
-        if (!response.ok) {
-          throw new Error(`Failed to create activity: ${response.status}`);
-        }
-
-        const savedActivity = await response.json();
+        const saved = await createActivity(data, OWN_ERRORS);
         await fetchActivities();
         setSuccessModal({
           isOpen: true,
           title: 'Activity Added Successfully',
           data: {
             message: 'Activity has been added successfully',
-            timestamp: savedActivity.createdAt,
-            id: savedActivity.id
+            timestamp: saved.createdAt,
+            id: saved.id
           },
         });
       }
 
       setShowActivityForm(false);
       setEditingActivity(null);
-    } catch (error) {
-      console.error('Error submitting activity:', error);
-      setSuccessModal({
-        isOpen: true,
-        title: 'Error',
-        data: { message: 'Could not save activity. Please try again.' }
-      });
+    } catch (err) {
+      console.error('Error submitting activity:', err);
+      showError('Could not save activity. Please try again.');
     }
   };
 
-  // opens the form with activity data for editing
   const handleEditActivity = (activity: ActivityFormData) => {
     setEditingActivity(activity);
     setShowActivityForm(true);
   };
 
-  // removes an activity from the system
   const handleDeleteActivity = async (activityId: number) => {
     try {
-      const response = await authFetch(`${process.env.NEXT_PUBLIC_API_URL}/api/activities/${activityId}`, {
-        method: 'DELETE',
-      });
-
-      if (!response.ok) {
-        throw new Error(`Failed to delete activity: ${response.status}`);
-      }
-
+      await deleteActivity(activityId);
       await fetchActivities();
       setSuccessModal({
         isOpen: true,
         title: 'Activity Deleted Successfully',
         data: { message: 'Activity has been removed from your calendar' },
       });
-    } catch (error) {
-      console.error('Error deleting activity:', error);
-      setSuccessModal({
-        isOpen: true,
-        title: 'Error',
-        data: { message: 'Could not delete activity. Please try again.' }
-      });
+    } catch (err) {
+      console.error('Error deleting activity:', err);
+      showError('Could not delete activity. Please try again.');
     }
   };
 

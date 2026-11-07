@@ -6,6 +6,7 @@ import { useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import Link from "next/link"
+import { authFetch } from "@/lib/api/fetchWithRetry"
 import { Clock, Calendar, BarChart3, Users, ArrowRight, CheckCircle } from "lucide-react"
 
 export default function HomePage() {
@@ -17,11 +18,7 @@ export default function HomePage() {
       if (status !== "authenticated") return
 
       try {
-        const headers: HeadersInit = {}
-        const accessToken = (session as any)?.accessToken as string | undefined
-        if (accessToken) headers["Authorization"] = `Bearer ${accessToken}`
-
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/profile`, { headers })
+        const response = await authFetch(`${process.env.NEXT_PUBLIC_API_URL}/api/profile`)
         if (response.ok) {
           router.push('/Home')
         } else {

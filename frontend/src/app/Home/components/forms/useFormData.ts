@@ -1,81 +1,50 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { authFetch } from "@/lib/api/fetchWithRetry";
+import { fetchProjects, fetchProjectClients } from "@/lib/api/projects/projectsApi";
 import { PROJECTS, CLIENTS } from "../../lib/constants";
 
-// hook to fetch projects from API
-// used in project entry form and task entry form
+// these lists only fill dropdowns, so failures fall back to defaults without a toast
+const QUIET = { showToast: false, maxRetries: 0 };
+
+const uniqueNames = (values: (string | undefined)[]) =>
+  [...new Set(values)].filter(Boolean) as string[];
+
 export const useProjectOptions = () => {
   const [projects, setProjects] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchProjects = async () => {
-      try {
-        const response = await authFetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/projects?paginated=false`
-        );
-        if (response.ok) {
-          const data = await response.json();
-          const names = [...new Set(data.map((p: any) => p.name))].filter(Boolean) as string[];
-          setProjects(names);
-        } else {
-          setProjects(PROJECTS);
-        }
-      } catch (error) {
-        console.error('Failed to fetch projects:', error);
-        setProjects(PROJECTS);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchProjects();
+    fetchProjects(QUIET)
+      .then(data => setProjects(uniqueNames(data.map(p => p.name))))
+      .catch(() => setProjects(PROJECTS))
+      .finally(() => setLoading(false));
   }, []);
 
   return { projects, loading };
 };
 
-// hook to fetch clients from API
-// tries projects/clients endpoint first, then falls back to extracting from projects
+// tries the clients endpoint first, then pulls client names out of the projects
 export const useClientOptions = () => {
   const [clients, setClients] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchClients = async () => {
+    const load = async () => {
       try {
-        // try dedicated clients endpoint first
-        const response = await authFetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/projects/clients`
-        );
-
-        if (response.ok) {
-          const data = await response.json();
-          setClients(data.filter(Boolean));
-        } else {
-          // fallback: get clients from projects
-          const projectsRes = await authFetch(
-            `${process.env.NEXT_PUBLIC_API_URL}/api/projects?paginated=false`
-          );
-          if (projectsRes.ok) {
-            const projects = await projectsRes.json();
-            const names = [...new Set(projects.map((p: any) => p.client))].filter(Boolean) as string[];
-            setClients(names);
-          } else {
-            setClients(CLIENTS);
-          }
+        setClients((await fetchProjectClients(QUIET)).filter(Boolean));
+      } catch {
+        try {
+          const projects = await fetchProjects(QUIET);
+          setClients(uniqueNames(projects.map(p => p.client)));
+        } catch {
+          setClients(CLIENTS);
         }
-      } catch (error) {
-        console.error('Failed to fetch clients:', error);
-        setClients(CLIENTS);
       } finally {
         setLoading(false);
       }
     };
-
-    fetchClients();
+    load();
   }, []);
 
   return { clients, loading };

@@ -2,7 +2,14 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { ProjectEntry, CreateProjectData } from '@/types/ProjectEntry';
-import { projectApi, formatters, PROJECT_CONSTANTS } from '../utils/projectUtils';
+import { formatters, PROJECT_CONSTANTS } from '../utils/projectUtils';
+import {
+  fetchProjects as fetchAllProjects,
+  fetchProjectClients,
+  createProject,
+  updateProject,
+  deleteProject,
+} from '@/lib/api/projects/projectsApi';
 import { cacheGet, cacheSet, cacheIsStale } from '@/lib/cache';
 
 const PROJECTS_KEY = 'projects:all';
@@ -81,7 +88,7 @@ export const useProjects = (): UseProjectsReturn => {
     try {
       setLoading(cacheGet<ProjectEntry[]>(PROJECTS_KEY) === undefined);
       setError(null);
-      const data = await projectApi.getProjects();
+      const data = await fetchAllProjects();
       setProjects(data);
       cacheSet(PROJECTS_KEY, data);
     } catch (err) {
@@ -94,7 +101,7 @@ export const useProjects = (): UseProjectsReturn => {
   // Loads client list for the filter dropdown
   const fetchClients = useCallback(async () => {
     try {
-      const data = await projectApi.getClients();
+      const data = await fetchProjectClients({ showToast: false });
       setClients(data);
       cacheSet(CLIENTS_KEY, data);
     } catch (err) {
@@ -141,7 +148,7 @@ export const useProjects = (): UseProjectsReturn => {
     async (e: React.FormEvent) => {
       e.preventDefault();
       try {
-        const newProject = await projectApi.createProject(formData);
+        const newProject = await createProject(formData);
         commitProjects((prev) => [...prev, newProject]);
         setIsAddDialogOpen(false);
         resetForm();
@@ -161,7 +168,7 @@ export const useProjects = (): UseProjectsReturn => {
 
       try {
         const updatedData = { ...editingProject, ...formData };
-        const updatedProject = await projectApi.updateProject(editingProject.id!, updatedData);
+        const updatedProject = await updateProject(editingProject.id!, updatedData);
         commitProjects((prev) =>
           prev.map((p) => (p.id === editingProject.id ? updatedProject : p))
         );
@@ -192,7 +199,7 @@ export const useProjects = (): UseProjectsReturn => {
     setProjectToDelete(null);
 
     try {
-      await projectApi.deleteProject(projectToDelete);
+      await deleteProject(projectToDelete);
       fetchClients(); // refresh client list
     } catch (err) {
       commitProjects(() => snapshot);
@@ -210,7 +217,7 @@ export const useProjects = (): UseProjectsReturn => {
     );
 
     try {
-      const updatedProject = await projectApi.updateProject(project.id!, {
+      const updatedProject = await updateProject(project.id!, {
         ...project,
         status: newStatus,
       });
