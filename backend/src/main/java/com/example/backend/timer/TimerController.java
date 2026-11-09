@@ -4,46 +4,44 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import com.example.backend.ActivityEntry;
 import com.example.backend.time.TimeMath;
+import com.example.demo.config.CurrentUser;
 
 @RestController
 @RequestMapping("/api/timer")
 public class TimerController {
 
     private final TimerService service;
+    private final CurrentUser currentUser;
 
-    public TimerController(TimerService service) {
+    public TimerController(TimerService service, CurrentUser currentUser) {
         this.service = service;
-    }
-
-    private String getCurrentUserEmail() {
-        return SecurityContextHolder.getContext().getAuthentication().getName();
+        this.currentUser = currentUser;
     }
 
     @GetMapping("/current")
     public ResponseEntity<TimerDTO> current() {
-        return service.current(getCurrentUserEmail())
+        return service.current(currentUser.email())
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
     @PostMapping("/start")
     public ResponseEntity<TimerDTO> start(@RequestBody StartTimerRequest request) {
-        return ResponseEntity.ok(service.start(request, getCurrentUserEmail()));
+        return ResponseEntity.ok(service.start(request, currentUser.email()));
     }
 
     @PutMapping("/current")
     public ResponseEntity<TimerDTO> update(@RequestBody StartTimerRequest request) {
-        return ResponseEntity.ok(service.update(request, getCurrentUserEmail()));
+        return ResponseEntity.ok(service.update(request, currentUser.email()));
     }
 
     @PostMapping("/stop")
     public ResponseEntity<Map<String, Object>> stop(@RequestBody(required = false) StopTimerRequest request) {
-        ActivityEntry saved = service.stop(getCurrentUserEmail(), request != null ? request.getStoppedAt() : null);
+        ActivityEntry saved = service.stop(currentUser.email(), request != null ? request.getStoppedAt() : null);
 
         Map<String, Object> result = new HashMap<>();
         result.put("activityId", saved.getId());
@@ -61,7 +59,7 @@ public class TimerController {
 
     @DeleteMapping("/current")
     public ResponseEntity<Map<String, String>> discard() {
-        boolean discarded = service.discard(getCurrentUserEmail());
+        boolean discarded = service.discard(currentUser.email());
 
         Map<String, String> result = new HashMap<>();
         result.put("message", discarded ? "Timer discarded" : "No timer was running");
