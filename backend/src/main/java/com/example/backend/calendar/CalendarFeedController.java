@@ -1,11 +1,11 @@
 package com.example.backend.calendar;
 
+import com.example.demo.config.CurrentUser;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -13,33 +13,31 @@ import org.springframework.web.bind.annotation.*;
 public class CalendarFeedController {
 
     private final CalendarFeedService service;
+    private final CurrentUser currentUser;
 
-    public CalendarFeedController(CalendarFeedService service) {
+    public CalendarFeedController(CalendarFeedService service, CurrentUser currentUser) {
         this.service = service;
-    }
-
-    private String getCurrentUserEmail() {
-        return SecurityContextHolder.getContext().getAuthentication().getName();
+        this.currentUser = currentUser;
     }
 
     @GetMapping
     public List<CalendarFeedDTO> list() {
-        return service.list(getCurrentUserEmail()).stream().map(CalendarFeedDTO::from).toList();
+        return service.list(currentUser.email()).stream().map(CalendarFeedDTO::from).toList();
     }
 
     @PostMapping
     public CalendarFeedDTO add(@RequestBody Map<String, String> body) {
-        return CalendarFeedDTO.from(service.add(body.get("name"), body.get("url"), getCurrentUserEmail()));
+        return CalendarFeedDTO.from(service.add(body.get("name"), body.get("url"), currentUser.email()));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> remove(@PathVariable Long id) {
-        service.remove(id, getCurrentUserEmail());
+        service.remove(id, currentUser.email());
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/events")
     public CalendarFeedService.EventsResult events(@RequestParam String from, @RequestParam String to) {
-        return service.events(getCurrentUserEmail(), LocalDate.parse(from), LocalDate.parse(to));
+        return service.events(currentUser.email(), LocalDate.parse(from), LocalDate.parse(to));
     }
 }

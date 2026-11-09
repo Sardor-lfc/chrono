@@ -1,8 +1,8 @@
 package com.example.backend;
+import com.example.demo.config.CurrentUser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -19,18 +19,16 @@ public class TimeSuggestionController {
     private static final Logger logger = LoggerFactory.getLogger(TimeSuggestionController.class);
 
     private final TimeSuggestionService service;
+    private final CurrentUser currentUser;
 
-    public TimeSuggestionController(TimeSuggestionService service) {
+    public TimeSuggestionController(TimeSuggestionService service, CurrentUser currentUser) {
         this.service = service;
-    }
-
-    private String getCurrentUserEmail() {
-        return SecurityContextHolder.getContext().getAuthentication().getName();
+        this.currentUser = currentUser;
     }
 
     @GetMapping("/today")
     public ResponseEntity<Map<String, Object>> getTodaySuggestions() {
-        String userEmail = getCurrentUserEmail();
+        String userEmail = currentUser.email();
         LocalDate today = LocalDate.now();
         String todayDayName = today.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
 
@@ -49,7 +47,7 @@ public class TimeSuggestionController {
 
     @GetMapping("/patterns")
     public ResponseEntity<Map<String, Object>> getWeeklyPatterns() {
-        String userEmail = getCurrentUserEmail();
+        String userEmail = currentUser.email();
         TimeSuggestionService.WeeklyPatterns patterns = service.getWeeklyPatterns(userEmail);
 
         Map<String, Object> result = new HashMap<>();
@@ -63,7 +61,7 @@ public class TimeSuggestionController {
 
     @PostMapping("/accept")
     public ResponseEntity<Map<String, Object>> acceptSuggestion(@RequestBody TimeSuggestionDTO suggestion) {
-        String userEmail = getCurrentUserEmail();
+        String userEmail = currentUser.email();
         Long activityId = service.acceptSuggestion(userEmail, suggestion);
         logger.info("Accepted suggestion '{}' for user {}, created activity {}", suggestion.getPatternKey(), userEmail, activityId);
 
@@ -75,7 +73,7 @@ public class TimeSuggestionController {
 
     @PostMapping("/dismiss")
     public ResponseEntity<Map<String, String>> dismissSuggestion(@RequestBody Map<String, String> body) {
-        String userEmail = getCurrentUserEmail();
+        String userEmail = currentUser.email();
         String patternKey = body.get("patternKey");
 
         if (patternKey == null || patternKey.isBlank()) {
@@ -93,7 +91,7 @@ public class TimeSuggestionController {
 
     @GetMapping("/stats")
     public ResponseEntity<Map<String, Object>> getSuggestionStats() {
-        String userEmail = getCurrentUserEmail();
+        String userEmail = currentUser.email();
         TimeSuggestionService.SuggestionStats stats = service.getStats(userEmail);
 
         Map<String, Object> result = new HashMap<>();

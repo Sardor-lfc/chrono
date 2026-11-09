@@ -16,7 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 
 @Service
-public class S3StorageService {
+public class S3StorageService implements FileStorage {
 
     private final S3Client s3;
     private final S3Presigner presigner;
@@ -34,6 +34,7 @@ public class S3StorageService {
         this.urlExpiryMinutes = urlExpiryMinutes;
     }
 
+    @Override
     public void upload(String key, InputStream content, long size, String contentType) {
         PutObjectRequest request = PutObjectRequest.builder()
             .bucket(bucket)
@@ -47,6 +48,7 @@ public class S3StorageService {
         }
     }
 
+    @Override
     public byte[] download(String key) {
         GetObjectRequest request = GetObjectRequest.builder()
             .bucket(bucket)
@@ -59,6 +61,7 @@ public class S3StorageService {
         }
     }
 
+    @Override
     public void delete(String key) {
         DeleteObjectRequest request = DeleteObjectRequest.builder()
             .bucket(bucket)
@@ -68,6 +71,7 @@ public class S3StorageService {
     }
 
     // Signed link so the browser pulls straight from S3, bucket stays private
+    @Override
     public String presignedDownloadUrl(String key, String originalFilename) {
         // encode it, a quote in the filename would let extra directives through
         String name = originalFilename != null ? originalFilename : "file";

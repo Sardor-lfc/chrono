@@ -17,7 +17,7 @@ import java.util.UUID;
 public class AttachmentService {
 
     private final AttachmentRepository attachmentRepository;
-    private final S3StorageService storage;
+    private final FileStorage storage;
     private final String keyPrefix;
 
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
@@ -40,7 +40,7 @@ public class AttachmentService {
 
     public AttachmentService(
             AttachmentRepository attachmentRepository,
-            S3StorageService storage,
+            FileStorage storage,
             @Value("${aws.s3.prefix:attachments}") String keyPrefix) {
         this.attachmentRepository = attachmentRepository;
         this.storage = storage;
