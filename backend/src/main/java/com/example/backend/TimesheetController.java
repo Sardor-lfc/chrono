@@ -1,13 +1,12 @@
 package com.example.backend;
 
-import com.example.backend.gamification.service.GamificationService;
+import com.example.demo.config.CurrentUser;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -23,35 +22,22 @@ public class TimesheetController {
 
     private static final Logger logger = LoggerFactory.getLogger(TimesheetController.class);
 
-    private final TimesheetRepository timesheetRepository;
-    private final TimesheetEntryRepository timesheetEntryRepository;
-    private final GamificationService gamificationService;
+    private final TimesheetService timesheets;
+    private final CurrentUser currentUser;
 
-    public TimesheetController(TimesheetRepository timesheetRepository,
-                               TimesheetEntryRepository timesheetEntryRepository,
-                               GamificationService gamificationService) {
-        this.timesheetRepository = timesheetRepository;
-        this.timesheetEntryRepository = timesheetEntryRepository;
-        this.gamificationService = gamificationService;
-    }
-
-    private String getCurrentUserEmail() {
-        return SecurityContextHolder.getContext().getAuthentication().getName();
+    public TimesheetController(TimesheetService timesheets, CurrentUser currentUser) {
+        this.timesheets = timesheets;
+        this.currentUser = currentUser;
     }
 
     @GetMapping
     public ResponseEntity<List<TimesheetDTO>> getAllTimesheets() {
-        String userEmail = getCurrentUserEmail();
-        List<TimesheetDTO> dtos = timesheetRepository.findBySubmittedBy(userEmail).stream()
-            .map(TimesheetDTO::fromEntity)
-            .collect(Collectors.toList());
-        return ResponseEntity.ok(dtos);
+        return ResponseEntity.ok(toDtos(timesheets.listAll(currentUser.email())));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<TimesheetDTO> getTimesheetById(@PathVariable Long id) {
-        String userEmail = getCurrentUserEmail();
-        return timesheetRepository.findByIdAndSubmittedBy(id, userEmail)
+        return timesheets.find(id, currentUser.email())
             .map(ts -> ResponseEntity.ok(TimesheetDTO.fromEntity(ts)))
             .orElse(ResponseEntity.notFound().build());
     }
@@ -64,47 +50,26 @@ public class TimesheetController {
         } catch (IllegalArgumentException err) {
             return ResponseEntity.badRequest().body("unknown status: " + status);
         }
-        String userEmail = getCurrentUserEmail();
-        List<TimesheetDTO> dtos = timesheetRepository.findBySubmittedByAndStatus(userEmail, parsed).stream()
-            .map(TimesheetDTO::fromEntity)
-            .collect(Collectors.toList());
-        return ResponseEntity.ok(dtos);
+        return ResponseEntity.ok(toDtos(timesheets.listByStatus(currentUser.email(), parsed)));
     }
 
     @GetMapping("/project/{projectId}")
     public ResponseEntity<List<TimesheetDTO>> getTimesheetsByProject(@PathVariable Long projectId) {
-        String userEmail = getCurrentUserEmail();
-        List<TimesheetDTO> dtos = timesheetRepository.findBySubmittedByAndProjectId(userEmail, projectId).stream()
-            .map(TimesheetDTO::fromEntity)
-            .collect(Collectors.toList());
-        return ResponseEntity.ok(dtos);
+        return ResponseEntity.ok(toDtos(timesheets.listByProject(currentUser.email(), projectId)));
     }
 
     @PostMapping
     public ResponseEntity<TimesheetDTO> createTimesheet(@RequestBody TimesheetRequest request) {
-        String userEmail = getCurrentUserEmail();
-        Timesheet ts = buildTimesheet(request, userEmail);
-        Timesheet saved = timesheetRepository.save(ts);
-        gamificationService.handleTimesheetUpdated(userEmail);
+        String userEmail = currentUser.email();
+        Timesheet saved = timesheets.create(request, userEmail);
         logger.info("Timesheet created for user: {}", userEmail);
         return ResponseEntity.status(HttpStatus.CREATED).body(TimesheetDTO.fromEntity(saved));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<TimesheetDTO> updateTimesheet(@PathVariable Long id, @RequestBody TimesheetRequest request) {
-        String userEmail = getCurrentUserEmail();
-        return timesheetRepository.findByIdAndSubmittedBy(id, userEmail)
-            .map(ts -> {
-                ts.setWeek(request.getWeek());
-                ts.setProjectId(request.getProjectId());
-                ts.setProjectName(request.getProjectName());
-                ts.setTotalHours(request.getTotalHours());
-                ts.setHourlyRate(request.getHourlyRate());
-                replaceEntries(ts, request);
-                Timesheet updated = timesheetRepository.save(ts);
-                gamificationService.handleTimesheetUpdated(userEmail);
-                return ResponseEntity.ok(TimesheetDTO.fromEntity(updated));
-            })
+        return timesheets.update(id, request, currentUser.email())
+            .map(ts -> ResponseEntity.ok(TimesheetDTO.fromEntity(ts)))
             .orElse(ResponseEntity.notFound().build());
     }
 
@@ -121,62 +86,24 @@ public class TimesheetController {
             return ResponseEntity.badRequest().body("status is required");
         }
 
-        String userEmail = getCurrentUserEmail();
-        return timesheetRepository.findByIdAndSubmittedBy(id, userEmail)
-            .map(ts -> {
-                try {
-                    applyStatus(ts, target);
-                } catch (IllegalStateException err) {
-                    return ResponseEntity.unprocessableEntity().body(err.getMessage());
-                }
-                Timesheet saved = timesheetRepository.save(ts);
-                gamificationService.handleTimesheetUpdated(saved.getSubmittedBy());
-                return ResponseEntity.ok(TimesheetDTO.fromEntity(saved));
-            })
-            .orElse(ResponseEntity.notFound().build());
+        try {
+            return timesheets.changeStatus(id, target, currentUser.email())
+                .<ResponseEntity<?>>map(ts -> ResponseEntity.ok(TimesheetDTO.fromEntity(ts)))
+                .orElse(ResponseEntity.notFound().build());
+        } catch (IllegalStateException err) {
+            return ResponseEntity.unprocessableEntity().body(err.getMessage());
+        }
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteTimesheet(@PathVariable Long id) {
-        String userEmail = getCurrentUserEmail();
-        if (timesheetRepository.existsByIdAndSubmittedBy(id, userEmail)) {
-            timesheetRepository.deleteById(id);
-            return ResponseEntity.noContent().build();
-        }
-        return ResponseEntity.notFound().build();
+        return timesheets.delete(id, currentUser.email())
+            ? ResponseEntity.noContent().build()
+            : ResponseEntity.notFound().build();
     }
 
-    private Timesheet buildTimesheet(TimesheetRequest request, String userEmail) {
-        Timesheet ts = new Timesheet(
-            request.getWeek(),
-            request.getProjectId(),
-            request.getProjectName(),
-            request.getTotalHours(),
-            request.getHourlyRate(),
-            userEmail
-        );
-        replaceEntries(ts, request);
-        return ts;
-    }
-
-    private void replaceEntries(Timesheet ts, TimesheetRequest request) {
-        ts.getEntries().clear();
-        if (request.getBreakdown() == null) return;
-        for (TimesheetEntryDTO dto : request.getBreakdown()) {
-            ts.addEntry(new TimesheetEntry(dto.getDate(), dto.getHours(), dto.getTask()));
-        }
-    }
-
-    private void applyStatus(Timesheet ts, TimesheetStatus target) {
-        switch (target) {
-            case APPROVED -> ts.approve();
-            case REJECTED -> ts.reject();
-            case PENDING -> {
-                if (ts.getStatus() != TimesheetStatus.PENDING) {
-                    throw new IllegalStateException("cannot revert " + ts.getStatus().wire() + " timesheet to pending");
-                }
-            }
-        }
+    private List<TimesheetDTO> toDtos(List<Timesheet> list) {
+        return list.stream().map(TimesheetDTO::fromEntity).collect(Collectors.toList());
     }
 
     public static class StatusUpdateRequest {
