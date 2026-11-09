@@ -4,12 +4,12 @@ import java.time.LocalDate;
 import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import com.example.backend.TimeSuggestionDTO;
 import com.example.backend.TimeSuggestionService;
 import com.example.backend.review.WeeklyReviewService.WeekReview;
+import com.example.demo.config.CurrentUser;
 
 @RestController
 @RequestMapping("/api/weekly-review")
@@ -17,26 +17,24 @@ public class WeeklyReviewController {
 
     private final WeeklyReviewService service;
     private final TimeSuggestionService suggestions;
+    private final CurrentUser currentUser;
 
-    public WeeklyReviewController(WeeklyReviewService service, TimeSuggestionService suggestions) {
+    public WeeklyReviewController(WeeklyReviewService service, TimeSuggestionService suggestions, CurrentUser currentUser) {
         this.service = service;
         this.suggestions = suggestions;
-    }
-
-    private String getCurrentUserEmail() {
-        return SecurityContextHolder.getContext().getAuthentication().getName();
+        this.currentUser = currentUser;
     }
 
     @GetMapping
     public ResponseEntity<WeekReview> review(@RequestParam(required = false) String weekStart) {
-        String userEmail = getCurrentUserEmail();
+        String userEmail = currentUser.email();
         LocalDate start = service.weekStartFor(userEmail, weekStart);
         return ResponseEntity.ok(service.review(userEmail, start));
     }
 
     @PostMapping("/fill")
     public ResponseEntity<Map<String, Object>> fill(@RequestBody FillRequest request) {
-        String userEmail = getCurrentUserEmail();
+        String userEmail = currentUser.email();
         LocalDate date = LocalDate.parse(request.getDate());
         Long activityId = suggestions.acceptSuggestion(userEmail, request.getSuggestion(), date);
 

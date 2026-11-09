@@ -1,7 +1,5 @@
 package com.example.backend.notification;
 
-import com.example.backend.ProjectComment;
-import com.example.backend.TimesheetComment;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -59,18 +57,6 @@ public class NotificationService {
         }
 
         logger.debug("Created {} notifications for {} comment {}", notified.size(), target.entityType(), event.id());
-    }
-
-    @Deprecated
-    @Transactional
-    public void createProjectCommentNotifications(ProjectComment comment, String currentUserEmail) {
-        createCommentNotifications(comment, currentUserEmail);
-    }
-
-    @Deprecated
-    @Transactional
-    public void createTimesheetCommentNotifications(TimesheetComment comment, String currentUserEmail) {
-        createCommentNotifications(comment, currentUserEmail);
     }
 
     // for notifications the app raises itself, like a budget warning or a forgotten timer,

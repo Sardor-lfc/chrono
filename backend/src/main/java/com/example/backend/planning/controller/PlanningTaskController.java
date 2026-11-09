@@ -2,11 +2,11 @@ package com.example.backend.planning.controller;
 
 import com.example.backend.planning.dto.*;
 import com.example.backend.planning.service.PlanningTaskService;
+import com.example.demo.config.CurrentUser;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,13 +18,11 @@ public class PlanningTaskController {
 
     private static final Logger logger = LoggerFactory.getLogger(PlanningTaskController.class);
     private final PlanningTaskService taskService;
+    private final CurrentUser currentUser;
 
-    public PlanningTaskController(PlanningTaskService taskService) {
+    public PlanningTaskController(PlanningTaskService taskService, CurrentUser currentUser) {
         this.taskService = taskService;
-    }
-
-    private String getCurrentUserEmail() {
-        return SecurityContextHolder.getContext().getAuthentication().getName();
+        this.currentUser = currentUser;
     }
 
     @GetMapping
@@ -32,7 +30,7 @@ public class PlanningTaskController {
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String source) {
 
-        String userEmail = getCurrentUserEmail();
+        String userEmail = currentUser.email();
         logger.info("Fetching tasks for user: {}", userEmail);
         List<PlanningTaskDTO> tasks = taskService.getAllTasks(userEmail, status, source);
         return ResponseEntity.ok(tasks);
@@ -43,7 +41,7 @@ public class PlanningTaskController {
             @PathVariable Long projectId,
             @RequestParam(defaultValue = "false") boolean flat) {
 
-        String userEmail = getCurrentUserEmail();
+        String userEmail = currentUser.email();
         logger.info("Fetching tasks for project: {}, user: {}", projectId, userEmail);
 
         List<PlanningTaskDTO> tasks = flat
@@ -55,14 +53,14 @@ public class PlanningTaskController {
 
     @GetMapping("/{taskId}")
     public ResponseEntity<PlanningTaskDTO> getTask(@PathVariable Long taskId) {
-        String userEmail = getCurrentUserEmail();
+        String userEmail = currentUser.email();
         PlanningTaskDTO task = taskService.getTask(userEmail, taskId);
         return ResponseEntity.ok(task);
     }
 
     @PostMapping
     public ResponseEntity<PlanningTaskDTO> createTask(@Valid @RequestBody CreatePlanningTaskRequest request) {
-        String userEmail = getCurrentUserEmail();
+        String userEmail = currentUser.email();
         logger.info("Creating task: {} for user: {}", request.getTitle(), userEmail);
         PlanningTaskDTO task = taskService.createTask(userEmail, request);
         return ResponseEntity.ok(task);
@@ -73,14 +71,14 @@ public class PlanningTaskController {
             @PathVariable Long taskId,
             @Valid @RequestBody UpdatePlanningTaskRequest request) {
 
-        String userEmail = getCurrentUserEmail();
+        String userEmail = currentUser.email();
         PlanningTaskDTO task = taskService.updateTask(userEmail, taskId, request);
         return ResponseEntity.ok(task);
     }
 
     @DeleteMapping("/{taskId}")
     public ResponseEntity<Map<String, String>> deleteTask(@PathVariable Long taskId) {
-        String userEmail = getCurrentUserEmail();
+        String userEmail = currentUser.email();
         taskService.deleteTask(userEmail, taskId);
         return ResponseEntity.ok(Map.of("message", "Task deleted successfully"));
     }
@@ -90,7 +88,7 @@ public class PlanningTaskController {
             @PathVariable Long taskId,
             @PathVariable Long dependsOnTaskId) {
 
-        String userEmail = getCurrentUserEmail();
+        String userEmail = currentUser.email();
         taskService.addDependency(userEmail, taskId, dependsOnTaskId);
         return ResponseEntity.ok(Map.of("message", "Dependency added successfully"));
     }
@@ -100,14 +98,14 @@ public class PlanningTaskController {
             @PathVariable Long taskId,
             @PathVariable Long dependsOnTaskId) {
 
-        String userEmail = getCurrentUserEmail();
+        String userEmail = currentUser.email();
         taskService.removeDependency(userEmail, taskId, dependsOnTaskId);
         return ResponseEntity.ok(Map.of("message", "Dependency removed successfully"));
     }
 
     @PostMapping("/reorder")
     public ResponseEntity<Map<String, String>> reorderTasks(@Valid @RequestBody ReorderTasksRequest request) {
-        String userEmail = getCurrentUserEmail();
+        String userEmail = currentUser.email();
         taskService.reorderTasks(userEmail, request);
         return ResponseEntity.ok(Map.of("message", "Tasks reordered successfully"));
     }
@@ -122,7 +120,7 @@ public class PlanningTaskController {
             return ResponseEntity.badRequest().build();
         }
 
-        String userEmail = getCurrentUserEmail();
+        String userEmail = currentUser.email();
         PlanningTaskDTO task = taskService.logTime(userEmail, taskId, hours);
         return ResponseEntity.ok(task);
     }
