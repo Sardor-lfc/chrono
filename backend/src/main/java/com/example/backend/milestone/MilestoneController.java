@@ -3,10 +3,10 @@ package com.example.backend.milestone;
 import com.example.backend.ProjectEntry;
 import com.example.backend.ProjectEntryRepository;
 import com.example.backend.exception.ResourceNotFoundException;
+import com.example.demo.config.CurrentUser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -24,19 +24,17 @@ public class MilestoneController {
 
     private final MilestoneRepository milestoneRepo;
     private final ProjectEntryRepository projectRepo;
+    private final CurrentUser currentUser;
 
-    public MilestoneController(MilestoneRepository milestoneRepo, ProjectEntryRepository projectRepo) {
+    public MilestoneController(MilestoneRepository milestoneRepo, ProjectEntryRepository projectRepo, CurrentUser currentUser) {
         this.milestoneRepo = milestoneRepo;
         this.projectRepo = projectRepo;
-    }
-
-    private String currentUser() {
-        return SecurityContextHolder.getContext().getAuthentication().getName();
+        this.currentUser = currentUser;
     }
 
     // milestone has no user_email of its own, so ownership is checked through the parent project
     private ProjectEntry ownedProject(Long projectId) {
-        return projectRepo.findByIdAndUserEmail(projectId, currentUser())
+        return projectRepo.findByIdAndUserEmail(projectId, currentUser.email())
             .orElseThrow(() -> new ResourceNotFoundException("Project", "id", projectId));
     }
 
@@ -49,7 +47,7 @@ public class MilestoneController {
 
     @GetMapping
     public ResponseEntity<List<MilestoneDTO>> getAll() {
-        String email = currentUser();
+        String email = currentUser.email();
         // get every project the user owns then load milestones for those project ids
         List<Long> projectIds = projectRepo.findByUserEmail(email, org.springframework.data.domain.Pageable.unpaged())
             .map(ProjectEntry::getId).getContent();
@@ -187,7 +185,7 @@ public class MilestoneController {
     }
 
     private List<Long> ownedProjectIds() {
-        return projectRepo.findByUserEmail(currentUser(), org.springframework.data.domain.Pageable.unpaged())
+        return projectRepo.findByUserEmail(currentUser.email(), org.springframework.data.domain.Pageable.unpaged())
             .map(ProjectEntry::getId).getContent();
     }
 
