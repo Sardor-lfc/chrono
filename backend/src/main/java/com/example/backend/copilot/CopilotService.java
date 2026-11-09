@@ -1,6 +1,7 @@
 package com.example.backend.copilot;
 
 import com.example.backend.ai.OpenAiClient;
+import com.example.backend.copilot.tools.ToolResult;
 import com.example.backend.exception.ResourceNotFoundException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -170,7 +171,7 @@ public class CopilotService {
             for (JsonNode call : toolCalls) {
                 String name = call.path("function").path("name").asText();
                 JsonNode args = parseArguments(call.path("function").path("arguments").asText());
-                CopilotTools.ToolResult result = tools.run(name, args, userEmail);
+                ToolResult result = tools.run(name, args, userEmail);
 
                 Map<String, Object> toolMessage = new HashMap<>();
                 toolMessage.put("role", "tool");
