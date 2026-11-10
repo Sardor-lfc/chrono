@@ -146,6 +146,25 @@ public class MessagingService {
         return time.format(DateTimeFormatter.ofPattern("MMM d"));
     }
 
+    public boolean isOwnContact(Long teamMemberId, String ownerEmail) {
+        return teamMemberRepository.existsByIdAndOwnerEmail(teamMemberId, ownerEmail);
+    }
+
+    public List<Map<String, Object>> availableContacts(String ownerEmail) {
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (TeamMember m : teamMemberRepository.findByOwnerEmail(ownerEmail)) {
+            Map<String, Object> map = new HashMap<>();
+            map.put("id", m.getId().toString());
+            map.put("name", m.getFirstName());
+            map.put("email", m.getEmail());
+            map.put("avatar", m.getAvatar());
+            map.put("role", m.getTeamOfWork() != null ? m.getTeamOfWork() : "Member");
+            map.put("isOnline", "active".equals(m.getStatus()) || "online".equals(m.getStatus()));
+            result.add(map);
+        }
+        return result;
+    }
+
     public void deleteConversation(Long conversationId, Long userId) {
         Conversation conv = conversationRepository.findByIdAndUserId(conversationId, userId).orElse(null);
         if (conv != null) {
