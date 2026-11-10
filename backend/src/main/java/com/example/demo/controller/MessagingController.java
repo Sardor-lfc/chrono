@@ -2,18 +2,12 @@ package com.example.demo.controller;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import com.example.demo.config.CurrentUser;
 import com.example.demo.model.Conversation;
 import com.example.demo.model.Message;
-import com.example.demo.model.User;
-import com.example.demo.repository.UserRepository;
 import com.example.demo.service.MessagingService;
-import com.example.backend.TeamMember;
-import com.example.backend.TeamMemberRepository;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -24,29 +18,18 @@ public class MessagingController {
 
     private static final Logger logger = LoggerFactory.getLogger(MessagingController.class);
 
-    @Autowired
-    private UserRepository userRepository;
+    private final MessagingService messagingService;
+    private final CurrentUser currentUser;
 
-    @Autowired
-    private MessagingService messagingService;
-
-    @Autowired
-    private TeamMemberRepository teamMemberRepository;
-
-    private Long getCurrentUserId() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String email = auth.getName();
-        return userRepository.findByEmail(email).map(User::getId).orElse(null);
-    }
-
-    private String getCurrentUserEmail() {
-        return SecurityContextHolder.getContext().getAuthentication().getName();
+    public MessagingController(MessagingService messagingService, CurrentUser currentUser) {
+        this.messagingService = messagingService;
+        this.currentUser = currentUser;
     }
 
     @GetMapping("/conversations")
     public ResponseEntity<?> getConversations() {
         try {
-            Long userId = getCurrentUserId();
+            Long userId = currentUser.id();
             if (userId == null) {
                 return ResponseEntity.status(401).body("User not authenticated");
             }
@@ -66,7 +49,7 @@ public class MessagingController {
     @PostMapping("/conversations")
     public ResponseEntity<?> createConversation(@RequestBody Map<String, Object> body) {
         try {
-            Long userId = getCurrentUserId();
+            Long userId = currentUser.id();
             if (userId == null) {
                 return ResponseEntity.status(401).body("User not authenticated");
             }
@@ -79,7 +62,7 @@ public class MessagingController {
             Long participantId = Long.valueOf(participantIdObj.toString());
 
             // must be one of the caller's own team members
-            if (!teamMemberRepository.existsByIdAndOwnerEmail(participantId, getCurrentUserEmail())) {
+            if (!messagingService.isOwnContact(participantId, currentUser.email())) {
                 return ResponseEntity.badRequest().body("Team member not found with id: " + participantId);
             }
 
@@ -99,7 +82,7 @@ public class MessagingController {
     @GetMapping("/conversations/{id}")
     public ResponseEntity<?> getConversation(@PathVariable Long id) {
         try {
-            Long userId = getCurrentUserId();
+            Long userId = currentUser.id();
             if (userId == null) {
                 return ResponseEntity.status(401).body("User not authenticated");
             }
@@ -119,7 +102,7 @@ public class MessagingController {
     @DeleteMapping("/conversations/{id}")
     public ResponseEntity<?> deleteConversation(@PathVariable Long id) {
         try {
-            Long userId = getCurrentUserId();
+            Long userId = currentUser.id();
             if (userId == null) {
                 return ResponseEntity.status(401).body("User not authenticated");
             }
@@ -135,7 +118,7 @@ public class MessagingController {
     @PostMapping("/conversations/{id}/messages")
     public ResponseEntity<?> sendMessage(@PathVariable Long id, @RequestBody Map<String, String> body) {
         try {
-            Long userId = getCurrentUserId();
+            Long userId = currentUser.id();
             if (userId == null) {
                 return ResponseEntity.status(401).body("User not authenticated");
             }
@@ -160,7 +143,7 @@ public class MessagingController {
     @PostMapping("/conversations/{id}/read")
     public ResponseEntity<?> markAsRead(@PathVariable Long id) {
         try {
-            Long userId = getCurrentUserId();
+            Long userId = currentUser.id();
             if (userId == null) {
                 return ResponseEntity.status(401).body("User not authenticated");
             }
@@ -176,7 +159,7 @@ public class MessagingController {
     @GetMapping("/unread-count")
     public ResponseEntity<?> getUnreadCount() {
         try {
-            Long userId = getCurrentUserId();
+            Long userId = currentUser.id();
             if (userId == null) {
                 return ResponseEntity.status(401).body("User not authenticated");
             }
@@ -192,26 +175,12 @@ public class MessagingController {
     @GetMapping("/available-users")
     public ResponseEntity<?> getAvailableUsers() {
         try {
-            Long userId = getCurrentUserId();
+            Long userId = currentUser.id();
             if (userId == null) {
                 return ResponseEntity.status(401).body("User not authenticated");
             }
 
-            // scope to the caller, findAll would return everyone's team members
-            List<TeamMember> members = teamMemberRepository.findByOwnerEmail(getCurrentUserEmail());
-            List<Map<String, Object>> result = members.stream()
-                .map(m -> {
-                    Map<String, Object> map = new HashMap<>();
-                    map.put("id", m.getId().toString());
-                    map.put("name", m.getFirstName());
-                    map.put("email", m.getEmail());
-                    map.put("avatar", m.getAvatar());
-                    map.put("role", m.getTeamOfWork() != null ? m.getTeamOfWork() : "Member");
-                    map.put("isOnline", "active".equals(m.getStatus()) || "online".equals(m.getStatus()));
-                    return map;
-                })
-                .collect(Collectors.toList());
-
+            List<Map<String, Object>> result = messagingService.availableContacts(currentUser.email());
             return ResponseEntity.ok(result);
         } catch (Exception e) {
             logger.error("Error fetching users", e);

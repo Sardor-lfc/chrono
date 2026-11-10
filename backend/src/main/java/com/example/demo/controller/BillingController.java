@@ -2,13 +2,10 @@ package com.example.demo.controller;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import com.example.demo.config.CurrentUser;
 import com.example.demo.model.*;
-import com.example.demo.repository.UserRepository;
 import com.example.demo.service.BillingService;
 
 import java.util.*;
@@ -20,16 +17,12 @@ public class BillingController {
 
     private static final Logger logger = LoggerFactory.getLogger(BillingController.class);
 
-    @Autowired
-    private UserRepository userRepository;
+    private final BillingService billingService;
+    private final CurrentUser currentUser;
 
-    @Autowired
-    private BillingService billingService;
-
-    private Long getCurrentUserId() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String email = auth.getName();
-        return userRepository.findByEmail(email).map(User::getId).orElse(null);
+    public BillingController(BillingService billingService, CurrentUser currentUser) {
+        this.billingService = billingService;
+        this.currentUser = currentUser;
     }
 
     @GetMapping("/plans")
@@ -49,7 +42,7 @@ public class BillingController {
     @GetMapping("/subscription")
     public ResponseEntity<?> getCurrentSubscription() {
         try {
-            Long userId = getCurrentUserId();
+            Long userId = currentUser.id();
             if (userId == null) {
                 return ResponseEntity.status(401).body("User not authenticated");
             }
@@ -63,7 +56,7 @@ public class BillingController {
     @GetMapping("/usage")
     public ResponseEntity<?> getUsageStats() {
         try {
-            Long userId = getCurrentUserId();
+            Long userId = currentUser.id();
             if (userId == null) {
                 return ResponseEntity.status(401).body("User not authenticated");
             }
@@ -77,7 +70,7 @@ public class BillingController {
     @GetMapping("/invoices")
     public ResponseEntity<?> getInvoices() {
         try {
-            Long userId = getCurrentUserId();
+            Long userId = currentUser.id();
             if (userId == null) {
                 return ResponseEntity.status(401).body("User not authenticated");
             }
@@ -91,7 +84,7 @@ public class BillingController {
     @PutMapping("/subscription")
     public ResponseEntity<?> updateSubscription(@RequestBody Map<String, String> body) {
         try {
-            Long userId = getCurrentUserId();
+            Long userId = currentUser.id();
             if (userId == null) {
                 return ResponseEntity.status(401).body("User not authenticated");
             }
