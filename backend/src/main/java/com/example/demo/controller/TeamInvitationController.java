@@ -2,14 +2,10 @@ package com.example.demo.controller;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import com.example.demo.config.CurrentUser;
 import com.example.demo.model.TeamInvitation;
-import com.example.demo.model.User;
-import com.example.demo.repository.UserRepository;
 import com.example.demo.service.TeamInvitationService;
 
 import java.util.*;
@@ -21,22 +17,18 @@ public class TeamInvitationController {
 
     private static final Logger logger = LoggerFactory.getLogger(TeamInvitationController.class);
 
-    @Autowired
-    private UserRepository userRepository;
+    private final TeamInvitationService invitationService;
+    private final CurrentUser currentUser;
 
-    @Autowired
-    private TeamInvitationService invitationService;
-
-    private Long getCurrentUserId() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String email = auth.getName();
-        return userRepository.findByEmail(email).map(User::getId).orElse(null);
+    public TeamInvitationController(TeamInvitationService invitationService, CurrentUser currentUser) {
+        this.invitationService = invitationService;
+        this.currentUser = currentUser;
     }
 
     @GetMapping("/invitations")
     public ResponseEntity<?> getInvitations() {
         try {
-            Long userId = getCurrentUserId();
+            Long userId = currentUser.id();
             if (userId == null) {
                 return ResponseEntity.status(401).body("User not authenticated");
             }
@@ -56,7 +48,7 @@ public class TeamInvitationController {
     @PostMapping("/invitations")
     public ResponseEntity<?> createInvitation(@RequestBody Map<String, String> body) {
         try {
-            Long userId = getCurrentUserId();
+            Long userId = currentUser.id();
             if (userId == null) {
                 return ResponseEntity.status(401).body("User not authenticated");
             }
@@ -87,7 +79,7 @@ public class TeamInvitationController {
     @DeleteMapping("/invitations/{id}")
     public ResponseEntity<?> cancelInvitation(@PathVariable String id) {
         try {
-            Long userId = getCurrentUserId();
+            Long userId = currentUser.id();
             if (userId == null) {
                 return ResponseEntity.status(401).body("User not authenticated");
             }
@@ -114,7 +106,7 @@ public class TeamInvitationController {
     @GetMapping("/size")
     public ResponseEntity<?> getTeamSize() {
         try {
-            Long userId = getCurrentUserId();
+            Long userId = currentUser.id();
             if (userId == null) {
                 return ResponseEntity.status(401).body("User not authenticated");
             }
